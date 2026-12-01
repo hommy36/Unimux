@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::csp
+namespace unimux::csp
 {
 // 一次 I2C 事务。tx 与 rx 至少有一个非空。
 struct I2cRequest
@@ -63,4 +63,4 @@ public:
 
     [[nodiscard]] virtual bool is_busy() const noexcept = 0;
 };
-}    // namespace unimx::csp
+}    // namespace unimux::csp

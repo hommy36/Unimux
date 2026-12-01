@@ -6,7 +6,7 @@
 #include <limits>
 
 // 右手系四元数,旋转顺序 Rz(yaw) * Ry(pitch) * Rx(roll)。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct EulerZyx
 {
@@ -69,7 +69,7 @@ struct Quaternion
     // 按单位四元数旋转向量。调用前先归一化。
     Vec3 rotate(Vec3 v) const
     {
-        UNIMX_ASSERT(std::fabs(norm_squared() - 1.0f) < 1e-2f);
+        UNIMUX_ASSERT(std::fabs(norm_squared() - 1.0f) < 1e-2f);
         const Vec3 axis{x, y, z};
         const Vec3 twice_cross = axis.cross(v) * 2.0f;
         return v + twice_cross * w + axis.cross(twice_cross);
@@ -150,4 +150,4 @@ inline EulerZyx quat_to_euler(Quaternion quaternion)
                                 1.0f - 2.0f * (unit.x * unit.x + unit.y * unit.y));
     return euler;
 }
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

@@ -4,7 +4,7 @@
 
 // STM32 引脚编码与换算。高 4 位端口序号,低 4 位引脚号,只在本后端内部解释。
 // 本文件不包含任何 HAL 头:端口指针/句柄的换算由各后端自己的 stm32_pin.hpp 提供。
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 enum class Port : std::uint8_t
 {
@@ -35,7 +35,7 @@ constexpr std::uint8_t pin_number(Pin pin) noexcept
 inline constexpr Pin MAX_PIN = make_pin(Port::K, 15);
 
 // 引脚常量,命名与 CubeMX、原理图一致。
-#define UNIMX_STM32_PORT_PINS(port, upper)                    \
+#define UNIMUX_STM32_PORT_PINS(port, upper)                     \
     inline constexpr Pin upper##0 {make_pin(Port::port, 0)};   \
     inline constexpr Pin upper##1 {make_pin(Port::port, 1)};   \
     inline constexpr Pin upper##2 {make_pin(Port::port, 2)};   \
@@ -53,26 +53,26 @@ inline constexpr Pin MAX_PIN = make_pin(Port::K, 15);
     inline constexpr Pin upper##14 {make_pin(Port::port, 14)}; \
     inline constexpr Pin upper##15 {make_pin(Port::port, 15)};
 
-UNIMX_STM32_PORT_PINS(A, PA)
-UNIMX_STM32_PORT_PINS(B, PB)
-UNIMX_STM32_PORT_PINS(C, PC)
-UNIMX_STM32_PORT_PINS(D, PD)
-UNIMX_STM32_PORT_PINS(E, PE)
-UNIMX_STM32_PORT_PINS(F, PF)
-UNIMX_STM32_PORT_PINS(G, PG)
-UNIMX_STM32_PORT_PINS(H, PH)
-UNIMX_STM32_PORT_PINS(I, PI)
-UNIMX_STM32_PORT_PINS(J, PJ)
-UNIMX_STM32_PORT_PINS(K, PK)
+UNIMUX_STM32_PORT_PINS(A, PA)
+UNIMUX_STM32_PORT_PINS(B, PB)
+UNIMUX_STM32_PORT_PINS(C, PC)
+UNIMUX_STM32_PORT_PINS(D, PD)
+UNIMUX_STM32_PORT_PINS(E, PE)
+UNIMUX_STM32_PORT_PINS(F, PF)
+UNIMUX_STM32_PORT_PINS(G, PG)
+UNIMUX_STM32_PORT_PINS(H, PH)
+UNIMUX_STM32_PORT_PINS(I, PI)
+UNIMUX_STM32_PORT_PINS(J, PJ)
+UNIMUX_STM32_PORT_PINS(K, PK)
 
-#undef UNIMX_STM32_PORT_PINS
-}    // namespace unimx::csp::stm32
+#undef UNIMUX_STM32_PORT_PINS
+}    // namespace unimux::csp::stm32
 
 // 引脚位掩码,与 HAL 无关,两个后端共用。
-namespace unimx::csp::stm32::detail
+namespace unimux::csp::stm32::detail
 {
 constexpr std::uint16_t to_pin_mask(Pin pin) noexcept
 {
     return static_cast<std::uint16_t>(1U << pin_number(pin));
 }
-}    // namespace unimx::csp::stm32::detail
+}    // namespace unimux::csp::stm32::detail

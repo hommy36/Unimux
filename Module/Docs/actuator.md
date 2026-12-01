@@ -105,15 +105,15 @@ Device 层只报单圈角(DJI 是 0~2π,其余多为 -π~π)。多圈是控制�
 ## 5. 示例
 
 ```cpp
-unimx::module::ActuatorParams params;
-params.mode = unimx::module::ActuatorMode::Velocity;
+unimux::module::ActuatorParams params;
+params.mode = unimux::module::ActuatorMode::Velocity;
 params.velocity_gains = {4.0f, 10.0f, 0.0f};
 params.torque_limit_nm = 20.0f;
 
-unimx::module::Actuator actuator{params};
+unimux::module::Actuator actuator{params};
 
 // 控制任务里
-unimx::module::ActuatorTarget target;
+unimux::module::ActuatorTarget target;
 target.velocity_radps = 100.0f;
 
 if (actuator.update(target, motor.feedback(), now, dt))

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 project(Filter_Probe CXX)
 
 # 滤波器横向对比探针:同一份输入喂给四个姿态后端(各构造门控开/关两档),比精度与拒收比例。
-# 只用 unimx 里的实现与本目录的桩,不依赖任何外部工程。
+# 只用 unimux 里的实现与本目录的桩,不依赖任何外部工程。
 #
 # 为什么必须用 MSVC:6D ESKF 内核用到 <optional>,仓库自带那份 MinGW 6.3 编不了。
 #   cmake -S Tests/Probe -B build/Probe -G "Visual Studio 17 2022" -A x64

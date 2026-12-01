@@ -10,7 +10,7 @@
 // 轨迹播放与在线重规划。
 // TrajectoryRunner:持有单条轨迹,按相对时间推进。
 // OnlinePlanner:在 Runner 之上根据当前参考状态重建轨迹,支持中途换目标。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 enum class RunnerState : std::uint8_t
 {
@@ -123,11 +123,11 @@ public:
     explicit OnlinePlanner(const OnlinePlannerParams &params) noexcept
         : params_{params}
     {
-        UNIMX_ASSERT(std::isfinite(params.limits.max_velocity) &&
+        UNIMUX_ASSERT(std::isfinite(params.limits.max_velocity) &&
                       params.limits.max_velocity > 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.limits.max_acceleration) &&
+        UNIMUX_ASSERT(std::isfinite(params.limits.max_acceleration) &&
                       params.limits.max_acceleration > 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.replan_tolerance) &&
+        UNIMUX_ASSERT(std::isfinite(params.replan_tolerance) &&
                       params.replan_tolerance >= 0.0f);
     }
 
@@ -260,4 +260,4 @@ private:
     bool is_finished_{true};
     PlanStatus last_status_{PlanStatus::Ok};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

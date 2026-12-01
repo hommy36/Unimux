@@ -17,7 +17,7 @@
 //   - 回调返回 false 表示这一拍没有有效样本(例如设备没出新帧),不单独计错误
 //   - 健康查询默认与 step 同任务;跨任务读取时由项目用 Snapshot 发布
 //   - 全部静态分配,不建任务
-namespace unimx::system
+namespace unimux::system
 {
 struct SampleChannelConfig
 {
@@ -159,4 +159,4 @@ private:
     std::size_t count_{0U};
     bool is_started_{false};
 };
-}    // namespace unimx::system
+}    // namespace unimux::system

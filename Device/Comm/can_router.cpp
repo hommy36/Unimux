@@ -1,6 +1,6 @@
 #include "Comm/can_router.hpp"
 
-namespace unimx::device
+namespace unimux::device
 {
 bool CanRouter::add(csp::CanId id, Handler handler) noexcept
 {
@@ -135,4 +135,4 @@ std::uint32_t CanRouter::fd_dropped() const noexcept
 {
     return fd_dropped_;
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

@@ -1,16 +1,16 @@
-# UnimX 逐文件审查与 C++17 全量重写方案
+# Unimux 逐文件审查与 C++17 全量重写方案
 
 > 2026-11-16 更新说明：本文保留原审查时的缺陷证据和 C++17 接口草案，属于历史审查记录。当前重写采用 C++20、RM 常见的 Core / Algorithm / BSP / System / Device / Module 组织方式；目录、模块归属及逐层实施顺序以[框架分层结构](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/框架分层结构.md)为准。本文第 7、8、10 节中的旧目录与标准限制不再作为当前实施要求。
 
-审查日期：2026-11-15。外层工作区 HEAD：`1f59ca5`（用于定位审查环境，不表示库文件全部由该提交跟踪）。审查对象：当前 `UnimX` 原有的 128 个文件，包含两个隐藏配置文件，完整索引见附录。
+审查日期：2026-11-15。外层工作区 HEAD：`1f59ca5`（用于定位审查环境，不表示库文件全部由该提交跟踪）。审查对象：当前 `Unimux` 原有的 128 个文件，包含两个隐藏配置文件，完整索引见附录。
 
 ## 1. 本文的前提与结论
 
-**建议重写 UnimX，但重写的中心应该是资源所有权、错误契约、采样时间和模块边界，然后才是现代 C++ 语法。** 目前的问题不只是命名和 `extern`：部分对象可以破坏自身不变量，部分发送过程丢失错误，部分协议和运行策略混在一起，还有可直接定位的功能缺陷。
+**建议重写 Unimux，但重写的中心应该是资源所有权、错误契约、采样时间和模块边界，然后才是现代 C++ 语法。** 目前的问题不只是命名和 `extern`：部分对象可以破坏自身不变量，部分发送过程丢失错误，部分协议和运行策略混在一起，还有可直接定位的功能缺陷。
 
 本方案按照你的最新要求：**全部重写，不兼容旧 API、旧目录、旧初始化方式或旧继承体系。** 不设计兼容包装器，不要求新代码维持旧调用行为。以下提到保留的算法依据、协议向量和测试场景，是验证材料，不是兼容性要求。
 
-本次交付是审查与设计文档，没有实施源码重写。范围限于 UnimX，不展开 User 层，也不把两份学长工程作为当前缺陷的证据。截图、现有 README 和源码注释是待审查资料，其中关于未来实现的文字不自动视作本次修改指令。
+本次交付是审查与设计文档，没有实施源码重写。范围限于 Unimux，不展开 User 层，也不把两份学长工程作为当前缺陷的证据。截图、现有 README 和源码注释是待审查资料，其中关于未来实现的文字不自动视作本次修改指令。
 
 审查同时区分“这个文件需要换接口”和“这个算法本身已经错误”。例如 Statistics、PWM、ADC/I2C 的不少边界检查，以及传感器恢复测试，已经有实际价值，不应为了全量重写而否定这些设计依据。
 
@@ -33,14 +33,14 @@
 
 | 问题 | 证据入口 | 影响与新设计要求 |
 |---|---|---|
-| H7 Flash 写入未复制输入数据，P1／确认 | [BSP/Src/Flash_BSP.cpp:203](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/Flash_BSP.cpp:203) | 缓冲区从目标 Flash 地址复制，而不是从 `data` 复制；新存储驱动必须逐编程单元核对实际数据 |
-| RS485 忙时重入拉低 DE，P1／确认 | [BSP/Src/RS485_BSP.cpp:36](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/RS485_BSP.cpp:36) | 第二次发送失败会破坏正在发送的第一帧；取得发送所有权后才能切换 DE |
-| WS2812 非法灯数可越界，P0／确认 | [Device/Actuator/WS2812/Src/WS2812.cpp:62](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/WS2812/Src/WS2812.cpp:62) | `init()` 失败后 `set_pixel/set_all/clear/show` 仍依赖非法计数；对象必须始终保持容量不变量 |
-| 达妙失能意图不能保持，P0／确认 | [Device/Actuator/Motor/Src/Motor_DM.cpp:154](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Src/Motor_DM.cpp:154) | 后续离线重试、恢复反馈可自动使能；期望状态必须独立于在线状态 |
-| Kalman 自引用对象允许默认复制，P1／确认且复现 | [Algorithm/Inc/KalmanFilter.h:93](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/KalmanFilter.h:93) | 副本矩阵描述符仍指向原对象数组；使用无内部悬挂指针的值类型，或禁止移动复制 |
-| EXAMEN UART 订阅连发丢指令，P1／确认路径 | [Device/Modules/Src/EXAMEN_AHRS.cpp:256](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Src/EXAMEN_AHRS.cpp:256) | 异步 UART 无发送队列，连续订阅与启动命令可能返回 busy，被调用方忽略 |
-| PID 非法周期可输出 NaN，P1／确认且复现 | [Algorithm/Src/PID.cpp:57](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/PID.cpp:57) | 配置与单步输入均须检查，失败不得提交污染状态 |
-| RC 可配置帧长与固定索引不一致，P1／确认 | [Device/Comm/Src/RC.cpp:20](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Src/RC.cpp:20) | 缺少长度约束会导致非法索引、读取非当前帧数据；SBUS 长度应为协议常量 |
+| H7 Flash 写入未复制输入数据，P1／确认 | [BSP/Src/Flash_BSP.cpp:203](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/Flash_BSP.cpp:203) | 缓冲区从目标 Flash 地址复制，而不是从 `data` 复制；新存储驱动必须逐编程单元核对实际数据 |
+| RS485 忙时重入拉低 DE，P1／确认 | [BSP/Src/RS485_BSP.cpp:36](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/RS485_BSP.cpp:36) | 第二次发送失败会破坏正在发送的第一帧；取得发送所有权后才能切换 DE |
+| WS2812 非法灯数可越界，P0／确认 | [Device/Actuator/WS2812/Src/WS2812.cpp:62](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/WS2812/Src/WS2812.cpp:62) | `init()` 失败后 `set_pixel/set_all/clear/show` 仍依赖非法计数；对象必须始终保持容量不变量 |
+| 达妙失能意图不能保持，P0／确认 | [Device/Actuator/Motor/Src/Motor_DM.cpp:154](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Src/Motor_DM.cpp:154) | 后续离线重试、恢复反馈可自动使能；期望状态必须独立于在线状态 |
+| Kalman 自引用对象允许默认复制，P1／确认且复现 | [Algorithm/Inc/KalmanFilter.h:93](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/KalmanFilter.h:93) | 副本矩阵描述符仍指向原对象数组；使用无内部悬挂指针的值类型，或禁止移动复制 |
+| EXAMEN UART 订阅连发丢指令，P1／确认路径 | [Device/Modules/Src/EXAMEN_AHRS.cpp:256](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Src/EXAMEN_AHRS.cpp:256) | 异步 UART 无发送队列，连续订阅与启动命令可能返回 busy，被调用方忽略 |
+| PID 非法周期可输出 NaN，P1／确认且复现 | [Algorithm/Src/PID.cpp:57](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/PID.cpp:57) | 配置与单步输入均须检查，失败不得提交污染状态 |
+| RC 可配置帧长与固定索引不一致，P1／确认 | [Device/Comm/Src/RC.cpp:20](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Src/RC.cpp:20) | 缺少长度约束会导致非法索引、读取非当前帧数据；SBUS 长度应为协议常量 |
 
 ## 2. 全库共同问题：先解决这些，再讨论语法
 
@@ -98,9 +98,9 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.1 CRC.h / CRC.cpp
 
-文件：[Algorithm/Inc/CRC.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/CRC.h)、[Algorithm/Src/CRC.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/CRC.cpp)。
+文件：[Algorithm/Inc/CRC.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/CRC.h)、[Algorithm/Src/CRC.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/CRC.cpp)。
 
-- P1／条件：CRC8 计算函数在长度非零时不检查空指针；CRC16 的空指针处理则返回一个也可能是正常结果的值，失败契约不一致。证据：[Algorithm/Src/CRC.cpp:75](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/CRC.cpp:75)。
+- P1／条件：CRC8 计算函数在长度非零时不检查空指针；CRC16 的空指针处理则返回一个也可能是正常结果的值，失败契约不一致。证据：[Algorithm/Src/CRC.cpp:75](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/CRC.cpp:75)。
 - P2／设计：只读缓冲没有统一 `const`，长度和字节类型不统一；“计算”“附加”“校验帧”三种职责混用原始指针。
 - P2／设计：CRC 名称没有完整表达多项式、反射、初始值、最终异或与帧尾顺序，跨协议复用容易选错。
 - P3／契约：CRC8 append/verify 对短帧的限制是当前协议约束，不是所有 CRC8 的数学限制，不能宣传为通用实现的必要条件。
@@ -109,7 +109,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.2 Unit.h
 
-文件：[Algorithm/Inc/Unit.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/Unit.h)。
+文件：[Algorithm/Inc/Unit.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/Unit.h)。
 
 - P2／设计：目前是裸 `float` 的转换函数，调用点仍能把度、弧度、转速和角速度混用。
 - P2／设计：没有区分转子坐标与输出轴坐标；单靠单位转换不能避免减速比重复应用。
@@ -119,11 +119,11 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.3 PID.h / PID.cpp
 
-文件：[Algorithm/Inc/PID.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/PID.h)、[Algorithm/Src/PID.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/PID.cpp)。
+文件：[Algorithm/Inc/PID.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/PID.h)、[Algorithm/Src/PID.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/PID.cpp)。
 
 - P1／确认：`dt` 未校验，差分和前馈存在除零路径；本次主机探针验证 `dt=0`、有限目标输入可输出非有限值。
 - P1／条件：增益、滤波系数、限幅顺序、输入值缺少有限性与范围验证，NaN 可以进入并长期污染历史状态。
-- P2／设计：`init()` 只赋参数，不重置历史。初始化、运行中重配和状态复位的区别没有接口表达。证据：[Algorithm/Src/PID.cpp:20](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/PID.cpp:20)。
+- P2／设计：`init()` 只赋参数，不重置历史。初始化、运行中重配和状态复位的区别没有接口表达。证据：[Algorithm/Src/PID.cpp:20](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/PID.cpp:20)。
 - P2／设计：死区返回零但保留积分与微分历史，离开死区时行为需要明确，而不是隐式继承。
 - P2／设计：最终限幅之后还有输出滤波；合法凸组合系数可保持边界，但不合法系数会破坏边界保证。不能简单归纳为“所有配置下限幅失效”。
 - P2／设计：固定 `dt` 在配置中，真实调用抖动无法表达；目标 setter 同时进行计算也容易造成不同调用频率改变控制行为。
@@ -135,21 +135,21 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.4 Filter.h / Filter.cpp
 
-文件：[Algorithm/Inc/Filter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/Filter.h)、[Algorithm/Src/Filter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/Filter.cpp)。
+文件：[Algorithm/Inc/Filter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/Filter.h)、[Algorithm/Src/Filter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/Filter.cpp)。
 
 - 已有优点：频率/Nyquist/有限值校验、无效初始化旁路、Biquad 非有限结果处理，不应在重写时丢掉。
 - P1／条件：一阶滤波对极大有限输入的中间溢出缺少与 Biquad 一致的提交检查；“输入有限”不保证“运算结果有限”。
-- P2／确认：`RuntimeFilter::set_params()` 丢弃初始化结果，调用者无法确认新配置是否生效。证据：[Algorithm/Src/Filter.cpp:373](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/Filter.cpp:373)。
+- P2／确认：`RuntimeFilter::set_params()` 丢弃初始化结果，调用者无法确认新配置是否生效。证据：[Algorithm/Src/Filter.cpp:373](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/Filter.cpp:373)。
 - P2／设计：RuntimeFilter 同时存储五套滤波器状态，使用裸整数类型码和重复 switch。多种二阶设计本质上可以共用一个 Biquad 执行器。
 - P2／设计：重配默认清零状态，会制造瞬态；需要显式 `ResetToSample` / `PreserveState` 等策略，后者仅在数学上可成立时允许。
 - P3／文档：高通初始值的注释与通用 `reset(value)` 的实际内部状态设置需统一。
-- 待验证：Chebyshev 的 Q、自然频率与 DC 归一化方式，应与独立参考比较完整幅相曲线；仅凭函数名或公式形式不能宣布实现错误。证据：[Algorithm/Src/Filter.cpp:211](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/Filter.cpp:211)。
+- 待验证：Chebyshev 的 Q、自然频率与 DC 归一化方式，应与独立参考比较完整幅相曲线；仅凭函数名或公式形式不能宣布实现错误。证据：[Algorithm/Src/Filter.cpp:211](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/Filter.cpp:211)。
 
 重写：系数设计函数输出 `Result<BiquadCoefficients>`；执行器只有 `Bypass/FirstOrder/Biquad`，按需使用 `std::variant`。固定配置也可以直接用 Biquad，不强制运行时分派。验收检查脉冲、DC、截止频率、Nyquist 附近、极点稳定性和重配瞬态。
 
 ### 3.5 Statistics.h / Statistics.cpp
 
-文件：[Algorithm/Inc/Statistics.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/Statistics.h)、[Algorithm/Src/Statistics.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/Statistics.cpp)。
+文件：[Algorithm/Inc/Statistics.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/Statistics.h)、[Algorithm/Src/Statistics.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/Statistics.cpp)。
 
 - 已有优点：在线统计、有限性检查、失败不提交和计数溢出处理比库内很多模块更完整；没有足够证据要求替换统计公式。
 - P2／契约：样本不足返回 0，无法区分“真实方差为零”和“尚无统计意义”；新返回值应带 `count/valid` 或 `optional`。
@@ -161,7 +161,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.6 KalmanFilter.h / KalmanFilter.cpp
 
-文件：[Algorithm/Inc/KalmanFilter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/KalmanFilter.h)、[Algorithm/Src/KalmanFilter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/KalmanFilter.cpp)。
+文件：[Algorithm/Inc/KalmanFilter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/KalmanFilter.h)、[Algorithm/Src/KalmanFilter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/KalmanFilter.cpp)。
 
 - P1／确认且复现：矩阵描述符存储指向自身数组的 `pData`，默认复制/移动只复制地址。`auto copy = original` 后，`copy.mat.p.pData` 指向 `original.data.p`。包含该对象的 QuaternionEKF 与 AHRS 包装也继承这一风险。
 - P1／条件：矩阵维度、数据区、描述符、状态和跳过步骤全部公开；外部能绕过初始容量检查，制造维度越界或无效地址。
@@ -169,16 +169,16 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 - P2／设计：七个回调槽、五个 skip 槽把 EKF 实现建立在“知道内部步骤编号”的基础上；调试必须跨多个回调还原逻辑。
 - P2／设计：失败回滚覆盖主要状态与协方差，但扩展回调修改的诊断、门控等状态并非完整事务，需要定义提交范围。
 - P2／数值风险：直接协方差更新对舍入误差更敏感；不是已经证明所有输入都会失去正定性。新实现优先评估 Joseph 形式、对称性检查和分解求解，避免显式求逆。
-- P3／可移植性：用 `memset` 把函数指针数组清零不如值初始化或 `fill(nullptr)` 明确。证据：[Algorithm/Src/KalmanFilter.cpp:32](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/KalmanFilter.cpp:32)。
+- P3／可移植性：用 `memset` 把函数指针数组清零不如值初始化或 `fill(nullptr)` 明确。证据：[Algorithm/Src/KalmanFilter.cpp:32](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/KalmanFilter.cpp:32)。
 
 重写：固定维数确有必要时采用 `Matrix<R,C>` 与 `Kalman<N,M,U>`，数据存储无自引用描述符；调用 CMSIS 时临时建立 view。预测模型、量测模型和 correction 显式组合，不暴露 scratch 区。算法允许复制时必须具有真正的值语义。验收包含复制独立性、奇异量测、病态矩阵、NaN、协方差对称/半正定、失败事务性及与双精度参考对照。
 
 ### 3.7 QuaternionMath.h / QuaternionMath.cpp
 
-文件：[Algorithm/Inc/QuaternionMath.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/QuaternionMath.h)、[Algorithm/Src/QuaternionMath.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/QuaternionMath.cpp)。
+文件：[Algorithm/Inc/QuaternionMath.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/QuaternionMath.h)、[Algorithm/Src/QuaternionMath.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/QuaternionMath.cpp)。
 
 - 已有优点：明确 Hamilton 乘法、ZYX 欧拉角、主动旋转、左右积分和 SO(3) 雅可比，很多接口有有限性检查及失败返回；不是只有几个未经定义的四元数公式。
-- P1／标准层面确认：`backend_dot(&q.w, ..., 4)` 把四个独立成员当数组做指针运算。标准布局、大小和 offset 断言只能保证布局，不能把结构体成员变成 C++ 数组。证据：[Algorithm/Src/QuaternionMath.cpp:350](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/QuaternionMath.cpp:350)、[Algorithm/Src/QuaternionMath.cpp:97](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/QuaternionMath.cpp:97)。新实现使用真实 `std::array<float,4>` 或逐成员运算。
+- P1／标准层面确认：`backend_dot(&q.w, ..., 4)` 把四个独立成员当数组做指针运算。标准布局、大小和 offset 断言只能保证布局，不能把结构体成员变成 C++ 数组。证据：[Algorithm/Src/QuaternionMath.cpp:350](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/QuaternionMath.cpp:350)、[Algorithm/Src/QuaternionMath.cpp:97](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/QuaternionMath.cpp:97)。新实现使用真实 `std::array<float,4>` 或逐成员运算。
 - P2／设计：`float axis[3]` / `matrix[9]` 在函数形参退化成指针，接口不能约束长度；用 `Vec3/Mat3` 或数组引用。
 - P2／契约：有些失败返回 bool 并重置为 identity，有些直接返回 identity/0，可能把非法状态伪装成有效姿态；统一显式结果，状态型运算失败默认不提交。
 - P2／契约：旋转矩阵输入要求正交且行列式为 +1，当前数值转换不应被误解为完整的 SO(3) 合法性验证器。需要区分 checked 构造与受信内部转换。
@@ -189,7 +189,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.8 AHRS.h：算法选择包装
 
-文件：[Algorithm/AHRS/Inc/AHRS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/Inc/AHRS.h)。
+文件：[Algorithm/AHRS/Inc/AHRS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/Inc/AHRS.h)。
 
 - P2／设计：`std::variant` 本身是合理的 C++17 工具，问题在于公共头强制引入所有实现，单用 Mahony 也暴露大规模 VQF、EKF/CMSIS 依赖。
 - P2／设计：状态枚举位于最上层包装，后端反向依赖；移到独立 `ahrs/types.hpp`。
@@ -202,7 +202,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.9 AccelGate.h
 
-文件：[Algorithm/AHRS/Inc/AccelGate.h:40](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/Inc/AccelGate.h:40)。
+文件：[Algorithm/AHRS/Inc/AccelGate.h:40](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/Inc/AccelGate.h:40)。
 
 - P1／确认且复现：配置只做大小比较，没有有限性校验；NaN 重力配置不会置参数错误。角度还应限制在有意义的范围内，不能让 `cos` 奇点及负阈值进入规则。
 - P2／契约：`update()` 自身不检查正有限 dt；目前依赖上层检查，独立暴露时契约不完整。
@@ -215,10 +215,10 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.10 AHRS_Mahony.h / AHRS_Mahony.cpp
 
-文件：[Algorithm/AHRS/Mahony/Inc/AHRS_Mahony.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/Mahony/Inc/AHRS_Mahony.h)、[Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp)。
+文件：[Algorithm/AHRS/Mahony/Inc/AHRS_Mahony.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/Mahony/Inc/AHRS_Mahony.h)、[Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp)。
 
-- P1／确认行为：积分修正量只在加速度允许分支内加到陀螺，关门时之前估计的偏置修正也停止使用；已学到的偏置是否应持续补偿必须重新定义。证据：[Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp:83](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp:83)。这与“暂停学习偏置”是两回事。
-- P1／条件：有限但极大的增益、角速度等仍能造成积分或四元数中间值溢出；内核末尾返回 true，没有完整候选状态有限性验证。证据：[Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp:104](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp:104)。
+- P1／确认行为：积分修正量只在加速度允许分支内加到陀螺，关门时之前估计的偏置修正也停止使用；已学到的偏置是否应持续补偿必须重新定义。证据：[Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp:83](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp:83)。这与“暂停学习偏置”是两回事。
+- P1／条件：有限但极大的增益、角速度等仍能造成积分或四元数中间值溢出；内核末尾返回 true，没有完整候选状态有限性验证。证据：[Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp:104](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp:104)。
 - P2／契约：负增益被静默改成零，配置错误会变为退化模式，调用者不易发现。
 - P2／设计：包装层重复坐标映射、加速度偏置、重力对准、欧拉角与暖机逻辑；这些应拆成独立基础处理和公共结果格式。
 - P2／设计：外部 bias setter 与积分反馈修正的符号、坐标定义需要从名称和类型上明确，不要只依赖注释。
@@ -227,7 +227,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.11 AHRS_QuaternionEKF.h / AHRS_QuaternionEKF.cpp
 
-文件：[Algorithm/AHRS/QuaternionEKF/Inc/AHRS_QuaternionEKF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/QuaternionEKF/Inc/AHRS_QuaternionEKF.h)、[Algorithm/AHRS/QuaternionEKF/Src/AHRS_QuaternionEKF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/QuaternionEKF/Src/AHRS_QuaternionEKF.cpp)。
+文件：[Algorithm/AHRS/QuaternionEKF/Inc/AHRS_QuaternionEKF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/QuaternionEKF/Inc/AHRS_QuaternionEKF.h)、[Algorithm/AHRS/QuaternionEKF/Src/AHRS_QuaternionEKF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/QuaternionEKF/Src/AHRS_QuaternionEKF.cpp)。
 
 - P1／确认：包含自引用 Kalman，复制问题不止停留在通用 Kalman 类。
 - P2／设计：状态更新、Jacobian、卡方门控、跳步和回退分散在静态回调，依赖公开内部字段与上下文；不利于逐步核对数学方程。
@@ -239,10 +239,10 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.12 AHRS_6D_ESKF.h / AHRS_6D_ESKF.cpp
 
-文件：[Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h)、[Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp)。
+文件：[Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h)、[Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp)。
 
-- P2／确认：名称为 6D，但实际误差状态为 5 维 `[δθx,δθy,δθz,δbx,δby]`，在线只估计两个偏置轴；可以是合理设计，却应准确命名。证据：[Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h:95](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h:95)。
-- P2／设计：内核 `predict/update` 多为 void；内部拒绝数值或量测时，包装层仍设置 Ok，无法区分真实校正与降级预测。证据：[Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp:799](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp:799)。
+- P2／确认：名称为 6D，但实际误差状态为 5 维 `[δθx,δθy,δθz,δbx,δby]`，在线只估计两个偏置轴；可以是合理设计，却应准确命名。证据：[Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h:95](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h:95)。
+- P2／设计：内核 `predict/update` 多为 void；内部拒绝数值或量测时，包装层仍设置 Ok，无法区分真实校正与降级预测。证据：[Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp:799](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp:799)。
 - P2／确认：ready 按配置周期换算帧数，而 update 接收变化 dt，准备时间可能与真实累计时间不同。
 - P2／设计：大量手工矩阵缓存和循环，维度、乘法方向、别名关系主要靠注释，适合固定矩阵类型表达。
 - 已有优点：存在有限性、创新与求逆失败检查，以及误差注入后的协方差重置，不能把它当成毫无防护的矩阵堆砌。
@@ -252,10 +252,10 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 3.13 AHRS_VQF.h / AHRS_VQF.cpp / VQF_LICENSE_MIT.txt
 
-文件：[Algorithm/AHRS/VQF/Inc/AHRS_VQF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/VQF/Inc/AHRS_VQF.h)、[Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp)、[Algorithm/VQF_LICENSE_MIT.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/VQF_LICENSE_MIT.txt)。
+文件：[Algorithm/AHRS/VQF/Inc/AHRS_VQF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/VQF/Inc/AHRS_VQF.h)、[Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp)、[Algorithm/VQF_LICENSE_MIT.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/VQF_LICENSE_MIT.txt)。
 
 - P2／设计：上游算法正文与 THM 包装在同一个巨型头/实现中，第三方代码修改边界模糊。现有头记录了来源和 commit，这是优点。
-- P1／契约：传入 dt 只做边界校验，实际积分与滤波使用配置固定周期。存在丢样、变周期时不能直接把 dt 传进去当作已补偿。证据：[Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp:1122](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp:1122)。
+- P1／契约：传入 dt 只做边界校验，实际积分与滤波使用配置固定周期。存在丢样、变周期时不能直接把 dt 传进去当作已补偿。证据：[Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp:1122](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp:1122)。
 - P2／设计：浮点精度宏改变公开类型与布局，整个目标必须使用同一配置；建议独立 vendor target，防止头文件宏组合产生不一致。
 - P2／设计：通用库中写死“本板无磁力计”和部分偏置参数，将板级能力混进算法包装。
 - P2／可靠性：输入检查之后还需要输出状态有限性/范数检查及可诊断的失败语义；不能把所有内部运行都归为 Ok。
@@ -268,7 +268,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.1 Platform_BSP.h
 
-文件：[BSP/Inc/Platform_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/Platform_BSP.h)。
+文件：[BSP/Inc/Platform_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/Platform_BSP.h)。
 
 - P2／设计：公共入口直接包含应用 `main.h`；按 STM32F4/H7 大类推断内存域、Flash 与 DMA 能力，粒度不足。
 - P2／设计：编译器属性、链接段、缓存策略和芯片选择耦合；`.dma_buffer` 的名字与对齐不证明 DMA 能访问，也不证明缓存一致。
@@ -278,7 +278,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.2 SPI_BSP.h / SPI_BSP.cpp
 
-文件：[BSP/Inc/SPI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/SPI_BSP.h)、[BSP/Src/SPI_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/SPI_BSP.cpp)。
+文件：[BSP/Inc/SPI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/SPI_BSP.h)、[BSP/Src/SPI_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/SPI_BSP.cpp)。
 
 - P1／条件：构造注册缺少与 ADC/I2C 一样完整的空句柄/重复句柄约束，默认复制不适合已注册资源对象。
 - P1／条件：缓存维护开关固定关闭，在 H7 开启 DCache、缓冲所在区域可缓存时可能读旧数据；若 MPU 配为不缓存则另当别论。
@@ -292,7 +292,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.3 UART_BSP.h / UART_BSP.cpp
 
-文件：[BSP/Inc/UART_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/UART_BSP.h)、[BSP/Src/UART_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/UART_BSP.cpp)。
+文件：[BSP/Inc/UART_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/UART_BSP.h)、[BSP/Src/UART_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/UART_BSP.cpp)。
 
 - P1／条件：空/重复句柄及复制约束不完整，部分方法直接访问句柄。
 - P1／条件：`busy` 检查、内部拷贝和启动若被多个调用者交错，可覆盖在途缓冲；需要单写者或真正的发送仲裁。
@@ -306,7 +306,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.4 RS485_BSP.h / RS485_BSP.cpp
 
-文件：[BSP/Inc/RS485_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/RS485_BSP.h)、[BSP/Src/RS485_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/RS485_BSP.cpp)。
+文件：[BSP/Inc/RS485_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/RS485_BSP.h)、[BSP/Src/RS485_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/RS485_BSP.cpp)。
 
 - P1／确认：先拉高 DE，再调用 UART；若已有传输导致本次失败，代码拉低 DE，可能截断旧帧。
 - P1／条件：只走正常 TX 完成路径释放 DE 不足以覆盖 UART error/abort 等终态，可能卡在发送方向。
@@ -317,7 +317,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.5 CAN_BSP.h / CAN_BSP.cpp
 
-文件：[BSP/Inc/CAN_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/CAN_BSP.h)、[BSP/Src/CAN_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/CAN_BSP.cpp)。
+文件：[BSP/Inc/CAN_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/CAN_BSP.h)、[BSP/Src/CAN_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/CAN_BSP.cpp)。
 
 - P2／设计：硬件收发、帧队列、ID 分发、receiver 生命周期、外置 CAN 后端集于一类，BSP 反向依赖 MCP25625。
 - P2／内存：原生 CAN 实例也内嵌 MCP 的软件队列，付出未使用后端的 RAM 成本。
@@ -332,7 +332,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.6 I2C_BSP.h / I2C_BSP.cpp
 
-文件：[BSP/Inc/I2C_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/I2C_BSP.h)、[BSP/Src/I2C_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/I2C_BSP.cpp)。
+文件：[BSP/Inc/I2C_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/I2C_BSP.h)、[BSP/Src/I2C_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/I2C_BSP.cpp)。
 
 - 已有优点：禁止复制、重复注册校验、7 位地址校验、DMA 配置约束、cache line 独占和 H7 I2C4/BDMA 限制；README 已有单拥有者与缓冲生命周期说明。
 - P2／设计：bool 混合 NACK、busy、超时、参数错与硬件错误；`get_error` 不能完全替代操作结果。
@@ -345,7 +345,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.7 ADC_BSP.h / ADC_BSP.cpp
 
-文件：[BSP/Inc/ADC_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/ADC_BSP.h)、[BSP/Src/ADC_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/ADC_BSP.cpp)。
+文件：[BSP/Inc/ADC_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/ADC_BSP.h)、[BSP/Src/ADC_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/ADC_BSP.cpp)。
 
 - P2／确认：为声明 `ADC` 类而 `#undef ADC` 污染公共包含环境；直接使用 `AdcDevice` 等名字。
 - 已有优点：注册校验、禁止复制、阻塞超时停止转换、DMA 半区对齐、缓存维护、错误后显式 stop 等逻辑已有保护。
@@ -358,7 +358,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.8 PWM_BSP.h / PWM_BSP.cpp
 
-文件：[BSP/Inc/PWM_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/PWM_BSP.h)、[BSP/Src/PWM_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/PWM_BSP.cpp)。
+文件：[BSP/Inc/PWM_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/PWM_BSP.h)、[BSP/Src/PWM_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/PWM_BSP.cpp)。
 
 - 已有优点：参数有限性、定时器运行时拒绝改频、ARR 最大时 100% 不可表示检查，都应成为新验收条件。
 - P2／设计：一对象一通道，但 ARR/PSC 归属整个 timer；多个 PWM 通道不能各自拥有改频权限。
@@ -370,7 +370,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.9 EXTI_BSP.h / EXTI_BSP.cpp
 
-文件：[BSP/Inc/EXTI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/EXTI_BSP.h)、[BSP/Src/EXTI_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/EXTI_BSP.cpp)。
+文件：[BSP/Inc/EXTI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/EXTI_BSP.h)、[BSP/Src/EXTI_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/EXTI_BSP.cpp)。
 
 - P2／确认：`registry_`、`registry_count_` 是过于通用的文件外部链接符号，存在符号冲突风险；放在私有 router 对象或匿名命名空间。
 - P1／条件：pin 未强制为单 bit、重复注册和注册期间 ISR 访问的规则不完整。
@@ -382,7 +382,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.10 Flash_BSP.h / Flash_BSP.cpp
 
-文件：[BSP/Inc/Flash_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/Flash_BSP.h)、[BSP/Src/Flash_BSP.cpp:208](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/Flash_BSP.cpp:208)。
+文件：[BSP/Inc/Flash_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/Flash_BSP.h)、[BSP/Src/Flash_BSP.cpp:208](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/Flash_BSP.cpp:208)。
 
 - P1／确认：H7 写缓冲 `memcpy` 的源是 `copy_begin` 目标地址，输入 `data` 没被用于填充。正确的源应对应 `data + (copy_begin - address)`。目前可能报告 HAL 编程成功却未写入期望内容，还可能消耗 Flash 编程/ECC 单元。
 - P1／条件：控制器 unlock/erase/program/lock 是共享硬件序列，并发任务无仲裁会互相干扰。
@@ -395,7 +395,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.11 DWT_BSP.h / DWT_BSP.cpp
 
-文件：[BSP/Inc/DWT_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/DWT_BSP.h)、[BSP/Src/DWT_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/DWT_BSP.cpp)。
+文件：[BSP/Inc/DWT_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/DWT_BSP.h)、[BSP/Src/DWT_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/DWT_BSP.cpp)。
 
 - 已有优点：重复初始化不清计数器，已有频率有效性检查，文档明确 32 位回绕限制。
 - P2／契约：DWT 是周期计数器，不是天然长期单调时钟；550MHz 约 7.8s 回绕，睡眠/调试/改频也影响时间语义。
@@ -406,7 +406,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.12 TICK_BSP.h / TICK_BSP.cpp
 
-文件：[BSP/Inc/TICK_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/TICK_BSP.h)、[BSP/Src/TICK_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/TICK_BSP.cpp)。
+文件：[BSP/Inc/TICK_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/TICK_BSP.h)、[BSP/Src/TICK_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/TICK_BSP.cpp)。
 
 - 已有优点：无符号差值与周期相位保持逻辑有价值，C 风格 API 本身不是错误。
 - P2／设计：HAL tick、RTOS tick、微秒忙等待混在一起，调用者容易混淆单位与可阻塞上下文。
@@ -416,7 +416,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.13 USB_BSP.h / USB_BSP.cpp
 
-文件：[BSP/Inc/USB_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/USB_BSP.h)、[BSP/Src/USB_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/USB_BSP.cpp)。
+文件：[BSP/Inc/USB_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/USB_BSP.h)、[BSP/Src/USB_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/USB_BSP.cpp)。
 
 - P2／确认：通过 `extern hUsbDevice*` 绑定应用固定符号，按 F4→FS/H7→HS 推断控制器，不能支持不同板卡组合。
 - P1／条件：共享 TX 缓冲的 busy 检查与拷贝存在并发窗口，USB reset/disconnect 也可能改变 class state，需要统一执行上下文。
@@ -428,17 +428,17 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 4.14 BSP/README.md
 
-文件：[BSP/README.md](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/README.md)。
+文件：[BSP/README.md](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/README.md)。
 
 - P2／设计：现有 README 对 ADC/I2C 的生命周期、DMA 和单任务所有权说明较好，但 SPI/UART/CAN/RS485/Flash/USB 契约覆盖不齐。
-- P3／确认：路径 `unimx` 与当前 `UnimX`、F4“废弃/兼容”的描述应明确当前支持矩阵。
+- P3／确认：路径 `unimux` 与当前 `Unimux`、F4“废弃/兼容”的描述应明确当前支持矩阵。
 - P2／重写文档要求：为每个接口列出线程/ISR 上下文、缓存/缓冲寿命、超时、错误、取消、资源冲突与可用平台；代码样例必须随测试编译，避免再次漂移。
 
 ## 5. Device：逐模块、逐文件问题清单
 
 ### 5.1 Motor.h：Motor / Motor_Group / Motor_Service
 
-文件：[Device/Actuator/Inc/Motor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Inc/Motor.h)。
+文件：[Device/Actuator/Inc/Motor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Inc/Motor.h)。
 
 - P2／设计：Motor 的 variant 包装同时暴露控制器、设备使能、反馈解析、位置累积与协议发送，方法太多，责任边界不清。
 - P2／语义：DJI 的软件 MIT 力律与 DM 的原生 MIT 命令不具有完全相同的执行位置、更新率与反馈延迟，不能因为参数同名就隐藏这些能力差异。
@@ -452,12 +452,12 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.2 Motor_DJI.h / Motor_DJI.cpp
 
-文件：[Device/Actuator/Motor/Inc/Motor_DJI.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Inc/Motor_DJI.h)、[Device/Actuator/Motor/Src/Motor_DJI.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Src/Motor_DJI.cpp)。
+文件：[Device/Actuator/Motor/Inc/Motor_DJI.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Inc/Motor_DJI.h)、[Device/Actuator/Motor/Src/Motor_DJI.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Src/Motor_DJI.cpp)。
 
 - P1／条件：型号表是公开可构造的浮点配置，减速比、电流刻度、限值、扭矩常数没有统一合法性验证；除零、NaN 和转换到整数前越界均需防护。
 - P1／条件：`set_current(NaN)` 不会被普通大小比较夹住，随后组帧做浮点到整数转换，不能依赖编译器给出安全结果。
 - P1／条件：离线卸力发生在 setter，而 Bus 持续发送缓存时不重新检查反馈/命令期限；停止更新目标后仍冲刷旧命令的行为需要被新执行器明确拒绝。
-- P1／配置：同一组允许不同 pack ID，发送时以最后一个电机决定 ID，注释要求调用者避免，却没有在 add 阶段检查。证据：[Device/Actuator/Motor/Src/Motor_DJI.cpp:466](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Src/Motor_DJI.cpp:466)。
+- P1／配置：同一组允许不同 pack ID，发送时以最后一个电机决定 ID，注释要求调用者避免，却没有在 add 阶段检查。证据：[Device/Actuator/Motor/Src/Motor_DJI.cpp:466](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Src/Motor_DJI.cpp:466)。
 - P2／确认：反馈 byte7 标为无标准错误码，但仍被写入 `err` 对外提供；新状态应区分“协议没有此字段”和“错误码为零”。
 - P2／时间：超时常量是 RTOS ticks，只有 1kHz 时才是 100ms；tick=0 又被用作未接收哨兵。
 - P2／数学契约：编码器是 8192 个离散位置，代码按 8191 映射到 360°；重写应按实际协议确认量化定义，通常一圈的格距应为 `2π/8192`，不能把闭区间端点映射当作周期角度刻度。
@@ -469,9 +469,9 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.3 Motor_DM.h / Motor_DM.cpp
 
-文件：[Device/Actuator/Motor/Inc/Motor_DM.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Inc/Motor_DM.h)、[Device/Actuator/Motor/Src/Motor_DM.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Src/Motor_DM.cpp)。
+文件：[Device/Actuator/Motor/Inc/Motor_DM.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Inc/Motor_DM.h)、[Device/Actuator/Motor/Src/Motor_DM.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Src/Motor_DM.cpp)。
 
-- P0／确认：`disable()` 只发送帧，没有期望失能标志；`send_mit()` 离线自动 enable，`parse_feedback()` 恢复边沿自动 enable。调用失能之后可能再次被库自动使能。证据：[Device/Actuator/Motor/Src/Motor_DM.cpp:206](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Src/Motor_DM.cpp:206)、[Device/Actuator/Motor/Src/Motor_DM.cpp:344](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Src/Motor_DM.cpp:344)。
+- P0／确认：`disable()` 只发送帧，没有期望失能标志；`send_mit()` 离线自动 enable，`parse_feedback()` 恢复边沿自动 enable。调用失能之后可能再次被库自动使能。证据：[Device/Actuator/Motor/Src/Motor_DM.cpp:206](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Src/Motor_DM.cpp:206)、[Device/Actuator/Motor/Src/Motor_DM.cpp:344](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Src/Motor_DM.cpp:344)。
 - P1／确认：enable/disable/clear_error 丢弃 CAN 发送结果；disable 的返回不能说明命令已排队或已执行。
 - P1／条件：型号量程默认可为零，浮点编码依赖区间除法和 `lround`；必须验证量程正有限和命令有限。
 - P1／条件：MIT 缓存缺少有效期，自动重连后沿用旧目标的行为需要显式策略，不能由 codec 决定。
@@ -485,7 +485,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.4 WS2812.h / WS2812.cpp
 
-文件：[Device/Actuator/WS2812/Inc/WS2812.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/WS2812/Inc/WS2812.h)、[Device/Actuator/WS2812/Src/WS2812.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/WS2812/Src/WS2812.cpp)。
+文件：[Device/Actuator/WS2812/Inc/WS2812.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/WS2812/Inc/WS2812.h)、[Device/Actuator/WS2812/Src/WS2812.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/WS2812/Src/WS2812.cpp)。
 
 - P0／确认：灯数大于固定容量时 init 拒绝，但对象计数仍非法；set_pixel 只与计数比较，set_all/clear/encode 都按非法计数访问固定数组。失败初始化不等于可以允许后续内存破坏。
 - P1／条件：未初始化、空 SPI 句柄仍可 show；接口缺少有效状态检查。
@@ -497,10 +497,10 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.5 BoardComm.h / BoardComm.cpp
 
-文件：[Device/Comm/Inc/BoardComm.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Inc/BoardComm.h)、[Device/Comm/Src/BoardComm.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Src/BoardComm.cpp)。
+文件：[Device/Comm/Inc/BoardComm.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Inc/BoardComm.h)、[Device/Comm/Src/BoardComm.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Src/BoardComm.cpp)。
 
 - 已有优点：有限值/角度范围检查、reserved 字段检查、has_received 独立标志、外部 now_ms 注入，接口比部分旧模块清楚。
-- P2／职责：固定 ID、Yaw/Pitch 目标和 fric_on 是机器人应用协议；从通用 UnimX 移出，或作为独立可选 `robot_protocols` 包，不塞在基础通信模块。
+- P2／职责：固定 ID、Yaw/Pitch 目标和 fric_on 是机器人应用协议；从通用 Unimux 移出，或作为独立可选 `robot_protocols` 包，不塞在基础通信模块。
 - P2／接口：`send_yaw_target` 实际也发送 pitch=0、fric=false，不是“只更新 yaw”；应使用完整命令值或明确局部更新协议。
 - P2／协议设计：没有版本、序号、命令有效期与接收端重启识别。CAN 已有链路 CRC，不必机械再加一层 CRC；是否增加端到端校验取决于系统链路。
 - P2／时间：update 使用处理时间，新队列架构应使用接收时间评估 freshness。
@@ -510,7 +510,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.6 MCP25625.h / MCP25625.cpp
 
-文件：[Device/Comm/Inc/MCP25625.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Inc/MCP25625.h)、[Device/Comm/Src/MCP25625.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Src/MCP25625.cpp)。
+文件：[Device/Comm/Inc/MCP25625.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Inc/MCP25625.h)、[Device/Comm/Src/MCP25625.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Src/MCP25625.cpp)。
 
 - 已有优点：配置核对、寄存器读回、有限 TX/RX 队列，以及入队临界区已有实现，不是每次调用都直接阻塞发送一帧。
 - P2／契约：只支持20MHz晶振和几档比特率，却用一般 `oscillator_hz/bitrate` 配置；应把支持范围显式化或实现可验证的位时序求解。
@@ -525,7 +525,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.7 RC.h / RC.cpp
 
-文件：[Device/Comm/Inc/RC.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Inc/RC.h)、[Device/Comm/Src/RC.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Src/RC.cpp)。
+文件：[Device/Comm/Inc/RC.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Inc/RC.h)、[Device/Comm/Src/RC.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Src/RC.cpp)。
 
 - P1／确认：协议配置允许任意 data_length，但 SBUS 解析读取固定位置。0/过短/过大值没有验证，可能出现边界下溢、越界或把非当前帧字节当数据。
 - P1／配置：归一化端点没有保证大小关系与非零跨度，可能除零或失真。
@@ -540,7 +540,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.8 VOFA.h / VOFA.cpp
 
-文件：[Device/Comm/Inc/VOFA.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Inc/VOFA.h)、[Device/Comm/Src/VOFA.cpp:38](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Src/VOFA.cpp:38)。
+文件：[Device/Comm/Inc/VOFA.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Inc/VOFA.h)、[Device/Comm/Src/VOFA.cpp:38](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Src/VOFA.cpp:38)。
 
 - P1／确认：`snprintf` 返回的是所需长度，不是实际写入长度；代码直接累加，极大浮点格式化可能让 offset 超过缓冲容量。当前 UART/USB 还有长度拒绝，所以不能未经证明就声称已发生任意越界读取，但可以造成截断、格式破坏或整帧发送失败。
 - P2／确认：全局 settings 与 tx_buf 是单实例共享状态，不能独立配置多个流，也不支持并发使用。
@@ -553,7 +553,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.9 DM_IMU.h / DM_IMU.cpp
 
-文件：[Device/Modules/Inc/DM_IMU.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Inc/DM_IMU.h)、[Device/Modules/Src/DM_IMU.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Src/DM_IMU.cpp)。
+文件：[Device/Modules/Inc/DM_IMU.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Inc/DM_IMU.h)、[Device/Modules/Src/DM_IMU.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Src/DM_IMU.cpp)。
 
 - P1／确认行为：任一测量类型到达即更新统一 online/frame_number；单独加速度或温度信息可以掩盖陀螺/姿态已停更，恢复也可能只等到一个不完整类型就成功。
 - P1／可靠性：查询一次连发四条 CAN，发送结果全部忽略；mailbox 容量/拥塞会使部分类型长期得不到请求。
@@ -567,9 +567,9 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.10 EXAMEN_AHRS.h / EXAMEN_AHRS.cpp
 
-文件：[Device/Modules/Inc/EXAMEN_AHRS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Inc/EXAMEN_AHRS.h)、[Device/Modules/Src/EXAMEN_AHRS.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Src/EXAMEN_AHRS.cpp)。
+文件：[Device/Modules/Inc/EXAMEN_AHRS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Inc/EXAMEN_AHRS.h)、[Device/Modules/Src/EXAMEN_AHRS.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Src/EXAMEN_AHRS.cpp)。
 
-- P1／确认路径：send_subscriptions 连续调用异步 UART transmit，而 UART 只有一个在途 TX。首条成功后其余可 busy，最后 enable 也可能丢弃，但 init 仍宣布成功。这不是简单多加一个 osDelay 就能形成可靠协议。证据：[Device/Modules/Src/EXAMEN_AHRS.cpp:233](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Src/EXAMEN_AHRS.cpp:233)。
+- P1／确认路径：send_subscriptions 连续调用异步 UART transmit，而 UART 只有一个在途 TX。首条成功后其余可 busy，最后 enable 也可能丢弃，但 init 仍宣布成功。这不是简单多加一个 osDelay 就能形成可靠协议。证据：[Device/Modules/Src/EXAMEN_AHRS.cpp:233](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Src/EXAMEN_AHRS.cpp:233)。
 - P1／可靠性：CAN 连续订阅同样忽略发送结果；没有把“已提交、已发送、已应答、已收到目标数据”分开。
 - P1／行为：CPU/温度等任意包刷新整体新鲜度，不能证明姿态/角速度仍然可用；恢复也是任一 frame_number 变化即成功。
 - P2／设计：UART parser、CAN bit packing、订阅流程和恢复共用巨型类，帧长度定义是负载长度还是总长不直观，需要协议向量核对。
@@ -581,7 +581,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.11 Nooploop_ToF.h / Nooploop_ToF.cpp
 
-文件：[Device/Modules/Inc/Nooploop_ToF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Inc/Nooploop_ToF.h)、[Device/Modules/Src/Nooploop_ToF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Src/Nooploop_ToF.cpp)。
+文件：[Device/Modules/Inc/Nooploop_ToF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Inc/Nooploop_ToF.h)、[Device/Modules/Src/Nooploop_ToF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Src/Nooploop_ToF.cpp)。
 
 - 已有优点：有校验和、设备ID匹配、量程/状态有效位，区分“收到帧”和“距离有效”的基础已经存在。
 - P2／契约：恢复用新帧而非有效测距判定成功，可以是合理的链路恢复语义，但必须命名清楚，不能上层误解为测距已可用。
@@ -595,7 +595,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.12 XD_PowerMeter.h / XD_PowerMeter.cpp
 
-文件：[Device/PowerControl/Inc/XD_PowerMeter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/PowerControl/Inc/XD_PowerMeter.h)、[Device/PowerControl/Src/XD_PowerMeter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/PowerControl/Src/XD_PowerMeter.cpp)。
+文件：[Device/PowerControl/Inc/XD_PowerMeter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/PowerControl/Inc/XD_PowerMeter.h)、[Device/PowerControl/Src/XD_PowerMeter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/PowerControl/Src/XD_PowerMeter.cpp)。
 
 - P2／职责：实际是电压/电流/功率测量，不是功率控制器，目录应迁至 measurement 或具体 device。
 - P2／时间：解析时刻替代接收时刻，零 tick 哨兵与固定 ticks 超时需要统一。
@@ -608,7 +608,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.13 Sensor.h
 
-文件：[Device/Sensor/Inc/Sensor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Inc/Sensor.h)。
+文件：[Device/Sensor/Inc/Sensor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Inc/Sensor.h)。
 
 - P2／设计：接口同时承担初始化、阻塞恢复、非阻塞恢复、轮询、健康判定和 Service 管理身份，不同设备被迫实现很宽的基类。
 - P2／设计：Sensor 持有 service_owner 与析构脱离回调，基类知道服务层；生命周期双向耦合。
@@ -620,7 +620,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.14 SensorService.h / SensorService.cpp
 
-文件：[Device/Sensor/Inc/SensorService.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Inc/SensorService.h)、[Device/Sensor/Src/SensorService.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Src/SensorService.cpp)。
+文件：[Device/Sensor/Inc/SensorService.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Inc/SensorService.h)、[Device/Sensor/Src/SensorService.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Src/SensorService.cpp)。
 
 - 已有优点：调用方提供固定 Slot，禁止复制、注册错误明确、启动后不允许注册、周期相位处理和有限步骤恢复已有测试。
 - P1／条件：update/recover/destructor/get_state 没有内部同步。若分别放到不同任务并发运行，Slot 状态与设备流程可能竞争；顺序单任务调用下不能泛称“必然竞态”。
@@ -634,7 +634,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.15 SensorRecovery.h
 
-文件：[Device/Sensor/Inc/SensorRecovery.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Inc/SensorRecovery.h)。
+文件：[Device/Sensor/Inc/SensorRecovery.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Inc/SensorRecovery.h)。
 
 - 已有优点：HAL tick量子、DWT频率变化、等待上限和向上取整已有细致检查；恢复步骤可独立推进，值得作为新验证场景。
 - P2／依赖：纯恢复流程通过这个头直接耦合 main/HAL、DWT 与 CMSIS-RTOS，所有设备因此继承运行平台。
@@ -646,7 +646,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.16 IMU.h
 
-文件：[Device/Sensor/Inc/IMU.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Inc/IMU.h)。
+文件：[Device/Sensor/Inc/IMU.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Inc/IMU.h)。
 
 - P2／设计：variant 包装再继承管理接口，并包含全部设备头；如果型号在编译期确定，多出封装和依赖没有收益。
 - P2／确认：`set_icm_ranges()` 对 BMI 静默不做事，对 ICM 丢弃失败；调用者无法确认配置被接受。
@@ -657,7 +657,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.17 Gyro.h
 
-文件：[Device/Sensor/Inc/Gyro.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Inc/Gyro.h)。
+文件：[Device/Sensor/Inc/Gyro.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Inc/Gyro.h)。
 
 - P2／设计：只有一个 XV7021BB 成员却重复转发大部分方法，增加一层命名而未提供真正独立能力。
 - P2／依赖：为了统一管理而耦合 Service，构造自动注册。
@@ -667,10 +667,10 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.18 IMU_BMI088.h / IMU_BMI088.cpp
 
-文件：[Device/Sensor/IMU/Inc/IMU_BMI088.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/IMU/Inc/IMU_BMI088.h)、[Device/Sensor/IMU/Src/IMU_BMI088.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/IMU/Src/IMU_BMI088.cpp)。
+文件：[Device/Sensor/IMU/Inc/IMU_BMI088.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/IMU/Inc/IMU_BMI088.h)、[Device/Sensor/IMU/Src/IMU_BMI088.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/IMU/Src/IMU_BMI088.cpp)。
 
 - 已有优点：配置验证、保存中断屏蔽的 RAII、设备 owner abort、逐步恢复、寄存器读回与任务读取临界区已经存在。
-- P1／行为：在线与 frame_number 主要依据 gyro，accel 更新没有独立新鲜度；accel 停止仍可能报告 IMU online。证据：[Device/Sensor/IMU/Src/IMU_BMI088.cpp:484](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/IMU/Src/IMU_BMI088.cpp:484)。
+- P1／行为：在线与 frame_number 主要依据 gyro，accel 更新没有独立新鲜度；accel 停止仍可能报告 IMU online。证据：[Device/Sensor/IMU/Src/IMU_BMI088.cpp:484](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/IMU/Src/IMU_BMI088.cpp:484)。
 - P2／采样：两颗芯片独立 DRDY，当前数据可能来自不同时刻；两个 getter 不能证明同步，需保留各自 timestamp。
 - P2／行为：读取温度会占用一次加速度读取机会；这是采样策略，应公开实际输出频率/丢样诊断，而不是藏在驱动细节里。
 - P2／条件：共享 SPI 忙时 DRDY 被直接跳过，丢样缺少统一统计与可选补偿；不能随意排队过期采样，因为读取数据寄存器不一定能重建历史样本。
@@ -681,7 +681,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.19 IMU_ICM45686.h / IMU_ICM45686.cpp
 
-文件：[Device/Sensor/IMU/Inc/IMU_ICM45686.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/IMU/Inc/IMU_ICM45686.h)、[Device/Sensor/IMU/Src/IMU_ICM45686.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/IMU/Src/IMU_ICM45686.cpp)。
+文件：[Device/Sensor/IMU/Inc/IMU_ICM45686.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/IMU/Inc/IMU_ICM45686.h)、[Device/Sensor/IMU/Src/IMU_ICM45686.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/IMU/Src/IMU_ICM45686.cpp)。
 
 - 已有优点：直接/间接寄存器恢复状态机、读回、采样启动互斥、诊断事务占用、错误计数都有实现，不能说“没有状态机/没有并发保护”。
 - P2／确认：set_ranges 修改配置但没有同步改硬件/灵敏度，也没有在函数内禁止运行时调用。包装注释要求初始化前，但具体公开接口不强制；新配置必须在 start 前冻结或走完整重配事务。
@@ -695,7 +695,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.20 Gyro_XV7021BB.h / Gyro_XV7021BB.cpp
 
-文件：[Device/Sensor/Gyro/Inc/Gyro_XV7021BB.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Gyro/Inc/Gyro_XV7021BB.h)、[Device/Sensor/Gyro/Src/Gyro_XV7021BB.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Gyro/Src/Gyro_XV7021BB.cpp)。
+文件：[Device/Sensor/Gyro/Inc/Gyro_XV7021BB.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Gyro/Inc/Gyro_XV7021BB.h)、[Device/Sensor/Gyro/Src/Gyro_XV7021BB.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Gyro/Src/Gyro_XV7021BB.cpp)。
 
 - 已有优点：探测地址、寄存器配置读回、温度符号扩展、busy 与异常区分，以及细致恢复测试；不要把它简化为“缺少检查的读寄存器”。
 - P2／实时性：每次 update 多个阻塞 SPI 事务，健康查询与采样频率绑定；高频时需要评估共享总线预算。
@@ -708,7 +708,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 5.21 TaskMonitor.h / TaskMonitor.cpp / img.png
 
-文件：[Device/System/Inc/TaskMonitor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/System/Inc/TaskMonitor.h)、[Device/System/Src/TaskMonitor.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/System/Src/TaskMonitor.cpp)、[Device/System/Inc/img.png](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/System/Inc/img.png)。
+文件：[Device/System/Inc/TaskMonitor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/System/Inc/TaskMonitor.h)、[Device/System/Src/TaskMonitor.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/System/Src/TaskMonitor.cpp)、[Device/System/Inc/img.png](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/System/Inc/img.png)。
 
 - P1／条件：TaskStatus 保存 `pcTaskName` 指针，分多次 UART 发送；若期间任务被删除且名字位于已释放 TCB，延迟格式化可能读取过期指针。动态删除场景应在采集时复制名称。
 - P2／设计：公共头按包含顺序定义 FreeRTOS 配置宏，配合 CMake 强制 include 修改内核编译，隐藏副作用过强。
@@ -723,14 +723,14 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ## 6. 构建、第三方代码与测试文件
 
-### 6.1 UnimX/CMakeLists.txt
+### 6.1 Unimux/CMakeLists.txt
 
-文件：[CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/CMakeLists.txt)。
+文件：[CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/CMakeLists.txt)。
 
 - P2／设计：单一 thm 静态目标编译全部算法、设备和平台实现。静态链接可能丢弃未引用段，但不会免除全部源码的编译依赖和公开头耦合。
 - P2／确认：所有 include 目录 PUBLIC 平铺，容易出现同名头和隐式依赖；公开头路径应使用 `thm/...`。
 - P2／确认：PUBLIC 绑定调用方固定 target `stm32cubemx`，算法不能独立构建；库本身缺少明确 C++17 编译要求。
-- P1／集成：无条件修改 FreeRTOS target，并使用 GCC `-include`，导致目标不存在、编译器不同、配置不一致时集成失败。证据：[CMakeLists.txt:71](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/CMakeLists.txt:71)。
+- P1／集成：无条件修改 FreeRTOS target，并使用 GCC `-include`，导致目标不存在、编译器不同、配置不一致时集成失败。证据：[CMakeLists.txt:71](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/CMakeLists.txt:71)。
 - P2／设计：测试各自建立工程，没有统一测试入口、功能开关、平台能力选择或安装导出边界。
 - P2／配置：CMSIS matrix check 定义应通过后端目标一致控制，不能只看 thm 一个私有宏是否设置。
 
@@ -738,7 +738,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 6.2 third_party/cmsis_dsp_matrix 的六个 C 文件
 
-文件：[third_party/cmsis_dsp_matrix/arm_mat_add_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_add_f32.c)、[third_party/cmsis_dsp_matrix/arm_mat_init_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_init_f32.c)、[third_party/cmsis_dsp_matrix/arm_mat_inverse_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_inverse_f32.c)、[third_party/cmsis_dsp_matrix/arm_mat_mult_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_mult_f32.c)、[third_party/cmsis_dsp_matrix/arm_mat_sub_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_sub_f32.c)、[third_party/cmsis_dsp_matrix/arm_mat_trans_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_trans_f32.c)。
+文件：[third_party/cmsis_dsp_matrix/arm_mat_add_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_add_f32.c)、[third_party/cmsis_dsp_matrix/arm_mat_init_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_init_f32.c)、[third_party/cmsis_dsp_matrix/arm_mat_inverse_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_inverse_f32.c)、[third_party/cmsis_dsp_matrix/arm_mat_mult_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_mult_f32.c)、[third_party/cmsis_dsp_matrix/arm_mat_sub_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_sub_f32.c)、[third_party/cmsis_dsp_matrix/arm_mat_trans_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_trans_f32.c)。
 
 | 文件 | 当前问题/限制 | 重写决定 |
 |---|---|---|
@@ -753,7 +753,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 6.3 Tests/AHRS
 
-文件：[Tests/AHRS/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/AHRS/CMakeLists.txt)、[Tests/AHRS/AHRS_Test.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/AHRS/AHRS_Test.cpp)。
+文件：[Tests/AHRS/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/AHRS/CMakeLists.txt)、[Tests/AHRS/AHRS_Test.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/AHRS/AHRS_Test.cpp)。
 
 - 已有静止、恒定转速、倾斜、重力对准/暖机、set_yaw、非法输入/配置、偏置和门控场景，本次实际通过。
 - CMake 将具体源码列表再抄一份，且无编译器条件使用 GCC flags；重写后链接被测模块 target，通过编译器条件配置警告。
@@ -762,7 +762,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 6.4 Tests/BSP
 
-文件：[Tests/BSP/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/BSP/CMakeLists.txt)、[Tests/BSP/BSP_Test.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/BSP/BSP_Test.cpp)、[Tests/BSP/mocks/main.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/BSP/mocks/main.h)。
+文件：[Tests/BSP/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/BSP/CMakeLists.txt)、[Tests/BSP/BSP_Test.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/BSP/BSP_Test.cpp)、[Tests/BSP/mocks/main.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/BSP/mocks/main.h)。
 
 - BSP_Test 已覆盖 F4/H7 条件分支、SPI 事务归属/迟到回调/abort、I2C、ADC、PWM、DWT/tick 等场景，有实用故障注入价值。
 - 单一大测试文件+巨大 main.h mock 难以发现与真实 HAL 签名或行为的偏差，建议按外设拆 fixture，mock 接口与真实头编译检查分开。
@@ -772,7 +772,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 6.5 Tests/Host
 
-文件：[Tests/Host/arm_math.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Host/arm_math.h)、[Tests/Host/arm_math.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Host/arm_math.cpp)。
+文件：[Tests/Host/arm_math.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Host/arm_math.h)、[Tests/Host/arm_math.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Host/arm_math.cpp)。
 
 - 这是主机替身，不是生产 CMSIS 代码；求逆用自建增广矩阵/主元选择/阈值，与生产实现数值路径不同。
 - 因此 AHRS 主机通过不等价于 ARM CMSIS 后端数值等价；需要两套后端同一向量对照，尤其奇异阈值和接近奇异输入。
@@ -780,7 +780,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 6.6 Tests/Probe
 
-文件：[Tests/Probe/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Probe/CMakeLists.txt)、[Tests/Probe/Filter_Probe.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Probe/Filter_Probe.cpp)。
+文件：[Tests/Probe/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Probe/CMakeLists.txt)、[Tests/Probe/Filter_Probe.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Probe/Filter_Probe.cpp)。
 
 - 实际是多 AHRS 的仿真/参数扫描工具，不是普通数字滤波器单元测试，命名应改为 attitude_benchmark/simulation。
 - 主要打印结果并返回0，没有统一通过阈值，不应加入 CI 后仅凭 exit0宣称算法质量合格。
@@ -789,23 +789,23 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 6.7 Tests/Sensor 的各测试文件
 
-文件入口：[Tests/Sensor/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/CMakeLists.txt)。
+文件入口：[Tests/Sensor/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/CMakeLists.txt)。
 
 | 文件 | 已有验证价值 | 重写后补充/调整 |
 |---|---|---|
-| [Tests/Sensor/BMI088RecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/BMI088RecoveryTest.cpp) | 芯片初始化顺序、延迟、寄存器、失败、采样/恢复 | 双采样源时间、部分 EXTI 绑定失败、missed DRDY、generation |
-| [Tests/Sensor/ICM45686RecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/ICM45686RecoveryTest.cpp) | 直接/间接配置、恢复、错误与采样 | 运行时改量程契约、诊断和正常采样隔离、一致 burst 快照 |
-| [Tests/Sensor/XV7021BBRecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/XV7021BBRecoveryTest.cpp) | 多地址探测、配置、温度、异常、恢复步骤 | 同一硬件样本重复轮询、健康查询预算、单轴有效性 |
-| [Tests/Sensor/SensorRecoveryWaitTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/SensorRecoveryWaitTest.cpp) | 粗tick、DWT频率、上限、等待与异常 | 注入新 Clock，纯 deadline 与 Sleeper 分开测试 |
-| [Tests/Sensor/SensorServiceTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/SensorServiceTest.cpp) | 固定存储、注册/销毁顺序、状态转换、周期 | 新 supervisor 的单写者契约、公平性与总预算 |
-| [Tests/Sensor/ManualSensorLinkTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/ManualSensorLinkTest.cpp) | 不依赖 Service 的驱动使用、复制约束 | 独立设备 target 的头自包含与最小链接验证 |
-| [Tests/Sensor/SensorServiceIntegrationTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/SensorServiceIntegrationTest.cpp) | 多设备并行采样、故障隔离、恢复、时间量子 | 真实时间戳、总线饥饿、事件溢出和可观测数据缺口 |
+| [Tests/Sensor/BMI088RecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/BMI088RecoveryTest.cpp) | 芯片初始化顺序、延迟、寄存器、失败、采样/恢复 | 双采样源时间、部分 EXTI 绑定失败、missed DRDY、generation |
+| [Tests/Sensor/ICM45686RecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/ICM45686RecoveryTest.cpp) | 直接/间接配置、恢复、错误与采样 | 运行时改量程契约、诊断和正常采样隔离、一致 burst 快照 |
+| [Tests/Sensor/XV7021BBRecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/XV7021BBRecoveryTest.cpp) | 多地址探测、配置、温度、异常、恢复步骤 | 同一硬件样本重复轮询、健康查询预算、单轴有效性 |
+| [Tests/Sensor/SensorRecoveryWaitTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/SensorRecoveryWaitTest.cpp) | 粗tick、DWT频率、上限、等待与异常 | 注入新 Clock，纯 deadline 与 Sleeper 分开测试 |
+| [Tests/Sensor/SensorServiceTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/SensorServiceTest.cpp) | 固定存储、注册/销毁顺序、状态转换、周期 | 新 supervisor 的单写者契约、公平性与总预算 |
+| [Tests/Sensor/ManualSensorLinkTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/ManualSensorLinkTest.cpp) | 不依赖 Service 的驱动使用、复制约束 | 独立设备 target 的头自包含与最小链接验证 |
+| [Tests/Sensor/SensorServiceIntegrationTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/SensorServiceIntegrationTest.cpp) | 多设备并行采样、故障隔离、恢复、时间量子 | 真实时间戳、总线饥饿、事件溢出和可观测数据缺口 |
 
 这些测试可以作为重写时的协议与时序证据，但断言需要改写为新接口/新契约；不要求旧类型和旧流程继续存在。CMake 的重复源码列表改为链接模块目标，GCC flags 按编译器分支设置。
 
 ### 6.8 Tests/Sensor/models
 
-文件：[Tests/Sensor/models/Bmi088Model.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/models/Bmi088Model.h)、[Tests/Sensor/models/Icm45686Model.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/models/Icm45686Model.h)、[Tests/Sensor/models/Xv7021BbModel.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/models/Xv7021BbModel.h)。
+文件：[Tests/Sensor/models/Bmi088Model.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/models/Bmi088Model.h)、[Tests/Sensor/models/Icm45686Model.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/models/Icm45686Model.h)、[Tests/Sensor/models/Xv7021BbModel.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/models/Xv7021BbModel.h)。
 
 三者分别模拟对应芯片的寄存器和初始化交互，适合验证驱动发了什么。但模型与驱动都由项目代码表达，可能共享错误。重写后逐个记录协议来源、手册版本、预期时序和抓包向量；至少部分向量必须来自独立手册/实际记录，不能只把驱动输出录下来当黄金标准。模型中添加明确故障场景，而不是不区分地址/状态一概返回成功。
 
@@ -813,19 +813,19 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 | 文件 | 问题与重写定位 |
 |---|---|
-| [Tests/Sensor/mocks/main.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/main.h) | 板级/HAL替身，不应成为纯算法头能够编译的必要条件；新 core 不依赖它 |
-| [Tests/Sensor/mocks/SPI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/SPI_BSP.h) | 替换整套旧SPI API，可能与真实实现漂移；改为实现新 SpiPort 的 fake |
-| [Tests/Sensor/mocks/EXTI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/EXTI_BSP.h) | 模拟路由，加入重复绑定/销毁/迟到IRQ；不等于真实 NVIC 验证 |
-| [Tests/Sensor/mocks/DWT_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/DWT_BSP.h) | 人工周期时间适合可重复测试；新统一 FakeClock 不假装所有系统时钟等价 |
-| [Tests/Sensor/mocks/cmsis_os2.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/cmsis_os2.h) | osDelay 模拟不具有真实调度语义；阻塞运行器单独测试 |
-| [Tests/Sensor/mocks/FreeRTOS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/FreeRTOS.h) | mock critical 宏不证明IRQ屏蔽正确；平台临界区需要专门验证 |
-| [Tests/Sensor/mocks/task.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/task.h) | task API 替身应限于 runtime adapter 测试，不被设备协议依赖 |
-| [Tests/Sensor/mocks/SensorTest.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/SensorTest.h) | fake环境总入口，职责较宽；拆 FakeClock/FakeSpi/FakeIrq fixture |
-| [Tests/Sensor/mocks/SensorTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/SensorTest.cpp) | 集中维护模拟状态/时序；按实例隔离，确保一个测试不残留另一个测试的注册与时间 |
+| [Tests/Sensor/mocks/main.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/main.h) | 板级/HAL替身，不应成为纯算法头能够编译的必要条件；新 core 不依赖它 |
+| [Tests/Sensor/mocks/SPI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/SPI_BSP.h) | 替换整套旧SPI API，可能与真实实现漂移；改为实现新 SpiPort 的 fake |
+| [Tests/Sensor/mocks/EXTI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/EXTI_BSP.h) | 模拟路由，加入重复绑定/销毁/迟到IRQ；不等于真实 NVIC 验证 |
+| [Tests/Sensor/mocks/DWT_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/DWT_BSP.h) | 人工周期时间适合可重复测试；新统一 FakeClock 不假装所有系统时钟等价 |
+| [Tests/Sensor/mocks/cmsis_os2.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/cmsis_os2.h) | osDelay 模拟不具有真实调度语义；阻塞运行器单独测试 |
+| [Tests/Sensor/mocks/FreeRTOS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/FreeRTOS.h) | mock critical 宏不证明IRQ屏蔽正确；平台临界区需要专门验证 |
+| [Tests/Sensor/mocks/task.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/task.h) | task API 替身应限于 runtime adapter 测试，不被设备协议依赖 |
+| [Tests/Sensor/mocks/SensorTest.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/SensorTest.h) | fake环境总入口，职责较宽；拆 FakeClock/FakeSpi/FakeIrq fixture |
+| [Tests/Sensor/mocks/SensorTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/SensorTest.cpp) | 集中维护模拟状态/时序；按实例隔离，确保一个测试不残留另一个测试的注册与时间 |
 
 ### 6.10 Tests/Sensor/Arm
 
-文件：[Tests/Sensor/Arm/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/Arm/CMakeLists.txt)、[Tests/Sensor/Arm/toolchain.cmake](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/Arm/toolchain.cmake)。
+文件：[Tests/Sensor/Arm/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/Arm/CMakeLists.txt)、[Tests/Sensor/Arm/toolchain.cmake](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/Arm/toolchain.cmake)。
 
 - 有 ARM 编译验证入口是优点，但依赖额外 framework 根目录；编译整个静态库不等价于运行硬件测试。
 - H7/F4 分支与 HAL 头/RTOS port/芯片宏需按精确板卡确认；不能用一个大系列名字替代真实目标能力。
@@ -833,7 +833,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 
 ### 6.11 .clang-format / .gitignore
 
-文件：[.clang-format](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/.clang-format)、[.gitignore](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/.gitignore)。
+文件：[.clang-format](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/.clang-format)、[.gitignore](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/.gitignore)。
 
 - `.clang-format` 是有效的统一格式资产，没有发现功能性缺陷。`ColumnLimit: 0` 与禁止短函数同一行会产生另一种可读性取舍；新库可设适当行宽并固定 clang-format 版本，由 CI 检查。格式规则不能代替依赖和接口审查。
 - `.gitignore` 已覆盖常见构建、IDE和目标文件，没有理由为重写而全部删除。新目录增加主机可执行文件、基准结果/临时日志等忽略规则时，应按输出位置限定，避免误忽略真实协议样本和文档。配置样本与公开 CMakePresets 可以入库，机器私有路径留在 UserPresets。
@@ -843,7 +843,7 @@ SPI、UART、EXTI 等注册式接口的空句柄、重复注册、容量、生�
 不延续 Inc/Src+大类堆叠，也不把所有接口都做成抽象基类。建议公开头按库命名空间组织，第三方、平台和运行适配独立。
 
 ```text
-UnimX/
+Unimux/
   CMakeLists.txt
   cmake/                         # 编译器工具链、选项与target导出
   include/thm/
@@ -1127,17 +1127,17 @@ public:
 ### 10.1 目标与编译检查
 
 ```cmake
-add_library(unimx_core INTERFACE)
-add_library(thm::core ALIAS unimx_core)
-target_compile_features(unimx_core INTERFACE cxx_std_17)
-target_include_directories(unimx_core INTERFACE
+add_library(unimux_core INTERFACE)
+add_library(thm::core ALIAS unimux_core)
+target_compile_features(unimux_core INTERFACE cxx_std_17)
+target_include_directories(unimux_core INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>)
 
-add_library(unimx_control STATIC src/control/pid.cpp)
-add_library(thm::control ALIAS unimx_control)
-target_link_libraries(unimx_control PUBLIC thm::core)
-set_target_properties(unimx_control PROPERTIES CXX_EXTENSIONS OFF)
+add_library(unimux_control STATIC src/control/pid.cpp)
+add_library(thm::control ALIAS unimux_control)
+target_link_libraries(unimux_control PUBLIC thm::core)
+set_target_properties(unimux_control PROPERTIES CXX_EXTENSIONS OFF)
 
 # STM32、FreeRTOS、特定设备按配置建立独立目标。
 # GNU/Clang的-pedantic-errors、MSVC的/permissive-按编译器设置。
@@ -1230,131 +1230,131 @@ kalman_copy_alias=1 pid_dt_zero_finite=0 gate_nan_config_error=0
 
 | 文件（原路径） | 审查小节 |
 |---|---|
-| [.clang-format](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/.clang-format) | 6.11 |
-| [.gitignore](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/.gitignore) | 6.11 |
-| [Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h) | 3.12 |
-| [Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp) | 3.12 |
-| [Algorithm/AHRS/Inc/AHRS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/Inc/AHRS.h) | 3.8 |
-| [Algorithm/AHRS/Inc/AccelGate.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/Inc/AccelGate.h) | 3.9 |
-| [Algorithm/AHRS/Mahony/Inc/AHRS_Mahony.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/Mahony/Inc/AHRS_Mahony.h) | 3.10 |
-| [Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp) | 3.10 |
-| [Algorithm/AHRS/QuaternionEKF/Inc/AHRS_QuaternionEKF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/QuaternionEKF/Inc/AHRS_QuaternionEKF.h) | 3.11 |
-| [Algorithm/AHRS/QuaternionEKF/Src/AHRS_QuaternionEKF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/QuaternionEKF/Src/AHRS_QuaternionEKF.cpp) | 3.11 |
-| [Algorithm/AHRS/VQF/Inc/AHRS_VQF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/VQF/Inc/AHRS_VQF.h) | 3.13 |
-| [Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp) | 3.13 |
-| [Algorithm/Inc/CRC.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/CRC.h) | 3.1 |
-| [Algorithm/Inc/Filter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/Filter.h) | 3.4 |
-| [Algorithm/Inc/KalmanFilter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/KalmanFilter.h) | 3.6 |
-| [Algorithm/Inc/PID.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/PID.h) | 3.3 |
-| [Algorithm/Inc/QuaternionMath.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/QuaternionMath.h) | 3.7 |
-| [Algorithm/Inc/Statistics.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/Statistics.h) | 3.5 |
-| [Algorithm/Inc/Unit.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/Unit.h) | 3.2 |
-| [Algorithm/Src/CRC.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/CRC.cpp) | 3.1 |
-| [Algorithm/Src/Filter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/Filter.cpp) | 3.4 |
-| [Algorithm/Src/KalmanFilter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/KalmanFilter.cpp) | 3.6 |
-| [Algorithm/Src/PID.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/PID.cpp) | 3.3 |
-| [Algorithm/Src/QuaternionMath.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/QuaternionMath.cpp) | 3.7 |
-| [Algorithm/Src/Statistics.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Src/Statistics.cpp) | 3.5 |
-| [Algorithm/VQF_LICENSE_MIT.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/VQF_LICENSE_MIT.txt) | 3.13 |
-| [BSP/Inc/ADC_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/ADC_BSP.h) | 4.7 |
-| [BSP/Inc/CAN_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/CAN_BSP.h) | 4.5 |
-| [BSP/Inc/DWT_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/DWT_BSP.h) | 4.11 |
-| [BSP/Inc/EXTI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/EXTI_BSP.h) | 4.9 |
-| [BSP/Inc/Flash_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/Flash_BSP.h) | 4.10 |
-| [BSP/Inc/I2C_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/I2C_BSP.h) | 4.6 |
-| [BSP/Inc/PWM_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/PWM_BSP.h) | 4.8 |
-| [BSP/Inc/Platform_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/Platform_BSP.h) | 4.1 |
-| [BSP/Inc/RS485_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/RS485_BSP.h) | 4.4 |
-| [BSP/Inc/SPI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/SPI_BSP.h) | 4.2 |
-| [BSP/Inc/TICK_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/TICK_BSP.h) | 4.12 |
-| [BSP/Inc/UART_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/UART_BSP.h) | 4.3 |
-| [BSP/Inc/USB_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/USB_BSP.h) | 4.13 |
-| [BSP/README.md](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/README.md) | 4.14 |
-| [BSP/Src/ADC_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/ADC_BSP.cpp) | 4.7 |
-| [BSP/Src/CAN_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/CAN_BSP.cpp) | 4.5 |
-| [BSP/Src/DWT_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/DWT_BSP.cpp) | 4.11 |
-| [BSP/Src/EXTI_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/EXTI_BSP.cpp) | 4.9 |
-| [BSP/Src/Flash_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/Flash_BSP.cpp) | 4.10 |
-| [BSP/Src/I2C_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/I2C_BSP.cpp) | 4.6 |
-| [BSP/Src/PWM_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/PWM_BSP.cpp) | 4.8 |
-| [BSP/Src/RS485_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/RS485_BSP.cpp) | 4.4 |
-| [BSP/Src/SPI_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/SPI_BSP.cpp) | 4.2 |
-| [BSP/Src/TICK_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/TICK_BSP.cpp) | 4.12 |
-| [BSP/Src/UART_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/UART_BSP.cpp) | 4.3 |
-| [BSP/Src/USB_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Src/USB_BSP.cpp) | 4.13 |
-| [CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/CMakeLists.txt) | 6.1 |
-| [Device/Actuator/Inc/Motor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Inc/Motor.h) | 5.1 |
-| [Device/Actuator/Motor/Inc/Motor_DJI.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Inc/Motor_DJI.h) | 5.2 |
-| [Device/Actuator/Motor/Inc/Motor_DM.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Inc/Motor_DM.h) | 5.3 |
-| [Device/Actuator/Motor/Src/Motor_DJI.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Src/Motor_DJI.cpp) | 5.2 |
-| [Device/Actuator/Motor/Src/Motor_DM.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/Motor/Src/Motor_DM.cpp) | 5.3 |
-| [Device/Actuator/WS2812/Inc/WS2812.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/WS2812/Inc/WS2812.h) | 5.4 |
-| [Device/Actuator/WS2812/Src/WS2812.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Actuator/WS2812/Src/WS2812.cpp) | 5.4 |
-| [Device/Comm/Inc/BoardComm.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Inc/BoardComm.h) | 5.5 |
-| [Device/Comm/Inc/MCP25625.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Inc/MCP25625.h) | 5.6 |
-| [Device/Comm/Inc/RC.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Inc/RC.h) | 5.7 |
-| [Device/Comm/Inc/VOFA.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Inc/VOFA.h) | 5.8 |
-| [Device/Comm/Src/BoardComm.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Src/BoardComm.cpp) | 5.5 |
-| [Device/Comm/Src/MCP25625.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Src/MCP25625.cpp) | 5.6 |
-| [Device/Comm/Src/RC.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Src/RC.cpp) | 5.7 |
-| [Device/Comm/Src/VOFA.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Comm/Src/VOFA.cpp) | 5.8 |
-| [Device/Modules/Inc/DM_IMU.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Inc/DM_IMU.h) | 5.9 |
-| [Device/Modules/Inc/EXAMEN_AHRS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Inc/EXAMEN_AHRS.h) | 5.10 |
-| [Device/Modules/Inc/Nooploop_ToF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Inc/Nooploop_ToF.h) | 5.11 |
-| [Device/Modules/Src/DM_IMU.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Src/DM_IMU.cpp) | 5.9 |
-| [Device/Modules/Src/EXAMEN_AHRS.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Src/EXAMEN_AHRS.cpp) | 5.10 |
-| [Device/Modules/Src/Nooploop_ToF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Modules/Src/Nooploop_ToF.cpp) | 5.11 |
-| [Device/PowerControl/Inc/XD_PowerMeter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/PowerControl/Inc/XD_PowerMeter.h) | 5.12 |
-| [Device/PowerControl/Src/XD_PowerMeter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/PowerControl/Src/XD_PowerMeter.cpp) | 5.12 |
-| [Device/Sensor/Gyro/Inc/Gyro_XV7021BB.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Gyro/Inc/Gyro_XV7021BB.h) | 5.20 |
-| [Device/Sensor/Gyro/Src/Gyro_XV7021BB.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Gyro/Src/Gyro_XV7021BB.cpp) | 5.20 |
-| [Device/Sensor/IMU/Inc/IMU_BMI088.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/IMU/Inc/IMU_BMI088.h) | 5.18 |
-| [Device/Sensor/IMU/Inc/IMU_ICM45686.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/IMU/Inc/IMU_ICM45686.h) | 5.19 |
-| [Device/Sensor/IMU/Src/IMU_BMI088.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/IMU/Src/IMU_BMI088.cpp) | 5.18 |
-| [Device/Sensor/IMU/Src/IMU_ICM45686.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/IMU/Src/IMU_ICM45686.cpp) | 5.19 |
-| [Device/Sensor/Inc/Gyro.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Inc/Gyro.h) | 5.17 |
-| [Device/Sensor/Inc/IMU.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Inc/IMU.h) | 5.16 |
-| [Device/Sensor/Inc/Sensor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Inc/Sensor.h) | 5.13 |
-| [Device/Sensor/Inc/SensorRecovery.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Inc/SensorRecovery.h) | 5.15 |
-| [Device/Sensor/Inc/SensorService.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Inc/SensorService.h) | 5.14 |
-| [Device/Sensor/Src/SensorService.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/Sensor/Src/SensorService.cpp) | 5.14 |
-| [Device/System/Inc/TaskMonitor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/System/Inc/TaskMonitor.h) | 5.21 |
-| [Device/System/Inc/img.png](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/System/Inc/img.png) | 5.21 |
-| [Device/System/Src/TaskMonitor.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Device/System/Src/TaskMonitor.cpp) | 5.21 |
-| [Tests/AHRS/AHRS_Test.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/AHRS/AHRS_Test.cpp) | 6.3 |
-| [Tests/AHRS/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/AHRS/CMakeLists.txt) | 6.3 |
-| [Tests/BSP/BSP_Test.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/BSP/BSP_Test.cpp) | 6.4 |
-| [Tests/BSP/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/BSP/CMakeLists.txt) | 6.4 |
-| [Tests/BSP/mocks/main.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/BSP/mocks/main.h) | 6.4 |
-| [Tests/Host/arm_math.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Host/arm_math.cpp) | 6.5 |
-| [Tests/Host/arm_math.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Host/arm_math.h) | 6.5 |
-| [Tests/Probe/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Probe/CMakeLists.txt) | 6.6 |
-| [Tests/Probe/Filter_Probe.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Probe/Filter_Probe.cpp) | 6.6 |
-| [Tests/Sensor/Arm/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/Arm/CMakeLists.txt) | 6.10 |
-| [Tests/Sensor/Arm/toolchain.cmake](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/Arm/toolchain.cmake) | 6.10 |
-| [Tests/Sensor/BMI088RecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/BMI088RecoveryTest.cpp) | 6.7 |
-| [Tests/Sensor/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/CMakeLists.txt) | 6.7 |
-| [Tests/Sensor/ICM45686RecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/ICM45686RecoveryTest.cpp) | 6.7 |
-| [Tests/Sensor/ManualSensorLinkTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/ManualSensorLinkTest.cpp) | 6.7 |
-| [Tests/Sensor/SensorRecoveryWaitTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/SensorRecoveryWaitTest.cpp) | 6.7 |
-| [Tests/Sensor/SensorServiceIntegrationTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/SensorServiceIntegrationTest.cpp) | 6.7 |
-| [Tests/Sensor/SensorServiceTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/SensorServiceTest.cpp) | 6.7 |
-| [Tests/Sensor/XV7021BBRecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/XV7021BBRecoveryTest.cpp) | 6.7 |
-| [Tests/Sensor/mocks/DWT_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/DWT_BSP.h) | 6.9 |
-| [Tests/Sensor/mocks/EXTI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/EXTI_BSP.h) | 6.9 |
-| [Tests/Sensor/mocks/FreeRTOS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/FreeRTOS.h) | 6.9 |
-| [Tests/Sensor/mocks/SPI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/SPI_BSP.h) | 6.9 |
-| [Tests/Sensor/mocks/SensorTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/SensorTest.cpp) | 6.9 |
-| [Tests/Sensor/mocks/SensorTest.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/SensorTest.h) | 6.9 |
-| [Tests/Sensor/mocks/cmsis_os2.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/cmsis_os2.h) | 6.9 |
-| [Tests/Sensor/mocks/main.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/main.h) | 6.9 |
-| [Tests/Sensor/mocks/task.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/mocks/task.h) | 6.9 |
-| [Tests/Sensor/models/Bmi088Model.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/models/Bmi088Model.h) | 6.8 |
-| [Tests/Sensor/models/Icm45686Model.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/models/Icm45686Model.h) | 6.8 |
-| [Tests/Sensor/models/Xv7021BbModel.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Tests/Sensor/models/Xv7021BbModel.h) | 6.8 |
-| [third_party/cmsis_dsp_matrix/arm_mat_add_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_add_f32.c) | 6.2 |
-| [third_party/cmsis_dsp_matrix/arm_mat_init_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_init_f32.c) | 6.2 |
-| [third_party/cmsis_dsp_matrix/arm_mat_inverse_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_inverse_f32.c) | 6.2 |
-| [third_party/cmsis_dsp_matrix/arm_mat_mult_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_mult_f32.c) | 6.2 |
-| [third_party/cmsis_dsp_matrix/arm_mat_sub_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_sub_f32.c) | 6.2 |
-| [third_party/cmsis_dsp_matrix/arm_mat_trans_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/third_party/cmsis_dsp_matrix/arm_mat_trans_f32.c) | 6.2 |
+| [.clang-format](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/.clang-format) | 6.11 |
+| [.gitignore](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/.gitignore) | 6.11 |
+| [Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/6D_ESKF/Inc/AHRS_6D_ESKF.h) | 3.12 |
+| [Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp) | 3.12 |
+| [Algorithm/AHRS/Inc/AHRS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/Inc/AHRS.h) | 3.8 |
+| [Algorithm/AHRS/Inc/AccelGate.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/Inc/AccelGate.h) | 3.9 |
+| [Algorithm/AHRS/Mahony/Inc/AHRS_Mahony.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/Mahony/Inc/AHRS_Mahony.h) | 3.10 |
+| [Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp) | 3.10 |
+| [Algorithm/AHRS/QuaternionEKF/Inc/AHRS_QuaternionEKF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/QuaternionEKF/Inc/AHRS_QuaternionEKF.h) | 3.11 |
+| [Algorithm/AHRS/QuaternionEKF/Src/AHRS_QuaternionEKF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/QuaternionEKF/Src/AHRS_QuaternionEKF.cpp) | 3.11 |
+| [Algorithm/AHRS/VQF/Inc/AHRS_VQF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/VQF/Inc/AHRS_VQF.h) | 3.13 |
+| [Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp) | 3.13 |
+| [Algorithm/Inc/CRC.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/CRC.h) | 3.1 |
+| [Algorithm/Inc/Filter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/Filter.h) | 3.4 |
+| [Algorithm/Inc/KalmanFilter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/KalmanFilter.h) | 3.6 |
+| [Algorithm/Inc/PID.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/PID.h) | 3.3 |
+| [Algorithm/Inc/QuaternionMath.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/QuaternionMath.h) | 3.7 |
+| [Algorithm/Inc/Statistics.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/Statistics.h) | 3.5 |
+| [Algorithm/Inc/Unit.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/Unit.h) | 3.2 |
+| [Algorithm/Src/CRC.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/CRC.cpp) | 3.1 |
+| [Algorithm/Src/Filter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/Filter.cpp) | 3.4 |
+| [Algorithm/Src/KalmanFilter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/KalmanFilter.cpp) | 3.6 |
+| [Algorithm/Src/PID.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/PID.cpp) | 3.3 |
+| [Algorithm/Src/QuaternionMath.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/QuaternionMath.cpp) | 3.7 |
+| [Algorithm/Src/Statistics.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Src/Statistics.cpp) | 3.5 |
+| [Algorithm/VQF_LICENSE_MIT.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/VQF_LICENSE_MIT.txt) | 3.13 |
+| [BSP/Inc/ADC_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/ADC_BSP.h) | 4.7 |
+| [BSP/Inc/CAN_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/CAN_BSP.h) | 4.5 |
+| [BSP/Inc/DWT_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/DWT_BSP.h) | 4.11 |
+| [BSP/Inc/EXTI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/EXTI_BSP.h) | 4.9 |
+| [BSP/Inc/Flash_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/Flash_BSP.h) | 4.10 |
+| [BSP/Inc/I2C_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/I2C_BSP.h) | 4.6 |
+| [BSP/Inc/PWM_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/PWM_BSP.h) | 4.8 |
+| [BSP/Inc/Platform_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/Platform_BSP.h) | 4.1 |
+| [BSP/Inc/RS485_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/RS485_BSP.h) | 4.4 |
+| [BSP/Inc/SPI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/SPI_BSP.h) | 4.2 |
+| [BSP/Inc/TICK_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/TICK_BSP.h) | 4.12 |
+| [BSP/Inc/UART_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/UART_BSP.h) | 4.3 |
+| [BSP/Inc/USB_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/USB_BSP.h) | 4.13 |
+| [BSP/README.md](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/README.md) | 4.14 |
+| [BSP/Src/ADC_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/ADC_BSP.cpp) | 4.7 |
+| [BSP/Src/CAN_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/CAN_BSP.cpp) | 4.5 |
+| [BSP/Src/DWT_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/DWT_BSP.cpp) | 4.11 |
+| [BSP/Src/EXTI_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/EXTI_BSP.cpp) | 4.9 |
+| [BSP/Src/Flash_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/Flash_BSP.cpp) | 4.10 |
+| [BSP/Src/I2C_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/I2C_BSP.cpp) | 4.6 |
+| [BSP/Src/PWM_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/PWM_BSP.cpp) | 4.8 |
+| [BSP/Src/RS485_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/RS485_BSP.cpp) | 4.4 |
+| [BSP/Src/SPI_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/SPI_BSP.cpp) | 4.2 |
+| [BSP/Src/TICK_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/TICK_BSP.cpp) | 4.12 |
+| [BSP/Src/UART_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/UART_BSP.cpp) | 4.3 |
+| [BSP/Src/USB_BSP.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Src/USB_BSP.cpp) | 4.13 |
+| [CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/CMakeLists.txt) | 6.1 |
+| [Device/Actuator/Inc/Motor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Inc/Motor.h) | 5.1 |
+| [Device/Actuator/Motor/Inc/Motor_DJI.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Inc/Motor_DJI.h) | 5.2 |
+| [Device/Actuator/Motor/Inc/Motor_DM.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Inc/Motor_DM.h) | 5.3 |
+| [Device/Actuator/Motor/Src/Motor_DJI.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Src/Motor_DJI.cpp) | 5.2 |
+| [Device/Actuator/Motor/Src/Motor_DM.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/Motor/Src/Motor_DM.cpp) | 5.3 |
+| [Device/Actuator/WS2812/Inc/WS2812.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/WS2812/Inc/WS2812.h) | 5.4 |
+| [Device/Actuator/WS2812/Src/WS2812.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Actuator/WS2812/Src/WS2812.cpp) | 5.4 |
+| [Device/Comm/Inc/BoardComm.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Inc/BoardComm.h) | 5.5 |
+| [Device/Comm/Inc/MCP25625.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Inc/MCP25625.h) | 5.6 |
+| [Device/Comm/Inc/RC.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Inc/RC.h) | 5.7 |
+| [Device/Comm/Inc/VOFA.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Inc/VOFA.h) | 5.8 |
+| [Device/Comm/Src/BoardComm.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Src/BoardComm.cpp) | 5.5 |
+| [Device/Comm/Src/MCP25625.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Src/MCP25625.cpp) | 5.6 |
+| [Device/Comm/Src/RC.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Src/RC.cpp) | 5.7 |
+| [Device/Comm/Src/VOFA.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Comm/Src/VOFA.cpp) | 5.8 |
+| [Device/Modules/Inc/DM_IMU.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Inc/DM_IMU.h) | 5.9 |
+| [Device/Modules/Inc/EXAMEN_AHRS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Inc/EXAMEN_AHRS.h) | 5.10 |
+| [Device/Modules/Inc/Nooploop_ToF.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Inc/Nooploop_ToF.h) | 5.11 |
+| [Device/Modules/Src/DM_IMU.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Src/DM_IMU.cpp) | 5.9 |
+| [Device/Modules/Src/EXAMEN_AHRS.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Src/EXAMEN_AHRS.cpp) | 5.10 |
+| [Device/Modules/Src/Nooploop_ToF.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Modules/Src/Nooploop_ToF.cpp) | 5.11 |
+| [Device/PowerControl/Inc/XD_PowerMeter.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/PowerControl/Inc/XD_PowerMeter.h) | 5.12 |
+| [Device/PowerControl/Src/XD_PowerMeter.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/PowerControl/Src/XD_PowerMeter.cpp) | 5.12 |
+| [Device/Sensor/Gyro/Inc/Gyro_XV7021BB.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Gyro/Inc/Gyro_XV7021BB.h) | 5.20 |
+| [Device/Sensor/Gyro/Src/Gyro_XV7021BB.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Gyro/Src/Gyro_XV7021BB.cpp) | 5.20 |
+| [Device/Sensor/IMU/Inc/IMU_BMI088.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/IMU/Inc/IMU_BMI088.h) | 5.18 |
+| [Device/Sensor/IMU/Inc/IMU_ICM45686.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/IMU/Inc/IMU_ICM45686.h) | 5.19 |
+| [Device/Sensor/IMU/Src/IMU_BMI088.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/IMU/Src/IMU_BMI088.cpp) | 5.18 |
+| [Device/Sensor/IMU/Src/IMU_ICM45686.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/IMU/Src/IMU_ICM45686.cpp) | 5.19 |
+| [Device/Sensor/Inc/Gyro.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Inc/Gyro.h) | 5.17 |
+| [Device/Sensor/Inc/IMU.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Inc/IMU.h) | 5.16 |
+| [Device/Sensor/Inc/Sensor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Inc/Sensor.h) | 5.13 |
+| [Device/Sensor/Inc/SensorRecovery.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Inc/SensorRecovery.h) | 5.15 |
+| [Device/Sensor/Inc/SensorService.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Inc/SensorService.h) | 5.14 |
+| [Device/Sensor/Src/SensorService.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/Sensor/Src/SensorService.cpp) | 5.14 |
+| [Device/System/Inc/TaskMonitor.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/System/Inc/TaskMonitor.h) | 5.21 |
+| [Device/System/Inc/img.png](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/System/Inc/img.png) | 5.21 |
+| [Device/System/Src/TaskMonitor.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Device/System/Src/TaskMonitor.cpp) | 5.21 |
+| [Tests/AHRS/AHRS_Test.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/AHRS/AHRS_Test.cpp) | 6.3 |
+| [Tests/AHRS/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/AHRS/CMakeLists.txt) | 6.3 |
+| [Tests/BSP/BSP_Test.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/BSP/BSP_Test.cpp) | 6.4 |
+| [Tests/BSP/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/BSP/CMakeLists.txt) | 6.4 |
+| [Tests/BSP/mocks/main.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/BSP/mocks/main.h) | 6.4 |
+| [Tests/Host/arm_math.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Host/arm_math.cpp) | 6.5 |
+| [Tests/Host/arm_math.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Host/arm_math.h) | 6.5 |
+| [Tests/Probe/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Probe/CMakeLists.txt) | 6.6 |
+| [Tests/Probe/Filter_Probe.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Probe/Filter_Probe.cpp) | 6.6 |
+| [Tests/Sensor/Arm/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/Arm/CMakeLists.txt) | 6.10 |
+| [Tests/Sensor/Arm/toolchain.cmake](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/Arm/toolchain.cmake) | 6.10 |
+| [Tests/Sensor/BMI088RecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/BMI088RecoveryTest.cpp) | 6.7 |
+| [Tests/Sensor/CMakeLists.txt](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/CMakeLists.txt) | 6.7 |
+| [Tests/Sensor/ICM45686RecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/ICM45686RecoveryTest.cpp) | 6.7 |
+| [Tests/Sensor/ManualSensorLinkTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/ManualSensorLinkTest.cpp) | 6.7 |
+| [Tests/Sensor/SensorRecoveryWaitTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/SensorRecoveryWaitTest.cpp) | 6.7 |
+| [Tests/Sensor/SensorServiceIntegrationTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/SensorServiceIntegrationTest.cpp) | 6.7 |
+| [Tests/Sensor/SensorServiceTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/SensorServiceTest.cpp) | 6.7 |
+| [Tests/Sensor/XV7021BBRecoveryTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/XV7021BBRecoveryTest.cpp) | 6.7 |
+| [Tests/Sensor/mocks/DWT_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/DWT_BSP.h) | 6.9 |
+| [Tests/Sensor/mocks/EXTI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/EXTI_BSP.h) | 6.9 |
+| [Tests/Sensor/mocks/FreeRTOS.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/FreeRTOS.h) | 6.9 |
+| [Tests/Sensor/mocks/SPI_BSP.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/SPI_BSP.h) | 6.9 |
+| [Tests/Sensor/mocks/SensorTest.cpp](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/SensorTest.cpp) | 6.9 |
+| [Tests/Sensor/mocks/SensorTest.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/SensorTest.h) | 6.9 |
+| [Tests/Sensor/mocks/cmsis_os2.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/cmsis_os2.h) | 6.9 |
+| [Tests/Sensor/mocks/main.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/main.h) | 6.9 |
+| [Tests/Sensor/mocks/task.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/mocks/task.h) | 6.9 |
+| [Tests/Sensor/models/Bmi088Model.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/models/Bmi088Model.h) | 6.8 |
+| [Tests/Sensor/models/Icm45686Model.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/models/Icm45686Model.h) | 6.8 |
+| [Tests/Sensor/models/Xv7021BbModel.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Tests/Sensor/models/Xv7021BbModel.h) | 6.8 |
+| [third_party/cmsis_dsp_matrix/arm_mat_add_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_add_f32.c) | 6.2 |
+| [third_party/cmsis_dsp_matrix/arm_mat_init_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_init_f32.c) | 6.2 |
+| [third_party/cmsis_dsp_matrix/arm_mat_inverse_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_inverse_f32.c) | 6.2 |
+| [third_party/cmsis_dsp_matrix/arm_mat_mult_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_mult_f32.c) | 6.2 |
+| [third_party/cmsis_dsp_matrix/arm_mat_sub_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_sub_f32.c) | 6.2 |
+| [third_party/cmsis_dsp_matrix/arm_mat_trans_f32.c](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/third_party/cmsis_dsp_matrix/arm_mat_trans_f32.c) | 6.2 |

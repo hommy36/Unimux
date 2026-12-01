@@ -5,7 +5,7 @@ namespace
 {
 constexpr std::size_t MAX_INSTANCES = 8U;
 constexpr std::size_t CACHE_LINE_SIZE = 32U;
-using unimx::csp::stm32::Stm32Uart;
+using unimux::csp::stm32::Stm32Uart;
 alignas(CACHE_LINE_SIZE) std::uint8_t dma_rx[MAX_INSTANCES][Stm32Uart::DMA_RX_SIZE]
     __attribute__((section(".dma_buffer")));
 
@@ -22,9 +22,9 @@ void invalidate_dma_rx(std::uint8_t *buffer) noexcept
 #endif
 }
 
-unimx::csp::stm32::Stm32Uart *g_instances[MAX_INSTANCES]{};
+unimux::csp::stm32::Stm32Uart *g_instances[MAX_INSTANCES]{};
 
-unimx::csp::stm32::Stm32Uart *find_instance(UART_HandleTypeDef *handle) noexcept
+unimux::csp::stm32::Stm32Uart *find_instance(UART_HandleTypeDef *handle) noexcept
 {
     for (std::size_t i = 0U; i < MAX_INSTANCES; ++i)
     {
@@ -37,7 +37,7 @@ unimx::csp::stm32::Stm32Uart *find_instance(UART_HandleTypeDef *handle) noexcept
 }
 }    // namespace
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 Stm32Uart::Stm32Uart(UART_HandleTypeDef &handle, UartRxMode rx_mode) noexcept
     : handle_{handle}, rx_mode_{rx_mode}, slot_{MAX_INSTANCES}
@@ -236,7 +236,7 @@ std::size_t Stm32Uart::available() const noexcept
 {
     return queue_.size();
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 extern "C" void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {

@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 enum class Icm45686AccelRange : std::uint8_t
 {
@@ -98,4 +98,4 @@ private:
     core::TimePoint last_sample_{};
     bool has_sample_{false};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

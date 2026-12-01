@@ -2,7 +2,7 @@
 #include "Ports/clock.hpp"
 #include <cstdint>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 // 基于 DWT CYCCNT 的单调时钟。
 // 时间原点为计数器开始计数的时刻;init() 不清零 CYCCNT,避免破坏运行时间统计。
@@ -34,4 +34,4 @@ private:
     std::uint32_t last_cycles_{0U};
     std::uint32_t wrap_count_{0U};
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

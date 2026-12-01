@@ -4,7 +4,7 @@
 #include <array>
 
 #if USE_HAL_I2C_MODULE
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 bool Stm32I2c::write(std::uint8_t address, const std::uint8_t *data, std::size_t size,
                      std::uint32_t timeout_ms) noexcept
@@ -204,28 +204,28 @@ void Stm32I2c::finish(hal_i2c_handle_t *bus, bool ok) noexcept
     }
 }
 #endif
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 #if USE_HAL_I2C_DMA && !USE_HAL_I2C_REGISTER_CALLBACKS
 extern "C" void HAL_I2C_MASTER_TxCpltCallback(hal_i2c_handle_t *bus)
 {
-    unimx::csp::stm32::Stm32I2c::finish(bus, true);
+    unimux::csp::stm32::Stm32I2c::finish(bus, true);
 }
 extern "C" void HAL_I2C_MASTER_RxCpltCallback(hal_i2c_handle_t *bus)
 {
-    unimx::csp::stm32::Stm32I2c::finish(bus, true);
+    unimux::csp::stm32::Stm32I2c::finish(bus, true);
 }
 extern "C" void HAL_I2C_MASTER_MemRxCpltCallback(hal_i2c_handle_t *bus)
 {
-    unimx::csp::stm32::Stm32I2c::finish(bus, true);
+    unimux::csp::stm32::Stm32I2c::finish(bus, true);
 }
 extern "C" void HAL_I2C_ErrorCallback(hal_i2c_handle_t *bus)
 {
-    unimx::csp::stm32::Stm32I2c::finish(bus, false);
+    unimux::csp::stm32::Stm32I2c::finish(bus, false);
 }
 extern "C" void HAL_I2C_AbortCpltCallback(hal_i2c_handle_t *bus)
 {
-    unimx::csp::stm32::Stm32I2c::finish(bus, false);
+    unimux::csp::stm32::Stm32I2c::finish(bus, false);
 }
 #endif
 #endif

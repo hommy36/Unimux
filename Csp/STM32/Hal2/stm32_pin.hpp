@@ -3,7 +3,7 @@
 #include "STM32/stm32_pin.hpp"
 
 #if USE_HAL_GPIO_MODULE
-namespace unimx::csp::stm32::detail
+namespace unimux::csp::stm32::detail
 {
 // HAL2 的 GPIO 句柄是端口基地址枚举,与经典 HAL 的 GPIO_TypeDef* 不是同一类型。
 inline hal_gpio_t to_hal2_port(Pin pin) noexcept
@@ -61,5 +61,5 @@ inline hal_gpio_t to_hal2_port(Pin pin) noexcept
             return static_cast<hal_gpio_t>(0);
     }
 }
-}    // namespace unimx::csp::stm32::detail
+}    // namespace unimux::csp::stm32::detail
 #endif

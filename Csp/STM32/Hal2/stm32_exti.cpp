@@ -6,7 +6,7 @@
 
 #if USE_HAL_EXTI_MODULE && USE_HAL_GPIO_MODULE && USE_HAL_EXTI_REGISTER_CALLBACKS && \
     USE_HAL_EXTI_USER_DATA
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 Stm32Exti::Stm32Exti(std::span<hal_exti_handle_t *const> handles) noexcept
 {
@@ -64,7 +64,7 @@ bool Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) 
     }
     Stm32Gpio gpio;
     const hal_exti_config_t config{edges[edge_index], static_cast<hal_exti_gpio_port_t>(pin >> 4U)};
-    if (!gpio.configure_input(pin, pull) || HAL_EXTI_SetConfig(line.handle, &config) != HAL_OK ||
+    if (!gpio.set_input(pin, pull) || HAL_EXTI_SetConfig(line.handle, &config) != HAL_OK ||
         HAL_EXTI_RegisterTriggerCallback(line.handle,
                                          [](hal_exti_handle_t *handle, hal_exti_trigger_t)
                                          {
@@ -106,5 +106,5 @@ bool Stm32Exti::detach(Pin pin) noexcept
     const hal_gpio_config_t analog{.mode = HAL_GPIO_MODE_ANALOG};
     return HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &analog) == HAL_OK;
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 #endif

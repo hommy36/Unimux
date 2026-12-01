@@ -7,7 +7,7 @@
 // 高通滤波器集合:
 //   FirstOrderHighPass  一阶,去掉直流
 //   ButterworthHighPass 二阶,固定采样率,通带最大平坦
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct FirstOrderHighPass
 {
@@ -15,8 +15,8 @@ struct FirstOrderHighPass
     FirstOrderHighPass(float cutoff_hz, float initial = 0.0f)
         : last_input_{initial}, cutoff_hz_{cutoff_hz}
     {
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(initial));
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(initial));
     }
 
     // 非有限输入原样返回且不改状态
@@ -53,7 +53,7 @@ struct FirstOrderHighPass
     // 修改截止频率。极点缓存随之失效,下一次 update 重算;状态保留。
     void set_cutoff(float cutoff_hz)
     {
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
         cutoff_hz_ = cutoff_hz;
         has_alpha_ = false;
     }
@@ -61,7 +61,7 @@ struct FirstOrderHighPass
     // 复位到"输入恒为 new_value 的初始时刻":输出 0,输入历史记为 new_value
     void reset(float new_value)
     {
-        UNIMX_ASSERT(std::isfinite(new_value));
+        UNIMUX_ASSERT(std::isfinite(new_value));
         value_ = 0.0f;
         last_input_ = new_value;
     }
@@ -95,8 +95,8 @@ struct ButterworthHighPass
     ButterworthHighPass(float sample_rate_hz, float cutoff_hz)
         : sample_rate_hz_{sample_rate_hz}, cutoff_hz_{cutoff_hz}
     {
-        UNIMX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
         validate(cutoff_hz, sample_rate_hz);
         configure();
         reset();
@@ -120,8 +120,8 @@ struct ButterworthHighPass
 
     void set_parameters(float sample_rate_hz, float cutoff_hz)
     {
-        UNIMX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
         validate(cutoff_hz, sample_rate_hz);
         sample_rate_hz_ = sample_rate_hz;
         cutoff_hz_ = cutoff_hz;
@@ -142,8 +142,8 @@ struct ButterworthHighPass
 private:
     static void validate(float cutoff_hz, float sample_rate_hz)
     {
-        UNIMX_ASSERT(cutoff_hz * 2.0f < sample_rate_hz);
-        UNIMX_ASSERT(cutoff_hz >= sample_rate_hz * BIQUAD_MIN_FREQUENCY_RATIO);
+        UNIMUX_ASSERT(cutoff_hz * 2.0f < sample_rate_hz);
+        UNIMUX_ASSERT(cutoff_hz >= sample_rate_hz * BIQUAD_MIN_FREQUENCY_RATIO);
     }
 
     void configure()
@@ -166,4 +166,4 @@ private:
     Biquad biquad_;
     float last_output_{0.0f};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

@@ -3,7 +3,7 @@
 #include "Ports/can.hpp"
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 struct RoboStrideMotorConfig
 {
@@ -88,4 +88,4 @@ private:
 
     bool is_enabled_{false};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

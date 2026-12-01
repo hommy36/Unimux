@@ -3,7 +3,7 @@
 #include <array>
 
 #if USE_HAL_FDCAN_MODULE
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 bool Stm32Fdcan::start() noexcept
 {
@@ -88,5 +88,5 @@ bool Stm32Fdcan::is_bus_ok() const noexcept
            status.bus_off == HAL_FDCAN_BUS_OFF_FLAG_RESET &&
            status.error_status == HAL_FDCAN_ERROR_ACTIVE;
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 #endif

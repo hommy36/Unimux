@@ -5,7 +5,7 @@
 #include <cmath>
 #include <cstddef>
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -58,10 +58,10 @@ std::int32_t decode_int24(const std::uint8_t *data) noexcept
 
 void validate_config(const TofSenseConfig &config) noexcept
 {
-    UNIMX_ASSERT(std::isfinite(config.min_distance_m) && config.min_distance_m >= 0.0f);
-    UNIMX_ASSERT(std::isfinite(config.max_distance_m) &&
+    UNIMUX_ASSERT(std::isfinite(config.min_distance_m) && config.min_distance_m >= 0.0f);
+    UNIMUX_ASSERT(std::isfinite(config.max_distance_m) &&
                   config.max_distance_m > config.min_distance_m);
-    UNIMX_ASSERT(config.online_timeout.count() > 0);
+    UNIMUX_ASSERT(config.online_timeout.count() > 0);
 }
 }    // namespace
 
@@ -76,7 +76,7 @@ TofSense::TofSense(csp::CanPort &can, const TofSenseConfig &config) noexcept
 {
     validate_config(config_);
     // CAN 靠基址 + 模块 ID 区分设备,通配没有意义
-    UNIMX_ASSERT(config_.device_id != ID_ANY);
+    UNIMUX_ASSERT(config_.device_id != ID_ANY);
 }
 
 bool TofSense::poll(core::TimePoint now) noexcept
@@ -175,4 +175,4 @@ bool TofSense::publish(std::int32_t distance_mm, std::uint8_t status, std::uint1
     ++sample_version_;
     return true;
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

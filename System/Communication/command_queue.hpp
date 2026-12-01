@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::system
+namespace unimux::system
 {
 // 一次性命令/事件队列:顺序和“不丢”优先,满时拒绝新消息。
 // 典型用途是模式切换、校准请求这类动作,丢掉一条可能意味着事故。
@@ -69,4 +69,4 @@ private:
     core::RingBuffer<T, Capacity> queue_{};
     std::atomic<std::uint32_t> rejected_{0U};
 };
-}    // namespace unimx::system
+}    // namespace unimux::system

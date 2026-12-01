@@ -6,7 +6,7 @@
 
 // 五次多项式边界插值。给定起终状态和固定时长,保证两端的位置、速度、加速度。
 // 只做插值:不选时长、不校验速度/加速度/jerk 上限,也不保证位置单调。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 class QuinticTrajectory
 {
@@ -154,4 +154,4 @@ private:
     float c5_{0.0f};
     bool is_valid_{false};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

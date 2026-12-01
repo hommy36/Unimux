@@ -60,7 +60,7 @@ STM32 的 EXTI 线按**引脚编号**编号，不按端口：`PA5`、`PB5`、`PC
 ```cpp
 extern "C" void HAL_GPIO_EXTI_Callback(uint16_t pin_mask)
 {
-    unimx::csp::stm32::dispatch_exti(pin_mask);
+    unimux::csp::stm32::dispatch_exti(pin_mask);
 }
 ```
 
@@ -93,8 +93,8 @@ void on_button(void *context) noexcept
 
 ButtonContext button_context;
 
-exti.attach(unimx::csp::stm32::PC13, unimx::csp::Edge::Falling,
-            unimx::csp::PinPull::Up, {&on_button, &button_context});
+exti.attach(unimux::csp::stm32::PC13, unimux::csp::Edge::Falling,
+            unimux::csp::PinPull::Up, {&on_button, &button_context});
 ```
 
 任务侧轮询标志并把工作搬到任务：

@@ -7,7 +7,7 @@
 // 七段有界 jerk 的静止到静止轨迹,以及从任意状态的有界 jerk 刹停。
 // jerk 序列 +J, 0, -J, 0, -J, 0, +J,段间加速度连续。
 // 第一版只支持对称的加/减速度上限,不支持非零初速度直达目标。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 class SCurveTrajectory
 {
@@ -331,4 +331,4 @@ private:
     MotionState end_{};
     bool is_valid_{false};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

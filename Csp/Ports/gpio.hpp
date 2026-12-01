@@ -1,30 +1,40 @@
 #pragma once
 #include <cstdint>
 
-// GPIO 端口。引脚标识是后端定义的整数,上层只透传,不解释位含义。
-namespace unimx::csp
+namespace unimux::csp
 {
 using Pin = std::uint16_t;
 
+/**
+ * @brief 引脚上下拉模式
+ */
 enum class PinPull : std::uint8_t
 {
-    None,
-    Up,
-    Down
+    None,    // 无上下拉
+    Up,      // 上拉
+    Down     // 下拉
 };
 
+/**
+ * @brief 引脚输出类型
+ */
 enum class PinOutputType : std::uint8_t
 {
-    PushPull,
-    OpenDrain
+    PushPull,    // 推挽输出
+    OpenDrain    // 开漏输出
 };
 
+/**
+ * @brief 引脚输出速度
+ * @note 不代表具体速度，仅根据具体芯片映射到最接近的挡位上
+ */
 enum class PinSpeed : std::uint8_t
 {
-    Low,
-    Medium,
-    High,
-    VeryHigh
+    VeryLow,    // 极低
+    Low,        // 低
+    Medium,     // 中
+    High,       // 高
+    VeryHigh    // 极高
 };
 
 class Gpio
@@ -32,16 +42,41 @@ class Gpio
 public:
     virtual ~Gpio() = default;
 
-    // 配置为输入。返回 false 表示引脚编号或端口非法。
-    virtual bool configure_input(Pin pin, PinPull pull) noexcept = 0;
+    /**
+     * @brief 将引脚配置为输入
+     * @param pin 引脚编号
+     * @param pull 上下拉模式
+     * @return true 成功
+     * @return false 失败
+     */
+    virtual bool set_input(Pin pin, PinPull pull) noexcept = 0;
 
-    // 配置为输出,初始电平为低。
-    virtual bool configure_output(Pin pin, PinOutputType type, PinSpeed speed) noexcept = 0;
+    /**
+     * @brief 将引脚配置为输出
+     * @param pin 引脚编号
+     * @param type 输出类型
+     * @param speed 输出速度
+     * @note 速度设置默认为低，根据具体芯片映射到最接近的挡位上，不支持速度设置的后端应忽略
+     * @return true 成功
+     * @return false 失败
+     */
+    virtual bool set_output(Pin pin, PinOutputType type, PinSpeed speed = PinSpeed::Low) noexcept = 0;
 
-    // 写高/低电平。引脚未配置为输出时写入无效,由调用方保证配置正确。
+    /**
+     * @brief 写入高/低电平
+     * @note 引脚未配置为输出时写入无效
+     * @param pin 引脚编号
+     * @param high 高电平
+     */
     virtual void write(Pin pin, bool high) noexcept = 0;
 
-    // 读电平。返回 false 表示引脚非法,此时不修改 high。
+    /**
+     * @brief 读取高/低电平
+     * @param pin 引脚编号
+     * @param high 高电平
+     * @return true 成功
+     * @return false 失败
+     */
     virtual bool read(Pin pin, bool &high) const noexcept = 0;
 };
-}    // namespace unimx::csp
+}    // namespace unimux::csp

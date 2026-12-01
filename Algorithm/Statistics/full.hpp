@@ -6,7 +6,7 @@
 
 // Welford 在线均值/方差:全历史等权,样本方差带 n-1 校正。
 // O(1) 内存,不保存历史样本,适合高频传感器流的持续统计。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct FullStatistics
 {
@@ -135,4 +135,4 @@ private:
     float minimum_{0.0f};
     float maximum_{0.0f};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

@@ -4,7 +4,7 @@
 #include <cmath>
 #include <limits>
 
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct Vec3
 {
@@ -39,7 +39,7 @@ struct Vec3
     // 向量除法。只拒绝精确的零,小除数合法。
     constexpr Vec3 operator/(float divisor) const
     {
-        UNIMX_ASSERT(divisor != 0.0f);
+        UNIMUX_ASSERT(divisor != 0.0f);
         return {x / divisor, y / divisor, z / divisor};
     }
 
@@ -110,4 +110,4 @@ struct Vec3
         return std::isfinite(x) && std::isfinite(y) && std::isfinite(z);
     }
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

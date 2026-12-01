@@ -1,12 +1,12 @@
 /**
 ================================================================================
 
-            ████████╗██╗  ██╗███╗   ███╗    ██╗     ██╗██████╗ 
-            ╚══██╔══╝██║  ██║████╗ ████║    ██║     ██║██╔══██╗
-               ██║   ███████║██╔████╔██║    ██║     ██║██████╔╝
-               ██║   ██╔══██║██║╚██╔╝██║    ██║     ██║██╔══██╗
-               ██║   ██║  ██║██║ ╚═╝ ██║    ███████╗██║██████╔╝
-               ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝    ╚══════╝╚═╝╚═════╝ 
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 last update: 2026-11-27
 ================================================================================
  * @brief 提供 STM32 HAL1 bxCAN 的具体实现。
@@ -22,11 +22,11 @@ last update: 2026-11-27
 // bxCAN 使用 CANx 定义外设；有 FDCAN 的系列不编译本实现。
 #if defined(CAN1) && !defined(FDCAN1)
 
-#ifndef UNIMX_CAN_RX_CAPACITY
-#define UNIMX_CAN_RX_CAPACITY 32U
+#ifndef UNIMUX_CAN_RX_CAPACITY
+#define UNIMUX_CAN_RX_CAPACITY 32U
 #endif
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 /**
  * @brief 基于 bxCAN 的经典 CAN 端口
@@ -36,7 +36,7 @@ class Stm32BxCan final : public CanPort
 {
 public:
     // 接收环形缓冲容量
-    static constexpr std::size_t RX_CAPACITY = UNIMX_CAN_RX_CAPACITY;
+    static constexpr std::size_t RX_CAPACITY = UNIMUX_CAN_RX_CAPACITY;
 
     static_assert(RX_CAPACITY >= 2U && (RX_CAPACITY & (RX_CAPACITY - 1U)) == 0U, "RX_CAPACITY 必须是 2 的幂");
 
@@ -114,6 +114,6 @@ private:
     volatile std::uint32_t dropped_{0U};                 // 丢弃的帧数
     volatile std::uint32_t error_events_{0U};            // 错误状态中断次数(bus-off / error passive)
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 #endif    // CAN1

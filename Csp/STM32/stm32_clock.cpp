@@ -2,7 +2,7 @@
 #include "STM32/stm32_series.hpp"
 #include "assert.hpp"
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 namespace
 {
@@ -51,7 +51,7 @@ bool Stm32Clock::is_ready() const noexcept
 
 core::TimePoint Stm32Clock::now() noexcept
 {
-    UNIMX_ASSERT(is_ready());
+    UNIMUX_ASSERT(is_ready());
     if (!is_ready())
     {
         return core::TimePoint{};
@@ -85,7 +85,7 @@ void Stm32Clock::delay_us(std::uint32_t microseconds) noexcept
     {
         return;
     }
-    UNIMX_ASSERT(is_ready());
+    UNIMUX_ASSERT(is_ready());
     if (!is_ready())
     {
         return;
@@ -107,4 +107,4 @@ void Stm32Clock::delay_us(std::uint32_t microseconds) noexcept
         remaining_cycles -= chunk_cycles;
     }
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

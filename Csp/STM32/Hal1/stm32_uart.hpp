@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 // 发送走阻塞接口。接收可选逐字节中断，或 DMA Normal + IDLE。
 // 接收中断由 HAL 回调分发,实例通过构造登记到内部注册表。
@@ -59,4 +59,4 @@ private:
     core::RingBuffer<std::uint8_t, RX_CAPACITY> queue_{};
     std::uint8_t rx_byte_{0U};
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

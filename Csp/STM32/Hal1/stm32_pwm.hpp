@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 // 单路 PWM 输出。定时器、频率、计数周期和引脚由 CubeMX 配置。
 // 另提供 DMA 周期序列输出,用于 WS2812 这类按时序编码的负载;
@@ -40,4 +40,4 @@ private:
     std::uint32_t channel_;
     bool is_running_{false};
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

@@ -8,14 +8,14 @@
 #include <cstdint>
 
 // 存储尺寸由 CMake 按后端给定,这里在编译期确认放得下。
-static_assert(sizeof(StaticSemaphore_t) <= UNIMX_OS_SEM_STORAGE,
-              "UNIMX_OS_SEM_STORAGE 太小");
-static_assert(sizeof(StaticSemaphore_t) <= UNIMX_OS_MUTEX_STORAGE,
-              "UNIMX_OS_MUTEX_STORAGE 太小");
-static_assert(sizeof(StaticTask_t) <= UNIMX_OS_TASK_STORAGE,
-              "UNIMX_OS_TASK_STORAGE 太小");
+static_assert(sizeof(StaticSemaphore_t) <= UNIMUX_OS_SEM_STORAGE,
+              "UNIMUX_OS_SEM_STORAGE 太小");
+static_assert(sizeof(StaticSemaphore_t) <= UNIMUX_OS_MUTEX_STORAGE,
+              "UNIMUX_OS_MUTEX_STORAGE 太小");
+static_assert(sizeof(StaticTask_t) <= UNIMUX_OS_TASK_STORAGE,
+              "UNIMUX_OS_TASK_STORAGE 太小");
 
-namespace unimx::system
+namespace unimux::system
 {
 namespace
 {
@@ -231,4 +231,4 @@ void PeriodicTimer::wait() noexcept
     vTaskDelayUntil(&last, static_cast<TickType_t>(period_ticks_));
     last_wake_ = static_cast<std::uint32_t>(last);
 }
-}    // namespace unimx::system
+}    // namespace unimux::system

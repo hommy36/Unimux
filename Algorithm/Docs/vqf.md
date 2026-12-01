@@ -11,12 +11,12 @@ VQF 2.1.2 姿态滤波器。同时输出 6D（陀螺 + 加速度）和 9D（再�
 
 与上游的差异：
 
-- header-only，放在 `unimx::algorithm`，函数名改为蛇形；`VqfParams` 字段名保留官方驼峰命名。
+- header-only，放在 `unimux::algorithm`，函数名改为蛇形；`VqfParams` 字段名保留官方驼峰命名。
 - 固定采样率在构造时给出，`update_*` 不带 `dt`。
 - `vqf_real_t` 固定为 `float`；Butterworth 系数和滤波器状态仍用 `double`。
 - 去掉 `updateBatch`、`getState/setState`、`getCoeffs/getParams`、运行时改参和调试 getter，只保留在线滤波接口。
 - 输入非有限时返回 `false`，状态不变；上游没有这层检查。
-- 上游 `assert` 换成 `UNIMX_ASSERT`，只检查构造参数。
+- 上游 `assert` 换成 `UNIMUX_ASSERT`，只检查构造参数。
 
 ## 接口
 
@@ -195,7 +195,7 @@ dip  = -asin(m_E.z / norm)
 
 ## 行为约定
 
-- 构造时采样时间非有限或 `<= 0`、`tauAcc/tauMag/restFilterTau/magRefTau <= 0`、`biasSigma* < 0` 等非法参数触发 `UNIMX_ASSERT`。
+- 构造时采样时间非有限或 `<= 0`、`tauAcc/tauMag/restFilterTau/magRefTau <= 0`、`biasSigma* < 0` 等非法参数触发 `UNIMUX_ASSERT`。
 - `update_gyro/update_accel/update_mag` 输入含 NaN/inf 时返回 `false`，所有状态保持不变。
 - 加速度或磁力计为 `[0 0 0]` 时按上游约定忽略，返回 `true`，状态不变。
 - 磁向量转换到地球系后模长 `<= 1e-6` 时同样忽略，避免除零污染磁参考。

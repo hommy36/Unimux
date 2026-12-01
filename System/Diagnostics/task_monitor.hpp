@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::system
+namespace unimux::system
 {
 // 单个任务最近的执行情况。时间由调用方提供,单位微秒。
 struct TaskHealth
@@ -111,4 +111,4 @@ private:
     TaskHealth tasks_[MAX_TASKS]{};
     std::size_t count_{0U};
 };
-}    // namespace unimx::system
+}    // namespace unimux::system

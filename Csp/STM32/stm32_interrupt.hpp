@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 // 短暂关闭全部中断,用于保护与中断共享的索引或总线状态。
 // 只允许包住几条指令,不能嵌套长操作。
@@ -24,4 +24,4 @@ public:
 private:
     std::uint32_t primask_;
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

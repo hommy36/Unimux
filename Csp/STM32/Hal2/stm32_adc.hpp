@@ -3,7 +3,7 @@
 #include "STM32/Hal2/stm32_hal.hpp"
 
 #if USE_HAL_ADC_MODULE
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 // 按规则组顺序读取 ADC，转换结果使用板卡传入的参考电压。
 class Stm32Adc final : public AdcPort
@@ -27,5 +27,5 @@ private:
     hal_adc_handle_t &adc_;
     float vref_;
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 #endif

@@ -2,7 +2,7 @@
 #include "STM32/Hal1/stm32_pin.hpp"
 #include "assert.hpp"
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 namespace
 {
@@ -35,7 +35,7 @@ std::uint32_t to_hal_speed(PinSpeed speed) noexcept
 }
 }    // namespace
 
-bool Stm32Gpio::configure_input(Pin pin, PinPull pull) noexcept
+bool Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)
@@ -52,7 +52,7 @@ bool Stm32Gpio::configure_input(Pin pin, PinPull pull) noexcept
     return true;
 }
 
-bool Stm32Gpio::configure_output(Pin pin, PinOutputType type, PinSpeed speed) noexcept
+bool Stm32Gpio::set_output(Pin pin, PinOutputType type, PinSpeed speed) noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)
@@ -74,7 +74,7 @@ bool Stm32Gpio::configure_output(Pin pin, PinOutputType type, PinSpeed speed) no
 void Stm32Gpio::write(Pin pin, bool high) noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
-    UNIMX_ASSERT(port != nullptr);
+    UNIMUX_ASSERT(port != nullptr);
     if (port == nullptr)
     {
         return;
@@ -92,4 +92,4 @@ bool Stm32Gpio::read(Pin pin, bool &high) const noexcept
     high = HAL_GPIO_ReadPin(port, detail::to_pin_mask(pin)) == GPIO_PIN_SET;
     return true;
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

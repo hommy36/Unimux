@@ -9,12 +9,12 @@
 #include "STM32/Hal2/stm32_spi.hpp"
 #include "STM32/Hal2/stm32_uart.hpp"
 #include "STM32/stm32_clock.hpp"
-#if defined(UNIMX_STM32_USBX_CDC)
+#if defined(UNIMUX_STM32_USBX_CDC)
 #include "STM32/Hal2/stm32_usb_cdc.hpp"
 #endif
 
 // STM32 HAL2 后端:与 Hal1 同名同命名空间,模块没启用就不提供对应别名。
-namespace unimx::csp::platform
+namespace unimux::csp::platform
 {
 using Clock = stm32::Stm32Clock;
 using UartRxMode = csp::UartRxMode;
@@ -46,7 +46,7 @@ using Spi = stm32::Stm32Spi;
 #if USE_HAL_UART_MODULE
 using Uart = stm32::Stm32Uart;
 #endif
-#if defined(UNIMX_STM32_USBX_CDC)
+#if defined(UNIMUX_STM32_USBX_CDC)
 using UsbCdc = stm32::Stm32UsbCdc;
 #endif
-}    // namespace unimx::csp::platform
+}    // namespace unimux::csp::platform

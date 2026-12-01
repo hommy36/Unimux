@@ -10,7 +10,7 @@
 // 低频时 1 + a1 + a2 很小,状态被放大到 1/(1 + a1 + a2) 量级。低通的输出由
 // 几个大状态相加得到,高通的直流输出为 0,却由几个大数相消得到,残留无法衰减。
 // 转置结构的状态直接是输出量级,两者都不需要大数相消。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 // 二阶节设计类共用的频率比下限。低于这个比例时 float 系数无法准确表示极点。
 inline constexpr float BIQUAD_MIN_FREQUENCY_RATIO = 1.0e-3f;
@@ -22,8 +22,8 @@ struct Biquad
     // 上层滤波器都通过 reset(last_output_) 重建稳态,不要直接调这个接口重配。
     void set_coefficients(float b0, float b1, float b2, float a1, float a2)
     {
-        UNIMX_ASSERT(std::isfinite(b0) && std::isfinite(b1) && std::isfinite(b2));
-        UNIMX_ASSERT(std::isfinite(a1) && std::isfinite(a2));
+        UNIMUX_ASSERT(std::isfinite(b0) && std::isfinite(b1) && std::isfinite(b2));
+        UNIMUX_ASSERT(std::isfinite(a1) && std::isfinite(a2));
 
         // 实系数二阶分母的稳定判据:两个极点都严格在单位圆内。
         //   1 + a1 + a2 > 0   (z = +1)
@@ -34,9 +34,9 @@ struct Biquad
         const double d1 = 1.0 + static_cast<double>(a1) + static_cast<double>(a2);
         const double d2 = 1.0 - static_cast<double>(a1) + static_cast<double>(a2);
         const double d3 = 1.0 - static_cast<double>(a2);
-        UNIMX_ASSERT(d1 > 0.0);
-        UNIMX_ASSERT(d2 > 0.0);
-        UNIMX_ASSERT(d3 > 0.0);
+        UNIMUX_ASSERT(d1 > 0.0);
+        UNIMUX_ASSERT(d2 > 0.0);
+        UNIMUX_ASSERT(d3 > 0.0);
 
         b0_ = b0;
         b1_ = b1;
@@ -74,7 +74,7 @@ struct Biquad
     // 状态仍在输出量级,不会出现 1/(1 + a1 + a2) 的放大。
     void reset(float value)
     {
-        UNIMX_ASSERT(std::isfinite(value));
+        UNIMUX_ASSERT(std::isfinite(value));
         const float numerator = b0_ + b1_ + b2_;
         const float denominator = 1.0f + a1_ + a2_;
 
@@ -104,4 +104,4 @@ private:
     float s1_{0.0f};
     float s2_{0.0f};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

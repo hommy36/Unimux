@@ -12,7 +12,7 @@
 // 用转置结构而不是普通 DF-II:普通 DF-II 的稳态状态是 value / (1 + a1 + a2),
 // 低频时 1 + a1 + a2 约为 omega^2,内部状态会放大到 1/omega^2 量级,
 // 输出再由几个大数相消得到,精度丢失严重。转置结构的状态是输出量级。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct Notch
 {
@@ -23,12 +23,12 @@ struct Notch
     Notch(float sample_rate_hz, float center_hz, float quality, float initial = 0.0f)
         : sample_rate_hz_{sample_rate_hz}, center_hz_{center_hz}, quality_{quality}
     {
-        UNIMX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(center_hz) && center_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(quality) && quality > 0.0f);
-        UNIMX_ASSERT(std::isfinite(initial));
-        UNIMX_ASSERT(center_hz * 2.0f < sample_rate_hz);
-        UNIMX_ASSERT(center_hz >= sample_rate_hz * MIN_FREQUENCY_RATIO);
+        UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(center_hz) && center_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(quality) && quality > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(initial));
+        UNIMUX_ASSERT(center_hz * 2.0f < sample_rate_hz);
+        UNIMUX_ASSERT(center_hz >= sample_rate_hz * MIN_FREQUENCY_RATIO);
         configure();
         reset(initial);
     }
@@ -61,7 +61,7 @@ struct Notch
     // 复位到"输入恒为 value"的稳态,避免启动阶跃
     void reset(float value)
     {
-        UNIMX_ASSERT(std::isfinite(value));
+        UNIMUX_ASSERT(std::isfinite(value));
         s2_ = value * (b2_ - a2_);
         s1_ = value * (b1_ - a1_) + s2_;
         last_output_ = value;
@@ -70,11 +70,11 @@ struct Notch
     // 显式重配。系数换掉后按上一次输出重建稳态,输出连续但会有过渡过程。
     void set_parameters(float sample_rate_hz, float center_hz, float quality)
     {
-        UNIMX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(center_hz) && center_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(quality) && quality > 0.0f);
-        UNIMX_ASSERT(center_hz * 2.0f < sample_rate_hz);
-        UNIMX_ASSERT(center_hz >= sample_rate_hz * MIN_FREQUENCY_RATIO);
+        UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(center_hz) && center_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(quality) && quality > 0.0f);
+        UNIMUX_ASSERT(center_hz * 2.0f < sample_rate_hz);
+        UNIMUX_ASSERT(center_hz >= sample_rate_hz * MIN_FREQUENCY_RATIO);
 
         sample_rate_hz_ = sample_rate_hz;
         center_hz_ = center_hz;
@@ -117,4 +117,4 @@ private:
     float s2_{0.0f};
     float last_output_{0.0f};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

@@ -1,6 +1,6 @@
 # Csp 说明
 
-`UnimX/Csp` 按平台契约与芯片实现分两层，旧的 `Csp/Inc`、`Csp/Src` 已移除。
+`Unimux/Csp` 按平台契约与芯片实现分两层，旧的 `Csp/Inc`、`Csp/Src` 已移除。
 
 ```text
 Csp/Ports/    平台无关契约,只依赖 Core,不出现 HAL 头
@@ -23,15 +23,15 @@ SPI、CAN、UART、I2C、PWM、ADC、Flash 和 USB CDC 都已有端口与后端�
 
 - `Ports/` 只允许包含 Core 和标准库，不得出现 `stm32h7xx_hal.h`。
 - `STM32/` 允许使用 CMSIS/HAL，但不认识 Device 和业务类型。
-- 芯片系列由 `STM32/stm32_series.hpp` 选择，构建系统根据 CubeMX 的设备宏自动定义 `UNIMX_STM32_Hx`。
+- 芯片系列由 `STM32/stm32_series.hpp` 选择，构建系统根据 CubeMX 的设备宏自动定义 `UNIMUX_STM32_Hx`。
 - 不使用动态分配；回调在 ISR 上下文执行时必须短小。
 - 新代码直接依赖 Ports 接口，不提供旧 csp 的转发层。
 
 ## 构建目标
 
-- `unimx_csp_ports`：INTERFACE，include 根为 `UnimX/csp`，因此写 `#include "Ports/clock.hpp"`。
-- `unimx_csp_stm32` 在 HAL1 下链接 `stm32cubemx`。HAL2 下通过 INTERFACE 源文件继承 CubeMX2 固件目标的组件配置和 CPU 参数。
+- `unimux_csp_ports`：INTERFACE，include 根为 `Unimux/csp`，因此写 `#include "Ports/clock.hpp"`。
+- `unimux_csp_stm32` 在 HAL1 下链接 `stm32cubemx`。HAL2 下通过 INTERFACE 源文件继承 CubeMX2 固件目标的组件配置和 CPU 参数。
 
 ## 验证
 
-主机侧通过假端口验证 Device。Chassis 和 Booster 可启用 `UNIMX_BOARD_LINK_CHECK` 验证应用侧头文件和链接。外设时序需要在实板上验证。
+主机侧通过假端口验证 Device。Chassis 和 Booster 可启用 `UNIMUX_BOARD_LINK_CHECK` 验证应用侧头文件和链接。外设时序需要在实板上验证。

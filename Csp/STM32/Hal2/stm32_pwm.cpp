@@ -4,7 +4,7 @@
 #include <limits>
 
 #if USE_HAL_TIM_MODULE
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 bool Stm32Pwm::set_duty_ratio(float ratio) noexcept
 {
@@ -67,5 +67,5 @@ bool Stm32Pwm::is_running() const noexcept
     return channel_ <= HAL_TIM_CHANNEL_4 &&
            HAL_TIM_GetChannelState(&tim_, channel_) == HAL_TIM_OC_CHANNEL_STATE_ACTIVE;
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 #endif

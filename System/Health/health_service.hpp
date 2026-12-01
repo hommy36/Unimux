@@ -19,7 +19,7 @@
 //   - 去抖:连续故障达到 debounce 才置位,期间恢复则重新计时
 //   - 锁存:置位后保持到 clear_latched(),适合通信错误、越限等需要确认的故障
 //   - 不负责恢复流程;恢复步骤由设备本身和固件编排
-namespace unimx::system
+namespace unimux::system
 {
 struct HealthSourceConfig
 {
@@ -166,4 +166,4 @@ private:
     std::uint32_t faults_{0U};
     std::size_t count_{0U};
 };
-}    // namespace unimx::system
+}    // namespace unimux::system

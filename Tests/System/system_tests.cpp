@@ -12,7 +12,7 @@
 #include <mutex>
 #include <thread>
 
-using namespace unimx::system;
+using namespace unimux::system;
 
 namespace
 {
@@ -98,7 +98,7 @@ void test_sample_queue()
 
     // peek 不消费,consume_to 才推进
     int view[4]{};
-    const unimx::core::RingView window = queue.peek(view, 4);
+    const unimux::core::RingView window = queue.peek(view, 4);
     CHECK_EQ(window.size, 3U);
     CHECK_EQ(view[0], 2);
     CHECK_EQ(view[2], 4);
@@ -189,14 +189,14 @@ struct SampleProbe
     bool imu_valid{true};
 };
 
-bool sample_imu(void *context, unimx::core::TimePoint) noexcept
+bool sample_imu(void *context, unimux::core::TimePoint) noexcept
 {
     auto &probe = *static_cast<SampleProbe *>(context);
     ++probe.imu_calls;
     return probe.imu_valid;
 }
 
-bool sample_tof(void *context, unimx::core::TimePoint) noexcept
+bool sample_tof(void *context, unimux::core::TimePoint) noexcept
 {
     auto &probe = *static_cast<SampleProbe *>(context);
     ++probe.tof_calls;
@@ -205,7 +205,7 @@ bool sample_tof(void *context, unimx::core::TimePoint) noexcept
 
 void test_sample_service()
 {
-    using unimx::core::TimePoint;
+    using unimux::core::TimePoint;
     using std::chrono::milliseconds;
 
     SampleProbe probe;
@@ -288,14 +288,14 @@ struct HealthProbe
     bool faulty{false};
 };
 
-bool health_check(void *context, unimx::core::TimePoint) noexcept
+bool health_check(void *context, unimux::core::TimePoint) noexcept
 {
     return static_cast<HealthProbe *>(context)->faulty;
 }
 
 void test_health_service()
 {
-    using unimx::core::TimePoint;
+    using unimux::core::TimePoint;
     using std::chrono::milliseconds;
 
     HealthProbe probe;

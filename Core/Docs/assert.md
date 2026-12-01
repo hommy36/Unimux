@@ -5,7 +5,7 @@
 ## assert_fail
 
 ```cpp
-[[noreturn]] void unimx::core::assert_fail(const char *expr, const char *file, std::uint32_t line);
+[[noreturn]] void unimux::core::assert_fail(const char *expr, const char *file, std::uint32_t line);
 ```
 
 三个参数只用于定位：出错的表达式文本、源文件名、行号。函数承诺不返回。
@@ -13,21 +13,21 @@
 默认实现在 `assert.cpp`：
 
 ```cpp
-UNIMX_ASSERT_WEAK void unimx::core::assert_fail(...)
+UNIMUX_ASSERT_WEAK void unimux::core::assert_fail(...)
 {
     std::abort();
 }
 ```
 
-`UNIMX_ASSERT_WEAK` 在 GCC/Clang 上展开为 `__attribute__((weak))`，MSVC 上为空。属性同时写在声明和定义两侧，固件才能用同名强符号覆盖它。
+`UNIMUX_ASSERT_WEAK` 在 GCC/Clang 上展开为 `__attribute__((weak))`，MSVC 上为空。属性同时写在声明和定义两侧，固件才能用同名强符号覆盖它。
 
 `std::abort()` 在板上通常停在 `HardFault_Handler` 或 newlib 的 `_exit` 死循环里。中断仍在运行，电机继续输出最后一次占空比。它是"这个执行流不再继续"，不是"整车安全停下"。
 
-## UNIMX_ASSERT
+## UNIMUX_ASSERT
 
 ```cpp
-#define UNIMX_ASSERT(expr) \
-    ((expr) ? (void)0 : ::unimx::core::assert_fail(#expr, __FILE__, static_cast<std::uint32_t>(__LINE__)))
+#define UNIMUX_ASSERT(expr) \
+    ((expr) ? (void)0 : ::unimux::core::assert_fail(#expr, __FILE__, static_cast<std::uint32_t>(__LINE__)))
 ```
 
 放在头文件里，始终生效，没有关闭开关。条件为真时只做一次比较和跳转；条件为假时把表达式文本和位置传给 `assert_fail`。
@@ -39,7 +39,7 @@ UNIMX_ASSERT_WEAK void unimx::core::assert_fail(...)
 弱符号允许固件定义同名函数替换：
 
 ```cpp
-void unimx::core::assert_fail(const char *expr, const char *file, std::uint32_t line)
+void unimux::core::assert_fail(const char *expr, const char *file, std::uint32_t line)
 {
     __disable_irq();
     led_set(Red);
@@ -93,7 +93,7 @@ float update(float input, float dt)
 ```cpp
 Status configure(const Config &cfg)
 {
-    UNIMX_ASSERT(cfg.motor_count <= kMaxMotors);   // 配置期一次
+    UNIMUX_ASSERT(cfg.motor_count <= kMaxMotors);   // 配置期一次
     ...
 }
 

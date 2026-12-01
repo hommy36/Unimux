@@ -1,4 +1,4 @@
-# XRobot、跃鹿框架与 UnimX 全量重写的分层建议
+# XRobot、跃鹿框架与 Unimux 全量重写的分层建议
 
 研究日期：2026-11-15；架构建议修订：2026-11-16。本文面向 C++20 全量重写，不要求兼容旧接口；只提出架构建议，不修改固件实现。
 
@@ -9,7 +9,7 @@
 - **XRobot 1.0：设备、功能子系统、整车装配的职责区分，以及独立的操作系统适配。**
 - **XRobot 2.0 / LibXR：硬件接口与平台实现分离，模块描述、配置和装配工具独立。**
 - **跃鹿 basic_framework：应用间通过命令/反馈通信，应用内部通过实例组合和回调使用驱动。**
-- **UnimX 应进一步明确：对象所有权、线程执行权、数据有效期、故障策略和构建依赖。**
+- **Unimux 应进一步明确：对象所有权、线程执行权、数据有效期、故障策略和构建依赖。**
 
 不能只复制目录结构。`extern` 减少、模板增多、类增多，都不能单独证明架构已经解耦。
 
@@ -23,7 +23,7 @@
 | 跃鹿 basic_framework | 本地 master，`1a136eb`，2026-09-07 | 读取架构文档、robot、chassis、CAN、电机、daemon、message_center |
 | 跃鹿 powerful_framework | Gitee master，`350b1f24f848a025e701750241093b8524095f3e` | 读取公开目录、TaskManager 和 SAL CAN；该快照的 app、部分算法及文档为空，不能据此确认 README 所述完整新版能力 |
 
-本地路径：`D:/RoboMaster/Framework/opensource/XRobot` 与 `D:/RoboMaster/Framework/opensource/basic_framework`。以下分析区分实际源码、文档描述和针对 UnimX 的建议。
+本地路径：`D:/RoboMaster/Framework/opensource/XRobot` 与 `D:/RoboMaster/Framework/opensource/basic_framework`。以下分析区分实际源码、文档描述和针对 Unimux 的建议。
 
 ## 2. XRobot 1.0：最值得借鉴的是对象组合层次
 
@@ -44,13 +44,13 @@ src/robot       将模块和设备组成具体机器人
 
 Hero 类直接拥有 CMD、BMI088、CAN、裁判系统和底盘、云台、发射等成员，参数集中组织后传给各模块。它展示了一个很实用的思想：**完整机器人本来就需要了解具体设备，把这些知识集中到装配处即可。**
 
-针对 UnimX，可由固件中的 `Robot` / `Composition` 持有实际对象，通过构造参数传引用或窄接口。不必把总线、传感器、电机、底盘全部导出成全局变量，也不必为消灭全局变量而引入全局对象查找器。
+针对 Unimux，可由固件中的 `Robot` / `Composition` 持有实际对象，通过构造参数传引用或窄接口。不必把总线、传感器、电机、底盘全部导出成全局变量，也不必为消灭全局变量而引入全局对象查找器。
 
 ### 2.2 电机设备和控制器可以分开
 
 所读底盘实现分别创建 `SpeedActuator` 与 `Motor`：底盘读取电机反馈，执行控制器，再设置电机输出。它比“每种电机类都包含一套通用三环 PID 和各种业务控制模式”更容易复用。
 
-UnimX 建议拆成：
+Unimux 建议拆成：
 
 ```text
 DjiCodec          编解码协议
@@ -66,7 +66,7 @@ VelocityLoop      控制算法，显式输入 feedback/reference/dt
 
 XRobot 为 FreeRTOS、Linux 等分别提供 Thread、Queue、Semaphore 等实现。这与 CAN、SPI、GPIO 的硬件适配不是同一个维度。
 
-UnimX 当前不必实现所有平台，但应把 STM32 外设适配和 FreeRTOS 执行机制分开。纯算法和可单步运行的功能逻辑不应因包含一个公共头文件就获得 HAL、FreeRTOS 和整车头文件依赖。
+Unimux 当前不必实现所有平台，但应把 STM32 外设适配和 FreeRTOS 执行机制分开。纯算法和可单步运行的功能逻辑不应因包含一个公共头文件就获得 HAL、FreeRTOS 和整车头文件依赖。
 
 ### 2.4 旧版也有不建议照搬的部分
 
@@ -78,7 +78,7 @@ UnimX 当前不必实现所有平台，但应把 STM32 外设适配和 FreeRTOS 
 - 使用消息框架并不意味着没有隐藏依赖：字符串话题名称、CMD 单例和静态电机发送缓存，都需要额外追踪所有权与并发访问。
 - FreeRTOS Thread 封装中可见直接把参数交给 tick API 的实现。统一 API 名称后，时间单位、超时、ISR 语义仍需逐项核实。
 
-因此，UnimX 借鉴其组合关系，同时将功能逻辑的 `step()` 与启动线程的适配器分离。对象先构造，再初始化硬件，最后启动调度。
+因此，Unimux 借鉴其组合关系，同时将功能逻辑的 `step()` 与启动线程的适配器分离。对象先构造，再初始化硬件，最后启动调度。
 
 ## 3. XRobot 2.0 / LibXR：学习接口边界和装配工具，分清职责
 
@@ -104,7 +104,7 @@ Mcp25625Can ──实现──> CanPort，同时依赖 SpiPort
 
 这对“同一套设备库支持不同机器人/不同板卡”的价值，是把选择和连接集中到装配配置，而不是在所有驱动中散布项目宏。
 
-不过，UnimX 第一版宜先手写清楚的 C++ 装配。等接口与对象生命周期稳定，再考虑配置生成。代码生成会固定既有设计，也会放大尚未解决的设计问题。
+不过，Unimux 第一版宜先手写清楚的 C++ 装配。等接口与对象生命周期稳定，再考虑配置生成。代码生成会固定既有设计，也会放大尚未解决的设计问题。
 
 本地生成器按配置中的实例顺序输出构造语句；不要据此推断已经获得完整的对象依赖拓扑校验。模块包依赖、对象初始化依赖和实时数据流依赖是三个不同问题。
 
@@ -112,7 +112,7 @@ Mcp25625Can ──实现──> CanPort，同时依赖 SpiPort
 
 模板展示了从 `HardwareContainer` 按名称寻找硬件的方式。这便于通用模块适配板卡，但也可能隐藏对象实际需要哪些能力。
 
-UnimX 推荐在装配阶段完成查找或映射，然后向核心对象注入明确依赖：
+Unimux 推荐在装配阶段完成查找或映射，然后向核心对象注入明确依赖：
 
 ```cpp
 ImuDriver(SpiPort& spi, OutputPin& chip_select, Clock& clock);
@@ -122,7 +122,7 @@ ImuDriver(SpiPort& spi, OutputPin& chip_select, Clock& clock);
 
 ### 3.4 C++20 基线与并发能力需要独立判断
 
-所读 LibXR 的 CMake 明确要求 C++20。当前 UnimX 已接受 C++20，因此标准版本本身不再是采用障碍；仍需检查 ARM 工具链的标准库支持、代码体积、资源寿命和具体依赖，不能由标准版本一致推断可直接集成。
+所读 LibXR 的 CMake 明确要求 C++20。当前 Unimux 已接受 C++20，因此标准版本本身不再是采用障碍；仍需检查 ARM 工具链的标准库支持、代码体积、资源寿命和具体依赖，不能由标准版本一致推断可直接集成。
 
 所读 LibXR 消息接口区分同步、队列等订阅形式，并有时间戳、发布路径同步、初始化分配和外部缓冲区生命周期约束。这种**把通信语义写清楚**的做法值得学习。但本次没有完整核实全部底层实现和目标平台行为，不把它表述为已经验证的全面线程安全保证。
 
@@ -141,7 +141,7 @@ HAL             厂商实现
 
 CMD 解释遥控器或上位机输入，产出底盘命令；底盘订阅命令，管理自己使用的电机。这样 CMD 不需要取得底盘内部 PID 或电机数组。
 
-UnimX 可以学习通用消息机制，但 `ChassisCommand` 等具体机器人业务消息应由固件或对应可复用子系统包定义，不能为了消息共享又让通用通信库包含整车头文件。
+Unimux 可以学习通用消息机制，但 `ChassisCommand` 等具体机器人业务消息应由固件或对应可复用子系统包定义，不能为了消息共享又让通用通信库包含整车头文件。
 
 ### 4.2 下层通过实例与回调提供服务
 
@@ -173,7 +173,7 @@ C++20 可以用有明确生命周期的回调对象表达这一点。简单情�
 
 ### 4.5 不照搬它的 modules 大分类和电机职责
 
-跃鹿把算法、设备驱动、消息机制等都放在 modules 中，作为较小工程的组织方式容易理解，但对准备长期复用的 UnimX，仍需要内部职责划分。
+跃鹿把算法、设备驱动、消息机制等都放在 modules 中，作为较小工程的组织方式容易理解，但对准备长期复用的 Unimux，仍需要内部职责划分。
 
 所读 DJI 电机实现同时包含 PID、外部反馈指针、CAN 分组、健康监视，并硬编码 `hcan1/hcan2` 发送实例。它同样存在驱动和控制混合的问题，不能作为你当前电机类继续扩大职责的依据。
 
@@ -183,9 +183,9 @@ basic_framework README 指向 powerful_framework，并描述了新的消息通�
 
 SAL CAN 已使用类、`std::function`、`shared_ptr` 等表达，但公共配置仍直接暴露 STM32 HAL 句柄。它展示了一部分 C++ 封装尝试，不能仅凭语言特性推断已形成平台无关架构；也不能据基础版 README 宣称其完整消息系统已经核验。
 
-## 5. UnimX 建议结构：采用 RM 常见的功能层次
+## 5. Unimux 建议结构：采用 RM 常见的功能层次
 
-2026-11-16 修订：源码研究结论保留；UnimX 的目录建议改为 BSP、Device、Module、Application 主结构。Core、Algorithm、System 为支撑分类，不再将八种职责全部建设为顶级架构层。详细顺序见[框架分层结构](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/框架分层结构.md)。
+2026-11-16 修订：源码研究结论保留；Unimux 的目录建议改为 BSP、Device、Module、Application 主结构。Core、Algorithm、System 为支撑分类，不再将八种职责全部建设为顶级架构层。详细顺序见[框架分层结构](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/框架分层结构.md)。
 
 ```text
 Application / Robot      具体机器人业务、装配与任务安排
@@ -204,7 +204,7 @@ HAL / LL / CMSIS
 推荐库目录：
 
 ```text
-UnimX/
+Unimux/
 ├── Core/                错误、结果、时间值、单位、字节、回调
 ├── Algorithm/           数学、滤波、控制、估计、通用校验
 ├── BSP/
@@ -329,10 +329,10 @@ HAL 的 `extern "C"` 桥接和厂商生成的外设句柄不是本次架构问�
 - [本地 CAN 实例与回调](D:/RoboMaster/Framework/opensource/basic_framework/bsp/can/bsp_can.h)
 - [powerful_framework 的已检查快照](https://gitee.com/hnuyuelurm/powerful_framework/tree/350b1f24f848a025e701750241093b8524095f3e)
 
-### 当前 UnimX 的对应问题
+### 当前 Unimux 的对应问题
 
-- [公共 CAN 头包含 MCP25625 实现](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/BSP/Inc/CAN_BSP.h:15)
-- [PID 头依赖 main.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/Algorithm/Inc/PID.h:9)
-- [平台依赖传播和修改 FreeRTOS 编译选项](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/UnimX/CMakeLists.txt:71)
+- [公共 CAN 头包含 MCP25625 实现](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/BSP/Inc/CAN_BSP.h:15)
+- [PID 头依赖 main.h](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/Algorithm/Inc/PID.h:9)
+- [平台依赖传播和修改 FreeRTOS 编译选项](D:/RoboMaster/Heavy_Robot/THM_Heavy_Robot_2027/Unimux/CMakeLists.txt:71)
 
 本文是架构研究，没有对参考工程进行完整编译、运行或实时性测试。

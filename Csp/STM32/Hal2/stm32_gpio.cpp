@@ -3,7 +3,7 @@
 #include <array>
 
 #if USE_HAL_GPIO_MODULE
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 namespace
 {
@@ -21,7 +21,7 @@ hal_gpio_pull_t pull_of(PinPull pull) noexcept
 }
 }    // namespace
 
-bool Stm32Gpio::configure_input(Pin pin, PinPull pull) noexcept
+bool Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
 {
     if (!detail::to_hal2_port(pin))
     {
@@ -33,7 +33,7 @@ bool Stm32Gpio::configure_input(Pin pin, PinPull pull) noexcept
     return HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &config) == HAL_OK;
 }
 
-bool Stm32Gpio::configure_output(Pin pin, PinOutputType type, PinSpeed speed) noexcept
+bool Stm32Gpio::set_output(Pin pin, PinOutputType type, PinSpeed speed) noexcept
 {
     constexpr std::array speeds{HAL_GPIO_SPEED_FREQ_LOW, HAL_GPIO_SPEED_FREQ_MEDIUM,
                                 HAL_GPIO_SPEED_FREQ_HIGH, HAL_GPIO_SPEED_FREQ_VERY_HIGH};
@@ -71,5 +71,5 @@ bool Stm32Gpio::read(Pin pin, bool &high) const noexcept
     high = HAL_GPIO_ReadPin(port, detail::to_pin_mask(pin)) == HAL_GPIO_PIN_SET;
     return true;
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 #endif

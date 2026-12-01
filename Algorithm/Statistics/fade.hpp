@@ -8,7 +8,7 @@
 
 // 指数遗忘在线均值/方差:历史权重按 exp(-dt/tau) 衰减。
 // 给出的是指数加权总体方差,不做 n-1 校正。时间常数固定为物理时间,随 dt 自适应。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct FadeStatistics
 {
@@ -16,7 +16,7 @@ struct FadeStatistics
     explicit FadeStatistics(float time_constant_s)
         : time_constant_s_{time_constant_s}
     {
-        UNIMX_ASSERT(std::isfinite(time_constant_s) && time_constant_s > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(time_constant_s) && time_constant_s > 0.0f);
     }
 
     // 加入一个样本,dt_s 为距上一样本的时间。
@@ -109,4 +109,4 @@ private:
     float variance_{0.0f};
     float time_constant_s_;
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

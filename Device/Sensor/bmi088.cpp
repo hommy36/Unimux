@@ -1,6 +1,6 @@
 #include "Sensor/bmi088.hpp"
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -104,9 +104,9 @@ bool Bmi088::init() noexcept
 
     is_initialized_ = false;
 
-    if (!gpio_.configure_output(config_.accel_cs, csp::PinOutputType::PushPull,
+    if (!gpio_.set_output(config_.accel_cs, csp::PinOutputType::PushPull,
                                 csp::PinSpeed::VeryHigh) ||
-        !gpio_.configure_output(config_.gyro_cs, csp::PinOutputType::PushPull,
+        !gpio_.set_output(config_.gyro_cs, csp::PinOutputType::PushPull,
                                 csp::PinSpeed::VeryHigh))
     {
         return false;
@@ -322,4 +322,4 @@ bool Bmi088::init_gyro() noexcept
            write_gyro_reg(GYRO_BANDWIDTH, bandwidth) &&
            write_gyro_reg(GYRO_LPM1, GYRO_NORMAL_MODE);
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

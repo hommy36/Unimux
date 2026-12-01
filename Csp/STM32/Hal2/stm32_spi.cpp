@@ -5,7 +5,7 @@
 #include <limits>
 
 #if USE_HAL_SPI_MODULE
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 bool Stm32Spi::transfer(const SpiRequest &request, std::uint32_t timeout_ms) noexcept
 {
@@ -211,16 +211,16 @@ bool Stm32Spi::abort() noexcept
     return true;
 }
 #endif
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 #if USE_HAL_SPI_DMA && !USE_HAL_SPI_REGISTER_CALLBACKS
 extern "C" void HAL_SPI_TxRxCpltCallback(hal_spi_handle_t *spi)
 {
-    unimx::csp::stm32::Stm32Spi::complete(spi, true);
+    unimux::csp::stm32::Stm32Spi::complete(spi, true);
 }
 extern "C" void HAL_SPI_ErrorCallback(hal_spi_handle_t *spi)
 {
-    unimx::csp::stm32::Stm32Spi::complete(spi, false);
+    unimux::csp::stm32::Stm32Spi::complete(spi, false);
 }
 #endif
 #endif

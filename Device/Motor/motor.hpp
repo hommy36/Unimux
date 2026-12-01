@@ -2,7 +2,7 @@
 #include "time.hpp"
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 // 电机反馈。位置是电机轴单圈角,速度是输出轴,电流是电机电流。
 struct MotorFeedback
@@ -25,4 +25,4 @@ struct MotorFeedback
 // 没有内部 PD 时用反馈做软件 PD。
 // set_torque 返回 false 表示该驱动无法直出力矩,目标保持不变,
 // 调用方应在初始化时检查一次而不是每拍检查。
-}    // namespace unimx::device
+}    // namespace unimux::device

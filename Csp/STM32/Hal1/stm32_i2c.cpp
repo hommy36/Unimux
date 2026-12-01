@@ -2,7 +2,7 @@
 #include "STM32/stm32_interrupt.hpp"
 #include <cstring>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 namespace
 {
@@ -419,29 +419,29 @@ void Stm32I2c::dispatch_abort(I2C_HandleTypeDef *handle) noexcept
         instance->finish(false);
     }
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 extern "C" void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimx::csp::stm32::Stm32I2c::dispatch_tx_complete(hi2c);
+    unimux::csp::stm32::Stm32I2c::dispatch_tx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimx::csp::stm32::Stm32I2c::dispatch_rx_complete(hi2c);
+    unimux::csp::stm32::Stm32I2c::dispatch_rx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimx::csp::stm32::Stm32I2c::dispatch_mem_rx_complete(hi2c);
+    unimux::csp::stm32::Stm32I2c::dispatch_mem_rx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimx::csp::stm32::Stm32I2c::dispatch_error(hi2c);
+    unimux::csp::stm32::Stm32I2c::dispatch_error(hi2c);
 }
 
 extern "C" void HAL_I2C_AbortCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimx::csp::stm32::Stm32I2c::dispatch_abort(hi2c);
+    unimux::csp::stm32::Stm32I2c::dispatch_abort(hi2c);
 }

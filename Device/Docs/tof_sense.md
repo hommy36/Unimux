@@ -73,7 +73,7 @@ CAN,8 字节标准帧,ID = `can_base_id + device_id`:
 ## 3. 使用
 
 ```cpp
-unimx::device::TofSense tof{can, {0x01U}};    // CAN,ID 0x201
+unimux::device::TofSense tof{can, {0x01U}};    // CAN,ID 0x201
 
 // CAN:由 CanRouter 把 0x201 的帧转进来,now 由持有者提供
 tof.feed(frame, now);

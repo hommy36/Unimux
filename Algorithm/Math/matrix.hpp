@@ -8,7 +8,7 @@
 
 // 定长矩阵:尺寸在编译期确定,行主序,元素一律 float,内联存储、无内部堆分配。
 // 矩阵乘法、转置、逆、线性求解都靠编译器展开或固定次数循环,没有动态内存。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 // 判断矩阵奇异用的相对阈值:主元绝对值小于 max|a| * 该值时视作奇异。
 inline constexpr float MATRIX_SINGULAR_TOLERANCE = 1.0e-6f;
@@ -23,13 +23,13 @@ struct Matrix
     // 元素访问,行主序。越界触发断言。
     constexpr float &operator()(std::size_t row, std::size_t col)
     {
-        UNIMX_ASSERT(row < Rows && col < Cols);
+        UNIMUX_ASSERT(row < Rows && col < Cols);
         return data[row * Cols + col];
     }
 
     constexpr float operator()(std::size_t row, std::size_t col) const
     {
-        UNIMX_ASSERT(row < Rows && col < Cols);
+        UNIMUX_ASSERT(row < Rows && col < Cols);
         return data[row * Cols + col];
     }
 
@@ -94,7 +94,7 @@ struct Matrix
     // 标量除法。只拒绝精确的零,小除数合法。
     constexpr Matrix operator/(float divisor) const
     {
-        UNIMX_ASSERT(divisor != 0.0f);
+        UNIMUX_ASSERT(divisor != 0.0f);
         Matrix result;
         for (std::size_t i = 0; i < data.size(); ++i)
         {
@@ -757,4 +757,4 @@ Matrix<N, M> solve_spd(const Matrix<N, N> &a, const Matrix<N, M> &b)
 
     return result.is_finite() ? result : detail::nan_result<N, M>();
 }
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

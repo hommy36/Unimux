@@ -12,12 +12,12 @@
 //   - 优先级数值越大越紧急
 //   - 生命周期与所有权:全部静态分配,调用方保证对象活过使用期
 
-#if !defined(UNIMX_OS_SEM_STORAGE) || !defined(UNIMX_OS_MUTEX_STORAGE) || \
-    !defined(UNIMX_OS_TASK_STORAGE)
-#error "未配置 OS 后端存储尺寸:定义 UNIMX_OS_SEM_STORAGE / MUTEX / TASK"
+#if !defined(UNIMUX_OS_SEM_STORAGE) || !defined(UNIMUX_OS_MUTEX_STORAGE) || \
+    !defined(UNIMUX_OS_TASK_STORAGE)
+#error "未配置 OS 后端存储尺寸:定义 UNIMUX_OS_SEM_STORAGE / MUTEX / TASK"
 #endif
 
-namespace unimx::system
+namespace unimux::system
 {
 using TaskFunction = core::Callback<>;
 
@@ -56,7 +56,7 @@ public:
     void clear() noexcept;
 
 private:
-    alignas(std::max_align_t) std::byte storage_[UNIMX_OS_SEM_STORAGE]{};
+    alignas(std::max_align_t) std::byte storage_[UNIMUX_OS_SEM_STORAGE]{};
     void *handle_{nullptr};
 };
 
@@ -74,7 +74,7 @@ public:
     void unlock() noexcept;
 
 private:
-    alignas(std::max_align_t) std::byte storage_[UNIMX_OS_MUTEX_STORAGE]{};
+    alignas(std::max_align_t) std::byte storage_[UNIMUX_OS_MUTEX_STORAGE]{};
     void *handle_{nullptr};
 };
 
@@ -118,7 +118,7 @@ private:
     void *stack_;
     std::uint32_t stack_bytes_;
     std::uint32_t priority_;
-    alignas(std::max_align_t) std::byte storage_[UNIMX_OS_TASK_STORAGE]{};
+    alignas(std::max_align_t) std::byte storage_[UNIMUX_OS_TASK_STORAGE]{};
     void *handle_{nullptr};
 };
 
@@ -139,4 +139,4 @@ private:
     std::uint32_t last_wake_{0U};
     bool is_started_{false};
 };
-}    // namespace unimx::system
+}    // namespace unimux::system

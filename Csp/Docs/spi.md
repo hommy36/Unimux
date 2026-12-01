@@ -70,7 +70,7 @@ SpiRequest request{NO_CS, tx, rx, length};
 构造时选择搬运方式，两种都是阻塞语义，返回 `true` 时数据已经收完：
 
 ```cpp
-using unimx::csp::SpiMode;
+using unimux::csp::SpiMode;
 
 platform::Spi spi_polling{hspi1};                        // 默认,CPU 搬运
 platform::Spi spi_dma{hspi1, SpiMode::Dma};              // DMA 搬运

@@ -3,7 +3,7 @@
 #include "STM32/stm32_pin.hpp"
 
 // 经典 HAL 的引脚换算:Pin 编码 → 端口寄存器基址。
-namespace unimx::csp::stm32::detail
+namespace unimux::csp::stm32::detail
 {
 inline GPIO_TypeDef *to_port(Pin pin) noexcept
 {
@@ -74,4 +74,4 @@ inline std::uint32_t to_hal_pull(PinPull pull) noexcept
     }
     return GPIO_NOPULL;
 }
-}    // namespace unimx::csp::stm32::detail
+}    // namespace unimux::csp::stm32::detail

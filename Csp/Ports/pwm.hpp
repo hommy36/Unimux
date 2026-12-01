@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::csp
+namespace unimux::csp
 {
 // 单路 PWM 输出。频率和计数周期由外设初始化决定,本接口只改占空比。
 class PwmChannel
@@ -39,4 +39,4 @@ public:
     virtual bool write_sequence(const float *ratios, std::size_t count,
                                 std::uint32_t timeout_ms) noexcept = 0;
 };
-}    // namespace unimx::csp
+}    // namespace unimux::csp

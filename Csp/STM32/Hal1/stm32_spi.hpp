@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 // 基于 HAL 的 SPI。
 // polling:调用任务逐字节搬运,阻塞返回。
@@ -84,4 +84,4 @@ private:
     GPIO_TypeDef *cs_port_{nullptr};
     std::uint16_t cs_pin_{0U};
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

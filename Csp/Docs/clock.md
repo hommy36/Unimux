@@ -69,7 +69,7 @@ microseconds = seconds * 1e6 + remainder * 1e6 / f
 ## 6. 初始化
 
 ```cpp
-unimx::csp::stm32::Stm32Clock clock;
+unimux::csp::stm32::Stm32Clock clock;
 const bool is_ok = clock.init();            // 使用 SystemCoreClock
 const bool is_ok_explicit = clock.init(550'000'000); // 或显式给频率
 ```
@@ -107,7 +107,7 @@ const bool is_ok_explicit = clock.init(550'000'000); // 或显式给频率
 class SomeDevice
 {
 public:
-    explicit SomeDevice(unimx::csp::Clock &clock) : clock_{clock} {}
+    explicit SomeDevice(unimux::csp::Clock &clock) : clock_{clock} {}
 
     void poll()
     {
@@ -120,7 +120,7 @@ public:
     }
 
 private:
-    unimx::csp::Clock &clock_;
+    unimux::csp::Clock &clock_;
     core::TimePoint last_poll_{};
 };
 ```
@@ -138,16 +138,16 @@ clock.delay_us(1000);      // 等待上电稳定
 `stm32_clock.cpp` 不直接包含 `stm32h7xx.h`，而是包含 `STM32/stm32_series.hpp`，由它按宏选择 CMSIS 设备头：
 
 ```text
-UNIMX_STM32_H7 -> stm32h7xx.h
-UNIMX_STM32_F4 -> stm32f4xx.h
-UNIMX_STM32_F1 -> stm32f1xx.h
-UNIMX_STM32_G4 -> stm32g4xx.h
-UNIMX_STM32_L4 -> stm32l4xx.h
+UNIMUX_STM32_H7 -> stm32h7xx.h
+UNIMUX_STM32_F4 -> stm32f4xx.h
+UNIMUX_STM32_F1 -> stm32f1xx.h
+UNIMUX_STM32_G4 -> stm32g4xx.h
+UNIMUX_STM32_L4 -> stm32l4xx.h
 ```
 
-系列宏由 `UnimX/CMakeLists.txt` 自动推断：读取 `stm32cubemx` 目标的 `INTERFACE_COMPILE_DEFINITIONS`，匹配其中的 `STM32H7`、`STM32F4` 等设备宏。CubeMX 生成的设备宏是唯一事实来源，新板子不需要手写系列宏。
+系列宏由 `Unimux/CMakeLists.txt` 自动推断：读取 `stm32cubemx` 目标的 `INTERFACE_COMPILE_DEFINITIONS`，匹配其中的 `STM32H7`、`STM32F4` 等设备宏。CubeMX 生成的设备宏是唯一事实来源，新板子不需要手写系列宏。
 
-单独编译 `stm32_clock.cpp` 时，需要同时提供 CubeMX 的设备宏和系列宏，例如 `-DSTM32H723xx -DUNIMX_STM32_H7`。前者让 `stm32h7xx.h` 选中具体型号，后者由 `stm32_series.hpp` 用来选择系列头。板级构建里两者都会自动带上。
+单独编译 `stm32_clock.cpp` 时，需要同时提供 CubeMX 的设备宏和系列宏，例如 `-DSTM32H723xx -DUNIMUX_STM32_H7`。前者让 `stm32h7xx.h` 选中具体型号，后者由 `stm32_series.hpp` 用来选择系列头。板级构建里两者都会自动带上。
 
 一份实现能覆盖多个系列，是因为只用到内核通用的 CMSIS 接口：`DWT`、`CoreDebug`、`SystemCoreClock`、`__get_PRIMASK`。唯一的内核差异是软件锁：
 
@@ -162,7 +162,7 @@ Cortex-M3/M4 没有 `LAR` 成员且不需要解锁，所以必须用这个守卫
 新增系列时：
 
 1. 在 `stm32_series.hpp` 加一个 `#elif`。
-2. 在 `UnimX/CMakeLists.txt` 的推断链里加对应映射。
+2. 在 `Unimux/CMakeLists.txt` 的推断链里加对应映射。
 3. Cortex-M33（H5/U5）还要确认 TrustZone 是否把 DWT 限制在安全域，必要时放开访问权限。
 4. 非 ST 厂商不放这里，另建 `Csp/<vendor>/`，实现同一套 Ports。
 

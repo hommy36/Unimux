@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 // VOFA+ 上位机通信。提供 JustFloat 二进制帧和原始文本发送。
 class Vofa
@@ -25,4 +25,4 @@ public:
 private:
     csp::UartPort &uart_;
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

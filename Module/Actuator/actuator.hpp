@@ -22,7 +22,7 @@
 // 不该让每个驱动各写一遍。
 //
 // 不持有设备、不建任务、不发 CAN。update 只算,发送由装配层决定。
-namespace unimx::module
+namespace unimux::module
 {
 enum class ActuatorMode : std::uint8_t
 {
@@ -113,4 +113,4 @@ private:
     float last_single_turn_rad_{0.0f};
     bool has_feedback_{false};
 };
-}    // namespace unimx::module
+}    // namespace unimux::module

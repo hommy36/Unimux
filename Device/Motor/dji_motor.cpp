@@ -3,7 +3,7 @@
 
 #include <cstring>
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -312,4 +312,4 @@ std::size_t DjiMotorBus::count() const noexcept
 {
     return count_;
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

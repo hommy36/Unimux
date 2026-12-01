@@ -24,7 +24,7 @@ float &operator()(std::size_t row, std::size_t col);
 float operator()(std::size_t row, std::size_t col) const;
 ```
 
-行主序：`m(r, c)` 对应 `data[r * Cols + c]`。越界触发 `UNIMX_ASSERT`。
+行主序：`m(r, c)` 对应 `data[r * Cols + c]`。越界触发 `UNIMUX_ASSERT`。
 
 也可以直接聚合初始化：
 

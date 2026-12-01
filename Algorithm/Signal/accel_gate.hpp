@@ -19,7 +19,7 @@
 // 门开关抖动会给估计器注入瞬态,实测比多关一会更差。
 //
 // 只决定"喂不喂",不改量测噪声、不做降权、不碰零偏。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct AccelGateParams
 {
@@ -35,13 +35,13 @@ struct AccelGate
     explicit AccelGate(const AccelGateParams &params = {})
         : params_{params}
     {
-        UNIMX_ASSERT(std::isfinite(params_.gravity) && params_.gravity > 0.0f);
-        UNIMX_ASSERT(std::isfinite(params_.limit_angle_rad) &&
+        UNIMUX_ASSERT(std::isfinite(params_.gravity) && params_.gravity > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params_.limit_angle_rad) &&
                       params_.limit_angle_rad > 0.0f &&
                       params_.limit_angle_rad < 1.5707963f);
-        UNIMX_ASSERT(std::isfinite(params_.trust_streak_s) &&
+        UNIMUX_ASSERT(std::isfinite(params_.trust_streak_s) &&
                       params_.trust_streak_s >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params_.min_norm) && params_.min_norm > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params_.min_norm) && params_.min_norm > 0.0f);
 
         max_relative_error_ = 1.0f / std::cos(params_.limit_angle_rad) - 1.0f;
     }
@@ -128,4 +128,4 @@ private:
     uint32_t total_count_{0U};
     uint32_t rejected_count_{0U};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

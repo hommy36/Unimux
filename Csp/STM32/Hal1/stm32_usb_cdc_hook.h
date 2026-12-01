@@ -1,5 +1,5 @@
-#ifndef UNIMX_STM32_USB_CDC_HOOK_H
-#define UNIMX_STM32_USB_CDC_HOOK_H
+#ifndef UNIMUX_STM32_USB_CDC_HOOK_H
+#define UNIMUX_STM32_USB_CDC_HOOK_H
 
 #include "usbd_def.h"
 #include <stdint.h>
@@ -19,4 +19,4 @@ void ThmlibUsbCdc_Receive(USBD_HandleTypeDef *handle, const uint8_t *data, uint3
 }
 #endif
 
-#endif /* UNIMX_STM32_USB_CDC_HOOK_H */
+#endif /* UNIMUX_STM32_USB_CDC_HOOK_H */

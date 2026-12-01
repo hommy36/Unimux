@@ -10,7 +10,7 @@
 
 // 一维运动规划的基础定义:状态、约束、求解状态、分段恒 jerk 内核、限变化率。
 // 本文件不生成任何轨迹形状,只提供轨迹对象共用的词汇和最小运动学工具。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 // 某一时刻的完整运动状态。位置单位随机构而定,平移为 m,旋转为 rad。
 struct MotionState
@@ -246,8 +246,8 @@ public:
     explicit RateLimiter(float max_rate, float initial = 0.0f) noexcept
         : max_rate_{max_rate}, value_{initial}
     {
-        UNIMX_ASSERT(std::isfinite(max_rate) && max_rate > 0.0f);
-        UNIMX_ASSERT(std::isfinite(initial));
+        UNIMUX_ASSERT(std::isfinite(max_rate) && max_rate > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(initial));
     }
 
     float update(float target, float dt) noexcept
@@ -276,13 +276,13 @@ public:
 
     void reset(float value) noexcept
     {
-        UNIMX_ASSERT(std::isfinite(value));
+        UNIMUX_ASSERT(std::isfinite(value));
         value_ = value;
     }
 
     void set_max_rate(float max_rate) noexcept
     {
-        UNIMX_ASSERT(std::isfinite(max_rate) && max_rate > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(max_rate) && max_rate > 0.0f);
         max_rate_ = max_rate;
     }
 
@@ -299,4 +299,4 @@ private:
     float max_rate_;
     float value_;
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

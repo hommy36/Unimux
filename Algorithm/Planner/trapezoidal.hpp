@@ -8,7 +8,7 @@
 // 加速度受限的一维点到点轨迹。最多四段恒加速度,解析采样。
 // 支持静止到静止、带初速度直达目标、从任意状态刹停。
 // 加速度在段间允许跳变,因此不保证 jerk 有界。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 class TrapezoidalTrajectory
 {
@@ -299,4 +299,4 @@ private:
     MotionState end_{};
     bool is_valid_{false};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

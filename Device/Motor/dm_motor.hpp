@@ -3,7 +3,7 @@
 #include "Ports/can.hpp"
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 // 达妙电机型号参数。速度上限必须与上位机设置一致,否则反馈解析和控制都会算错。
 struct DmMotorType
@@ -97,4 +97,4 @@ private:
     core::TimePoint last_enable_{};
     bool has_requested_enable_{false};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

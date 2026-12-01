@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <type_traits>
 
-namespace unimx::system
+namespace unimux::system
 {
 // Guard 的作用域必须覆盖写者和所有读者。单核任务/ISR 可用保存并恢复中断屏蔽的 Guard。
 template <typename T, typename Guard>
@@ -44,4 +44,4 @@ public:
 private:
     Reading reading_{};
 };
-}    // namespace unimx::system
+}    // namespace unimux::system

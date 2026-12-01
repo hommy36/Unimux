@@ -5,7 +5,7 @@
 #include <cstdint>
 
 // 奇偶校验位:统计数据中 1 的个数,只能发现奇数个位错。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 // 数据中 1 的个数,奇偶校验的基础。
 constexpr std::size_t count_ones(core::ByteView data)
@@ -30,4 +30,4 @@ constexpr std::uint8_t odd_parity_bit(core::ByteView data)
 {
     return static_cast<std::uint8_t>(1U - (count_ones(data) & 1U));
 }
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

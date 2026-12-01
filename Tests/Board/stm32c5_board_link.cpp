@@ -3,9 +3,9 @@
 #include "Input/rc.hpp"
 #include "mx_hal_def.h"
 
-extern "C" void unimx_stm32c5_board_link_check()
+extern "C" void unimux_stm32c5_board_link_check()
 {
-    namespace thm = unimx;
+    namespace thm = unimux;
     namespace platform = thm::bsp::platform;
     namespace stm32 = thm::bsp::stm32;
     platform::Clock clock;
@@ -33,7 +33,7 @@ extern "C" void unimx_stm32c5_board_link_check()
     pwm.stop();
     (void)adc.read(&sample, 1U, 1U);
 
-#if defined(UNIMX_STM32_USBX_CDC)
+#if defined(UNIMUX_STM32_USBX_CDC)
     platform::UsbCdc usb;
     UX_SLAVE_CLASS_CDC_ACM cdc{};
     usb.activate(cdc);
@@ -44,10 +44,10 @@ extern "C" void unimx_stm32c5_board_link_check()
 }
 
 #if USE_HAL_I2C_MODULE && USE_HAL_FLASH_PROGRAM_BY_ADDR && USE_HAL_FLASH_ERASE_BY_ADDR
-extern "C" void unimx_stm32c5_optional_link_check(hal_i2c_handle_t &bus, hal_flash_handle_t &storage,
+extern "C" void unimux_stm32c5_optional_link_check(hal_i2c_handle_t &bus, hal_flash_handle_t &storage,
                                                 std::uint32_t region, std::size_t length)
 {
-    namespace platform = unimx::bsp::platform;
+    namespace platform = unimux::bsp::platform;
     platform::I2c i2c{bus, nullptr};
     platform::Flash flash{storage, region, length};
     std::uint8_t data[16]{};

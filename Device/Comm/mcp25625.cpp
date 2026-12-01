@@ -2,7 +2,7 @@
 
 #include <cstring>
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -61,9 +61,9 @@ bool Mcp25625::init() noexcept
         return false;
     }
 
-    if (!gpio_.configure_output(config_.cs, csp::PinOutputType::PushPull,
+    if (!gpio_.set_output(config_.cs, csp::PinOutputType::PushPull,
                                 csp::PinSpeed::VeryHigh) ||
-        !gpio_.configure_output(config_.rst, csp::PinOutputType::PushPull,
+        !gpio_.set_output(config_.rst, csp::PinOutputType::PushPull,
                                 csp::PinSpeed::VeryHigh))
     {
         return false;
@@ -387,4 +387,4 @@ bool Mcp25625::load_timing() noexcept
     return read_regs(REG_CNF3, readback, sizeof(readback)) &&
            std::memcmp(timing, readback, sizeof(timing)) == 0;
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

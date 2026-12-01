@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 // USB CDC 虚拟串口实现。USB 栈由 CubeMX 初始化,本类只负责收发。
 class Stm32UsbCdc final : public UsbCdcPort
@@ -44,4 +44,4 @@ private:
     std::uint8_t slot_{0xFFU};
     core::RingBuffer<std::uint8_t, RX_CAPACITY> queue_{};
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

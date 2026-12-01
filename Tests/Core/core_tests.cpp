@@ -13,7 +13,7 @@
 #include <span>
 #include <type_traits>
 
-using namespace unimx::core;
+using namespace unimux::core;
 
 // ---------- 编译期不变量 ----------
 

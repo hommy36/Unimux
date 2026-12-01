@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 // 大疆电机型号参数。command_id_low 对应 ID 1~4,command_id_high 对应 ID 5~8。
 struct DjiMotorType
@@ -122,4 +122,4 @@ private:
     Entry entries_[8]{};
     std::size_t count_{0U};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

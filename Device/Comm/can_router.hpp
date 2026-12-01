@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 // 按标准帧或扩展帧 ID 分发 CAN 帧。注册在初始化阶段完成,运行期只做线性查找。
 class CanRouter
@@ -70,4 +70,4 @@ private:
     std::uint32_t dropped_{0U};
     std::uint32_t fd_dropped_{0U};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

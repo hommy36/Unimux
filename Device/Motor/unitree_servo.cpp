@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -248,4 +248,4 @@ std::uint8_t UnitreeServo::device_id() const noexcept
 {
     return config_.device_id;
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

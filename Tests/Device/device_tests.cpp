@@ -13,7 +13,7 @@
 
 namespace
 {
-using namespace unimx;
+using namespace unimux;
 
 class TestUart final : public csp::UartPort
 {
@@ -181,11 +181,11 @@ public:
 class TestGpio final : public csp::Gpio
 {
 public:
-    bool configure_input(csp::Pin, csp::PinPull) noexcept override
+    bool set_input(csp::Pin, csp::PinPull) noexcept override
     {
         return true;
     }
-    bool configure_output(csp::Pin, csp::PinOutputType, csp::PinSpeed) noexcept override
+    bool set_output(csp::Pin, csp::PinOutputType, csp::PinSpeed) noexcept override
     {
         return true;
     }

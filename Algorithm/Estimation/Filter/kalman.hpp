@@ -9,7 +9,7 @@
 // 成员沿用卡尔曼的标准记号,注释里给出每一步的公式:
 //   x_ 状态      P_ 协方差    A_ 状态转移    B_ 控制矩阵
 //   H_ 观测矩阵  Q_ 过程噪声  R_ 量测噪声
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 namespace detail
 {
@@ -148,4 +148,4 @@ private:
         return (matrix + matrix.transposed()) * 0.5f;
     }
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

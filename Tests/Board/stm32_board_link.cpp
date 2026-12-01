@@ -6,9 +6,9 @@
 #include "OS/os.hpp"
 #include "Planner/online.hpp"
 
-extern "C" void unimx_board_link_check(FDCAN_HandleTypeDef &fdcan, UART_HandleTypeDef &uart)
+extern "C" void unimux_board_link_check(FDCAN_HandleTypeDef &fdcan, UART_HandleTypeDef &uart)
 {
-    namespace thm = unimx;
+    namespace thm = unimux;
     namespace platform = thm::bsp::platform;
     platform::Clock clock;
     platform::Can bus{fdcan};

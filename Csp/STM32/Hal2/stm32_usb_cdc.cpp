@@ -3,10 +3,10 @@
 #include <cstring>
 
 #if !defined(UX_DEVICE_STANDALONE)
-#error "UNIMX_STM32_USBX_CDC requires USBX Device Standalone"
+#error "UNIMUX_STM32_USBX_CDC requires USBX Device Standalone"
 #endif
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 void Stm32UsbCdc::activate(UX_SLAVE_CLASS_CDC_ACM &instance) noexcept
 {
@@ -105,4 +105,4 @@ std::size_t Stm32UsbCdc::available() const noexcept
 {
     return rx_.size();
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstddef>
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -229,4 +229,4 @@ bool DmMotor::pack_mit(csp::CanFrame &frame) const noexcept
     frame.data[7] = static_cast<std::uint8_t>(torque & 0xFFU);
     return true;
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

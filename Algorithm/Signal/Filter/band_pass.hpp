@@ -10,7 +10,7 @@
 // 带通:
 //   BandPass             一阶高通串一阶低通,直线代码,通带边缘最缓
 //   SecondOrderBandPass  单个二阶节,RBJ 形式,中心频率可控、形状标准
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct BandPass
 {
@@ -19,8 +19,8 @@ struct BandPass
     BandPass(float low_hz, float high_hz, float initial = 0.0f)
         : high_pass_{low_hz, initial}, low_pass_{high_hz, 0.0f}
     {
-        UNIMX_ASSERT(low_hz > 0.0f);
-        UNIMX_ASSERT(high_hz > low_hz);
+        UNIMUX_ASSERT(low_hz > 0.0f);
+        UNIMUX_ASSERT(high_hz > low_hz);
     }
 
     float update(float input, float dt)
@@ -48,9 +48,9 @@ struct SecondOrderBandPass
     SecondOrderBandPass(float sample_rate_hz, float low_hz, float high_hz)
         : sample_rate_hz_{sample_rate_hz}, low_hz_{low_hz}, high_hz_{high_hz}
     {
-        UNIMX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(low_hz) && low_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(high_hz) && high_hz > low_hz);
+        UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(low_hz) && low_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(high_hz) && high_hz > low_hz);
         validate(low_hz, high_hz, sample_rate_hz);
         configure();
         reset();
@@ -75,9 +75,9 @@ struct SecondOrderBandPass
 
     void set_parameters(float sample_rate_hz, float low_hz, float high_hz)
     {
-        UNIMX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(low_hz) && low_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(high_hz) && high_hz > low_hz);
+        UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(low_hz) && low_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(high_hz) && high_hz > low_hz);
         validate(low_hz, high_hz, sample_rate_hz);
         sample_rate_hz_ = sample_rate_hz;
         low_hz_ = low_hz;
@@ -94,8 +94,8 @@ struct SecondOrderBandPass
 private:
     static void validate(float low_hz, float high_hz, float sample_rate_hz)
     {
-        UNIMX_ASSERT(high_hz * 2.0f < sample_rate_hz);
-        UNIMX_ASSERT(low_hz >= sample_rate_hz * BIQUAD_MIN_FREQUENCY_RATIO);
+        UNIMUX_ASSERT(high_hz * 2.0f < sample_rate_hz);
+        UNIMUX_ASSERT(low_hz >= sample_rate_hz * BIQUAD_MIN_FREQUENCY_RATIO);
     }
 
     void configure()
@@ -126,4 +126,4 @@ private:
     Biquad biquad_;
     float last_output_{0.0f};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

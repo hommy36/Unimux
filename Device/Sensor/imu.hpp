@@ -2,7 +2,7 @@
 #include "time.hpp"
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 // 一次 IMU 采样。单位固定,换算在驱动内完成。
 struct ImuSample
@@ -27,4 +27,4 @@ public:
     // 最近一帧是否在超时窗口内。
     [[nodiscard]] virtual bool is_online(core::TimePoint now) const noexcept = 0;
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

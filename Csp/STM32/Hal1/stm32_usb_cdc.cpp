@@ -3,16 +3,16 @@
 #include "STM32/Hal1/stm32_usb_cdc_hook.h"
 #include <cstring>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 namespace
 {
 constexpr std::size_t MAX_INSTANCES = 2U;
 
-unimx::csp::stm32::Stm32UsbCdc *registry[MAX_INSTANCES]{};
+unimux::csp::stm32::Stm32UsbCdc *registry[MAX_INSTANCES]{};
 
 // 发送缓冲的生命周期独立于 C++ 包装对象。销毁实例时，未完成的发送仍可使用该缓冲。
-using unimx::csp::stm32::Stm32UsbCdc;
+using unimux::csp::stm32::Stm32UsbCdc;
 struct TxSlot
 {
     USBD_HandleTypeDef *handle{nullptr};
@@ -196,11 +196,11 @@ void Stm32UsbCdc::dispatch_receive(USBD_HandleTypeDef *handle, const std::uint8_
         instance->on_receive(data, size);
     }
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 extern "C" void ThmlibUsbCdc_Receive(USBD_HandleTypeDef *handle, const uint8_t *data,
                                      uint32_t size)
 {
-    unimx::csp::stm32::Stm32UsbCdc::dispatch_receive(
+    unimux::csp::stm32::Stm32UsbCdc::dispatch_receive(
         handle, data, static_cast<std::size_t>(size));
 }

@@ -1,7 +1,7 @@
 #include "STM32/Hal1/stm32_pwm.hpp"
 #include <cmath>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 namespace
 {
@@ -185,4 +185,4 @@ bool Stm32Pwm::write_sequence(const float *ratios, std::size_t count,
     __HAL_TIM_SET_COMPARE(&handle_, channel_, 0U);
     return dma->ErrorCode == HAL_DMA_ERROR_NONE;
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

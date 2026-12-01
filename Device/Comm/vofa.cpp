@@ -2,7 +2,7 @@
 
 #include <cstring>
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -36,4 +36,4 @@ bool Vofa::send_text(const char *text, std::size_t size, std::uint32_t timeout_m
     }
     return uart_.write(reinterpret_cast<const std::uint8_t *>(text), size, timeout_ms);
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

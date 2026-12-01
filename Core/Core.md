@@ -1,6 +1,6 @@
-﻿﻿﻿# Core 概览
+﻿﻿# Core 概览
 
-Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知识和时间来源。命名空间 `unimx::core`，目录 `UnimX/Core/`。
+Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知识和时间来源。命名空间 `unimux::core`，目录 `Unimux/Core/`。
 
 ## 文件
 
@@ -28,7 +28,7 @@ Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知
 ## 验证
 
 ```
-cmake -S UnimX/Tests -B build/tests
+cmake -S Unimux/Tests -B build/tests
 cmake --build build/tests --config Debug
 ctest --test-dir build/tests -C Debug --output-on-failure
 ```

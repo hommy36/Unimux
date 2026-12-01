@@ -3,7 +3,7 @@
 #include "Ports/can.hpp"
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 struct PowerMeterState
 {
@@ -37,4 +37,4 @@ private:
     PowerMeterState state_{};
     std::uint32_t frame_count_{0U};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

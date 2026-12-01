@@ -11,15 +11,15 @@
 //
 // 二阶滤波器采用固定采样率接口:DF-II 的内部状态依赖系数,按 dt 重算系数后
 // 沿用旧状态会让输出跳变。采样率变化必须走显式配置,并按上一拍输出重建稳态。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct FirstOrderLowPass
 {
     FirstOrderLowPass(float cutoff_hz, float initial = 0.0f)
         : value_{initial}, cutoff_hz_{cutoff_hz}
     {
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(initial));
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(initial));
     }
 
     // 非有限输入原样返回且不改状态,让上层看到异常值
@@ -50,7 +50,7 @@ struct FirstOrderLowPass
     // 修改截止频率。alpha 缓存随之失效,下一次 update 重算;状态保留,输出连续。
     void set_cutoff(float cutoff_hz)
     {
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
         cutoff_hz_ = cutoff_hz;
         has_alpha_ = false;
     }
@@ -58,7 +58,7 @@ struct FirstOrderLowPass
     // 复位到指定值。稳态下立刻等于该值,不产生阶跃。
     void reset(float new_value)
     {
-        UNIMX_ASSERT(std::isfinite(new_value));
+        UNIMUX_ASSERT(std::isfinite(new_value));
         value_ = new_value;
     }
 
@@ -90,9 +90,9 @@ struct ButterworthLowPass
     ButterworthLowPass(float sample_rate_hz, float cutoff_hz, float initial = 0.0f)
         : sample_rate_hz_{sample_rate_hz}, cutoff_hz_{cutoff_hz}
     {
-        UNIMX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(initial));
+        UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(initial));
         validate(cutoff_hz, sample_rate_hz);
         configure();
         reset(initial);
@@ -110,7 +110,7 @@ struct ButterworthLowPass
 
     void reset(float value)
     {
-        UNIMX_ASSERT(std::isfinite(value));
+        UNIMUX_ASSERT(std::isfinite(value));
         biquad_.reset(value);
         last_output_ = value;
     }
@@ -118,8 +118,8 @@ struct ButterworthLowPass
     // 显式重配。按上一拍输出重建稳态,输出连续但会有过渡过程。
     void set_parameters(float sample_rate_hz, float cutoff_hz)
     {
-        UNIMX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
         validate(cutoff_hz, sample_rate_hz);
         sample_rate_hz_ = sample_rate_hz;
         cutoff_hz_ = cutoff_hz;
@@ -140,8 +140,8 @@ struct ButterworthLowPass
 private:
     static void validate(float cutoff_hz, float sample_rate_hz)
     {
-        UNIMX_ASSERT(cutoff_hz * 2.0f < sample_rate_hz);
-        UNIMX_ASSERT(cutoff_hz >= sample_rate_hz * BIQUAD_MIN_FREQUENCY_RATIO);
+        UNIMUX_ASSERT(cutoff_hz * 2.0f < sample_rate_hz);
+        UNIMUX_ASSERT(cutoff_hz >= sample_rate_hz * BIQUAD_MIN_FREQUENCY_RATIO);
     }
 
     void configure()
@@ -172,10 +172,10 @@ struct ChebyshevLowPass
                      float initial = 0.0f)
         : sample_rate_hz_{sample_rate_hz}, cutoff_hz_{cutoff_hz}, ripple_db_{ripple_db}
     {
-        UNIMX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(ripple_db) && ripple_db > 0.0f);
-        UNIMX_ASSERT(std::isfinite(initial));
+        UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(ripple_db) && ripple_db > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(initial));
         validate(cutoff_hz, sample_rate_hz);
         configure();
         reset(initial);
@@ -193,16 +193,16 @@ struct ChebyshevLowPass
 
     void reset(float value)
     {
-        UNIMX_ASSERT(std::isfinite(value));
+        UNIMUX_ASSERT(std::isfinite(value));
         biquad_.reset(value);
         last_output_ = value;
     }
 
     void set_parameters(float sample_rate_hz, float cutoff_hz, float ripple_db)
     {
-        UNIMX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
-        UNIMX_ASSERT(std::isfinite(ripple_db) && ripple_db > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(ripple_db) && ripple_db > 0.0f);
         validate(cutoff_hz, sample_rate_hz);
         sample_rate_hz_ = sample_rate_hz;
         cutoff_hz_ = cutoff_hz;
@@ -214,8 +214,8 @@ struct ChebyshevLowPass
 private:
     static void validate(float cutoff_hz, float sample_rate_hz)
     {
-        UNIMX_ASSERT(cutoff_hz * 2.0f < sample_rate_hz);
-        UNIMX_ASSERT(cutoff_hz >= sample_rate_hz * BIQUAD_MIN_FREQUENCY_RATIO);
+        UNIMUX_ASSERT(cutoff_hz * 2.0f < sample_rate_hz);
+        UNIMUX_ASSERT(cutoff_hz >= sample_rate_hz * BIQUAD_MIN_FREQUENCY_RATIO);
     }
 
     void configure()
@@ -243,4 +243,4 @@ private:
     Biquad biquad_;
     float last_output_{0.0f};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

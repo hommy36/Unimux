@@ -13,8 +13,8 @@
 
 | 接口 | 返回 | 上下文 | 说明 |
 |---|---|---|---|
-| `configure_input(pin, pull)` | `bool` | 启动、任务 | 端口或编号非法返回 `false` |
-| `configure_output(pin, type, speed)` | `bool` | 启动、任务 | 配置后输出低电平 |
+| `set_input(pin, pull)` | `bool` | 启动、任务 | 端口或编号非法返回 `false` |
+| `set_output(pin, type, speed)` | `bool` | 启动、任务 | 配置后输出低电平 |
 | `write(pin, high)` | `void` | 任意 | 非法引脚断言；写入失败直接返回 |
 | `read(pin, high)` | `bool` | 任意，含中断 | 非法引脚返回 `false`，不修改 `high` |
 
@@ -31,7 +31,7 @@ using Pin = std::uint16_t;   // 编码由后端定义
 ```cpp
 #include "STM32/stm32_pin.hpp"
 
-gpio.write(unimx::csp::stm32::PC15, true);   // 使能 5V
+gpio.write(unimux::csp::stm32::PC15, true);   // 使能 5V
 ```
 
 - 不出现 `GPIO_TypeDef *` 和 HAL 宏，Ports 层可以在主机上用假实现替换。
@@ -41,14 +41,14 @@ gpio.write(unimx::csp::stm32::PC15, true);   // 使能 5V
 
 ## 4. 配置语义
 
-- `configure_output` 先把输出锁存器写 0，再配置模式，保证重配后不会残留上一个状态的高电平。
+- `set_output` 先把输出锁存器写 0，再配置模式，保证重配后不会残留上一个状态的高电平。
 - 输出速度只影响边沿斜率，不改变逻辑电平；默认 `low` 足够驱动 LED、片选和方向脚。
 - 开漏输出必须由外部上拉，端口不会自动打开内部上拉。
 - 输入模式支持内部上拉/下拉，配置为 `none` 时引脚浮空。
 
 ## 5. 上下文
 
-- `configure_input` / `configure_output` 会调用 HAL 初始化，只应在启动阶段或任务上下文执行；不要在中断里重配引脚。
+- `set_input` / `set_output` 会调用 HAL 初始化，只应在启动阶段或任务上下文执行；不要在中断里重配引脚。
 - `write` / `read` 是寄存器读写，可在中断中直接调用。
 - 同一引脚被多个任务读写时，调用方负责互斥；端口本身不加锁。
 
@@ -69,17 +69,17 @@ gpio.write(unimx::csp::stm32::PC15, true);   // 使能 5V
 class StatusLed
 {
 public:
-    explicit StatusLed(unimx::csp::Gpio &gpio, unimx::csp::Pin pin) : gpio_{gpio}, pin_{pin}
+    explicit StatusLed(unimux::csp::Gpio &gpio, unimux::csp::Pin pin) : gpio_{gpio}, pin_{pin}
     {
-        gpio_.configure_output(pin_, unimx::csp::PinOutputType::PushPull,
-                               unimx::csp::PinSpeed::Low);
+        gpio_.set_output(pin_, unimux::csp::PinOutputType::PushPull,
+                               unimux::csp::PinSpeed::Low);
     }
 
     void set_high(bool high) { gpio_.write(pin_, high); }
 
 private:
-    unimx::csp::Gpio &gpio_;
-    unimx::csp::Pin pin_;
+    unimux::csp::Gpio &gpio_;
+    unimux::csp::Pin pin_;
 };
 ```
 
@@ -87,7 +87,7 @@ private:
 
 ```cpp
 bool high = false;
-if (gpio.read(unimx::csp::stm32::PC13, high))
+if (gpio.read(unimux::csp::stm32::PC13, high))
 {
     // high 有效
 }

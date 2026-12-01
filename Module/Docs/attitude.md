@@ -77,10 +77,10 @@ VQF 的顺序相反:先把加速度转到惯性系做低通,再归一化。高�
 ## 4. 使用示例
 
 ```cpp
-unimx::module::Attitude attitude{};
+unimux::module::Attitude attitude{};
 
 // 控制任务里:先把本拍收到的样本按顺序喂完,再判超时
-unimx::device::ImuSample sample;
+unimux::device::ImuSample sample;
 while (samples.pop(sample))
 {
     attitude.update(sample);

@@ -5,7 +5,7 @@
 #include "Ports/spi.hpp"
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 enum class Mcp25625Mode : std::uint8_t
 {
@@ -67,4 +67,4 @@ private:
     bool is_initialized_{false};
     std::uint32_t error_count_{0U};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

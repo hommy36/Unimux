@@ -1,12 +1,12 @@
 /**
 ================================================================================
 
-            ████████╗██╗  ██╗███╗   ███╗    ██╗     ██╗██████╗ 
-            ╚══██╔══╝██║  ██║████╗ ████║    ██║     ██║██╔══██╗
-               ██║   ███████║██╔████╔██║    ██║     ██║██████╔╝
-               ██║   ██╔══██║██║╚██╔╝██║    ██║     ██║██╔══██╗
-               ██║   ██║  ██║██║ ╚═╝ ██║    ███████╗██║██████╔╝
-               ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝    ╚══════╝╚═╝╚═════╝ 
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 last update: 2026-11-27
 ================================================================================
  * @brief 提供 STM32 HAL1 FDCAN 的具体实现。
@@ -21,7 +21,7 @@ last update: 2026-11-27
 
 namespace
 {
-using unimx::csp::stm32::InterruptMask;
+using unimux::csp::stm32::InterruptMask;
 
 // 根据被定义的 FDCAN 定义具体允许实例数量
 #if defined(FDCAN3)
@@ -32,16 +32,16 @@ constexpr std::size_t MAX_INSTANCES = 2U;
 constexpr std::size_t MAX_INSTANCES = 1U;
 #endif
 
-unimx::csp::stm32::Stm32Fdcan *g_instances[MAX_INSTANCES]{};    // 实例注册表
+unimux::csp::stm32::Stm32Fdcan *g_instances[MAX_INSTANCES]{};    // 实例注册表
 FDCAN_HandleTypeDef *g_handles[MAX_INSTANCES]{};                 // 句柄注册表
 
 /**
  * @brief 根据句柄查找实例
  * @param handle 要查找的句柄
- * @return unimx::csp::stm32::Stm32Fdcan* 实例指针
+ * @return unimux::csp::stm32::Stm32Fdcan* 实例指针
  * @return nullptr 未找到
  */
-unimx::csp::stm32::Stm32Fdcan *find_instance(FDCAN_HandleTypeDef *handle) noexcept
+unimux::csp::stm32::Stm32Fdcan *find_instance(FDCAN_HandleTypeDef *handle) noexcept
 {
     for (std::size_t i = 0U; i < MAX_INSTANCES; ++i)
     {
@@ -96,7 +96,7 @@ constexpr std::optional<std::uint32_t> size_to_dlc(std::size_t size) noexcept
 }
 }    // namespace
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 /**
  * @brief 构造函数
@@ -452,7 +452,7 @@ std::uint32_t Stm32Fdcan::dropped() const noexcept
 {
     return dropped_;
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 /**
  * @brief 接收中断处理函数
@@ -462,7 +462,7 @@ std::uint32_t Stm32Fdcan::dropped() const noexcept
 extern "C" void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, std::uint32_t RxFifo0ITs)
 {
     (void)RxFifo0ITs;
-    unimx::csp::stm32::Stm32Fdcan::dispatch_rx(hfdcan);
+    unimux::csp::stm32::Stm32Fdcan::dispatch_rx(hfdcan);
 }
 
 /**
@@ -473,7 +473,7 @@ extern "C" void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, std::uint
 extern "C" void HAL_FDCAN_ErrorStatusCallback(FDCAN_HandleTypeDef *hfdcan, std::uint32_t ErrorStatusITs)
 {
     (void)ErrorStatusITs;
-    unimx::csp::stm32::Stm32Fdcan::dispatch_error(hfdcan);
+    unimux::csp::stm32::Stm32Fdcan::dispatch_error(hfdcan);
 }
 
 #endif    // FDCAN

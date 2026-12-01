@@ -5,21 +5,21 @@
 
 #include <cmath>
 
-namespace unimx::module
+namespace unimux::module
 {
 namespace
 {
 void validate(const ActuatorParams &params)
 {
-    UNIMX_ASSERT(std::isfinite(params.torque_limit_nm) && params.torque_limit_nm > 0.0f);
-    UNIMX_ASSERT(std::isfinite(params.velocity_limit_radps) && params.velocity_limit_radps > 0.0f);
-    UNIMX_ASSERT(std::isfinite(params.velocity_gains.kp) &&
+    UNIMUX_ASSERT(std::isfinite(params.torque_limit_nm) && params.torque_limit_nm > 0.0f);
+    UNIMUX_ASSERT(std::isfinite(params.velocity_limit_radps) && params.velocity_limit_radps > 0.0f);
+    UNIMUX_ASSERT(std::isfinite(params.velocity_gains.kp) &&
                   std::isfinite(params.velocity_gains.ki) &&
                   std::isfinite(params.velocity_gains.kd));
-    UNIMX_ASSERT(std::isfinite(params.position_gains.kp) &&
+    UNIMUX_ASSERT(std::isfinite(params.position_gains.kp) &&
                   std::isfinite(params.position_gains.ki) &&
                   std::isfinite(params.position_gains.kd));
-    UNIMX_ASSERT(params.online_timeout.count() > 0);
+    UNIMUX_ASSERT(params.online_timeout.count() > 0);
 }
 }    // namespace
 
@@ -131,4 +131,4 @@ void Actuator::reset() noexcept
     last_single_turn_rad_ = 0.0f;
     has_feedback_ = false;
 }
-}    // namespace unimx::module
+}    // namespace unimux::module

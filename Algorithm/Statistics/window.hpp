@@ -7,7 +7,7 @@
 
 // 固定长度滑动窗口统计:最近 Capacity 个样本,老样本到期后完全移除。
 // 环形缓冲 O(Capacity) 内存;均值/方差增量维护,min/max 查询时遍历。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 template <std::size_t Capacity>
 struct WindowStatistics
@@ -155,4 +155,4 @@ private:
     float average_{0.0f};
     float squared_deviation_sum_{0.0f};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

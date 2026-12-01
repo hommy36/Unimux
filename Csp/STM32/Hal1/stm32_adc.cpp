@@ -1,12 +1,12 @@
 /**
 ================================================================================
 
-            ████████╗██╗  ██╗███╗   ███╗    ██╗     ██╗██████╗ 
-            ╚══██╔══╝██║  ██║████╗ ████║    ██║     ██║██╔══██╗
-               ██║   ███████║██╔████╔██║    ██║     ██║██████╔╝
-               ██║   ██╔══██║██║╚██╔╝██║    ██║     ██║██╔══██╗
-               ██║   ██║  ██║██║ ╚═╝ ██║    ███████╗██║██████╔╝
-               ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝    ╚══════╝╚═╝╚═════╝ 
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 last update: 2026-11-28
 ================================================================================
  * @brief 提供 STM32 HAL1 的 AdcPort 端口实现。
@@ -18,7 +18,7 @@ last update: 2026-11-28
 #include <algorithm>
 
 #if defined(HAL_ADC_MODULE_ENABLED)
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 /**
  * @brief 构造函数
@@ -29,10 +29,10 @@ namespace unimx::csp::stm32
 Stm32Adc::Stm32Adc(ADC_HandleTypeDef &handle, float vref_v) noexcept
     : handle_{handle}, vref_v_{vref_v}
 {
-    UNIMX_ASSERT(handle_.Instance != nullptr);                  // 确保句柄有效
-    UNIMX_ASSERT(handle_.Init.NbrOfConversion >= 1U);           // 确保通道数有效
-    UNIMX_ASSERT(handle_.Init.NbrOfConversion <= MAX_RANKS);    // 确保通道数不超过最大
-    UNIMX_ASSERT(vref_v_ > 0.0f);                               // 确保参考电压有效
+    UNIMUX_ASSERT(handle_.Instance != nullptr);                  // 确保句柄有效
+    UNIMUX_ASSERT(handle_.Init.NbrOfConversion >= 1U);           // 确保通道数有效
+    UNIMUX_ASSERT(handle_.Init.NbrOfConversion <= MAX_RANKS);    // 确保通道数不超过最大
+    UNIMUX_ASSERT(vref_v_ > 0.0f);                               // 确保参考电压有效
 }
 
 /**
@@ -82,7 +82,7 @@ std::uint32_t Stm32Adc::resolution_bits() const noexcept
 
         default:
             // 配置里没有定义有效分辨率位数,配置错误。
-            UNIMX_ASSERT(false);
+            UNIMUX_ASSERT(false);
             return 12U;
     }
 #else
@@ -172,5 +172,5 @@ float Stm32Adc::to_voltage(std::uint16_t raw) const noexcept
     const std::uint32_t full_scale = (1UL << bits) - 1U;
     return static_cast<float>(raw) * vref_v_ / static_cast<float>(full_scale);
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 #endif

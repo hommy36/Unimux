@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -222,4 +222,4 @@ bool RoboStrideMotor::send_special(std::uint8_t type, const std::uint8_t *data) 
     }
     return can_.send(frame, std::chrono::milliseconds{1}).is_ok();
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

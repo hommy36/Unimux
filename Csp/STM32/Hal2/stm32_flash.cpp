@@ -3,7 +3,7 @@
 #include <cstring>
 
 #if USE_HAL_FLASH_MODULE && USE_HAL_FLASH_PROGRAM_BY_ADDR && USE_HAL_FLASH_ERASE_BY_ADDR
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 bool Stm32Flash::contains(std::uint32_t address, std::size_t size) const noexcept
 {
@@ -79,5 +79,5 @@ EraseUnit Stm32Flash::erase_unit_at(std::uint32_t address) const noexcept
     const std::uint32_t offset = (address - start_) % FLASH_PAGE_SIZE;
     return {address - offset, FLASH_PAGE_SIZE};
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 #endif

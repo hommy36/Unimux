@@ -4,7 +4,7 @@
 #include "STM32/Hal2/circular_rx.hpp"
 
 #if USE_HAL_UART_MODULE
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 // 发送采用阻塞接口。接收可选逐字节中断或循环 DMA + IDLE。
 class Stm32Uart final : public UartPort
@@ -40,5 +40,5 @@ private:
     std::uint8_t byte_{};
     core::RingBuffer<std::uint8_t, RX_CAPACITY> queue_{};
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 #endif

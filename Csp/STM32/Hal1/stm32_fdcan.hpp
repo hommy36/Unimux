@@ -1,12 +1,12 @@
 /**
 ================================================================================
 
-            ████████╗██╗  ██╗███╗   ███╗    ██╗     ██╗██████╗ 
-            ╚══██╔══╝██║  ██║████╗ ████║    ██║     ██║██╔══██╗
-               ██║   ███████║██╔████╔██║    ██║     ██║██████╔╝
-               ██║   ██╔══██║██║╚██╔╝██║    ██║     ██║██╔══██╗
-               ██║   ██║  ██║██║ ╚═╝ ██║    ███████╗██║██████╔╝
-               ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝    ╚══════╝╚═╝╚═════╝ 
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 last update: 2026-11-27
 ================================================================================
  * @brief 提供 STM32 HAL1 FDCAN 的具体实现。
@@ -22,14 +22,14 @@ last update: 2026-11-27
 // 没有 FDCAN 时不提供该实现。
 #if defined(FDCAN1) || defined(FDCAN2) || defined(FDCAN3)
 
-#ifndef UNIMX_CAN_RX_CAPACITY
-#define UNIMX_CAN_RX_CAPACITY 32U
+#ifndef UNIMUX_CAN_RX_CAPACITY
+#define UNIMUX_CAN_RX_CAPACITY 32U
 #endif
-#ifndef UNIMX_CAN_FD_RX_CAPACITY
-#define UNIMX_CAN_FD_RX_CAPACITY 8U
+#ifndef UNIMUX_CAN_FD_RX_CAPACITY
+#define UNIMUX_CAN_FD_RX_CAPACITY 8U
 #endif
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 /**
  * @brief 基于 FDCAN 的 CAN 端口
@@ -39,9 +39,9 @@ class Stm32Fdcan final : public CanPort
 {
 public:
     // 经典帧接收环形缓冲容量
-    static constexpr std::size_t RX_CAPACITY = UNIMX_CAN_RX_CAPACITY;
+    static constexpr std::size_t RX_CAPACITY = UNIMUX_CAN_RX_CAPACITY;
     // FD 帧接收环形缓冲容量
-    static constexpr std::size_t FD_RX_CAPACITY = UNIMX_CAN_FD_RX_CAPACITY;
+    static constexpr std::size_t FD_RX_CAPACITY = UNIMUX_CAN_FD_RX_CAPACITY;
 
     static_assert(RX_CAPACITY >= 2U && (RX_CAPACITY & (RX_CAPACITY - 1U)) == 0U, "RX_CAPACITY 必须是 2 的幂");
     static_assert(FD_RX_CAPACITY >= 2U && (FD_RX_CAPACITY & (FD_RX_CAPACITY - 1U)) == 0U, "FD_RX_CAPACITY 必须是 2 的幂");
@@ -143,6 +143,6 @@ private:
     volatile std::uint32_t dropped_{0U};                         // 丢弃的帧数
     volatile std::uint32_t error_events_{0U};                    // 错误状态中断次数(bus-off)
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 #endif    // FDCAN

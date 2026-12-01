@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <type_traits>
 
-namespace unimx::system
+namespace unimux::system
 {
 // 连续样本队列:每个样本都重要,容量固定,满时覆盖最旧。
 // 典型用途是 IMU 采样:少一个样本,积分就少一段。
@@ -91,4 +91,4 @@ private:
     core::RingBuffer<T, Capacity> queue_{};
     std::atomic<std::uint32_t> dropped_{0U};
 };
-}    // namespace unimx::system
+}    // namespace unimux::system

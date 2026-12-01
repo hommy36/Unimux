@@ -7,16 +7,16 @@
 #include <optional>
 
 // 位置式 PID:微分对测量值,积分限幅 + 饱和停止积分,输出在内部限幅。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct PID
 {
     PID(float kp, float ki, float kd, float output_min, float output_max)
         : kp_{kp}, ki_{ki}, kd_{kd}, output_min_{output_min}, output_max_{output_max}
     {
-        UNIMX_ASSERT(std::isfinite(kp) && std::isfinite(ki) && std::isfinite(kd));
-        UNIMX_ASSERT(std::isfinite(output_min) && std::isfinite(output_max));
-        UNIMX_ASSERT(output_min < output_max);
+        UNIMUX_ASSERT(std::isfinite(kp) && std::isfinite(ki) && std::isfinite(kd));
+        UNIMUX_ASSERT(std::isfinite(output_min) && std::isfinite(output_max));
+        UNIMUX_ASSERT(output_min < output_max);
         integral_min_ = output_min;
         integral_max_ = output_max;
     }
@@ -70,8 +70,8 @@ struct PID
     // 积分限幅,默认与输出限幅相同
     void set_integral_limit(float minimum, float maximum)
     {
-        UNIMX_ASSERT(std::isfinite(minimum) && std::isfinite(maximum));
-        UNIMX_ASSERT(minimum <= maximum);
+        UNIMUX_ASSERT(std::isfinite(minimum) && std::isfinite(maximum));
+        UNIMUX_ASSERT(minimum <= maximum);
         integral_min_ = minimum;
         integral_max_ = maximum;
         integral_ = clamp(integral_, integral_min_, integral_max_);
@@ -80,7 +80,7 @@ struct PID
     // 启用微分滤波。默认不滤波,D 直接使用原始微分。
     void set_derivative_filter(float cutoff_hz)
     {
-        UNIMX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
         derivative_filter_.emplace(cutoff_hz);
     }
 
@@ -97,7 +97,7 @@ struct PID
 
     void set_gains(float kp, float ki, float kd)
     {
-        UNIMX_ASSERT(std::isfinite(kp) && std::isfinite(ki) && std::isfinite(kd));
+        UNIMUX_ASSERT(std::isfinite(kp) && std::isfinite(ki) && std::isfinite(kd));
         kp_ = kp;
         ki_ = ki;
         kd_ = kd;
@@ -117,4 +117,4 @@ private:
     float last_feedback_{0.0f};
     bool has_last_feedback_{false};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

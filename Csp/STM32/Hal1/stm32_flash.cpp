@@ -1,14 +1,29 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-1
+================================================================================
+ * @brief 提供 STM32 HAL1 FLASH 的具体实现。
+================================================================================
+ */
 #include "STM32/Hal1/stm32_flash.hpp"
+#include <cstdint>
 #include <cstring>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 namespace
 {
 /**
- * @brief 扇区布局表项
+ * @brief 擦除单元布局表项
  */
-struct UnitEntry
+struct EraseUnitEntry
 {
     std::uint32_t offset;    // 相对 Bank 基址的偏移
     std::size_t size;        // 单元大小
@@ -18,7 +33,7 @@ struct UnitEntry
 /**
  * @brief 擦除单元定位结果
  */
-struct UnitLocation
+struct EraseUnitLocation
 {
     std::uint32_t start{0};    // 单元起始地址
     std::size_t size{0};       // 单元大小
@@ -27,11 +42,14 @@ struct UnitLocation
     std::uint32_t bank{1};     // Bank 编号
 };
 
-#if defined(UNIMX_STM32_F4) || defined(STM32F2xx)
-// F2/F4 系列扇区大小混排，只能靠查表解决
-constexpr std::uint32_t PROGRAM_TYPE = FLASH_TYPEPROGRAM_WORD;
-constexpr std::size_t PROGRAM_SIZE = 4U;
-constexpr UnitEntry LAYOUT[] = {
+#if defined(UNIMUX_STM32_F4) || defined(STM32F2xx)
+// F2/F4 系列扇区大小不均匀(16/64/128 KB)，只能查表。
+constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_WORD;
+constexpr std::size_t WRITE_UNIT_SIZE = 4U;
+
+// Bank 1: 扇区 0 ~ 11，共 1 MB
+#if !(FLASH_END == 0x0817FFFFUL) || defined(FLASH_SECTOR_23)
+constexpr EraseUnitEntry ERASE_LAYOUT_BANK1[] = {
     {0x00000000U, 16U * 1024U, FLASH_SECTOR_0},
     {0x00004000U, 16U * 1024U, FLASH_SECTOR_1},
     {0x00008000U, 16U * 1024U, FLASH_SECTOR_2},
@@ -45,21 +63,60 @@ constexpr UnitEntry LAYOUT[] = {
     {0x000C0000U, 128U * 1024U, FLASH_SECTOR_10},
     {0x000E0000U, 128U * 1024U, FLASH_SECTOR_11},
 };
-#elif defined(UNIMX_STM32_H7)
+#endif
+
+#if defined(FLASH_SECTOR_23)
+// Bank 2: 扇区 12 ~ 23，布局与 Bank 1 完全对称
+constexpr EraseUnitEntry ERASE_LAYOUT_BANK2[] = {
+    {0x00000000U, 16U * 1024U, FLASH_SECTOR_12},
+    {0x00004000U, 16U * 1024U, FLASH_SECTOR_13},
+    {0x00008000U, 16U * 1024U, FLASH_SECTOR_14},
+    {0x0000C000U, 16U * 1024U, FLASH_SECTOR_15},
+    {0x00010000U, 64U * 1024U, FLASH_SECTOR_16},
+    {0x00020000U, 128U * 1024U, FLASH_SECTOR_17},
+    {0x00040000U, 128U * 1024U, FLASH_SECTOR_18},
+    {0x00060000U, 128U * 1024U, FLASH_SECTOR_19},
+    {0x00080000U, 128U * 1024U, FLASH_SECTOR_20},
+    {0x000A0000U, 128U * 1024U, FLASH_SECTOR_21},
+    {0x000C0000U, 128U * 1024U, FLASH_SECTOR_22},
+    {0x000E0000U, 128U * 1024U, FLASH_SECTOR_23},
+};
+#elif (FLASH_END == 0x0817FFFFUL)
+// F413/F423: 1.5 MB 单 Bank,扇区 0 ~ 15,其中 5 ~ 15 均为 128 KB
+constexpr EraseUnitEntry ERASE_LAYOUT_BANK1[] = {
+    {0x00000000U, 16U * 1024U, FLASH_SECTOR_0},
+    {0x00004000U, 16U * 1024U, FLASH_SECTOR_1},
+    {0x00008000U, 16U * 1024U, FLASH_SECTOR_2},
+    {0x0000C000U, 16U * 1024U, FLASH_SECTOR_3},
+    {0x00010000U, 64U * 1024U, FLASH_SECTOR_4},
+    {0x00020000U, 128U * 1024U, FLASH_SECTOR_5},
+    {0x00040000U, 128U * 1024U, FLASH_SECTOR_6},
+    {0x00060000U, 128U * 1024U, FLASH_SECTOR_7},
+    {0x00080000U, 128U * 1024U, FLASH_SECTOR_8},
+    {0x000A0000U, 128U * 1024U, FLASH_SECTOR_9},
+    {0x000C0000U, 128U * 1024U, FLASH_SECTOR_10},
+    {0x000E0000U, 128U * 1024U, FLASH_SECTOR_11},
+    {0x00100000U, 128U * 1024U, FLASH_SECTOR_12},
+    {0x00120000U, 128U * 1024U, FLASH_SECTOR_13},
+    {0x00140000U, 128U * 1024U, FLASH_SECTOR_14},
+    {0x00160000U, 128U * 1024U, FLASH_SECTOR_15},
+};
+#endif
+#elif defined(UNIMUX_STM32_H7)
 // H7 系列为 128 KB 均匀扇区，256 位 flash word 编程
-constexpr std::uint32_t PROGRAM_TYPE = FLASH_TYPEPROGRAM_FLASHWORD;
-constexpr std::size_t PROGRAM_SIZE = 32U;
-constexpr std::size_t UNIT_SIZE = FLASH_SECTOR_SIZE;
-#elif defined(UNIMX_STM32_F1)
-// F1 系列按按页擦除且用页地址寻址，半字编程
-constexpr std::uint32_t PROGRAM_TYPE = FLASH_TYPEPROGRAM_HALFWORD;
-constexpr std::size_t PROGRAM_SIZE = 2U;
-constexpr std::size_t UNIT_SIZE = FLASH_PAGE_SIZE;
-#elif defined(UNIMX_STM32_G4) || defined(UNIMX_STM32_L4)
-// G4/L4 系列按按页擦除，双字编程
-constexpr std::uint32_t PROGRAM_TYPE = FLASH_TYPEPROGRAM_DOUBLEWORD;
-constexpr std::size_t PROGRAM_SIZE = 8U;
-constexpr std::size_t UNIT_SIZE = FLASH_PAGE_SIZE;
+constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_FLASHWORD;    // 256 位 flash word 编程
+constexpr std::size_t WRITE_UNIT_SIZE = 32U;
+constexpr std::size_t ERASE_UNIT_SIZE = FLASH_SECTOR_SIZE;
+#elif defined(UNIMUX_STM32_F1)
+// F1 系列按页擦除且用页地址寻址，半字编程
+constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_HALFWORD;    // 16 位 flash halfword 编程
+constexpr std::size_t WRITE_UNIT_SIZE = 2U;
+constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
+#elif defined(UNIMUX_STM32_G4) || defined(UNIMUX_STM32_L4)
+// G4/L4 系列按页擦除，双字编程
+constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_DOUBLEWORD;    // 64 位(8 字节)双字编程
+constexpr std::size_t WRITE_UNIT_SIZE = 8U;
+constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
 #else
 #error "Stm32Flash 尚未适配该系列"
 #endif
@@ -68,48 +125,85 @@ constexpr std::size_t UNIT_SIZE = FLASH_PAGE_SIZE;
  * @brief 单个 Bank 的字节数
  * @return 0 表示单 Bank 器件
  */
-constexpr std::uint32_t BANK_BYTES =
-#if defined(UNIMX_STM32_H7)
-    // H7 的 Bank 边界由芯片物理布局决定,与出厂标称容量无关:
-    // 每 Bank 的扇区数是总扇区数的一半。H723 是 4×128 KB = 512 KB,
-    // H743 是 8×128 KB = 1 MB;H750 标称只有 128 KB 可用,
-    // 算出的边界落在可用区之外,地址永远被判进 Bank 1,正好是它真实的布局。
-    (FLASH_SECTOR_TOTAL / 2U) * FLASH_SECTOR_SIZE;
+std::uint32_t bank_size() noexcept
+{
+#if defined(UNIMUX_STM32_F4) || defined(STM32F2xx)
+    return (FLASH_END == 0x081FFFFFUL) ? 0x00100000UL : 0U;
+#elif defined(FLASH_BANK_SIZE) && defined(FLASH_SIZE)
+    return (FLASH_BANK_SIZE < FLASH_SIZE) ? FLASH_BANK_SIZE : 0U;
 #elif defined(FLASH_BANK1_END)
-    FLASH_BANK1_END + 1U - FLASH_BASE;
+    return FLASH_BANK1_END + 1U - FLASH_BASE;
 #else
-    0U;
+    return 0U;
 #endif
+}
 
 /**
- * @brief 查找覆盖 address 的擦除单元
- * @param address 要查询的地址
- * @return UnitLocation 单元信息;不在任何单元内时 size 为 0
+ * @brief 失效指定区间对应的数据缓存
+ * @note 没有 dcache 的时候该函数不会执行任何行为
+ * @param address 起始地址
+ * @param size 长度
  */
-UnitLocation locate(std::uint32_t address) noexcept
+void invalidate_dcache(std::uint32_t address, std::size_t size) noexcept
 {
-    const std::uint32_t bank_base = (BANK_BYTES != 0U && address >= (FLASH_BASE + BANK_BYTES))
-                                        ? (FLASH_BASE + BANK_BYTES)
-                                        : FLASH_BASE;
-    const std::uint32_t bank = (bank_base == FLASH_BASE) ? 1U : 2U;
-    const std::uint32_t offset = address - bank_base;
-
-#if defined(UNIMX_STM32_F4) || defined(STM32F2xx)
-    constexpr std::size_t count = sizeof(LAYOUT) / sizeof(LAYOUT[0]);
-    for (std::size_t num = 0U; num < count; num++)
+#if defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
+    constexpr std::uint32_t LINE = 32U;    // Cortex-M7 缓存行大小
+    const std::uint32_t start = address & ~(LINE - 1U);
+    const std::uint32_t end =
+        (address + static_cast<std::uint32_t>(size) + LINE - 1U) & ~(LINE - 1U);
+    if (end > start)
     {
-        // 先减后比，避免 address 接近 0xFFFFFFFF 时溢出
-        if (offset >= LAYOUT[num].offset && offset - LAYOUT[num].offset < LAYOUT[num].size)
+        SCB_InvalidateDCache_by_Addr(reinterpret_cast<void *>(start),
+                                     static_cast<std::int32_t>(end - start));
+    }
+#else
+    (void)address;
+    (void)size;
+#endif
+}
+
+/**
+ * @brief 定位覆盖 address 的擦除单元
+ * @param address 要查询的地址
+ * @return EraseUnitLocation 单元信息;不在任何单元内时 size 为 0
+ */
+EraseUnitLocation locate_erase_unit(std::uint32_t address) noexcept
+{
+    // bank_size() 返回 0 表示单 Bank，此时 bank_base 恒为 Flash 起始地址
+    const std::uint32_t bank_bytes = bank_size();    // 单个 Bank 的字节数
+    // 计算 Bank 基础地址，根据 address 判断是 Bank 1 还是 Bank 2
+    const std::uint32_t bank_base = (bank_bytes != 0U && address >= (FLASH_BASE + bank_bytes))
+                                        ? (FLASH_BASE + bank_bytes)
+                                        : FLASH_BASE;
+    const std::uint32_t bank = (bank_base == FLASH_BASE) ? 1U : 2U;    // 是 Bank 1 还是 Bank 2
+    const std::uint32_t offset = address - bank_base;                  // 地址在 Bank 内的偏移量
+
+#if defined(UNIMUX_STM32_F4) || defined(STM32F2xx)
+    // 按 Bank 选择布局表: Bank 2 的扇区编号从 12 起,与 Bank 1 不同
+    const EraseUnitEntry *units = ERASE_LAYOUT_BANK1;
+    std::size_t count = sizeof(ERASE_LAYOUT_BANK1) / sizeof(ERASE_LAYOUT_BANK1[0]);
+#if defined(FLASH_SECTOR_23)
+    if (bank == 2U)
+    {
+        units = ERASE_LAYOUT_BANK2;
+        count = sizeof(ERASE_LAYOUT_BANK2) / sizeof(ERASE_LAYOUT_BANK2[0]);
+    }
+#endif
+    for (std::size_t num = 0U; num < count; num++)    // 遍历布局表，查找覆盖 address 的擦除单元
+    {
+        // 检查 address 是否在这个擦除单元内
+        if (offset >= units[num].offset && offset - units[num].offset < units[num].size)
         {
-            return {bank_base + LAYOUT[num].offset, LAYOUT[num].size,
-                    static_cast<std::uint32_t>(num), LAYOUT[num].code, bank};
+            return {bank_base + units[num].offset, units[num].size,
+                    static_cast<std::uint32_t>(num), units[num].code, bank};
         }
     }
     return {};
 #else
-    const std::uint32_t index = offset / static_cast<std::uint32_t>(UNIT_SIZE);
-    const std::uint32_t start = bank_base + index * static_cast<std::uint32_t>(UNIT_SIZE);
-    return {start, UNIT_SIZE, index, index, bank};
+    const std::uint32_t index = offset / static_cast<std::uint32_t>(ERASE_UNIT_SIZE);
+    const std::uint32_t start = bank_base + index * static_cast<std::uint32_t>(ERASE_UNIT_SIZE);
+
+    return {start, ERASE_UNIT_SIZE, index, index, bank};
 #endif
 }
 }    // namespace
@@ -132,13 +226,14 @@ Stm32Flash::Stm32Flash(std::uint32_t region_start, std::size_t region_size) noex
  * @return true 完全落在数据区内
  * @return false 越界或长度为 0
  */
-bool Stm32Flash::contains(std::uint32_t address, std::size_t size) const noexcept
+bool Stm32Flash::is_inside(std::uint32_t address, std::size_t size) const noexcept
 {
     if (size == 0U || address < start_)
     {
         return false;
     }
     const std::uint64_t offset = static_cast<std::uint64_t>(address) - start_;
+
     return offset + size <= size_;
 }
 
@@ -146,62 +241,78 @@ bool Stm32Flash::contains(std::uint32_t address, std::size_t size) const noexcep
  * @brief 擦除覆盖 [address, address + size) 的所有单元
  * @param address 地址
  * @param size 大小
- * @return true 成功
- * @return false 失败
+ * @return Status 状态码
  */
-bool Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
+core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
 {
-    if (!contains(address, size))
+    using core::Source;
+    using core::StatusCode;
+
+    if (!is_inside(address, size))
     {
-        return false;
+        return {StatusCode::OutOfRange, Source::Csp};
     }
-    // 擦除期间 SysTick 会停,关中断状态下不能依赖 HAL 的超时判断。
+    // 不允许在中断中擦除
     if (__get_IPSR() != 0U || __get_PRIMASK() != 0U)
     {
-        return false;
+        return {StatusCode::InvalidContext, Source::Csp};
     }
 
-    const UnitLocation first = locate(address);
-    if (first.size == 0U || first.start != address)
+    const EraseUnitLocation first_unit = locate_erase_unit(address);
+    if (first_unit.size == 0U || first_unit.start != address)
     {
-        return false;    // 起点不在擦除单元边界上
+        return {StatusCode::OutOfRange, Source::Csp};    // 起点不在擦除单元边界上
     }
     const std::uint64_t end = static_cast<std::uint64_t>(address) + size;
-    const UnitLocation last = locate(static_cast<std::uint32_t>(end - 1U));
-    if (last.size == 0U || last.bank != first.bank)
+    const EraseUnitLocation last_unit = locate_erase_unit(static_cast<std::uint32_t>(end - 1U));
+    if (last_unit.size == 0U || last_unit.bank != first_unit.bank)
     {
-        return false;    // 越过 Bank 边界,请拆成两次
+        return {StatusCode::OutOfRange, Source::Csp};    // 越过 Bank 边界
     }
-    const std::uint32_t count = last.index - first.index + 1U;
+    const std::uint32_t count = last_unit.index - first_unit.index + 1U;
 
-    if (HAL_FLASH_Unlock() != HAL_OK)
+    auto status = HAL_FLASH_Unlock();
+    if (status != HAL_OK)
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
     }
 
     FLASH_EraseInitTypeDef init{};
-#if defined(UNIMX_STM32_F1)
+#if defined(UNIMUX_STM32_F1)
     init.TypeErase = FLASH_TYPEERASE_PAGES;
-    init.PageAddress = first.start;
+    init.PageAddress = first_unit.start;
     init.NbPages = count;
-#elif defined(UNIMX_STM32_G4) || defined(UNIMX_STM32_L4)
+#elif defined(UNIMUX_STM32_G4) || defined(UNIMUX_STM32_L4)
     init.TypeErase = FLASH_TYPEERASE_PAGES;
-    init.Page = first.index;
+    init.Page = first_unit.index;
+#if defined(FLASH_BANK_SIZE) && defined(FLASH_PAGE_SIZE)
+    // G4/L4 的页号跨 Bank 连续，Bank 2 要加上每 Bank 的页数
+    if (first_unit.bank == 2U)
+    {
+        init.Page += static_cast<std::uint32_t>(FLASH_BANK_SIZE / FLASH_PAGE_SIZE);
+    }
+#endif
     init.NbPages = count;
 #else
     init.TypeErase = FLASH_TYPEERASE_SECTORS;
-    init.Sector = first.code;
+    init.Sector = first_unit.code;
     init.NbSectors = count;
     init.VoltageRange = FLASH_VOLTAGE_RANGE_3;
 #endif
-#if !defined(UNIMX_STM32_F1) && defined(FLASH_BANK_2)
-    init.Banks = (first.bank == 2U) ? FLASH_BANK_2 : FLASH_BANK_1;
+#if !defined(UNIMUX_STM32_F1) && defined(FLASH_BANK_2)
+    init.Banks = (first_unit.bank == 2U) ? FLASH_BANK_2 : FLASH_BANK_1;
 #endif
 
     std::uint32_t unit_error = 0xFFFFFFFFU;
-    const bool is_ok = HAL_FLASHEx_Erase(&init, &unit_error) == HAL_OK;
+    status = HAL_FLASHEx_Erase(&init, &unit_error);
     (void)HAL_FLASH_Lock();
-    return is_ok;
+    invalidate_dcache(address, size);    // 擦除后清缓存,避免读到擦除前的旧行
+
+    if (status != HAL_OK)
+    {
+        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+    }
+    return {core::Ok};
 }
 
 /**
@@ -209,45 +320,69 @@ bool Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
  * @param address 地址
  * @param data 数据
  * @param size 大小
- * @return true 成功
- * @return false 失败
+ * @return Status 状态码
  */
-bool Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
-                       std::size_t size) noexcept
+core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
+                               std::size_t size) noexcept
 {
-    if (data == nullptr || !contains(address, size))
+    using core::Source;
+    using core::StatusCode;
+
+    if (data == nullptr)
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Csp};
     }
-    if ((address % PROGRAM_SIZE) != 0U || (size % PROGRAM_SIZE) != 0U)
+    if (!is_inside(address, size))
     {
-        return false;
+        return {StatusCode::OutOfRange, Source::Csp};
+    }
+    if ((address % WRITE_UNIT_SIZE) != 0U || (size % WRITE_UNIT_SIZE) != 0U)
+    {
+        return {StatusCode::InvalidArgument, Source::Csp};
     }
     if (__get_IPSR() != 0U || __get_PRIMASK() != 0U)
     {
-        return false;
+        return {StatusCode::InvalidContext, Source::Csp};
     }
 
-    if (HAL_FLASH_Unlock() != HAL_OK)
+    // 写入前先清缓存再确认目标已擦除，往非 0xFF 的区域写会出问题
+    invalidate_dcache(address, size);
+    const auto *current = reinterpret_cast<const std::uint8_t *>(address);
+    for (std::size_t num = 0U; num < size; num++)
     {
-        return false;
-    }
-
-    bool is_ok = true;
-    for (std::size_t offset = 0U; offset < size; offset += PROGRAM_SIZE)
-    {
-        // HAL 要求源地址按编程单位对齐,调用方缓冲不保证。
-        alignas(PROGRAM_SIZE) std::uint8_t buffer[PROGRAM_SIZE]{};
-        std::memcpy(buffer, data + offset, PROGRAM_SIZE);
-        if (HAL_FLASH_Program(PROGRAM_TYPE, address + static_cast<std::uint32_t>(offset),
-                              reinterpret_cast<std::uint32_t>(buffer)) != HAL_OK)
+        if (current[num] != 0xFFU)
         {
-            is_ok = false;
+            return {StatusCode::NotReady, Source::Csp};    // 目标区域未擦除，不能写入
+        }
+    }
+
+    auto status = HAL_FLASH_Unlock();
+    if (status != HAL_OK)
+    {
+        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+    }
+
+    for (std::size_t offset = 0U; offset < size; offset += WRITE_UNIT_SIZE)
+    {
+        // 保证数据对齐，避免因调用方缓冲区对齐问题导致的写入失败。
+        alignas(WRITE_UNIT_SIZE) std::uint8_t buffer[WRITE_UNIT_SIZE]{};
+        std::memcpy(buffer, data + offset, WRITE_UNIT_SIZE);
+        status = HAL_FLASH_Program(HAL_PROGRAM_TYPE, address + static_cast<std::uint32_t>(offset),
+                                   reinterpret_cast<std::uint32_t>(buffer));
+        if (status != HAL_OK)
+        {
             break;
         }
     }
-    (void)HAL_FLASH_Lock();
-    return is_ok;
+
+    (void)HAL_FLASH_Lock();              // 不管成没成功，先把 flash 锁上
+    invalidate_dcache(address, size);    // 写入后清缓存，保证读回的是新数据
+
+    if (status != HAL_OK)
+    {
+        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+    }
+    return {core::Ok};
 }
 
 /**
@@ -255,18 +390,26 @@ bool Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
  * @param address 地址
  * @param data 数据
  * @param size 大小
- * @return true 成功
- * @return false 失败
+ * @return Status 状态码
  */
-bool Stm32Flash::read(std::uint32_t address, std::uint8_t *data,
-                      std::size_t size) const noexcept
+core::Status Stm32Flash::read(std::uint32_t address, std::uint8_t *data,
+                              std::size_t size) const noexcept
 {
-    if (data == nullptr || !contains(address, size))
+    using core::Source;
+    using core::StatusCode;
+
+    if (data == nullptr)
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Csp};
     }
+    if (!is_inside(address, size))
+    {
+        return {StatusCode::OutOfRange, Source::Csp};
+    }
+
     std::memcpy(data, reinterpret_cast<const void *>(address), size);
-    return true;
+
+    return {core::Ok};
 }
 
 /**
@@ -276,11 +419,11 @@ bool Stm32Flash::read(std::uint32_t address, std::uint8_t *data,
  */
 EraseUnit Stm32Flash::erase_unit_at(std::uint32_t address) const noexcept
 {
-    if (!contains(address, 1U))
+    if (!is_inside(address, 1U))
     {
         return {};
     }
-    const UnitLocation unit = locate(address);
+    const EraseUnitLocation unit = locate_erase_unit(address);
     return {unit.start, unit.size};
 }
 
@@ -290,6 +433,6 @@ EraseUnit Stm32Flash::erase_unit_at(std::uint32_t address) const noexcept
  */
 std::size_t Stm32Flash::write_unit() const noexcept
 {
-    return PROGRAM_SIZE;
+    return WRITE_UNIT_SIZE;
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

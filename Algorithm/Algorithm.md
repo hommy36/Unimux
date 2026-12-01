@@ -1,6 +1,6 @@
 # Algorithm 概览
 
-纯计算层：输入数值，输出数值，不读时钟、不访问设备、不做内存分配。命名空间 `unimx::algorithm`，只依赖 `unimx::core`。
+纯计算层：输入数值，输出数值，不读时钟、不访问设备、不做内存分配。命名空间 `unimux::algorithm`，只依赖 `unimux::core`。
 
 ## 当前文件
 
@@ -54,7 +54,7 @@
 ## 验证
 
 ```
-cmake -S UnimX/Tests -B build/tests
+cmake -S Unimux/Tests -B build/tests
 cmake --build build/tests --config Debug
 ctest --test-dir build/tests -C Debug --output-on-failure
 ```

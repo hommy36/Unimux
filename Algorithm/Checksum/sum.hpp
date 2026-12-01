@@ -3,7 +3,7 @@
 #include <cstdint>
 
 // 8 位和校验:累加和与异或校验。适合短帧,检错能力弱于 CRC。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 // 各字节相加取低 8 位。
 // Nooploop ToF 等简单协议使用该方式,只防偶发位错。
@@ -27,4 +27,4 @@ constexpr std::uint8_t xor8(core::ByteView data, std::uint8_t initial = 0x00)
     }
     return result;
 }
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

@@ -20,7 +20,7 @@
 //   需要无漂移偏航时在装配层叠加磁力计或其他航向源,不在本模块内。
 //
 // 只消费样本,不选设备、不读寄存器、不建任务。
-namespace unimx::module
+namespace unimux::module
 {
 struct AttitudeParams
 {
@@ -64,4 +64,4 @@ private:
     algorithm::Vqf vqf_;
     AttitudeState state_;
 };
-}    // namespace unimx::module
+}    // namespace unimux::module

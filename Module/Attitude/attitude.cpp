@@ -4,13 +4,13 @@
 
 #include <cmath>
 
-namespace unimx::module
+namespace unimux::module
 {
 namespace
 {
 float sample_period(float rate_hz)
 {
-    UNIMX_ASSERT(std::isfinite(rate_hz) && rate_hz > 0.0f);
+    UNIMUX_ASSERT(std::isfinite(rate_hz) && rate_hz > 0.0f);
     return 1.0f / rate_hz;
 }
 }    // namespace
@@ -19,7 +19,7 @@ Attitude::Attitude(const AttitudeParams &params)
     : params_{params},
       vqf_{sample_period(params.sample_rate_hz), params.vqf}
 {
-    UNIMX_ASSERT(params_.online_timeout.count() > 0);
+    UNIMUX_ASSERT(params_.online_timeout.count() > 0);
 }
 
 bool Attitude::update(const device::ImuSample &sample) noexcept
@@ -64,4 +64,4 @@ void Attitude::reset() noexcept
     vqf_.reset();
     state_ = AttitudeState{};
 }
-}    // namespace unimx::module
+}    // namespace unimux::module

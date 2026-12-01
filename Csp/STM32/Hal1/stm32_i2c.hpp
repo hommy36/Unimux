@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 // 7 位地址 I2C 主机实现:阻塞接口走 HAL 轮询,异步接口走 DMA。
 // 时钟、上拉和引脚由 CubeMX 初始化,本类不改变外设配置。
@@ -68,4 +68,4 @@ private:
     I2cRequest active_{};
     I2cCompletion done_{};
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32

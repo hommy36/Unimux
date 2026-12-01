@@ -1,13 +1,26 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-1
+================================================================================
+ * @brief 提供公共 FLASH 端口接口。
+================================================================================
+ */
 #pragma once
+#include "status.hpp"
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::csp
+namespace unimux::csp
 {
 /**
  * @brief 擦除单元
- * 描述一段不可分割的擦除区间。不同系列、不同容量的单元大小可以不同,
- * 所以只能用查询的方式拿到,不能用单个常量表达。
  */
 struct EraseUnit
 {
@@ -38,10 +51,9 @@ public:
      * @note address 必须是擦除单元的起始地址，单元大小用 erase_unit_at() 查询
      * @param address 地址
      * @param size 大小
-     * @return true 成功
-     * @return false 失败
+     * @return Status 状态
      */
-    virtual bool erase(std::uint32_t address, std::size_t size) noexcept = 0;
+    virtual core::Status erase(std::uint32_t address, std::size_t size) noexcept = 0;
 
     /**
      * @brief 写入数据到 [address, address + size)
@@ -49,11 +61,10 @@ public:
      * @param address 地址
      * @param data 数据
      * @param size 大小
-     * @return true 成功
-     * @return false 失败
+     * @return Status 状态
      */
-    virtual bool write(std::uint32_t address, const std::uint8_t *data,
-                       std::size_t size) noexcept = 0;
+    virtual core::Status write(std::uint32_t address, const std::uint8_t *data,
+                               std::size_t size) noexcept = 0;
 
     /**
      * @brief 从 [address, address + size) 读取数据
@@ -61,11 +72,10 @@ public:
      * @param address 地址
      * @param data 数据
      * @param size 大小
-     * @return true 成功
-     * @return false 失败
+     * @return Status 状态
      */
-    virtual bool read(std::uint32_t address, std::uint8_t *data,
-                      std::size_t size) const noexcept = 0;
+    virtual core::Status read(std::uint32_t address, std::uint8_t *data,
+                              std::size_t size) const noexcept = 0;
 
     /**
      * @brief 查询覆盖 address 的擦除单元
@@ -81,4 +91,4 @@ public:
      */
     [[nodiscard]] virtual std::size_t write_unit() const noexcept = 0;
 };
-}    // namespace unimx::csp
+}    // namespace unimux::csp

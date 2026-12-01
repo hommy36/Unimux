@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 enum class Bmi088AccelRange : std::uint8_t
 {
@@ -114,4 +114,4 @@ private:
     bool has_sample_{false};
     float last_temperature_c_{0.0f};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

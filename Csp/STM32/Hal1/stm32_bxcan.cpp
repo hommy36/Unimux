@@ -1,12 +1,12 @@
 /**
 ================================================================================
 
-            ████████╗██╗  ██╗███╗   ███╗    ██╗     ██╗██████╗ 
-            ╚══██╔══╝██║  ██║████╗ ████║    ██║     ██║██╔══██╗
-               ██║   ███████║██╔████╔██║    ██║     ██║██████╔╝
-               ██║   ██╔══██║██║╚██╔╝██║    ██║     ██║██╔══██╗
-               ██║   ██║  ██║██║ ╚═╝ ██║    ███████╗██║██████╔╝
-               ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝    ╚══════╝╚═╝╚═════╝ 
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 last update: 2026-11-27
 ================================================================================
  * @brief 提供 STM32 HAL1 bxCAN 的具体实现。
@@ -22,7 +22,7 @@ last update: 2026-11-27
 
 namespace
 {
-using unimx::csp::stm32::InterruptMask;
+using unimux::csp::stm32::InterruptMask;
 
 // 根据被定义的 CAN 外设定义具体允许实例数量
 #if defined(CAN3)
@@ -33,16 +33,16 @@ constexpr std::size_t MAX_INSTANCES = 2U;
 constexpr std::size_t MAX_INSTANCES = 1U;
 #endif
 
-unimx::csp::stm32::Stm32BxCan *g_instances[MAX_INSTANCES]{};    // 实例注册表
-CAN_HandleTypeDef *g_handles[MAX_INSTANCES]{};                   // 句柄注册表
+unimux::csp::stm32::Stm32BxCan *g_instances[MAX_INSTANCES]{};    // 实例注册表
+CAN_HandleTypeDef *g_handles[MAX_INSTANCES]{};                  // 句柄注册表
 
 /**
  * @brief 根据句柄查找实例
  * @param handle 要查找的句柄
- * @return unimx::csp::stm32::Stm32BxCan* 实例指针
+ * @return unimux::csp::stm32::Stm32BxCan* 实例指针
  * @return nullptr 未找到
  */
-unimx::csp::stm32::Stm32BxCan *find_instance(CAN_HandleTypeDef *handle) noexcept
+unimux::csp::stm32::Stm32BxCan *find_instance(CAN_HandleTypeDef *handle) noexcept
 {
     for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
     {
@@ -55,7 +55,7 @@ unimx::csp::stm32::Stm32BxCan *find_instance(CAN_HandleTypeDef *handle) noexcept
 }
 }    // namespace
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 /**
  * @brief 构造函数
@@ -301,7 +301,7 @@ void Stm32BxCan::push(const CanFrame &frame) noexcept
         dropped_ = dropped_ + 1U;
     }
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 /**
  * @brief 接收中断处理函数
@@ -309,7 +309,7 @@ void Stm32BxCan::push(const CanFrame &frame) noexcept
  */
 extern "C" void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
-    unimx::csp::stm32::Stm32BxCan::dispatch_rx(hcan);
+    unimux::csp::stm32::Stm32BxCan::dispatch_rx(hcan);
 }
 
 /**
@@ -318,7 +318,7 @@ extern "C" void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
  */
 extern "C" void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
 {
-    unimx::csp::stm32::Stm32BxCan::dispatch_error(hcan);
+    unimux::csp::stm32::Stm32BxCan::dispatch_error(hcan);
 }
 
 #endif    // CAN1

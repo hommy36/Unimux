@@ -30,8 +30,8 @@
 #include <cmath>
 #include <limits>
 
-using namespace unimx::algorithm;
-using unimx::core::ByteView;
+using namespace unimux::algorithm;
+using unimux::core::ByteView;
 
 namespace
 {
@@ -846,7 +846,7 @@ void test_vqf()
               near(before.y, after.y) && near(before.z, after.z));
     }
 
-    // 构造参数非法(采样率 <= 0、tau <= 0、sigma < 0)会触发 UNIMX_ASSERT。
+    // 构造参数非法(采样率 <= 0、tau <= 0、sigma < 0)会触发 UNIMUX_ASSERT。
     // 测试框架没有进程级断言捕获,这里只记录约定,不做死亡测试。
 
     // reset 后回到单位四元数、零偏清零、静止标志复位

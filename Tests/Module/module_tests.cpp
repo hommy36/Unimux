@@ -14,7 +14,7 @@
 #include <cstdio>
 #include <vector>
 
-using namespace unimx;
+using namespace unimux;
 using algorithm::AttitudeEskf;
 using algorithm::AttitudeEskfParams;
 using algorithm::Mahony;

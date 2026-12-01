@@ -1,12 +1,12 @@
 /**
 ================================================================================
 
-            ████████╗██╗  ██╗███╗   ███╗    ██╗     ██╗██████╗ 
-            ╚══██╔══╝██║  ██║████╗ ████║    ██║     ██║██╔══██╗
-               ██║   ███████║██╔████╔██║    ██║     ██║██████╔╝
-               ██║   ██╔══██║██║╚██╔╝██║    ██║     ██║██╔══██╗
-               ██║   ██║  ██║██║ ╚═╝ ██║    ███████╗██║██████╔╝
-               ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝    ╚══════╝╚═╝╚═════╝ 
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 last update: 2026-11-27
 ================================================================================
  * @brief 提供 STM32 HAL1 EXTI 端口的具体实现。
@@ -18,7 +18,7 @@ last update: 2026-11-27
 #include "assert.hpp"
 #include <optional>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 namespace
 {
@@ -68,8 +68,8 @@ constexpr std::optional<std::uint32_t> to_hal_it_mode(Edge edge) noexcept
  */
 bool Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept
 {
-    UNIMX_ASSERT(__get_IPSR() == 0U);
-    UNIMX_ASSERT(callback.is_valid());
+    UNIMUX_ASSERT(__get_IPSR() == 0U);
+    UNIMUX_ASSERT(callback.is_valid());
 
     if (pin > MAX_PIN)
     {
@@ -119,7 +119,7 @@ bool Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) 
  */
 bool Stm32Exti::detach(Pin pin) noexcept
 {
-    UNIMX_ASSERT(__get_IPSR() == 0U);
+    UNIMUX_ASSERT(__get_IPSR() == 0U);
 
     if (pin > MAX_PIN)
     {
@@ -170,7 +170,7 @@ void dispatch_exti(std::uint16_t pin_mask) noexcept
         }
     }
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 /**
  * @brief HAL 的外部中断处理回调函数
@@ -178,5 +178,5 @@ void dispatch_exti(std::uint16_t pin_mask) noexcept
  */
 extern "C" void HAL_GPIO_EXTI_Callback(std::uint16_t pin_mask)
 {
-    unimx::csp::stm32::dispatch_exti(pin_mask);
+    unimux::csp::stm32::dispatch_exti(pin_mask);
 }

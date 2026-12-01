@@ -3,7 +3,7 @@
 #include "Ports/uart.hpp"
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 struct UnitreeServoConfig
 {
@@ -82,4 +82,4 @@ private:
     float target_kd_{0.0f};
     std::uint8_t status_{0U};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

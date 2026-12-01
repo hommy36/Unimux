@@ -3,7 +3,7 @@
 #include "Ports/spi.hpp"
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 // WS2812 像素缓存与 GRB 位序,SPI 和 PWM 两个后端共用。
 // 只负责"存了什么颜色、按什么顺序展开",不涉及传输细节。
@@ -286,4 +286,4 @@ private:
     std::uint16_t sequence_length_{0U};
     float ratios_[LED_MAX * BITS_PER_LED + RESET_PULSES]{};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

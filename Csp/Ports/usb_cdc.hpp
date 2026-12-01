@@ -6,7 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimx::csp
+namespace unimux::csp
 {
 // USB CDC 虚拟串口。发送阻塞到整帧交给 USB 栈,接收侧按绝对序号消费。
 class UsbCdcPort
@@ -24,4 +24,4 @@ public:
     virtual void consume_to(std::uint32_t position) noexcept = 0;
     [[nodiscard]] virtual std::size_t available() const noexcept = 0;
 };
-}    // namespace unimx::csp
+}    // namespace unimux::csp

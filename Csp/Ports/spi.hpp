@@ -6,7 +6,7 @@
 
 // 同步 SPI 总线。一次调用完成一次事务:可选自动拉低/拉高片选,再收发字节。
 // 同一条总线同一时刻只允许一个调用者;需要并发时由上层串行化。
-namespace unimx::csp
+namespace unimux::csp
 {
 // 表示本次事务不控制片选。
 inline constexpr Pin NO_CS = 0xFFFFU;
@@ -54,4 +54,4 @@ public:
 
     [[nodiscard]] virtual bool is_busy() const noexcept = 0;
 };
-}    // namespace unimx::csp
+}    // namespace unimux::csp

@@ -13,7 +13,7 @@
 //   UART 主动输出:16 字节,帧头 0x57 + 功能字 0x00,校验为前 15 字节和
 //   CAN:8 字节标准帧,ID = 基址 + 模块 ID,距离为 24 位小端
 // 只做接收。查询模式需要周期发帧,属于调度,不放进设备层。
-namespace unimx::device
+namespace unimux::device
 {
 struct TofSenseConfig
 {
@@ -79,4 +79,4 @@ private:
     std::uint32_t sample_version_{0U};
     std::uint32_t bad_frame_count_{0U};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

@@ -13,7 +13,7 @@
 //
 // 三个 update 重载对应三种门控结果:只积分、加速度修正、加速度+磁修正。
 // 门控判断在调用方,这里只处理拿到的量测。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct MahonyParams
 {
@@ -30,13 +30,13 @@ struct Mahony
            Vec3 initial_bias = {})
         : params_{params}
     {
-        UNIMX_ASSERT(std::isfinite(params_.kp) && params_.kp >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params_.ki) && params_.ki >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params_.kp) && params_.kp >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params_.ki) && params_.ki >= 0.0f);
 
         gravity_direction_ = params_.gravity_direction.normalized();
         mag_direction_ = params_.mag_direction.normalized();
-        UNIMX_ASSERT(gravity_direction_.is_finite());
-        UNIMX_ASSERT(mag_direction_.is_finite());
+        UNIMUX_ASSERT(gravity_direction_.is_finite());
+        UNIMUX_ASSERT(mag_direction_.is_finite());
 
         reset(initial_attitude, initial_bias);
     }
@@ -63,8 +63,8 @@ struct Mahony
     void reset(Quaternion attitude, Vec3 bias = {})
     {
         const Quaternion unit = attitude.normalized();
-        UNIMX_ASSERT(unit.is_finite());
-        UNIMX_ASSERT(bias.is_finite());
+        UNIMUX_ASSERT(unit.is_finite());
+        UNIMUX_ASSERT(bias.is_finite());
         q_ = unit;
         b_ = bias;
     }
@@ -151,4 +151,4 @@ private:
     Vec3 gravity_direction_{0.0f, 0.0f, 1.0f};
     Vec3 mag_direction_{1.0f, 0.0f, 0.0f};
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

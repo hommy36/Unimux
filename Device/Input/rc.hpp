@@ -3,7 +3,7 @@
 #include "Ports/uart.hpp"
 #include <cstdint>
 
-namespace unimx::device
+namespace unimux::device
 {
 enum class RcProtocol : std::uint8_t
 {
@@ -72,4 +72,4 @@ private:
     std::uint32_t checksum_errors_{0U};
     bool is_synced_{false};
 };
-}    // namespace unimx::device
+}    // namespace unimux::device

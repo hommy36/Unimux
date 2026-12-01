@@ -64,7 +64,7 @@ F2/F4 的扇区索引不能靠除法算,`stm32_flash.cpp` 里用一张 12 项的
 `stm32_flash.cpp` 顶部的几何块里加一段分支,给出四个常量即可,`locate()` 和 `erase()` 不用改:
 
 ```cpp
-#elif defined(UNIMX_STM32_XX)
+#elif defined(UNIMUX_STM32_XX)
 constexpr std::uint32_t PROGRAM_TYPE = FLASH_TYPEPROGRAM_...;   // HAL 编程原语
 constexpr std::size_t PROGRAM_SIZE = ...;                       // 编程单位字节数
 constexpr std::size_t UNIT_SIZE = FLASH_PAGE_SIZE;              // 均匀布局的单元大小
@@ -132,6 +132,7 @@ while (true)
 | 地址不在构造时给的数据区内、`size == 0` | `false` |
 | `erase` 起点不是擦除单元起点 | `false` |
 | `write` 地址或长度未按 `write_granularity()` 对齐 | `false` |
+| `write` 目标区未擦除(存在非 `0xFF` 字节) | `false`,一个字节都不写 |
 | 跨 Bank 擦除 | `false` |
 | 中断上下文或关中断状态 | `false` |
 | HAL 解锁、擦除或编程失败 | `false`,已写入的部分不回收 |
@@ -141,8 +142,8 @@ while (true)
 ## 6. 验证清单
 
 - 擦除后整段读回全为 `0xFF`。
-- 写入 32 字节后读回内容一致。
-- 未擦除就写,读回出现位与而非崩溃(HAL 只保证 1→0)。
+- 写入 32 字节后读回内容一致;开启 D-Cache 时同样成立(擦写后已失效对应缓存行)。
+- 未擦除就写,返回 `false` 且目标区内容不变。
 - 掉电测试:写入过程中断电,重启后 CRC 校验能识别损坏。
 - 在任务里擦除 128 KB 扇区,记录实际阻塞时间,确认不破坏控制周期。
 

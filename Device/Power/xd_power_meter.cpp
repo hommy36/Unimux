@@ -1,6 +1,6 @@
 #include "Power/xd_power_meter.hpp"
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -52,4 +52,4 @@ std::uint32_t XdPowerMeter::frame_count() const noexcept
 {
     return frame_count_;
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

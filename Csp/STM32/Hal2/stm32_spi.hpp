@@ -3,7 +3,7 @@
 #include "STM32/Hal2/stm32_hal.hpp"
 
 #if USE_HAL_SPI_MODULE
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 // 同步轮询传输；启用 DMA 时可通过 SpiAsync 提交异步请求。
 #if USE_HAL_SPI_DMA
@@ -35,5 +35,5 @@ private:
     hal_spi_handle_t &spi_;
     csp::Gpio &gpio_;
 };
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 #endif

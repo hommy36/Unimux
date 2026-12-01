@@ -1,4 +1,4 @@
-# unimx 平台库:Core / Algorithm / Csp。
+# unimux 平台库:Core / Algorithm / Csp。
 # 业务无关;HAL 头文件、芯片宏(STM32H723xx)、FreeRTOS 头均由 app 的 stm32cubemx 接口提供。
 # 源文件显式列出而不用 GLOB:新增文件必须改这里,IDE 代码模型才能感知变化。
 # 旧 thm 目标(Csp/Inc、Csp/Src、Device、旧 Algorithm)已移除,不再编译。
@@ -8,54 +8,54 @@ if(MSVC)
 endif()
 
 # 新 core 层:不依赖 HAL/FreeRTOS,也不 link 任何平台 target。
-add_library(unimx_core STATIC
+add_library(unimux_core STATIC
         Core/assert.cpp
 )
-target_include_directories(unimx_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Core)
-if(UNIMX_STM32_BACKEND STREQUAL "HAL2" AND CMAKE_CXX_COMPILER_FORCED
+target_include_directories(unimux_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Core)
+if(UNIMUX_STM32_BACKEND STREQUAL "HAL2" AND CMAKE_CXX_COMPILER_FORCED
    AND NOT CMAKE_CXX_COMPILE_FEATURES AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     # CubeMX2 skips CMake's compiler-feature probe. Keep the generated toolchain
     # intact and propagate the language mode to C++ translation units only.
-    target_compile_options(unimx_core PUBLIC "$<$<COMPILE_LANGUAGE:CXX>:-std=c++20>")
+    target_compile_options(unimux_core PUBLIC "$<$<COMPILE_LANGUAGE:CXX>:-std=c++20>")
 else()
-    target_compile_features(unimx_core PUBLIC cxx_std_20)
+    target_compile_features(unimux_core PUBLIC cxx_std_20)
 endif()
-set_target_properties(unimx_core PROPERTIES CXX_EXTENSIONS OFF)
+set_target_properties(unimux_core PROPERTIES CXX_EXTENSIONS OFF)
 
 # 新 algorithm 层:纯计算,只依赖 core。目前全是头文件,用 INTERFACE。
-add_library(unimx_algorithm INTERFACE)
-target_link_libraries(unimx_algorithm INTERFACE unimx_core)
-target_include_directories(unimx_algorithm INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Algorithm)
+add_library(unimux_algorithm INTERFACE)
+target_link_libraries(unimux_algorithm INTERFACE unimux_core)
+target_include_directories(unimux_algorithm INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Algorithm)
 
 # 新 system 层:快照、队列、采样调度、故障汇总、诊断,只依赖 core。
 # 数据通道不绑定 RTOS,可以在主机上验证;FreeRTOS 适配单独成库。
-add_library(unimx_system INTERFACE)
-target_link_libraries(unimx_system INTERFACE unimx_core)
-target_include_directories(unimx_system INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/System)
+add_library(unimux_system INTERFACE)
+target_link_libraries(unimux_system INTERFACE unimux_core)
+target_include_directories(unimux_system INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/System)
 
 # 只有工程提供 FreeRTOS target 时才构建 RTOS 适配层。
 if(TARGET FreeRTOS)
-    add_library(unimx_system_freertos STATIC
+    add_library(unimux_system_freertos STATIC
             System/OS/FreeRTOS/rtos.cpp
     )
-    target_link_libraries(unimx_system_freertos PUBLIC unimx_system FreeRTOS)
-    target_compile_definitions(unimx_system_freertos
+    target_link_libraries(unimux_system_freertos PUBLIC unimux_system FreeRTOS)
+    target_compile_definitions(unimux_system_freertos
             PUBLIC
-            UNIMX_OS_FREERTOS
-            UNIMX_OS_SEM_STORAGE=128
-            UNIMX_OS_MUTEX_STORAGE=128
-            UNIMX_OS_TASK_STORAGE=128
+            UNIMUX_OS_FREERTOS
+            UNIMUX_OS_SEM_STORAGE=128
+            UNIMUX_OS_MUTEX_STORAGE=128
+            UNIMUX_OS_TASK_STORAGE=128
     )
 endif()
 
 # 新 Csp 层:Ports 是平台无关契约,STM32 是对应实现。
 # Ports 只依赖 Core;STM32 实现允许使用 CMSIS/HAL,但不认识 Device 和业务类型。
-add_library(unimx_csp_ports INTERFACE)
-target_link_libraries(unimx_csp_ports INTERFACE unimx_core)
-target_include_directories(unimx_csp_ports INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Csp)
+add_library(unimux_csp_ports INTERFACE)
+target_link_libraries(unimux_csp_ports INTERFACE unimux_core)
+target_include_directories(unimux_csp_ports INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Csp)
 
 # Device 层:芯片驱动,只依赖 Core 与 Csp 端口,不依赖具体平台实现。
-add_library(unimx_device STATIC
+add_library(unimux_device STATIC
         Device/Sensor/bmi088.cpp
         Device/Sensor/icm45686.cpp
         Device/Motor/dji_motor.cpp
@@ -69,23 +69,23 @@ add_library(unimx_device STATIC
         Device/Comm/vofa.cpp
         Device/Comm/mcp25625.cpp
 )
-target_link_libraries(unimx_device PUBLIC unimx_csp_ports)
-target_include_directories(unimx_device PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Device)
+target_link_libraries(unimux_device PUBLIC unimux_csp_ports)
+target_include_directories(unimux_device PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Device)
 
 # Module 层:设备与算法的功能组合,不持有设备资源,不建任务。
-add_library(unimx_module STATIC
+add_library(unimux_module STATIC
         Module/Attitude/attitude.cpp
         Module/Actuator/actuator.cpp
 )
-target_link_libraries(unimx_module PUBLIC unimx_algorithm unimx_device)
-target_include_directories(unimx_module PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Module)
-target_compile_features(unimx_module PUBLIC cxx_std_20)
+target_link_libraries(unimux_module PUBLIC unimux_algorithm unimux_device)
+target_include_directories(unimux_module PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Module)
+target_compile_features(unimux_module PUBLIC cxx_std_20)
 
 # 主机工程可使用平台无关目标，HAL 后端由板卡工程提供。
-if(UNIMX_STM32_BACKEND STREQUAL "HAL2")
+if(UNIMUX_STM32_BACKEND STREQUAL "HAL2")
     # CubeMX2 puts board includes and definitions directly on the firmware target.
-    add_library(unimx_csp_stm32 INTERFACE)
-    target_sources(unimx_csp_stm32 INTERFACE
+    add_library(unimux_csp_stm32 INTERFACE)
+    target_sources(unimux_csp_stm32 INTERFACE
             ${CMAKE_CURRENT_SOURCE_DIR}/Csp/STM32/stm32_clock.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/Csp/STM32/Hal2/stm32_adc.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/Csp/STM32/Hal2/stm32_exti.cpp
@@ -96,22 +96,22 @@ if(UNIMX_STM32_BACKEND STREQUAL "HAL2")
             ${CMAKE_CURRENT_SOURCE_DIR}/Csp/STM32/Hal2/stm32_pwm.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/Csp/STM32/Hal2/stm32_spi.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/Csp/STM32/Hal2/stm32_uart.cpp)
-    target_compile_definitions(unimx_csp_stm32 INTERFACE UNIMX_STM32_C5 UNIMX_HAL2)
-    if(UNIMX_STM32_USBX_CDC)
-        target_sources(unimx_csp_stm32 INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Csp/STM32/Hal2/stm32_usb_cdc.cpp)
-        target_compile_definitions(unimx_csp_stm32 INTERFACE UNIMX_STM32_USBX_CDC)
+    target_compile_definitions(unimux_csp_stm32 INTERFACE UNIMUX_STM32_C5 UNIMUX_HAL2)
+    if(UNIMUX_STM32_USBX_CDC)
+        target_sources(unimux_csp_stm32 INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Csp/STM32/Hal2/stm32_usb_cdc.cpp)
+        target_compile_definitions(unimux_csp_stm32 INTERFACE UNIMUX_STM32_USBX_CDC)
     endif()
-    target_link_libraries(unimx_csp_stm32 INTERFACE unimx_csp_ports)
+    target_link_libraries(unimux_csp_stm32 INTERFACE unimux_csp_ports)
     # Standalone libraries must match the firmware floating-point ABI as well.
-    target_compile_options(unimx_core PUBLIC ${CPU_FLAGS})
+    target_compile_options(unimux_core PUBLIC ${CPU_FLAGS})
     return()
-elseif(UNIMX_STM32_BACKEND AND NOT UNIMX_STM32_BACKEND STREQUAL "HAL1")
-    message(FATAL_ERROR "Unknown UNIMX_STM32_BACKEND: ${UNIMX_STM32_BACKEND}")
+elseif(UNIMUX_STM32_BACKEND AND NOT UNIMUX_STM32_BACKEND STREQUAL "HAL1")
+    message(FATAL_ERROR "Unknown UNIMUX_STM32_BACKEND: ${UNIMUX_STM32_BACKEND}")
 elseif(NOT TARGET stm32cubemx)
     return()
 endif()
 
-add_library(unimx_csp_stm32 STATIC
+add_library(unimux_csp_stm32 STATIC
         Csp/STM32/Hal1/stm32_adc.cpp
         Csp/STM32/Hal1/stm32_bxcan.cpp
         Csp/STM32/Hal1/stm32_fdcan.cpp
@@ -125,24 +125,24 @@ add_library(unimx_csp_stm32 STATIC
         Csp/STM32/Hal1/stm32_uart.cpp
         Csp/STM32/Hal1/stm32_usb_cdc.cpp
 )
-target_link_libraries(unimx_csp_stm32 PUBLIC unimx_csp_ports stm32cubemx)
-target_compile_features(unimx_csp_stm32 PUBLIC cxx_std_20)
+target_link_libraries(unimux_csp_stm32 PUBLIC unimux_csp_ports stm32cubemx)
+target_compile_features(unimux_csp_stm32 PUBLIC cxx_std_20)
 # 使用方通过 platform.hpp 选择后端,不需要自己写宏。
-target_compile_definitions(unimx_csp_stm32 PUBLIC UNIMX_HAL1)
+target_compile_definitions(unimux_csp_stm32 PUBLIC UNIMUX_HAL1)
 
 # 从 CubeMX 的设备宏推断芯片系列,实现文件不写死型号。
-get_target_property(UNIMX_CUBE_DEFINITIONS stm32cubemx INTERFACE_COMPILE_DEFINITIONS)
-if(UNIMX_CUBE_DEFINITIONS MATCHES "STM32H7")
-    set(UNIMX_STM32_SERIES UNIMX_STM32_H7)
-elseif(UNIMX_CUBE_DEFINITIONS MATCHES "STM32F4")
-    set(UNIMX_STM32_SERIES UNIMX_STM32_F4)
-elseif(UNIMX_CUBE_DEFINITIONS MATCHES "STM32F1")
-    set(UNIMX_STM32_SERIES UNIMX_STM32_F1)
-elseif(UNIMX_CUBE_DEFINITIONS MATCHES "STM32G4")
-    set(UNIMX_STM32_SERIES UNIMX_STM32_G4)
-elseif(UNIMX_CUBE_DEFINITIONS MATCHES "STM32L4")
-    set(UNIMX_STM32_SERIES UNIMX_STM32_L4)
+get_target_property(UNIMUX_CUBE_DEFINITIONS stm32cubemx INTERFACE_COMPILE_DEFINITIONS)
+if(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32H7")
+    set(UNIMUX_STM32_SERIES UNIMUX_STM32_H7)
+elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F4")
+    set(UNIMUX_STM32_SERIES UNIMUX_STM32_F4)
+elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F1")
+    set(UNIMUX_STM32_SERIES UNIMUX_STM32_F1)
+elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32G4")
+    set(UNIMUX_STM32_SERIES UNIMUX_STM32_G4)
+elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32L4")
+    set(UNIMUX_STM32_SERIES UNIMUX_STM32_L4)
 else()
-    message(FATAL_ERROR "无法从 stm32cubemx 的设备宏推断 STM32 系列: ${UNIMX_CUBE_DEFINITIONS}")
+    message(FATAL_ERROR "无法从 stm32cubemx 的设备宏推断 STM32 系列: ${UNIMUX_CUBE_DEFINITIONS}")
 endif()
-target_compile_definitions(unimx_csp_stm32 PUBLIC ${UNIMX_STM32_SERIES})
+target_compile_definitions(unimux_csp_stm32 PUBLIC ${UNIMUX_STM32_SERIES})

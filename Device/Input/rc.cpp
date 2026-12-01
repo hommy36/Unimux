@@ -1,6 +1,6 @@
 #include "Input/rc.hpp"
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -361,4 +361,4 @@ bool Rc::parse_sbus(const std::uint8_t *frame, core::TimePoint now) noexcept
     state_ = sample;
     return true;
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

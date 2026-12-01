@@ -1,7 +1,7 @@
 #include "Sensor/icm45686.hpp"
 #include "units.hpp"
 
-namespace unimx::device
+namespace unimux::device
 {
 namespace
 {
@@ -84,7 +84,7 @@ bool Icm45686::init() noexcept
 
     is_initialized_ = false;
 
-    if (!gpio_.configure_output(config_.cs, csp::PinOutputType::PushPull,
+    if (!gpio_.set_output(config_.cs, csp::PinOutputType::PushPull,
                                 csp::PinSpeed::VeryHigh))
     {
         return false;
@@ -308,4 +308,4 @@ bool Icm45686::write_indirect(std::uint16_t address, std::uint8_t mask, std::uin
     }
     return (current & mask) == (value & mask);
 }
-}    // namespace unimx::device
+}    // namespace unimux::device

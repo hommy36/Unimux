@@ -8,7 +8,7 @@
 //   2) 采样率构造时固定,update_* 不再带 dt
 //   3) vqf_real_t 固定为 float;Butterworth 低通的系数与状态仍用 double
 //   4) 输入非有限时返回 false 且不改状态
-//   5) assert 换成 UNIMX_ASSERT,只用于构造参数
+//   5) assert 换成 UNIMUX_ASSERT,只用于构造参数
 // 许可原文见 Algorithm/VQF_LICENSE_MIT.txt。
 
 #pragma once
@@ -32,7 +32,7 @@
 //   accQuat  倾角修正四元数
 //   delta    磁航向差
 // 6D = accQuat ⊗ gyrQuat,9D = 绕 z 再转 delta。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 // 上游的浮点数据类型别名。本库固定单精度。
 using vqf_real_t = float;
@@ -164,9 +164,9 @@ struct Vqf
     Vqf(float gyr_ts, float acc_ts, float mag_ts, const VqfParams &params = {})
         : params_{params}
     {
-        UNIMX_ASSERT(std::isfinite(gyr_ts) && gyr_ts > 0.0f);
-        UNIMX_ASSERT(std::isfinite(acc_ts) && acc_ts > 0.0f);
-        UNIMX_ASSERT(std::isfinite(mag_ts) && mag_ts > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(gyr_ts) && gyr_ts > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(acc_ts) && acc_ts > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(mag_ts) && mag_ts > 0.0f);
         validate_params(params_);
 
         coeffs_.gyrTs = gyr_ts;
@@ -642,8 +642,8 @@ struct Vqf
     // 外部写入零偏估计与不确定度。sigma > 0 时把协方差重置为 σ²I。
     void set_bias_estimate(const Vec3 &bias, float sigma)
     {
-        UNIMX_ASSERT(bias.is_finite());
-        UNIMX_ASSERT(std::isfinite(sigma) && sigma >= 0.0f);
+        UNIMUX_ASSERT(bias.is_finite());
+        UNIMUX_ASSERT(std::isfinite(sigma) && sigma >= 0.0f);
 
         state_.bias[0] = bias.x;
         state_.bias[1] = bias.y;
@@ -672,43 +672,43 @@ private:
 
     static void validate_params(const VqfParams &params)
     {
-        UNIMX_ASSERT(std::isfinite(params.tauAcc) && params.tauAcc > 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.tauMag) && params.tauMag > 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.biasSigmaInit) && params.biasSigmaInit >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.biasForgettingTime) &&
+        UNIMUX_ASSERT(std::isfinite(params.tauAcc) && params.tauAcc > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.tauMag) && params.tauMag > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.biasSigmaInit) && params.biasSigmaInit >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.biasForgettingTime) &&
                       params.biasForgettingTime > 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.biasClip) && params.biasClip > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.biasClip) && params.biasClip > 0.0f);
 #ifndef VQF_NO_MOTION_BIAS_ESTIMATION
-        UNIMX_ASSERT(std::isfinite(params.biasSigmaMotion) &&
+        UNIMUX_ASSERT(std::isfinite(params.biasSigmaMotion) &&
                       params.biasSigmaMotion >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.biasVerticalForgettingFactor) &&
+        UNIMUX_ASSERT(std::isfinite(params.biasVerticalForgettingFactor) &&
                       params.biasVerticalForgettingFactor >= 0.0f);
 #endif
-        UNIMX_ASSERT(std::isfinite(params.biasSigmaRest) && params.biasSigmaRest >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.restMinT) && params.restMinT >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.restFilterTau) && params.restFilterTau > 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.restThGyr) && params.restThGyr >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.restThAcc) && params.restThAcc >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.biasSigmaRest) && params.biasSigmaRest >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.restMinT) && params.restMinT >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.restFilterTau) && params.restFilterTau > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.restThGyr) && params.restThGyr >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.restThAcc) && params.restThAcc >= 0.0f);
         // magCurrentTau <= 0 是上游支持的关闭方式,不判非法
-        UNIMX_ASSERT(std::isfinite(params.magRefTau) && params.magRefTau > 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.magNormTh) && params.magNormTh >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.magDipTh) && params.magDipTh >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.magNewTime) && params.magNewTime >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.magNewFirstTime) && params.magNewFirstTime >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.magNewMinGyr) && params.magNewMinGyr >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.magMinUndisturbedTime) &&
+        UNIMUX_ASSERT(std::isfinite(params.magRefTau) && params.magRefTau > 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.magNormTh) && params.magNormTh >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.magDipTh) && params.magDipTh >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.magNewTime) && params.magNewTime >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.magNewFirstTime) && params.magNewFirstTime >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.magNewMinGyr) && params.magNewMinGyr >= 0.0f);
+        UNIMUX_ASSERT(std::isfinite(params.magMinUndisturbedTime) &&
                       params.magMinUndisturbedTime >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.magMaxRejectionTime) &&
+        UNIMUX_ASSERT(std::isfinite(params.magMaxRejectionTime) &&
                       params.magMaxRejectionTime >= 0.0f);
-        UNIMX_ASSERT(std::isfinite(params.magRejectionFactor) &&
+        UNIMUX_ASSERT(std::isfinite(params.magRejectionFactor) &&
                       params.magRejectionFactor > 0.0f);
     }
 
     void setup()
     {
-        UNIMX_ASSERT(coeffs_.gyrTs > 0.0f);
-        UNIMX_ASSERT(coeffs_.accTs > 0.0f);
-        UNIMX_ASSERT(coeffs_.magTs > 0.0f);
+        UNIMUX_ASSERT(coeffs_.gyrTs > 0.0f);
+        UNIMUX_ASSERT(coeffs_.accTs > 0.0f);
+        UNIMUX_ASSERT(coeffs_.magTs > 0.0f);
 
         filter_coeffs(params_.tauAcc, coeffs_.accTs, coeffs_.accLpB, coeffs_.accLpA);
         coeffs_.kMag = gain_from_tau(params_.tauMag, coeffs_.magTs);
@@ -903,7 +903,7 @@ private:
     // k = 1 - exp(-Ts/τ);τ < 0 关闭(0),τ = 0 直通(1)
     static float gain_from_tau(float tau, float ts)
     {
-        UNIMX_ASSERT(ts > 0.0f);
+        UNIMUX_ASSERT(ts > 0.0f);
         if (tau < 0.0f)
         {
             return 0.0f;
@@ -918,8 +918,8 @@ private:
     // 二阶 Butterworth 低通系数。τ < Ts/2 时直通,避免接近奈奎斯特失稳。
     static void filter_coeffs(float tau, float ts, double out_b[3], double out_a[2])
     {
-        UNIMX_ASSERT(tau > 0.0f);
-        UNIMX_ASSERT(ts > 0.0f);
+        UNIMUX_ASSERT(tau > 0.0f);
+        UNIMUX_ASSERT(ts > 0.0f);
 
         if (tau < ts / 2.0f)
         {
@@ -965,7 +965,7 @@ private:
                            const double b[3], const double a[2], double state[],
                            float out[])
     {
-        UNIMX_ASSERT(n >= 2);
+        UNIMUX_ASSERT(n >= 2);
 
         if (std::isnan(state[0]))
         {
@@ -1099,4 +1099,4 @@ private:
     VqfState state_;
     VqfCoefficients coeffs_;
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

@@ -3,7 +3,7 @@
 #include <cstdint>
 
 // CRC 校验。参数模型由调用方给出,常用模型在文件末尾提供具名函数。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 namespace detail
 {
@@ -116,4 +116,4 @@ constexpr std::uint16_t crc16_modbus(core::ByteView data)
 {
     return crc16_reflected<0x8005, 0xFFFF>(data, 0xFFFF);
 }
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

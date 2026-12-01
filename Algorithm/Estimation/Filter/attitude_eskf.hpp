@@ -15,7 +15,7 @@
 // 误差状态 6 维:姿态误差 3 + 陀螺零偏误差 3。
 // is_z_bias_estimated = false 时第 6 维方差恒为 0,Z 零偏只由 set_z_gyro_bias 提供,
 // 滤波器退化为 5 维 + 可选磁航向。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 struct AttitudeEskfParams
 {
@@ -48,18 +48,18 @@ struct AttitudeEskf
           b_{initial_gyro_bias},
           params_{params}
     {
-        UNIMX_ASSERT(params_.gyro_noise_density > 0.0f);
-        UNIMX_ASSERT(params_.gyro_bias_random_walk > 0.0f);
-        UNIMX_ASSERT(params_.accel_direction_noise_rad > 0.0f);
-        UNIMX_ASSERT(params_.mag_heading_noise_rad > 0.0f);
-        UNIMX_ASSERT(params_.gravity > 0.0f);
+        UNIMUX_ASSERT(params_.gyro_noise_density > 0.0f);
+        UNIMUX_ASSERT(params_.gyro_bias_random_walk > 0.0f);
+        UNIMUX_ASSERT(params_.accel_direction_noise_rad > 0.0f);
+        UNIMUX_ASSERT(params_.mag_heading_noise_rad > 0.0f);
+        UNIMUX_ASSERT(params_.gravity > 0.0f);
         reset_covariance();
     }
 
     /// 陀螺预测。失败时姿态、零偏和协方差都不变。
     bool predict(const Vec3 &gyro_rads, float dt)
     {
-        UNIMX_ASSERT(dt > 0.0f);
+        UNIMUX_ASSERT(dt > 0.0f);
         if (!gyro_rads.is_finite())
         {
             return false;
@@ -300,7 +300,7 @@ struct AttitudeEskf
     /// is_z_bias_estimated = true 时作为初值,之后会被磁航向修正。
     void set_z_gyro_bias(float bias_rads)
     {
-        UNIMX_ASSERT(std::isfinite(bias_rads));
+        UNIMUX_ASSERT(std::isfinite(bias_rads));
         b_.z = bias_rads;
     }
 
@@ -424,4 +424,4 @@ private:
 
     AttitudeEskfParams params_;
 };
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm

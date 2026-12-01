@@ -3,7 +3,7 @@
 #include "STM32/Hal1/stm32_pin.hpp"
 #include <cstring>
 
-namespace unimx::csp::stm32
+namespace unimux::csp::stm32
 {
 namespace
 {
@@ -446,14 +446,14 @@ void Stm32Spi::dispatch_error(SPI_HandleTypeDef *handle) noexcept
         }
     }
 }
-}    // namespace unimx::csp::stm32
+}    // namespace unimux::csp::stm32
 
 extern "C" void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)    // NOLINT
 {
-    unimx::csp::stm32::Stm32Spi::dispatch_complete(hspi);
+    unimux::csp::stm32::Stm32Spi::dispatch_complete(hspi);
 }
 
 extern "C" void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi)    // NOLINT
 {
-    unimx::csp::stm32::Stm32Spi::dispatch_error(hspi);
+    unimux::csp::stm32::Stm32Spi::dispatch_error(hspi);
 }

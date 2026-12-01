@@ -4,7 +4,7 @@
 #include <limits>
 
 // 通用数学工具。算法内部一律使用 float,单位类型只在边界换算。
-namespace unimx::algorithm
+namespace unimux::algorithm
 {
 using core::PI;
 
@@ -71,4 +71,4 @@ constexpr bool is_near_zero(float value)
 {
     return value > -ZERO_TOLERANCE && value < ZERO_TOLERANCE;
 }
-}    // namespace unimx::algorithm
+}    // namespace unimux::algorithm
