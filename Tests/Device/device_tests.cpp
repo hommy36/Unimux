@@ -1,0 +1,628 @@
+#include "Actuator/ws2812.hpp"
+#include "Comm/can_router.hpp"
+#include "Comm/mcp25625.hpp"
+#include "Input/rc.hpp"
+#include "Motor/dji_motor.hpp"
+#include "Motor/robostride_motor.hpp"
+#include "Motor/unitree_servo.hpp"
+#include "Range/tof_sense.hpp"
+#include "test_check.hpp"
+#include <algorithm>
+#include <array>
+#include <chrono>
+
+namespace
+{
+using namespace unimx;
+
+class TestUart final : public csp::UartPort
+{
+public:
+    bool write(const std::uint8_t *bytes, std::size_t size, std::uint32_t) noexcept override
+    {
+        if (tx_count < tx.size())
+        {
+            const std::size_t count = std::min(size, tx[tx_count].size());
+            std::copy_n(bytes, count, tx[tx_count].begin());
+            tx_size[tx_count] = size;
+        }
+        ++tx_count;
+        return true;
+    }
+
+    std::size_t read(std::uint8_t *out, std::size_t capacity) noexcept override
+    {
+        const auto view = peek(out, capacity);
+        consume_to(view.begin + static_cast<std::uint32_t>(view.size));
+        return view.size;
+    }
+
+    core::RingView peek(std::uint8_t *out, std::size_t capacity) const noexcept override
+    {
+        const auto count = std::min(capacity, available());
+        std::copy_n(data.begin() + position_, count, out);
+        return {position_, count};
+    }
+
+    void consume_to(std::uint32_t position) noexcept override
+    {
+        position_ = position;
+    }
+
+    std::size_t available() const noexcept override
+    {
+        return length - position_;
+    }
+
+    // 复位读指针,便于同一份字节重复解析。
+    void position_reset() noexcept
+    {
+        position_ = 0U;
+    }
+
+    std::array<std::uint8_t, 64> data{};
+    std::size_t length{0U};
+
+    // 发送记录,按帧保存
+    std::array<std::array<std::uint8_t, 32>, 4> tx{};
+    std::array<std::size_t, 4> tx_size{};
+    std::size_t tx_count{0U};
+
+private:
+    std::uint32_t position_{0U};
+};
+
+void test_dbus()
+{
+    TestUart uart;
+    // 四个摇杆居中，S1/S2 有效。键盘、滚轮、鼠标均使用不同的字节序列。
+    constexpr std::array<std::uint8_t, 18> frame{
+        0x00, 0x04, 0x20, 0x00, 0x01, 0x58, 0x12, 0x00, 0xFE, 0xFF,
+        0x33, 0x00, 0x01, 0x00, 0x84, 0x81, 0xFF, 0x05};
+    std::copy(frame.begin(), frame.end(), uart.data.begin() + 7);
+    std::copy(frame.begin(), frame.end(), uart.data.begin() + 25);
+    uart.length = 36;
+    device::Rc rc{uart, {}};
+    const core::TimePoint now{std::chrono::milliseconds{20}};
+    CHECK(!rc.poll(now));
+    uart.length = 43;
+    CHECK(rc.poll(now));
+    const auto state = rc.state();
+    CHECK_EQ(state.mouse_x, 18);
+    CHECK_EQ(state.mouse_y, -2);
+    CHECK_EQ(state.mouse_z, 51);
+    CHECK_EQ(state.keyboard, 0x8184U);
+    CHECK(state.is_left_clicked);
+    CHECK(!state.is_right_clicked);
+    CHECK(state.wheel > 0.77f && state.wheel < 0.78f);
+    CHECK(state.timestamp == now);
+    CHECK(rc.is_online(now));
+    CHECK(!rc.is_online(now + std::chrono::milliseconds{101}));
+    // 首拍 36 字节里两帧位置错开,凑不出同步判据,记一次校验失败
+    CHECK_EQ(rc.checksum_errors(), 1U);
+
+    // 结构校验失败:全零窗口凑不出两帧同步,计入错误计数
+    TestUart garbage;
+    garbage.length = 36;
+    device::Rc broken{garbage, {}};
+    CHECK(!broken.poll(now));
+    CHECK(broken.checksum_errors() > 0U);
+}
+
+void test_can_router()
+{
+    // CanId 已并入 Ports/can.hpp,范围检查在这里验证
+    CHECK((csp::CanId{0x201, false}.is_valid()));
+    CHECK((csp::CanId{0x7FF, false}.is_valid()));
+    CHECK(!(csp::CanId{0x800, false}.is_valid()));
+    CHECK((csp::CanId{0x1FFFFFFF, true}.is_valid()));
+    CHECK((csp::CanId{0x800, true}.is_valid()));
+    CHECK(!(csp::CanId{0x20000000, true}.is_valid()));
+    CHECK((csp::CanId{0x201, false} == csp::CanId{0x201, false}));
+    CHECK((csp::CanId{0x201, false} != csp::CanId{0x201, true}));
+
+    device::CanRouter router;
+    unsigned extended = 0U;
+    unsigned standard = 0U;
+    const auto on_frame = [](void *context, const csp::CanFrame &)
+    {
+        ++*static_cast<unsigned *>(context);
+    };
+    CHECK(router.add_masked({0x02000000U, true}, 0x1F000000U, {on_frame, &extended}));
+    CHECK(router.add({0x15U, false}, {on_frame, &standard}));
+
+    csp::CanFrame frame{};
+    frame.id = {0x02000115U, true};
+    CHECK(router.dispatch(frame));
+    frame.id = {0x15U, false};
+    CHECK(router.dispatch(frame));
+    frame.id = {0x15U, true};
+    CHECK(!router.dispatch(frame));
+    CHECK_EQ(extended, 1U);
+    CHECK_EQ(standard, 1U);
+    CHECK_EQ(router.dropped(), 1U);
+
+    // FD 路由是独立的表,与经典路由互不影响
+    unsigned fd_hits = 0U;
+    const auto on_fd_frame = [](void *context, const csp::CanFdFrame &)
+    {
+        ++*static_cast<unsigned *>(context);
+    };
+    CHECK(router.add_fd({0x301U, false}, {on_fd_frame, &fd_hits}));
+    CHECK_EQ(router.fd_count(), 1U);
+
+    csp::CanFdFrame fd_frame{};
+    fd_frame.id = {0x301U, false};
+    fd_frame.size = 32U;
+    fd_frame.brs = true;
+    CHECK(router.dispatch(fd_frame));
+    CHECK_EQ(fd_hits, 1U);
+
+    fd_frame.id = {0x999U, false};
+    CHECK(!router.dispatch(fd_frame));
+    CHECK_EQ(router.fd_dropped(), 1U);
+    CHECK_EQ(router.dropped(), 1U);
+}
+
+class TestClock final : public csp::Clock
+{
+public:
+    core::TimePoint now() noexcept override
+    {
+        return current;
+    }
+    void delay_us(std::uint32_t us) noexcept override
+    {
+        current += core::Duration{us};
+    }
+    core::TimePoint current{};
+};
+
+class TestGpio final : public csp::Gpio
+{
+public:
+    bool configure_input(csp::Pin, csp::PinPull) noexcept override
+    {
+        return true;
+    }
+    bool configure_output(csp::Pin, csp::PinOutputType, csp::PinSpeed) noexcept override
+    {
+        return true;
+    }
+    void write(csp::Pin, bool) noexcept override
+    {
+    }
+    bool read(csp::Pin, bool &) const noexcept override
+    {
+        return false;
+    }
+};
+
+class McpRegisters final : public csp::SpiBus
+{
+public:
+    bool transfer(const csp::SpiRequest &request, std::uint32_t) noexcept override
+    {
+        if (fail || !request.tx || !request.size)
+            return false;
+        const auto *bytes = request.tx;
+        switch (bytes[0])
+        {
+            case 0xC0:    // RESET
+                regs.fill(0U);
+                return true;
+            case 0xA0:    // READ STATUS
+                request.rx[1] = static_cast<std::uint8_t>((regs[0x2C] & 3U) | (tx_busy ? 4U : 0U));
+                return true;
+            case 0x81:    // RTS TXB0
+                tx_busy = true;
+                return true;
+            case 0x03:    // READ
+                std::copy_n(regs.begin() + bytes[1], request.size - 2U, request.rx + 2);
+                return true;
+            case 0x02:    // WRITE
+                std::copy_n(bytes + 2, request.size - 2U, regs.begin() + bytes[1]);
+                return true;
+            case 0x05:    // BIT MODIFY
+                regs[bytes[1]] = static_cast<std::uint8_t>((regs[bytes[1]] & ~bytes[2]) | (bytes[3] & bytes[2]));
+                if (bytes[1] == 0x0FU)
+                    regs[0x0E] = regs[0x0F] & 0xE0U;
+                return true;
+            default:
+                return false;
+        }
+    }
+    std::array<std::uint8_t, 256> regs{};
+    bool tx_busy{};
+    bool fail{};
+};
+
+void test_mcp25625()
+{
+    using enum core::StatusCode;
+    McpRegisters spi;
+    TestClock clock;
+    TestGpio gpio;
+    device::Mcp25625 can{spi, gpio, clock, {1U, 2U}};
+    csp::CanFrame frame{{0x1FFFABCDU, true}, {0xA5U}, 1U};
+    CHECK_EQ(can.send(frame, core::Duration{0}).code, NotReady);
+    CHECK(can.init());
+    CHECK_EQ(can.send(frame, core::Duration{-1}).code, InvalidArgument);
+    CHECK(can.send(frame, core::Duration{0}));
+    CHECK_EQ(can.send(frame, core::Duration{0}).code, Busy);
+    CHECK_EQ(can.send(frame, core::Duration{200}).code, Timeout);
+
+    // SIDH, SIDL, EID8, EID0, DLC, DATA0. EID17 和 EID16 均置位。
+    constexpr std::array<std::uint8_t, 6> encoded{0xFFU, 0xEBU, 0xABU, 0xCDU, 1U, 0xA5U};
+    CHECK(std::equal(encoded.begin(), encoded.end(), spi.regs.begin() + 0x31));
+    std::copy(encoded.begin(), encoded.end(), spi.regs.begin() + 0x61);
+    spi.regs[0x2C] = 1U;
+    csp::CanFrame received{};
+    CHECK(can.receive(received));
+    CHECK_EQ(received.id, frame.id);
+    CHECK_EQ(received.size, 1U);
+    CHECK_EQ(received.data[0], 0xA5U);
+    CHECK(!can.receive(received));
+    // 标准远程帧使用 SIDL.SRR，扩展远程帧使用 DLC.RTR。
+    spi.regs[0x62] = 0x10U;
+    spi.regs[0x2C] = 1U;
+    CHECK(!can.receive(received));
+    spi.regs[0x62] = 0x08U;
+    spi.regs[0x65] = 0x40U;
+    spi.regs[0x2C] = 1U;
+    CHECK(!can.receive(received));
+    CHECK_EQ(received.id, frame.id);
+    spi.fail = true;
+    CHECK_EQ(can.send(frame, core::Duration{0}).code, PlatformError);
+    CHECK(!can.init());
+    CHECK(!can.is_initialized());
+}
+
+class LedSpi final : public csp::SpiBus
+{
+public:
+    bool transfer(const csp::SpiRequest &request, std::uint32_t) noexcept override
+    {
+        if (request.size > bytes.size() || !request.tx)
+            return false;
+        length = request.size;
+        std::copy_n(request.tx, length, bytes.begin());
+        return true;
+    }
+    std::array<std::uint8_t, 352> bytes{};
+    std::size_t length{};
+};
+
+void test_ws2812_spi()
+{
+    LedSpi spi;
+    device::Ws2812Spi strip{spi, 6'000'000U, 8U};
+    CHECK(strip.init());
+    strip.set_pixel(7U, 0U, 0x80U, 0U);
+    CHECK(strip.show());
+    CHECK_EQ(spi.length, 286U);
+    CHECK_EQ(spi.bytes[168], 0x7CU);
+    CHECK_EQ(spi.bytes[169], 0x60U);
+    CHECK(std::all_of(spi.bytes.begin() + 192, spi.bytes.begin() + spi.length,
+                      [](auto byte)
+                      { return byte == 0U; }));
+    device::Ws2812Spi invalid{spi, 1'000'000U, 8U};
+    CHECK(!invalid.init());
+    CHECK(!invalid.show());
+}
+
+class LedPwm final : public csp::PwmSequence
+{
+public:
+    bool write_sequence(const float *ratios, std::size_t count, std::uint32_t) noexcept override
+    {
+        if (ratios == nullptr || count > values.size())
+            return false;
+        length = count;
+        std::copy_n(ratios, count, values.begin());
+        return true;
+    }
+    std::array<float, 352> values{};
+    std::size_t length{};
+};
+
+void test_ws2812_pwm()
+{
+    LedPwm pwm;
+    device::Ws2812Pwm strip{pwm, 8U};
+    CHECK(strip.init());
+    strip.set_pixel(7U, 0U, 0x80U, 0U);
+    CHECK(strip.show());
+    CHECK_EQ(pwm.length, 272U);
+    CHECK_EQ(pwm.values[168], 0.6f);
+    CHECK_EQ(pwm.values[169], 0.3f);
+    CHECK(std::all_of(pwm.values.begin() + 192, pwm.values.begin() + pwm.length,
+                      [](auto ratio)
+                      { return ratio == 0.0f; }));
+
+    device::Ws2812Pwm invalid{pwm, 0U};
+    CHECK(!invalid.init());
+    CHECK(!invalid.show());
+}
+
+class TestCan final : public csp::CanPort
+{
+public:
+    csp::CanFrame last{};
+    bool has_last{false};
+
+    core::Status send(const csp::CanFrame &frame, core::Duration) noexcept override
+    {
+        last = frame;
+        has_last = true;
+        return core::Status{};
+    }
+    bool receive(csp::CanFrame &) noexcept override
+    {
+        return false;
+    }
+    bool is_bus_ok() const noexcept override
+    {
+        return true;
+    }
+};
+
+void test_tof_can()
+{
+    TestCan can;
+    device::TofSenseConfig config{};
+    config.device_id = 0x01U;
+    device::TofSense tof{can, config};
+
+    const std::chrono::milliseconds at{100};
+    const core::TimePoint now{at};
+
+    csp::CanFrame frame{};
+    frame.id = {0x201U, false};
+    frame.size = 8U;
+    // 1500 mm,状态 0,信号 100
+    frame.data[0] = 0xDCU;
+    frame.data[1] = 0x05U;
+    frame.data[2] = 0x00U;
+    frame.data[3] = 0x00U;
+    frame.data[4] = 0x64U;
+    frame.data[5] = 0x00U;
+
+    CHECK(tof.feed(frame, now));
+    CHECK(std::fabs(tof.sample().distance_m - 1.5f) < 1e-5f);
+    CHECK(tof.sample().is_valid);
+    CHECK_EQ(tof.sample_version(), 1U);
+    CHECK(tof.is_online(now));
+    CHECK(!tof.is_online(now + std::chrono::milliseconds{151}));
+
+    // 状态非 0:收到帧但数据无效
+    frame.data[3] = 0x01U;
+    CHECK(tof.feed(frame, now));
+    CHECK(!tof.sample().is_valid);
+    CHECK_EQ(tof.sample_version(), 2U);
+
+    // ID 不匹配、扩展帧、短帧都不接收
+    frame.data[3] = 0x00U;
+    frame.id = {0x202U, false};
+    CHECK(!tof.feed(frame, now));
+    frame.id = {0x201U, true};
+    CHECK(!tof.feed(frame, now));
+    frame.id = {0x201U, false};
+    frame.size = 7U;
+    CHECK(!tof.feed(frame, now));
+    CHECK_EQ(tof.bad_frame_count(), 1U);
+}
+
+void test_tof_uart()
+{
+    TestUart uart;
+    device::TofSenseConfig config{};
+    config.device_id = 0x01U;
+    device::TofSense tof{uart, config};
+
+    std::array<std::uint8_t, 16> frame{};
+    frame[0] = 0x57U;
+    frame[1] = 0x00U;
+    frame[2] = 0x01U;
+    frame[8] = 0xD0U;    // 2000 mm
+    frame[9] = 0x07U;
+    frame[13] = 0x10U;    // 信号 16
+    std::uint8_t sum = 0U;
+    for (std::size_t i = 0U; i < 15U; ++i)
+    {
+        sum = static_cast<std::uint8_t>(sum + frame[i]);
+    }
+    frame[15] = sum;
+
+    std::copy(frame.begin(), frame.end(), uart.data.begin());
+    uart.length = frame.size();
+
+    const core::TimePoint now{std::chrono::milliseconds{50}};
+    CHECK(tof.poll(now));
+    CHECK(std::fabs(tof.sample().distance_m - 2.0f) < 1e-5f);
+    CHECK(tof.sample().is_valid);
+    CHECK_EQ(tof.sample().signal_strength, 16U);
+    CHECK(tof.is_online(now));
+
+    // 校验错:拒绝,并计入坏帧
+    uart.position_reset();
+    uart.data[15] = static_cast<std::uint8_t>(sum + 1U);
+    uart.length = 16U;
+    CHECK(!tof.poll(now));
+    CHECK_EQ(tof.bad_frame_count(), 1U);
+    CHECK_EQ(tof.sample_version(), 1U);
+
+    // 超出量程:收到帧但数据无效
+    uart.position_reset();
+    uart.data[15] = sum;
+    uart.data[8] = 0x41U;    // 0x1F41 = 8001 mm,超出量程
+    uart.data[9] = 0x1FU;
+    uart.data[15] = 0U;
+    for (std::size_t i = 0U; i < 15U; ++i)
+    {
+        uart.data[15] = static_cast<std::uint8_t>(uart.data[15] + uart.data[i]);
+    }
+    uart.length = 16U;
+    CHECK(tof.poll(now));
+    CHECK(!tof.sample().is_valid);
+}
+}    // namespace
+
+void test_dji_torque()
+{
+    device::DjiMotorConfig config{};
+    config.type = device::M3508P19;
+    config.device_id = 1U;
+    device::DjiMotor motor{config};
+    motor.enable();
+
+    // 力矩常数 0.3 Nm/A
+    CHECK(motor.set_torque(0.3f));
+    CHECK(std::fabs(motor.target_current_a() - 1.0f) < 1e-5f);
+
+    // 超过电流上限时钳位
+    CHECK(motor.set_torque(30.0f));
+    CHECK(std::fabs(motor.target_current_a() - 20.0f) < 1e-5f);
+
+    // 转子 1 rad 处。P19 减速比,输出轴约 0.0521 rad
+    csp::CanFrame frame{};
+    frame.id = {0x201U, false};
+    frame.size = 7U;
+    const auto raw = static_cast<std::uint16_t>(1.0f * 8192.0f / 6.2831853f);
+    frame.data[0] = static_cast<std::uint8_t>(raw >> 8U);
+    frame.data[1] = static_cast<std::uint8_t>(raw & 0xFFU);
+    frame.data[6] = 40U;
+    CHECK(motor.feed(frame, core::TimePoint{}));
+    CHECK(std::fabs(motor.position_multi_turn_rad() - 1.0f) < 5e-3f);
+
+    // 软件 PD:Kp 为正,目标在当前位置之前 → 反向力矩,之后 → 正向力矩
+    motor.set_mit(0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    CHECK(motor.target_current_a() < 0.0f);
+    motor.set_mit(2.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    CHECK(motor.target_current_a() > 0.0f);
+
+    // 灵足电机(EL05 与 RS 系列)力矩都在 ID 的 bit23~8,只是量程不同
+    TestCan can;
+    device::RoboStrideMotor el05{can, {}};
+    CHECK(el05.set_torque(1.0f));
+}
+
+void test_robostride_layout()
+{
+    TestCan can;
+    device::RoboStrideMotor joint{can, device::RoboStrideMotorConfig{}};
+
+    // EL05:力矩在 ID 的 bit23~8。2 Nm → (2+6)/12*65535 = 43690
+    CHECK(joint.set_torque(2.0f));
+    CHECK(joint.send());
+    CHECK(can.has_last);
+    CHECK(can.last.id.is_extended);
+    const std::uint32_t id = can.last.id.value;
+    CHECK_EQ(id >> 24U, 0x01U);
+    CHECK_EQ((id >> 8U) & 0xFFFFU, 43690U);
+    CHECK_EQ(id & 0xFFU, 0x7FU);
+
+    // 位置 0 rad 应在 0~65535 的中点
+    const int position_raw = int(can.last.data[0]) * 256 + int(can.last.data[1]);
+    CHECK(position_raw >= 32767 && position_raw <= 32769);
+
+    // RS04 量程不同:120 Nm 与 15 rad/s。60 Nm → (60+120)/240*65535 = 49151
+    device::RoboStrideMotorConfig rs04{};
+    rs04.torque_max_nm = 120.0f;
+    rs04.velocity_max_radps = 15.0f;
+    rs04.kp_max = 5000.0f;
+    rs04.kd_max = 100.0f;
+    device::RoboStrideMotor rs{can, rs04};
+    CHECK(rs.set_torque(60.0f));
+    CHECK(rs.send());
+    CHECK_EQ((can.last.id.value >> 8U) & 0xFFFFU, 49151U);
+
+    // 反馈:电机 ID 0x7F,主机 ID 0xFD,位置中点,力矩 0
+    csp::CanFrame feedback{};
+    feedback.id = {0x02U << 24U | 0x7FU << 8U | 0xFDU, true};
+    feedback.size = 8U;
+    feedback.data[0] = 0x80U;
+    feedback.data[1] = 0x00U;
+    feedback.data[4] = 0x80U;
+    feedback.data[5] = 0x00U;
+    feedback.data[6] = 0x01U;    // 0x0100 = 256 → 25.6 °C
+    feedback.data[7] = 0x00U;
+    CHECK(joint.feed(feedback, core::TimePoint{}));
+    CHECK(std::fabs(joint.feedback().position_rad) < 1e-3f);
+    CHECK(std::fabs(joint.feedback().torque_nm) < 1e-3f);
+    CHECK(std::fabs(joint.feedback().temperature_c - 25.6f) < 1e-3f);
+}
+
+std::uint32_t unitree_crc32(const std::uint8_t *data, std::size_t length)
+{
+    std::uint32_t crc = 0xFFFFFFFFU;
+    for (std::size_t index = 0U; index < length; ++index)
+    {
+        crc ^= static_cast<std::uint32_t>(data[index]) << 24U;
+        for (unsigned bit = 0U; bit < 8U; ++bit)
+        {
+            crc = (crc & 0x80000000U) != 0U ? (crc << 1U) ^ 0x04C11DB7U : (crc << 1U);
+        }
+    }
+    return crc;
+}
+
+void test_unitree_protection()
+{
+    TestUart uart;
+    // 26 字节应答:帧头 FC EE,字节 2 的 bit7 置位表示 1 s 保护已触发,模式 0
+    std::array<std::uint8_t, 26> frame{};
+    frame[0] = 0xFCU;
+    frame[1] = 0xEEU;
+    frame[2] = 0x80U;
+    const std::uint32_t crc = unitree_crc32(&frame[2], 20U);
+    frame[22] = static_cast<std::uint8_t>(crc & 0xFFU);
+    frame[23] = static_cast<std::uint8_t>((crc >> 8U) & 0xFFU);
+    frame[24] = static_cast<std::uint8_t>((crc >> 16U) & 0xFFU);
+    frame[25] = static_cast<std::uint8_t>((crc >> 24U) & 0xFFU);
+    std::copy(frame.begin(), frame.end(), uart.data.begin());
+    uart.length = frame.size();
+
+    device::UnitreeServo servo{uart, {}};
+    CHECK(servo.poll(core::TimePoint{}));
+    CHECK(servo.feedback().is_protect_triggered);
+    CHECK_EQ(static_cast<unsigned>(servo.feedback().mode), 0U);
+
+    // 使能后第一次发送:先 status = 0 解锁,再发正常帧
+    servo.enable();
+    servo.set_mit(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    CHECK(servo.send());
+    CHECK_EQ(static_cast<unsigned>(uart.tx_count), 2U);
+    CHECK_EQ(static_cast<unsigned>(uart.tx_size[0]), 20U);
+    CHECK_EQ(static_cast<unsigned>(uart.tx[0][2]), 0x80U);
+    CHECK_EQ(static_cast<unsigned>(uart.tx[1][2]), 0x90U);
+
+    // 标志已清除,下一拍只发一帧
+    CHECK(servo.send());
+    CHECK_EQ(static_cast<unsigned>(uart.tx_count), 3U);
+    CHECK_EQ(static_cast<unsigned>(uart.tx[2][2]), 0x90U);
+}
+
+int main()
+{
+    TEST_SECTION("DBUS");
+    test_dbus();
+    TEST_SECTION("CAN router");
+    test_can_router();
+    TEST_SECTION("MCP25625");
+    test_mcp25625();
+    TEST_SECTION("WS2812");
+    test_ws2812_spi();
+    test_ws2812_pwm();
+    TEST_SECTION("TOFSense CAN");
+    test_tof_can();
+    TEST_SECTION("TOFSense UART");
+    test_tof_uart();
+    TEST_SECTION("DJI torque / MIT");
+    test_dji_torque();
+    TEST_SECTION("RoboStride / EL05 frame");
+    test_robostride_layout();
+    TEST_SECTION("Unitree timeout protection");
+    test_unitree_protection();
+    return thmtest::summary();
+}

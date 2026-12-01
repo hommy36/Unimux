@@ -1,0 +1,107 @@
+#pragma once
+#include "assert.hpp"
+#include <cmath>
+
+// 二阶 IIR 节,Direct Form II Transposed。
+// 系数为归一化形式:a0 固定为 1,传递函数
+//   H(z) = (b0 + b1 z^-1 + b2 z^-2) / (1 + a1 z^-1 + a2 z^-2)
+//
+// 用转置结构而不是普通 DF-II:普通 DF-II 的稳态状态是 value / (1 + a1 + a2),
+// 低频时 1 + a1 + a2 很小,状态被放大到 1/(1 + a1 + a2) 量级。低通的输出由
+// 几个大状态相加得到,高通的直流输出为 0,却由几个大数相消得到,残留无法衰减。
+// 转置结构的状态直接是输出量级,两者都不需要大数相消。
+namespace unimx::algorithm
+{
+// 二阶节设计类共用的频率比下限。低于这个比例时 float 系数无法准确表示极点。
+inline constexpr float BIQUAD_MIN_FREQUENCY_RATIO = 1.0e-3f;
+
+struct Biquad
+{
+    // 设置系数。状态保留,由调用方负责状态映射:
+    // DF-II 的内部状态依赖系数,换系数后沿用旧状态会跳变。
+    // 上层滤波器都通过 reset(last_output_) 重建稳态,不要直接调这个接口重配。
+    void set_coefficients(float b0, float b1, float b2, float a1, float a2)
+    {
+        UNIMX_ASSERT(std::isfinite(b0) && std::isfinite(b1) && std::isfinite(b2));
+        UNIMX_ASSERT(std::isfinite(a1) && std::isfinite(a2));
+
+        // 实系数二阶分母的稳定判据:两个极点都严格在单位圆内。
+        //   1 + a1 + a2 > 0   (z = +1)
+        //   1 - a1 + a2 > 0   (z = -1)
+        //   1 - a2     > 0
+        // 用 double 复算 float 系数的值。设计公式本身在 0 < f < fs/2 内稳定,
+        // 但接近奈奎斯特时 float 舍入会把极点推到圆上,判据取等号,此时必须拒绝。
+        const double d1 = 1.0 + static_cast<double>(a1) + static_cast<double>(a2);
+        const double d2 = 1.0 - static_cast<double>(a1) + static_cast<double>(a2);
+        const double d3 = 1.0 - static_cast<double>(a2);
+        UNIMX_ASSERT(d1 > 0.0);
+        UNIMX_ASSERT(d2 > 0.0);
+        UNIMX_ASSERT(d3 > 0.0);
+
+        b0_ = b0;
+        b1_ = b1;
+        b2_ = b2;
+        a1_ = a1;
+        a2_ = a2;
+    }
+
+    // 非有限输入原样返回且不改状态;内部状态发散时用本次输入复位
+    float update(float input)
+    {
+        if (!std::isfinite(input))
+        {
+            return input;
+        }
+
+        // Direct Form II Transposed
+        const float output = b0_ * input + s1_;
+        const float next_s1 = b1_ * input - a1_ * output + s2_;
+        const float next_s2 = b2_ * input - a2_ * output;
+
+        if (!std::isfinite(output) || !std::isfinite(next_s1) || !std::isfinite(next_s2))
+        {
+            reset(input);
+            return input;
+        }
+
+        s1_ = next_s1;
+        s2_ = next_s2;
+        return output;
+    }
+
+    // 把状态放到"输入恒为 value"的稳态,避免复位后的启动阶跃。
+    // 稳态输出是 value * 直流增益;高通这类直流增益为 0 的节,稳态输出为 0,
+    // 状态仍在输出量级,不会出现 1/(1 + a1 + a2) 的放大。
+    void reset(float value)
+    {
+        UNIMX_ASSERT(std::isfinite(value));
+        const float numerator = b0_ + b1_ + b2_;
+        const float denominator = 1.0f + a1_ + a2_;
+
+        float steady_output = 0.0f;
+        if (numerator != 0.0f && std::fabs(denominator) > MIN_DENOMINATOR)
+        {
+            steady_output = value * numerator / denominator;
+        }
+        if (!std::isfinite(steady_output))
+        {
+            steady_output = 0.0f;
+        }
+
+        s2_ = value * b2_ - a2_ * steady_output;
+        s1_ = value * b1_ - a1_ * steady_output + s2_;
+    }
+
+private:
+    float b0_{0.0f};
+    float b1_{0.0f};
+    float b2_{0.0f};
+    float a1_{0.0f};
+    float a2_{0.0f};
+
+    static constexpr float MIN_DENOMINATOR = 1.0e-12f;
+
+    float s1_{0.0f};
+    float s2_{0.0f};
+};
+}    // namespace unimx::algorithm

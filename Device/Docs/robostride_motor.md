@@ -1,0 +1,153 @@
+# robostride_motor.hpp
+
+灵足时代关节电机的私有 CAN 协议。扩展帧,1 Mbps。
+
+EL05(EduLite 05)和 RS 系列(RS00~RS04)用同一套运控帧:力矩前馈放在 29 位 ID 的
+bit23~8,数据区只有位置/速度/Kp/Kd。区别只在量程,必须按型号配置。
+
+| 型号 | 力矩 | 速度 | Kp | Kd |
+|---|---|---|---|---|
+| EL05 | ±6 Nm | ±50 rad/s | 0~500 | 0~5 |
+| RS00 / RS01 | ±14 / ±17 Nm | ±33 rad/s | 0~500 | 0~5 |
+| RS02 | ±17 Nm | ±43 rad/s | 0~500 | 0~5 |
+| RS03 / RS04 | ±60 / ±120 Nm | ±15 rad/s | 0~5000 | 0~100 |
+
+位置全系一致:`±4π`。
+
+## 1. 接口
+
+```cpp
+struct RoboStrideMotorConfig
+{
+    std::uint8_t device_id{0x7F};
+    std::uint8_t master_id{0xFD};
+    core::Duration online_timeout{100 ms};
+    bool is_inverted{false};
+
+    float torque_max_nm{6.0f};          // EL05 默认
+    float velocity_max_radps{50.0f};
+    float kp_max{500.0f};
+    float kd_max{5.0f};
+};
+
+class RoboStrideMotor
+{
+public:
+    bool enable() noexcept;
+    bool disable() noexcept;
+    bool clear_fault() noexcept;
+    bool set_zero() noexcept;
+
+    void set_mit(float position_rad, float velocity_radps, float torque_nm,
+                 float kp, float kd) noexcept;
+    bool set_torque(float torque_nm) noexcept;    // 恒为 true
+    bool send() noexcept;
+
+    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+    RoboStrideMotorFeedback feedback() const noexcept;
+    bool is_online(core::TimePoint now) const noexcept;
+};
+```
+
+## 2. 29 位 ID 布局
+
+运控帧(类型 1):
+
+```text
+bit28~24 类型 1 | bit23~8 目标力矩 | bit7~0 目标电机 ID
+```
+
+8 字节数据区:
+
+| 字节 | 内容 | 范围 |
+|---|---|---|
+| 0~1 | 目标位置 | `-12.57 ~ 12.57 rad`(±4π)映射到 `0~65535` |
+| 2~3 | 目标速度 | `±velocity_max_radps` |
+| 4~5 | Kp | `0 ~ kp_max` |
+| 6~7 | Kd | `0 ~ kd_max` |
+
+反馈帧(类型 2):
+
+```text
+bit28~24 类型 2 | bit23~22 模式 | bit21~16 故障 | bit15~8 电机 ID | bit7~0 主机 ID
+```
+
+使能(3)、停止(4)、设零(6)用 `bit15~8 主机 ID | bit7~0 目标电机 ID`。
+所以力矩只出现在类型 1 的 bit23~8。
+
+| 类型 | 作用 |
+|---|---|
+| 1 | 运控帧 |
+| 2 | 反馈帧 |
+| 3 | 使能 |
+| 4 | 停止;`data[0] = 1` 清故障 |
+| 6 | 设置机械零位;`data[0] = 1` |
+
+## 3. 控制律
+
+```text
+τ = Kp·(p_des − p) + Kd·(v_des − v) + τ_ff
+```
+
+`τ_ff` 就是 ID 里的力矩。`Kp = Kd = 0` 时是纯力矩控制,`set_torque()` 走的就是这条路径。
+位置模式、速度模式由电机内部的曲线循环执行,不在私有协议帧里。
+
+## 4. 反馈解析
+
+| 字节 | 内容 |
+|---|---|
+| 0~1 | 位置,±4π |
+| 2~3 | 速度,按型号量程 |
+| 4~5 | 力矩,按型号量程 |
+| 6~7 | 温度 × 10 |
+
+ID 的 bit21~16 是故障位,bit23~22 是模式(0 复位 / 1 标定 / 2 运行)。
+
+## 5. 典型用法
+
+```cpp
+RoboStrideMotorConfig config;          // 默认 EL05
+RoboStrideMotor joint{can1, config};
+
+joint.clear_fault();
+joint.enable();
+
+// 纯力矩
+joint.set_torque(1.5f);
+joint.send();
+
+// 或 MIT
+joint.set_mit(0.5f, 0.0f, 0.0f, 30.0f, 1.0f);
+joint.send();
+
+// RS04 要先改量程
+RoboStrideMotorConfig rs04{};
+rs04.torque_max_nm = 120.0f;
+rs04.velocity_max_radps = 15.0f;
+rs04.kp_max = 5000.0f;
+rs04.kd_max = 100.0f;
+```
+
+## 6. 协议切换
+
+电机的私有协议只是默认。ID `0x7FF`、`data[6]` 可以切到 CANopen(1)或 MIT 协议(2),
+切换后要重新上电,帧格式也随之改变。本驱动只实现私有协议。
+
+## 7. 失败语义
+
+| 情况 | 结果 |
+|---|---|
+| 标准帧、帧长不足 8 | `feed()` 返回 `false` |
+| 类型不是 2、电机 ID 或主机 ID 不匹配 | `feed()` 返回 `false` |
+| CAN 发送失败 | 使能/停止/运控返回 `false` |
+| 超过 `online_timeout` 无反馈 | `is_online()` 返回 `false` |
+| 故障未清除 | 使能可能被电机拒绝,`feedback().fault` 可读 |
+
+## 8. 验证清单
+
+- `enable()` 后 `feedback().mode` 变为 2。
+- 手转输出轴,`position_rad` 与上位机一致。
+- `set_torque(1.0f)` 后电机输出约 1 Nm,正负与 `is_inverted` 一致。
+- `set_mit` 给位置和刚度后,电机跟随。
+- 拔 CAN 100 ms 后 `is_online()` 为 `false`。
+- 触发堵转后 `fault` 对应位置位,`clear_fault()` 能清除。

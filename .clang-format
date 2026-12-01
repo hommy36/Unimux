@@ -1,0 +1,30 @@
+---
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+BreakBeforeBraces: Allman
+IndentCaseLabels: true
+IndentCaseBlocks: false
+ColumnLimit: 0
+AlignTrailingComments: true
+SpacesBeforeTrailingComments: 4
+SpaceBeforeParens: ControlStatements
+PointerAlignment: Right
+ReferenceAlignment: Right
+DerivePointerAlignment: false
+AccessModifierOffset: -4
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+KeepEmptyLinesAtTheStartOfBlocks: true
+BreakBeforeBinaryOperators: None
+AlignAfterOpenBracket: Align
+AlignOperands: Align
+SortIncludes: Never
+ReflowComments: false
+NamespaceIndentation: None
+...

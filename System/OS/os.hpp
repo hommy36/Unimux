@@ -1,0 +1,142 @@
+#pragma once
+#include "callback.hpp"
+#include <cstddef>
+#include <cstdint>
+
+// 操作系统适配层的公共接口。这里不出现任何 RTOS 类型,
+// 每类对象的内部存储由构建宏给出,后端实现只在自己的 .cpp 里接触 OS。
+//
+// 语义约定(所有后端必须一致):
+//   - 时间对外只有毫秒,tick 换算是后端私事
+//   - 任务栈以字节计
+//   - 优先级数值越大越紧急
+//   - 生命周期与所有权:全部静态分配,调用方保证对象活过使用期
+
+#if !defined(UNIMX_OS_SEM_STORAGE) || !defined(UNIMX_OS_MUTEX_STORAGE) || \
+    !defined(UNIMX_OS_TASK_STORAGE)
+#error "未配置 OS 后端存储尺寸:定义 UNIMX_OS_SEM_STORAGE / MUTEX / TASK"
+#endif
+
+namespace unimx::system
+{
+using TaskFunction = core::Callback<>;
+
+[[nodiscard]] std::uint32_t now_ms() noexcept;
+void delay_ms(std::uint32_t ms) noexcept;
+
+// 任务级临界区。后端自行决定屏蔽范围,但必须能同时覆盖任务和普通中断
+// 对同一份数据的访问。
+class CriticalSection
+{
+public:
+    CriticalSection() noexcept;
+    ~CriticalSection() noexcept;
+
+    CriticalSection(const CriticalSection &) = delete;
+    CriticalSection &operator=(const CriticalSection &) = delete;
+};
+
+// 二值信号:异步完成回调用 notify_from_isr 唤醒任务。
+class Signal
+{
+public:
+    Signal() noexcept;
+    ~Signal() noexcept;
+
+    Signal(const Signal &) = delete;
+    Signal &operator=(const Signal &) = delete;
+
+    void notify() noexcept;
+    void notify_from_isr() noexcept;
+
+    // 返回 false 表示超时。
+    bool wait(std::uint32_t timeout_ms) noexcept;
+
+    // 丢弃尚未消费的通知。
+    void clear() noexcept;
+
+private:
+    alignas(std::max_align_t) std::byte storage_[UNIMX_OS_SEM_STORAGE]{};
+    void *handle_{nullptr};
+};
+
+// 非递归互斥量。
+class Mutex
+{
+public:
+    Mutex() noexcept;
+    ~Mutex() noexcept;
+
+    Mutex(const Mutex &) = delete;
+    Mutex &operator=(const Mutex &) = delete;
+
+    bool lock(std::uint32_t timeout_ms) noexcept;
+    void unlock() noexcept;
+
+private:
+    alignas(std::max_align_t) std::byte storage_[UNIMX_OS_MUTEX_STORAGE]{};
+    void *handle_{nullptr};
+};
+
+// RAII 加锁,构造失败时 is_locked() 为 false。
+class Lock
+{
+public:
+    Lock(Mutex &mutex, std::uint32_t timeout_ms) noexcept;
+    ~Lock() noexcept;
+
+    Lock(const Lock &) = delete;
+    Lock &operator=(const Lock &) = delete;
+
+    [[nodiscard]] bool is_locked() const noexcept;
+
+private:
+    Mutex &mutex_;
+    bool is_locked_{false};
+};
+
+// 静态分配任务。栈和控制块的生命周期必须覆盖任务本身。
+class Task
+{
+public:
+    // stack 是栈区起始地址,stack_bytes 是栈字节数。
+    // priority 越大越紧急,超出后端允许范围时由后端钳位。
+    Task(const char *name, TaskFunction function,
+         void *stack, std::uint32_t stack_bytes, std::uint32_t priority) noexcept;
+
+    Task(const Task &) = delete;
+    Task &operator=(const Task &) = delete;
+
+    bool start() noexcept;
+    [[nodiscard]] bool is_started() const noexcept;
+
+private:
+    static void trampoline(void *context) noexcept;
+
+    const char *name_;
+    TaskFunction function_;
+    void *stack_;
+    std::uint32_t stack_bytes_;
+    std::uint32_t priority_;
+    alignas(std::max_align_t) std::byte storage_[UNIMX_OS_TASK_STORAGE]{};
+    void *handle_{nullptr};
+};
+
+// 固定周期等待:首次 wait 建立基准,之后按绝对节拍推进,不累积漂移。
+class PeriodicTimer
+{
+public:
+    explicit PeriodicTimer(std::uint32_t period_ms) noexcept;
+
+    void set_period(std::uint32_t period_ms) noexcept;
+    [[nodiscard]] std::uint32_t period_ms() const noexcept;
+
+    // 阻塞到下一个节拍。周期为 0 时只让出 CPU。
+    void wait() noexcept;
+
+private:
+    std::uint32_t period_ticks_;
+    std::uint32_t last_wake_{0U};
+    bool is_started_{false};
+};
+}    // namespace unimx::system

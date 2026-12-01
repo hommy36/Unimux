@@ -1,0 +1,100 @@
+#pragma once
+#include "time.hpp"
+#include "Ports/can.hpp"
+#include <cstdint>
+
+namespace unimx::device
+{
+// 达妙电机型号参数。速度上限必须与上位机设置一致,否则反馈解析和控制都会算错。
+struct DmMotorType
+{
+    float position_max_rad;
+    float velocity_max_radps;
+    float torque_max_nm;
+};
+
+inline constexpr DmMotorType DM4310{12.5f, 30.0f, 10.0f};    // 24 V 版本;48 V 改 velocity 为 50
+inline constexpr DmMotorType DM4340{12.5f, 10.0f, 28.0f};
+
+struct DmMotorConfig
+{
+    DmMotorType type{DM4310};
+    std::uint8_t device_id{1U};    // 命令帧 ID
+    std::uint8_t master_id{0U};    // 反馈帧 ID
+    bool is_inverted{false};
+    core::Duration online_timeout{std::chrono::milliseconds{100}};
+};
+
+struct DmMotorFeedback
+{
+    float position_rad{};
+    float velocity_radps{};
+    float torque_nm{};
+    float mos_temperature_c{};
+    float rotor_temperature_c{};
+    std::uint8_t fault{};
+    core::TimePoint timestamp{};
+    bool is_valid{};
+};
+
+// 达妙 MIT 协议电机。每台电机独占一个命令 ID,不需要总线打包。
+// 设备层只做协议编解码和使能管理,不做 PID。
+class DmMotor
+{
+public:
+    static constexpr float MIT_KP_MAX = 500.0f;
+    static constexpr float MIT_KD_MAX = 5.0f;
+    static constexpr core::Duration ENABLE_RETRY_INTERVAL{std::chrono::milliseconds{100}};
+
+    explicit DmMotor(csp::CanPort &can, const DmMotorConfig &config) noexcept;
+
+    DmMotor(const DmMotor &) = delete;
+    DmMotor &operator=(const DmMotor &) = delete;
+    DmMotor(DmMotor &&) = delete;
+    DmMotor &operator=(DmMotor &&) = delete;
+
+    bool enable() noexcept;
+    bool disable() noexcept;
+    bool clear_fault() noexcept;
+
+    // 缓存 MIT 目标,不发送。未设置的字段保持 0,即零力矩。
+    void set_mit(float position_rad, float velocity_radps, float torque_nm,
+                 float kp, float kd) noexcept;
+
+    // 只给力矩:等价于 kp = kd = 0 的 MIT。达妙支持力矩直通,恒返回 true。
+    bool set_torque(float torque_nm) noexcept;
+
+    // 打包并发送缓存的 MIT。离线时不发 MIT,按 ENABLE_RETRY_INTERVAL 间隔补发使能。
+    bool send(core::TimePoint now) noexcept;
+
+    // 反馈帧 ID 匹配时解析并返回 true。
+    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+
+    [[nodiscard]] DmMotorFeedback feedback() const noexcept;
+    [[nodiscard]] std::uint32_t feedback_version() const noexcept;
+    [[nodiscard]] bool is_online(core::TimePoint now) const noexcept;
+    [[nodiscard]] bool is_enabled() const noexcept;
+    [[nodiscard]] std::uint8_t device_id() const noexcept;
+    [[nodiscard]] std::uint8_t master_id() const noexcept;
+
+private:
+    bool send_special(std::uint8_t command) noexcept;
+    bool pack_mit(csp::CanFrame &frame) const noexcept;
+
+    csp::CanPort &can_;
+    DmMotorConfig config_;
+
+    DmMotorFeedback state_{};
+    std::uint32_t feedback_version_{0U};
+
+    float target_position_rad_{0.0f};
+    float target_velocity_radps_{0.0f};
+    float target_torque_nm_{0.0f};
+    float target_kp_{0.0f};
+    float target_kd_{0.0f};
+
+    bool is_enabled_{false};
+    core::TimePoint last_enable_{};
+    bool has_requested_enable_{false};
+};
+}    // namespace unimx::device

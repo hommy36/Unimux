@@ -1,0 +1,123 @@
+# runtime
+
+OS 适配层与执行统计。上层代码只使用这里的接口,不直接调用 `xTask*` / `xSemaphore*`。
+
+## 0. 跨 OS 的公共接口
+
+公共头是 [OS/os.hpp](../OS/os.hpp),内部不出现任何 RTOS 类型:信号量、互斥量、任务的内部存储都是 `alignas(std::max_align_t)` 的字节数组,实际句柄是 `void*`。每类对象的存储尺寸由构建宏给出,后端在编译期用 `static_assert` 确认放得下:
+
+```text
+UNIMX_OS_SEM_STORAGE / UNIMX_OS_MUTEX_STORAGE / UNIMX_OS_TASK_STORAGE
+```
+
+后端源文件各自实现,CMake 只编一个。当前只提供 FreeRTOS(`OS/FreeRTOS/rtos.cpp`)。所有后端必须遵守同一套语义:
+
+| 语义 | 约定 |
+|---|---|
+| 时间 | 对外只有毫秒,tick 换算是后端内部实现 |
+| 任务栈 | 以**字节**计,不暴露 `StackType_t` |
+| 优先级 | **数值越大越紧急**,后端负责转换成各自的顺序 |
+| 临界区 | 必须同时覆盖任务与普通中断对同一份数据的访问 |
+| 分配 | 全部静态,不经过堆 |
+
+## 1. 时间
+
+```cpp
+std::uint32_t now_ms() noexcept;
+void delay_ms(std::uint32_t ms) noexcept;
+```
+
+- 对外一律毫秒,`ms_to_ticks` / `ticks_to_ms` 已收进后端,不再出现在公共头。
+- 超时换算向上取整,避免 `1 ms` 在 100 Hz tick 下被算成 0。
+- 当前工程 tick 1 kHz,但接口不假设这个值。
+
+## 2. 临界区
+
+```cpp
+{
+    const system::CriticalSection section;
+    // 任务级临界区
+}
+```
+
+- FreeRTOS 后端使用 `taskENTER_CRITICAL`,屏蔽到 `configMAX_SYSCALL_INTERRUPT_PRIORITY`。
+- **只能在任务里使用**。中断里需要屏蔽时用 csp 的 `InterruptMask`(PRIMASK)。
+- 临界区只包内存操作,不要在里面延时、打印或等待。
+
+## 3. 信号与互斥
+
+```cpp
+system::Signal signal;      // 二值信号,静态分配
+signal.notify_from_isr();   // 中断里
+signal.wait(10U);           // 任务里,true 表示收到
+
+system::Mutex mutex;        // 静态分配
+system::Lock lock{mutex, 5U};
+if (lock.is_locked()) { /* ... */ }
+```
+
+- `Signal` 用于异步完成:csp 的 SPI/I2C DMA 回调里 `notify_from_isr`,任务里 `wait`。
+- 通知会合并,不能把“收到一次通知”当成“恰好一个数据包”;数据本身要用队列或快照传递。
+- `Mutex` 不是递归锁,同一任务不要重复加锁。
+- 两者都使用 `StaticSemaphore_t`,不经过堆。
+
+## 4. 任务
+
+```cpp
+static std::uint32_t stack[512];    // 2048 字节
+static system::Task task{"control", {&control_entry, nullptr}, stack, sizeof(stack), 3};
+task.start();
+```
+
+- 创建时静态分配,栈和控制块由调用方提供,生命周期必须覆盖任务。
+- `stack_bytes` 是**字节数**;FreeRTOS 后端内部除以 `sizeof(StackType_t)` 换算成深度。
+- `priority` 越大越紧急,超出 `configMAX_PRIORITIES` 时后端钳位到最大值。
+- 入口函数返回后自动删除任务并清空句柄,`is_started()` 随即变回 false;不会触发断言。
+- 任务数量、优先级、栈大小由固件 Task/Robot 层决定,本层不设默认值。
+
+## 5. 周期等待
+
+```cpp
+system::PeriodicTimer timer{1U};    // 1 ms
+
+for (;;)
+{
+    timer.wait();                   // 按绝对节拍推进
+    // 控制计算
+}
+```
+
+- 内部使用 `vTaskDelayUntil`,周期误差不累积;不要用 `delay_ms(1)` 代替。
+- 首次 `wait()` 建立基准;`set_period()` 会清掉基准,下一轮重新对齐。
+- 任务超时不会自动补偿,恢复后按原节拍继续;掉帧情况交给 `TaskMonitor` 统计。
+
+## 6. 执行统计
+
+```cpp
+system::TaskMonitor monitor;
+const std::size_t id = monitor.add("control", 1000U);   // 周期 1000 us
+
+for (;;)
+{
+    timer.wait();
+    const std::uint32_t start = DWT_us();
+    monitor.begin(id, start);
+
+    // 控制计算
+
+    monitor.end(id, DWT_us());
+}
+```
+
+- 时间戳由调用方提供,单位微秒;建议用 csp 的 DWT 时钟,分辨率足够看 1 kHz 控制周期。
+- 超过周期 1.5 倍记一次 `overruns`,过滤单 tick 抖动;阈值是编译期常量,便于统一调整。
+- `max_interval_us` / `max_duration_us` 是上电以来的峰值,`reset()` 后重新统计。
+- `TaskMonitor` 不做动态分配,最多 8 个任务;需要更多时改 `MAX_TASKS`。
+- 统计本身在任务里执行,不屏蔽中断,开销是几次整数运算。
+
+## 7. 验证
+
+- 主机测试覆盖 `TaskMonitor` 的周期、耗时、超时计数和下标越界。
+- RTOS 接口只在固件工程编译(`unimx_system_freertos`),主机测试不依赖 FreeRTOS。
+- 新增后端时,只需按 `OS/os.hpp` 的语义实现一份 `.cpp`,并在 CMake 里提供四个存储/选择宏。
+- 板上验证:1 kHz 任务连续运行 10 分钟,`overruns` 不增长;人为插入 2 ms 忙等,`overruns` 增加一次。

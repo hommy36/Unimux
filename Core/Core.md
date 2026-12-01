@@ -1,0 +1,44 @@
+﻿﻿﻿# Core 概览
+
+Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知识和时间来源。命名空间 `unimx::core`，目录 `UnimX/Core/`。
+
+## 文件
+
+| 文件 | 作用 | 详细说明 |
+|---|---|---|
+| `status.hpp` | 错误码、来源、`Status`、`Ok` | [status.md](Docs/status.md) |
+| `assert.hpp` `assert.cpp` | 契约断言与停机入口 | [assert.md](Docs/assert.md) |
+| `bytes.hpp` | 只读字节视图 `ByteView` | [bytes.md](Docs/bytes.md) |
+| `time.hpp` | 单调时钟标签、时间点与时长 | [time.md](Docs/time.md) |
+| `units.hpp` | 边界用物理量与换算 | [units.md](Docs/units.md) |
+| `callback.hpp` | 非拥有回调 | [callback.md](Docs/callback.md) |
+| `ring_buffer.hpp` | 单生产者单消费者环形缓冲,满时覆盖最旧 | [ring_buffer.md](Docs/ring_buffer.md) |
+
+## 依赖规则
+
+- Core 不包含 HAL、FreeRTOS、CMSIS 或 `main.h`。
+- 头文件各自完整，单独 include 即可编译。
+- 上层可以依赖 Core，Core 不反向依赖任何层。
+- 判断一个类型能否进 Core：至少两个上层需要，且不含策略、IO、时间来源。
+
+## 谁在用它
+
+`Status` 是函数返回错误的主要方式；`ByteView` 用在协议、总线、遥测的数据交换；`TimePoint` 用于采样时间戳与超时判断；单位类型出现在设备反馈和设备命令的边界；`Callback` 用于中断回调与事件通知。
+
+## 验证
+
+```
+cmake -S UnimX/Tests -B build/tests
+cmake --build build/tests --config Debug
+ctest --test-dir build/tests -C Debug --output-on-failure
+```
+
+当前 76 项检查通过。同一份测试可用 `arm-none-eabi-g++` 交叉编译，确认不只是在主机上成立。
+
+编译选项：C++20、`-fno-exceptions -fno-rtti`、`-Wall -Wextra -Werror`。MSVC 侧用 `/utf-8 /W4`。
+
+## 已知限制
+
+- `Callback` 不能解绑，只能重新赋值为空回调。
+- 断言在板上默认走到 `std::abort()`，安全停机由固件实现。
+- `PI` 暂放在 `units.hpp`，等 Algorithm 建立数学常量后再定归属。

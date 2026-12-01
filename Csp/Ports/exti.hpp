@@ -1,0 +1,61 @@
+/**
+================================================================================
+
+            ████████╗██╗  ██╗███╗   ███╗    ██╗     ██╗██████╗ 
+            ╚══██╔══╝██║  ██║████╗ ████║    ██║     ██║██╔══██╗
+               ██║   ███████║██╔████╔██║    ██║     ██║██████╔╝
+               ██║   ██╔══██║██║╚██╔╝██║    ██║     ██║██╔══██╗
+               ██║   ██║  ██║██║ ╚═╝ ██║    ███████╗██║██████╔╝
+               ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝    ╚══════╝╚═╝╚═════╝ 
+last update: 2026-11-28
+================================================================================
+ * @brief 提供公共 Exti 端口接口。
+================================================================================
+ */
+#pragma once
+#include "callback.hpp"
+#include "gpio.hpp"
+#include <cstdint>
+
+namespace unimx::csp
+{
+/**
+ * @brief 外部中断触发边沿
+ */
+enum class Edge : std::uint8_t
+{
+    Rising,     // 上升沿
+    Falling,    // 下降沿
+    Both        // 双边沿
+};
+
+using ExtiCallback = core::Callback<>;    // 外部中断回调函数
+
+/**
+ * @brief 外部中断接口
+ */
+class Exti
+{
+public:
+    virtual ~Exti() = default;
+
+    /**
+     * @brief 绑定引脚中断,并把引脚配置为带中断的输入
+     * @param pin 引脚
+     * @param edge 触发边沿
+     * @param pull 引脚上拉下拉模式
+     * @param callback 回调函数
+     * @return true 成功
+     * @return false 失败
+     */
+    virtual bool attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept = 0;
+
+    /**
+     * @brief 解除绑定并恢复引脚状态
+     * @param pin 引脚
+     * @return true 成功
+     * @return false 失败
+     */
+    virtual bool detach(Pin pin) noexcept = 0;
+};
+}    // namespace unimx::csp

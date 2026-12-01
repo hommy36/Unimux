@@ -1,0 +1,427 @@
+#pragma once
+
+#include "Math/math.hpp"
+#include "Math/matrix.hpp"
+#include "Math/quaternion.hpp"
+#include "Math/vec3.hpp"
+#include "assert.hpp"
+
+#include <cmath>
+#include <cstddef>
+
+// 姿态误差状态 Kalman 滤波器。
+// 成员沿用标准记号,注释里给出每一步的公式:
+//   q_ 名义姿态   b_ 陀螺零偏   P_ 误差状态协方差
+// 误差状态 6 维:姿态误差 3 + 陀螺零偏误差 3。
+// is_z_bias_estimated = false 时第 6 维方差恒为 0,Z 零偏只由 set_z_gyro_bias 提供,
+// 滤波器退化为 5 维 + 可选磁航向。
+namespace unimx::algorithm
+{
+struct AttitudeEskfParams
+{
+    float gyro_noise_density{5.0e-4f};           // (rad/s)/sqrt(Hz)
+    float gyro_bias_random_walk{1.0e-5f};        // rad/s^2/sqrt(Hz)
+    float accel_direction_noise_rad{0.03f};      // 归一化重力方向测量标准差,约 1.72°
+    float mag_heading_noise_rad{0.087f};         // 磁航向测量标准差,约 5°
+    float initial_tilt_std_rad{0.035f};          // 初始横滚/俯仰标准差,约 2°
+    float initial_yaw_std_rad{0.02f};            // 初始偏航标准差,约 1.15°
+    float initial_gyro_bias_std_rads{0.001f};    // 初始零偏标准差
+    float gravity{9.80665f};                     // 当地重力加速度
+    Vec3 gravity_direction{0.0f, 0.0f, 1.0f};    // 导航系单位重力方向
+    Vec3 mag_direction{1.0f, 0.0f, 0.0f};        // 导航系磁场水平方向
+    bool is_z_bias_estimated{false};             // 是否在线估计 Z 零偏
+};
+
+struct AttitudeEskf
+{
+    static constexpr std::size_t ERROR_DIM = 6U;
+    using ErrorVector = Matrix<ERROR_DIM, 1>;
+    using ErrorMatrix = Matrix<ERROR_DIM, ERROR_DIM>;
+    using MeasureVector = Matrix<3, 1>;
+    using MeasureMatrix = Matrix<3, 3>;
+    using ObservationMatrix = Matrix<3, ERROR_DIM>;
+
+    /// 初始姿态与初始零偏;is_z_bias_estimated = false 时 bz 由 set_z_gyro_bias 单独维护。
+    AttitudeEskf(const AttitudeEskfParams &params, const Quaternion &initial_attitude,
+                 Vec3 initial_gyro_bias = Vec3{})
+        : q_{initial_attitude.normalized()},
+          b_{initial_gyro_bias},
+          params_{params}
+    {
+        UNIMX_ASSERT(params_.gyro_noise_density > 0.0f);
+        UNIMX_ASSERT(params_.gyro_bias_random_walk > 0.0f);
+        UNIMX_ASSERT(params_.accel_direction_noise_rad > 0.0f);
+        UNIMX_ASSERT(params_.mag_heading_noise_rad > 0.0f);
+        UNIMX_ASSERT(params_.gravity > 0.0f);
+        reset_covariance();
+    }
+
+    /// 陀螺预测。失败时姿态、零偏和协方差都不变。
+    bool predict(const Vec3 &gyro_rads, float dt)
+    {
+        UNIMX_ASSERT(dt > 0.0f);
+        if (!gyro_rads.is_finite())
+        {
+            return false;
+        }
+
+        // ω = ωm - b
+        const Vec3 w = gyro_rads - b_;
+
+        // q⁻ = q ⊗ Exp(ω dt)
+        const Quaternion q_next = (q_ * exp_map(w * dt)).normalized();
+        if (!q_next.is_finite())
+        {
+            return false;
+        }
+
+        // P⁻ = Φ P Φᵀ + Q
+        const ErrorMatrix Phi = state_transition(w, dt);
+        const ErrorMatrix P_next = Phi * P_ * Phi.T() + process_noise(dt);
+        if (!P_next.is_finite())
+        {
+            return false;
+        }
+
+        q_ = q_next;
+        P_ = symmetrized(P_next);
+        return true;
+    }
+
+    /// 加速度方向修正。只观测倾斜,不观测绕重力轴的旋转。
+    /// 加速度非有限或模长无效时返回 false,状态不变。
+    bool correct_accel(const Vec3 &accel_mps2)
+    {
+        if (!accel_mps2.is_finite())
+        {
+            return false;
+        }
+
+        const float accel_norm = accel_mps2.length();
+        if (!(accel_norm > 1.0e-6f))
+        {
+            return false;
+        }
+
+        // â = a / |a|
+        const Vec3 a_hat = accel_mps2 * (1.0f / accel_norm);
+        // ĝ = q⁻¹ ⊗ g_nav,机体系下的预测重力方向
+        const Vec3 g_hat = q_.conjugate().rotate(params_.gravity_direction);
+
+        // y = â - ĝ
+        MeasureVector y;
+        y(0, 0) = a_hat.x - g_hat.x;
+        y(1, 0) = a_hat.y - g_hat.y;
+        y(2, 0) = a_hat.z - g_hat.z;
+
+        // H = [ĝ]×,零偏三列全零
+        const ObservationMatrix H = observation(g_hat);
+        // R = σacc² I
+        const MeasureMatrix R =
+            MeasureMatrix::I() *
+            (params_.accel_direction_noise_rad * params_.accel_direction_noise_rad);
+
+        // S = H P Hᵀ + R
+        const MeasureMatrix S = H * P_ * H.T() + R;
+        const MeasureMatrix S_inv = S.inverse();
+        if (!S_inv.is_finite())
+        {
+            return false;
+        }
+
+        // K = P Hᵀ S⁻¹
+        Matrix<ERROR_DIM, 3> K = P_ * H.T() * S_inv;
+
+        // 加速度只能观测倾斜,把姿态增益投影到重力切平面:
+        // Kθ ← T Kθ,  T = I - ĝ ĝᵀ
+        const Matrix<3, 3> T = tangent_projection(g_hat);
+        Matrix<3, 3> K_theta;
+        for (std::size_t row = 0; row < 3U; ++row)
+        {
+            for (std::size_t column = 0; column < 3U; ++column)
+            {
+                float sum = 0.0f;
+                for (std::size_t k = 0; k < 3U; ++k)
+                {
+                    sum += T(row, k) * K(k, column);
+                }
+                K_theta(row, column) = sum;
+            }
+        }
+        for (std::size_t row = 0; row < 3U; ++row)
+        {
+            for (std::size_t column = 0; column < 3U; ++column)
+            {
+                K(row, column) = K_theta(row, column);
+            }
+        }
+
+        // δx = K y
+        const ErrorVector dx = K * y;
+        if (!dx.is_finite())
+        {
+            return false;
+        }
+
+        // δθ = dx[0..2],δb = dx[3..5]
+        const Vec3 dtheta{dx(0, 0), dx(1, 0), dx(2, 0)};
+        const float dz = params_.is_z_bias_estimated ? dx(5, 0) : 0.0f;
+
+        // q⁺ = q ⊗ Exp(δθ)
+        const Quaternion q_next = (q_ * exp_map(dtheta)).normalized();
+        // b⁺ = b + δb
+        const Vec3 b_next{b_.x + dx(3, 0), b_.y + dx(4, 0), b_.z + dz};
+        if (!q_next.is_finite() || !b_next.is_finite())
+        {
+            return false;
+        }
+
+        // P⁺ = (I - K H) P (I - K H)ᵀ + K R Kᵀ    Joseph 形式
+        const ErrorMatrix I_KH = ErrorMatrix::I() - K * H;
+        ErrorMatrix P_next = I_KH * P_ * I_KH.T() + K * R * K.T();
+
+        // 误差注入后的重置:P⁺ = G P⁺ Gᵀ,  G = I - ½[δθ]×
+        const ErrorMatrix G = reset_jacobian(dtheta);
+        P_next = G * P_next * G.T();
+        if (!P_next.is_finite())
+        {
+            return false;
+        }
+
+        q_ = q_next;
+        b_ = b_next;
+        P_ = symmetrized(P_next);
+        return true;
+    }
+
+    /// 磁力计航向修正。只修绕重力轴的航向,不参与倾斜。
+    /// 磁向量需在机体系且已做硬磁/软磁校准;干扰门控由调用方负责。
+    /// 磁向量非有限或模长无效时返回 false,状态不变。
+    bool correct_mag(const Vec3 &mag)
+    {
+        if (!mag.is_finite())
+        {
+            return false;
+        }
+
+        const float mag_norm = mag.length();
+        if (!(mag_norm > 1.0e-6f))
+        {
+            return false;
+        }
+
+        // m_nav = q ⊗ m_body,用水平分量算航向
+        const Vec3 m_nav = q_.rotate(mag * (1.0f / mag_norm));
+        const float measured = std::atan2(m_nav.y, m_nav.x);
+        const float reference =
+            std::atan2(params_.mag_direction.y, params_.mag_direction.x);
+
+        // 航向残差 y = wrap(ψ_meas - ψ_ref)
+        const float y = wrap_pi(measured - reference);
+        if (!std::isfinite(y))
+        {
+            return false;
+        }
+
+        // H = [-ĝᵀ, 0, 0, 0]:航向残差对 δθ 的雅可比。
+        // 航向是绕导航 z 轴的量,转到机体系就是 -ĝ 方向。
+        const Vec3 g_hat = q_.conjugate().rotate(params_.gravity_direction);
+        Matrix<1, ERROR_DIM> H;
+        H(0, 0) = -g_hat.x;
+        H(0, 1) = -g_hat.y;
+        H(0, 2) = -g_hat.z;
+
+        // R = σmag²,标量
+        const float R = params_.mag_heading_noise_rad * params_.mag_heading_noise_rad;
+
+        // S = H P Hᵀ + R
+        float S = R;
+        for (std::size_t i = 0; i < ERROR_DIM; ++i)
+        {
+            for (std::size_t j = 0; j < ERROR_DIM; ++j)
+            {
+                S += H(0, i) * P_(i, j) * H(0, j);
+            }
+        }
+        if (!(S > 0.0f) || !std::isfinite(S))
+        {
+            return false;
+        }
+
+        // K = P Hᵀ / S
+        ErrorVector K;
+        for (std::size_t i = 0; i < ERROR_DIM; ++i)
+        {
+            float sum = 0.0f;
+            for (std::size_t j = 0; j < ERROR_DIM; ++j)
+            {
+                sum += P_(i, j) * H(0, j);
+            }
+            K(i, 0) = sum / S;
+        }
+
+        // δx = K y
+        const ErrorVector dx = K * y;
+        if (!dx.is_finite())
+        {
+            return false;
+        }
+
+        const Vec3 dtheta{dx(0, 0), dx(1, 0), dx(2, 0)};
+        const float dz = params_.is_z_bias_estimated ? dx(5, 0) : 0.0f;
+
+        // q⁺ = q ⊗ Exp(δθ)
+        const Quaternion q_next = (q_ * exp_map(dtheta)).normalized();
+        const Vec3 b_next{b_.x + dx(3, 0), b_.y + dx(4, 0), b_.z + dz};
+        if (!q_next.is_finite() || !b_next.is_finite())
+        {
+            return false;
+        }
+
+        // P⁺ = (I - K H) P (I - K H)ᵀ + K R Kᵀ
+        const ErrorMatrix I_KH = ErrorMatrix::I() - K * H;
+        ErrorMatrix P_next = I_KH * P_ * I_KH.T() + K * K.T() * R;
+
+        // P⁺ = G P⁺ Gᵀ,  G = I - ½[δθ]×
+        const ErrorMatrix G = reset_jacobian(dtheta);
+        P_next = G * P_next * G.T();
+        if (!P_next.is_finite())
+        {
+            return false;
+        }
+
+        q_ = q_next;
+        b_ = b_next;
+        P_ = symmetrized(P_next);
+        return true;
+    }
+
+    /// 同步外部 ZARU 或标定得到的 Z 轴零偏。
+    /// is_z_bias_estimated = true 时作为初值,之后会被磁航向修正。
+    void set_z_gyro_bias(float bias_rads)
+    {
+        UNIMX_ASSERT(std::isfinite(bias_rads));
+        b_.z = bias_rads;
+    }
+
+    void reset_covariance()
+    {
+        // P₀ = diag(σtilt², σtilt², σyaw², σbg², σbg², σbg²)
+        P_ = ErrorMatrix{};
+        const float tilt = params_.initial_tilt_std_rad * params_.initial_tilt_std_rad;
+        const float yaw = params_.initial_yaw_std_rad * params_.initial_yaw_std_rad;
+        const float bias =
+            params_.initial_gyro_bias_std_rads * params_.initial_gyro_bias_std_rads;
+        P_(0, 0) = tilt;
+        P_(1, 1) = tilt;
+        P_(2, 2) = yaw;
+        P_(3, 3) = bias;
+        P_(4, 4) = bias;
+        P_(5, 5) = params_.is_z_bias_estimated ? bias : 0.0f;
+    }
+
+    Quaternion q_;     // 名义姿态,机体系到导航系
+    Vec3 b_;           // 陀螺零偏
+    ErrorMatrix P_;    // 误差状态协方差
+
+private:
+    static Matrix<3, 3> skew(Vec3 vector)
+    {
+        return Matrix<3, 3>{{0.0f, -vector.z, vector.y,
+                             vector.z, 0.0f, -vector.x,
+                             -vector.y, vector.x, 0.0f}};
+    }
+
+    // Φ = [[I - [ω]× dt, -dt I], [0, I]]
+    ErrorMatrix state_transition(Vec3 w, float dt) const
+    {
+        ErrorMatrix Phi = ErrorMatrix::I();
+        const Matrix<3, 3> W = skew(w);
+        for (std::size_t row = 0; row < 3U; ++row)
+        {
+            for (std::size_t column = 0; column < 3U; ++column)
+            {
+                Phi(row, column) -= W(row, column) * dt;
+            }
+        }
+        Phi(0, 3) = -dt;
+        Phi(1, 4) = -dt;
+        Phi(2, 5) = -dt;
+        return Phi;
+    }
+
+    // Q = diag(σg² dt ×3, σb² dt ×3)
+    // is_z_bias_estimated = false 时最后一维保持 0,不让 bz 获得方差
+    ErrorMatrix process_noise(float dt) const
+    {
+        ErrorMatrix Q;
+        const float gyro_variance =
+            params_.gyro_noise_density * params_.gyro_noise_density * dt;
+        const float bias_variance =
+            params_.gyro_bias_random_walk * params_.gyro_bias_random_walk * dt;
+        for (std::size_t axis = 0; axis < 3U; ++axis)
+        {
+            Q(axis, axis) = gyro_variance;
+        }
+        for (std::size_t axis = 3U; axis < ERROR_DIM; ++axis)
+        {
+            Q(axis, axis) = bias_variance;
+        }
+        if (!params_.is_z_bias_estimated)
+        {
+            Q(5, 5) = 0.0f;
+        }
+        return Q;
+    }
+
+    // H = [[0, -ĝz, ĝy], [ĝz, 0, -ĝx], [-ĝy, ĝx, 0]],后三列(零偏)为零
+    static ObservationMatrix observation(Vec3 g_hat)
+    {
+        ObservationMatrix H;
+        H(0, 1) = -g_hat.z;
+        H(0, 2) = g_hat.y;
+        H(1, 0) = g_hat.z;
+        H(1, 2) = -g_hat.x;
+        H(2, 0) = -g_hat.y;
+        H(2, 1) = g_hat.x;
+        return H;
+    }
+
+    // T = I - ĝ ĝᵀ
+    static Matrix<3, 3> tangent_projection(Vec3 g_hat)
+    {
+        const float components[3] = {g_hat.x, g_hat.y, g_hat.z};
+        Matrix<3, 3> T = Matrix<3, 3>::I();
+        for (std::size_t row = 0; row < 3U; ++row)
+        {
+            for (std::size_t column = 0; column < 3U; ++column)
+            {
+                T(row, column) -= components[row] * components[column];
+            }
+        }
+        return T;
+    }
+
+    // G = I - ½[δθ]×
+    static ErrorMatrix reset_jacobian(Vec3 dtheta)
+    {
+        ErrorMatrix G = ErrorMatrix::I();
+        const Matrix<3, 3> dTheta = skew(dtheta);
+        for (std::size_t row = 0; row < 3U; ++row)
+        {
+            for (std::size_t column = 0; column < 3U; ++column)
+            {
+                G(row, column) -= 0.5f * dTheta(row, column);
+            }
+        }
+        return G;
+    }
+
+    static ErrorMatrix symmetrized(const ErrorMatrix &matrix)
+    {
+        return (matrix + matrix.transposed()) * 0.5f;
+    }
+
+    AttitudeEskfParams params_;
+};
+}    // namespace unimx::algorithm

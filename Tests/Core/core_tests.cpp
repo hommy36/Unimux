@@ -1,0 +1,246 @@
+// Core 层验证:尺寸与不变量在编译期检查,行为在运行期检查。
+#include "bytes.hpp"
+#include "callback.hpp"
+#include "ring_buffer.hpp"
+#include "status.hpp"
+#include "test_check.hpp"
+#include "time.hpp"
+#include "units.hpp"
+
+#include <chrono>
+#include <cmath>
+#include <cstddef>
+#include <span>
+#include <type_traits>
+
+using namespace unimx::core;
+
+// ---------- 编译期不变量 ----------
+
+static_assert(sizeof(Status) == 3);
+static_assert(std::is_trivially_copyable_v<Status>);
+static_assert(Status{}.is_ok());
+static_assert(!Status{StatusCode::Busy, Source::Device}.is_ok());
+
+// 字节视图就是 span 别名,不额外包装。
+static_assert(std::is_same_v<ByteView, std::span<const std::byte>>);
+
+static_assert(sizeof(TimePoint) == 8);
+static_assert(std::is_trivially_copyable_v<TimePoint>);
+
+static_assert(sizeof(Rad) == 4);
+static_assert(sizeof(Rpm) == 4);
+static_assert(!std::is_convertible_v<float, Rpm>);
+static_assert(!std::is_convertible_v<Rpm, float>);
+
+// 两个指针:函数地址 + 上下文,与目标位宽无关
+static_assert(sizeof(Callback<void(int)>) == 2 * sizeof(void *));
+static_assert(sizeof(Callback<bool()>) == 2 * sizeof(void *));
+
+// ---------- Status ----------
+
+void test_status()
+{
+    CHECK(Status{}.is_ok());
+    CHECK(Ok.is_ok());
+    CHECK(!Status{StatusCode::Overflow}.is_ok());
+
+    const Status timeout{StatusCode::Timeout, Source::Device, 7};
+    CHECK(timeout.code == StatusCode::Timeout);
+    CHECK(timeout.source == Source::Device);
+    CHECK_EQ(timeout.detail, 7);
+
+    CHECK(Status{} == Ok);
+    CHECK(Status{StatusCode::Busy} != Ok);
+}
+
+// ---------- 时间 ----------
+
+void test_time()
+{
+    using std::chrono::microseconds;
+    using std::chrono::milliseconds;
+
+    const TimePoint t0{};
+    const TimePoint t1 = t0 + milliseconds{5};
+
+    CHECK_EQ((t1 - t0).count(), int64_t{5000});
+    CHECK(is_stale(t0, t1, milliseconds{4}));
+    CHECK(!is_stale(t0, t1, milliseconds{5}));
+    CHECK(!is_stale(t0, t1, milliseconds{6}));
+
+    // 时钟值小于时间戳时不判为过期
+    CHECK(is_stale(t1, t0, milliseconds{0}));
+    CHECK(is_stale(t1, t0, microseconds{1}));
+}
+
+// ---------- 单位 ----------
+
+void test_units()
+{
+    CHECK(std::fabs(to_deg(Rad{PI}).deg - 180.0f) < 1e-3f);
+    CHECK(std::fabs(to_rad(Deg{90.0f}).rad - PI * 0.5f) < 1e-6f);
+    CHECK(std::fabs(to_deg(to_rad(Deg{37.0f})).deg - 37.0f) < 1e-4f);
+
+    CHECK(std::fabs(to_rpm(Radps{1.0f}).rpm - 9.5492966f) < 1e-3f);
+    CHECK(std::fabs(to_radps(Rpm{1000.0f}).radps - 104.71976f) < 1e-2f);
+    CHECK(std::fabs(to_radps(to_rpm(Radps{1234.0f})).radps - 1234.0f) < 1e-2f);
+
+    CHECK(std::fabs(to_nm(Kgfcm{1.0f}).nm - 0.0980665f) < 1e-6f);
+    CHECK(std::fabs(to_kgfcm(Nm{9.80665f}).kgfcm - 100.0f) < 1e-2f);
+}
+
+// ---------- 回调 ----------
+
+struct Counter
+{
+    int total = 0;
+
+    static void add(void *context, int value)
+    {
+        static_cast<Counter *>(context)->total += value;
+    }
+
+    static bool is_positive(void *, int value)
+    {
+        return value > 0;
+    }
+};
+
+void test_callback()
+{
+    const Callback<void(int)> empty;
+    CHECK(!empty.is_valid());
+    CHECK(!empty);
+    empty(100);    // 空回调不得崩溃
+
+    Counter counter;
+    const Callback<void(int)> cb{&Counter::add, &counter};
+    CHECK(cb.is_valid());
+    CHECK(cb);
+    cb(5);
+    cb(7);
+    CHECK_EQ(counter.total, 12);
+
+    // 带返回值的签名:空回调返回 R{}
+    const Callback<bool(int)> missing;
+    CHECK(!missing(5));
+
+    const Callback<bool(int)> is_positive{&Counter::is_positive, &counter};
+    CHECK(is_positive(1));
+    CHECK(!is_positive(-1));
+}
+
+// ---------- 环形缓冲 ----------
+
+void test_ring_buffer()
+{
+    RingBuffer<int, 4> buffer;
+    static_assert(RingBuffer<int, 4>::capacity() == 4);
+
+    int value = 0;
+    CHECK(buffer.is_empty());
+    CHECK(!buffer.pop(value));
+
+    CHECK(buffer.push(1));
+    CHECK(buffer.push(2));
+    CHECK_EQ(buffer.size(), 2U);
+
+    CHECK(buffer.pop(value));
+    CHECK_EQ(value, 1);
+    CHECK(buffer.pop(value));
+    CHECK_EQ(value, 2);
+    CHECK(buffer.is_empty());
+
+    // 回绕:连续放入 6 个,只保留最新 4 个
+    for (int i = 0; i < 6; ++i)
+    {
+        buffer.push(i);
+    }
+    CHECK_EQ(buffer.size(), 4U);
+    for (int i = 2; i < 6; ++i)
+    {
+        CHECK(buffer.pop(value));
+        CHECK_EQ(value, i);
+    }
+
+    // 满时覆盖最旧,并返回 false
+    buffer.clear();
+    for (int i = 0; i < 4; ++i)
+    {
+        CHECK(buffer.push(i));
+    }
+    CHECK(buffer.is_full());
+    CHECK(!buffer.push(4));
+    CHECK_EQ(buffer.size(), 4U);
+    CHECK(buffer.pop(value));
+    CHECK_EQ(value, 1);
+
+    buffer.clear();
+    CHECK(buffer.is_empty());
+
+    // peek 不消费,consume_to 才推进读位置
+    buffer.push(10);
+    buffer.push(11);
+    buffer.push(12);
+
+    int view[4]{};
+    const RingView window = buffer.peek(view, 4);
+    CHECK_EQ(window.size, 3U);
+    CHECK_EQ(view[0], 10);
+    CHECK_EQ(view[1], 11);
+    CHECK_EQ(view[2], 12);
+    CHECK_EQ(buffer.size(), 3U);
+
+    buffer.consume_to(window.begin + 2U);
+    CHECK_EQ(buffer.size(), 1U);
+    CHECK_EQ(buffer.front_position(), window.begin + 2U);
+
+    // 只能前进:更早的序号被忽略
+    buffer.consume_to(window.begin);
+    CHECK_EQ(buffer.size(), 1U);
+
+    // 超过写位置时钳到写位置
+    buffer.consume_to(buffer.back_position() + 10U);
+    CHECK(buffer.is_empty());
+
+    // peek 受 capacity 限制
+    buffer.push(20);
+    buffer.push(21);
+    const RingView limited = buffer.peek(view, 1);
+    CHECK_EQ(limited.size, 1U);
+    CHECK_EQ(view[0], 20);
+
+    // 回绕后 peek 顺序仍然正确
+    buffer.clear();
+    for (int i = 0; i < 6; ++i)
+    {
+        buffer.push(i);
+    }
+    const RingView wrapped = buffer.peek(view, 4);
+    CHECK_EQ(wrapped.size, 4U);
+    for (int i = 0; i < 4; ++i)
+    {
+        CHECK_EQ(view[i], i + 2);
+    }
+
+    // read 语义:peek + consume_to
+    const RingView drained = buffer.peek(view, 4);
+    buffer.consume_to(drained.begin + static_cast<std::uint32_t>(drained.size));
+    CHECK(buffer.is_empty());
+}
+
+int main()
+{
+    TEST_SECTION("status");
+    test_status();
+    TEST_SECTION("time");
+    test_time();
+    TEST_SECTION("units");
+    test_units();
+    TEST_SECTION("callback");
+    test_callback();
+    TEST_SECTION("ring_buffer");
+    test_ring_buffer();
+    return thmtest::summary();
+}

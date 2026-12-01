@@ -1,0 +1,365 @@
+// Module 层验证。三部分:
+//   1) 假时钟上的姿态单步行为:样本推进、超时失效、复位。
+//   2) 双摩擦轮双音振动下的假姿态对比:同一个加速度序列分别喂给 Mahony、ESKF、VQF,
+//      量 0.3 Hz 差频处的俯仰幅度。这条是选 VQF 的依据,不是精度基准。
+//   3) 执行器的速度环/位置环与失效路径。
+#include "Actuator/actuator.hpp"
+#include "Attitude/attitude.hpp"
+#include "Estimation/Filter/attitude_eskf.hpp"
+#include "Estimation/Observer/mahony.hpp"
+#include "test_check.hpp"
+
+#include <cmath>
+#include <cstddef>
+#include <cstdio>
+#include <vector>
+
+using namespace unimx;
+using algorithm::AttitudeEskf;
+using algorithm::AttitudeEskfParams;
+using algorithm::Mahony;
+using algorithm::Quaternion;
+using algorithm::Vqf;
+using algorithm::Vec3;
+using algorithm::quat_to_euler;
+
+namespace
+{
+constexpr double PI_D = 3.14159265358979323846;
+
+bool near(float a, float b, float tolerance = 1e-5f)
+{
+    return std::fabs(a - b) < tolerance;
+}
+
+// 构造一帧有效样本,时间戳由调用方给。
+device::ImuSample make_sample(core::TimePoint now, float gyro_z = 0.0f,
+                              float accel_z = 9.80665f)
+{
+    device::ImuSample sample;
+    sample.accel_mps2[2] = accel_z;
+    sample.gyro_radps[2] = gyro_z;
+    sample.timestamp = now;
+    sample.is_valid = true;
+    return sample;
+}
+
+// 单频点实信号幅度:去均值后做单 bin DFT,再乘 2/N 还原正弦峰值。
+// 窗口长度取整周期,泄漏可以忽略。
+float tone_amplitude(const std::vector<float> &signal, float fs, float freq)
+{
+    double mean = 0.0;
+    for (float value : signal)
+    {
+        mean += double(value);
+    }
+    mean /= double(signal.size());
+
+    double re = 0.0;
+    double im = 0.0;
+    for (std::size_t n = 0; n < signal.size(); ++n)
+    {
+        const double phase =
+            2.0 * PI_D * double(freq) * double(n) / double(fs);
+        const double value = double(signal[n]) - mean;
+        re += value * std::cos(phase);
+        im -= value * std::sin(phase);
+    }
+    return float(2.0 * std::sqrt(re * re + im * im) / double(signal.size()));
+}
+
+struct VibrationResult
+{
+    float mahony_rad{0.0f};
+    float eskf_rad{0.0f};
+    float vqf_rad{0.0f};
+};
+
+// 两路摩擦轮振动:各自 0.15 g,方向不同且都带竖直分量。
+// 频率 100.7 / 101.0 Hz,差频 0.3 Hz。无真实转动,真值姿态恒为单位四元数。
+VibrationResult run_dual_tone()
+{
+    constexpr float FS = 800.0f;
+    constexpr float DT = 1.0f / FS;
+    constexpr float F1 = 100.7f;
+    constexpr float F2 = 101.0f;
+    constexpr float G = 9.80665f;
+    constexpr float AMP = 1.5f;    // m/s²
+    constexpr float SKIP_S = 10.0f;
+    constexpr float TOTAL_S = 70.0f;
+
+    const Vec3 axis1 = Vec3{1.0f, 0.0f, 0.3f}.normalized();
+    const Vec3 axis2 = Vec3{0.0f, 1.0f, 0.3f}.normalized();
+
+    Mahony mahony{};
+    AttitudeEskf eskf{AttitudeEskfParams{}, Quaternion{}};
+    Vqf vqf{DT};
+
+    const int total = int(TOTAL_S * FS);
+    const int skip = int(SKIP_S * FS);
+    const int kept = total - skip;
+
+    std::vector<float> mahony_pitch;
+    std::vector<float> eskf_pitch;
+    std::vector<float> vqf_pitch;
+    mahony_pitch.reserve(std::size_t(kept));
+    eskf_pitch.reserve(std::size_t(kept));
+    vqf_pitch.reserve(std::size_t(kept));
+
+    for (int i = 0; i < total; ++i)
+    {
+        const float t = float(i) * DT;
+        const float s1 = std::sin(2.0f * float(PI_D) * F1 * t);
+        const float s2 = std::sin(2.0f * float(PI_D) * F2 * t);
+        const Vec3 accel = Vec3{0.0f, 0.0f, G} + axis1 * (AMP * s1) + axis2 * (AMP * s2);
+        const Vec3 gyro{};
+
+        mahony.update(gyro, accel, DT);
+        eskf.predict(gyro, DT);
+        eskf.correct_accel(accel);
+        vqf.update_gyro(gyro);
+        vqf.update_accel(accel);
+
+        if (i < skip)
+        {
+            continue;
+        }
+        mahony_pitch.push_back(quat_to_euler(mahony.q_).pitch_rad);
+        eskf_pitch.push_back(quat_to_euler(eskf.q_).pitch_rad);
+        vqf_pitch.push_back(quat_to_euler(vqf.quat_6d()).pitch_rad);
+    }
+
+    constexpr float DIFF_HZ = F2 - F1;
+    VibrationResult result;
+    result.mahony_rad = tone_amplitude(mahony_pitch, FS, DIFF_HZ);
+    result.eskf_rad = tone_amplitude(eskf_pitch, FS, DIFF_HZ);
+    result.vqf_rad = tone_amplitude(vqf_pitch, FS, DIFF_HZ);
+    return result;
+}
+}    // namespace
+
+// ---------- 单步行为 ----------
+
+void test_step()
+{
+    TEST_SECTION("attitude/step");
+
+    module::Attitude attitude;
+    CHECK(!attitude.state().is_valid);
+
+    // 陀螺绕 z 轴 1 rad/s 积分 1 s,偏航应接近 1 rad
+    core::TimePoint now{};
+    bool all_ok = true;
+    for (int i = 0; i < 1000; ++i)
+    {
+        now += std::chrono::microseconds(1000);
+        all_ok = attitude.update(make_sample(now, 1.0f)) && all_ok;
+    }
+    CHECK(all_ok);
+
+    CHECK(attitude.state().is_valid);
+    CHECK(near(attitude.state().euler.yaw_rad, 1.0f, 1e-3f));
+    CHECK(near(attitude.state().euler.roll_rad, 0.0f, 1e-3f));
+    CHECK(near(attitude.state().euler.pitch_rad, 0.0f, 1e-3f));
+
+    // 超时窗口内没有新样本:仍然有效
+    attitude.expire(now + std::chrono::milliseconds{10});
+    CHECK(attitude.state().is_valid);
+
+    // 超过 online_timeout:保持姿态,但有效性关闭
+    attitude.expire(now + std::chrono::milliseconds{100});
+    CHECK(!attitude.state().is_valid);
+    CHECK(near(attitude.state().euler.yaw_rad, 1.0f, 1e-3f));
+
+    // 无效样本不推进滤波器
+    device::ImuSample invalid{};
+    CHECK(!attitude.update(invalid));
+
+    // 复位:姿态与有效性一起清掉
+    attitude.reset();
+    CHECK(!attitude.state().is_valid);
+    CHECK(near(attitude.state().quaternion.w, 1.0f));
+}
+
+// ---------- 倾角收敛 ----------
+
+// 静止倾斜 20°,横滚应为 0。验证 VQF 后端的倾角确实在跟重力,不是恒等输出。
+void test_tilt()
+{
+    TEST_SECTION("attitude/tilt");
+
+    module::Attitude attitude;
+
+    constexpr float G = 9.80665f;
+    constexpr float PITCH = 20.0f * float(PI_D) / 180.0f;
+    constexpr int STEPS = 40000;    // 40 s,tauAcc = 3 s 足够收敛
+
+    core::TimePoint now{};
+    for (int i = 0; i < STEPS; ++i)
+    {
+        now += std::chrono::microseconds(1000);
+        device::ImuSample sample = make_sample(now);
+        sample.accel_mps2[0] = -G * std::sin(PITCH);
+        sample.accel_mps2[2] = G * std::cos(PITCH);
+        attitude.update(sample);
+    }
+
+    CHECK(attitude.state().is_valid);
+    CHECK(near(attitude.state().euler.pitch_rad, PITCH, 0.01f));
+    CHECK(near(attitude.state().euler.roll_rad, 0.0f, 0.01f));
+}
+
+// ---------- 振动假姿态 ----------
+
+void test_vibration()
+{
+    TEST_SECTION("attitude/vibration");
+
+    const VibrationResult result = run_dual_tone();
+    constexpr float RAD2DEG = float(180.0 / PI_D);
+
+    std::printf("  0.3 Hz pitch: mahony %.6f deg, eskf %.6f deg, vqf %.6f deg\n",
+                double(result.mahony_rad * RAD2DEG), double(result.eskf_rad * RAD2DEG),
+                double(result.vqf_rad * RAD2DEG));
+
+    // 真值是无转动,任何非零俯仰都是假姿态
+    CHECK(result.mahony_rad > 0.0f);
+    CHECK(result.vqf_rad < result.mahony_rad);
+    CHECK(result.vqf_rad < result.eskf_rad);
+    // VQF 先在惯性系低通再归一化,差频应被压到 Mahony 的一个量级以下
+    CHECK(result.vqf_rad < 0.1f * result.mahony_rad);
+}
+
+// ---------- 执行器 ----------
+
+device::MotorFeedback make_feedback(float position_rad, float velocity_radps,
+                                    core::TimePoint now)
+{
+    device::MotorFeedback feedback;
+    feedback.position_rad = position_rad;
+    feedback.velocity_radps = velocity_radps;
+    feedback.timestamp = now;
+    feedback.is_valid = true;
+    return feedback;
+}
+
+// 速度环:惯性 1 kg·m²,5 s 内应稳定到目标且不超过力矩上限。
+void test_actuator_velocity()
+{
+    TEST_SECTION("actuator/velocity");
+
+    module::ActuatorParams params;
+    params.mode = module::ActuatorMode::Velocity;
+    params.velocity_gains = {4.0f, 10.0f, 0.0f};
+    params.torque_limit_nm = 5.0f;
+    params.velocity_limit_radps = 50.0f;
+
+    module::Actuator actuator{params};
+    module::ActuatorTarget target{};
+    target.velocity_radps = 10.0f;
+
+    constexpr float DT = 0.001f;
+    float velocity = 0.0f;
+    float max_torque = 0.0f;
+    bool all_ok = true;
+    core::TimePoint now{};
+
+    for (int i = 0; i < 5000; ++i)
+    {
+        now += std::chrono::microseconds(1000);
+        all_ok =
+            actuator.update(target, make_feedback(0.0f, velocity, now), now, DT) && all_ok;
+        const float torque = actuator.command().torque_nm;
+        max_torque = std::fmax(max_torque, std::fabs(torque));
+        velocity += torque * DT;
+    }
+
+    CHECK(all_ok);
+    CHECK(actuator.command().is_active);
+    CHECK(near(velocity, 10.0f, 0.1f));
+    CHECK(max_torque <= 5.0f + 1e-5f);
+}
+
+// 位置环:目标 8 rad,跨多圈,应稳定到 ±0.05 rad。
+void test_actuator_position()
+{
+    TEST_SECTION("actuator/position");
+
+    module::ActuatorParams params;
+    params.mode = module::ActuatorMode::Position;
+    params.position_gains = {1.0f, 0.0f, 0.0f};
+    params.velocity_gains = {8.0f, 20.0f, 0.0f};
+    params.torque_limit_nm = 10.0f;
+    params.velocity_limit_radps = 10.0f;
+
+    module::Actuator actuator{params};
+    module::ActuatorTarget target{};
+    target.position_rad = 8.0f;
+
+    constexpr float DT = 0.001f;
+    float position = 0.0f;
+    float velocity = 0.0f;
+    core::TimePoint now{};
+
+    for (int i = 0; i < 10000; ++i)
+    {
+        now += std::chrono::microseconds(1000);
+        const float single_turn = algorithm::wrap_pi(position);
+        actuator.update(target, make_feedback(single_turn, velocity, now), now, DT);
+        velocity += actuator.command().torque_nm * DT;
+        position += velocity * DT;
+    }
+
+    CHECK(actuator.command().is_active);
+    CHECK(near(actuator.position_multi_turn_rad(), 8.0f, 0.1f));
+    CHECK(near(position, 8.0f, 0.1f));
+}
+
+// 单圈展开与失效路径。
+void test_actuator_guards()
+{
+    TEST_SECTION("actuator/guards");
+
+    module::ActuatorParams params;
+    params.mode = module::ActuatorMode::Coast;
+    module::Actuator actuator{params};
+    module::ActuatorTarget target{};
+
+    core::TimePoint now{std::chrono::milliseconds{100}};
+
+    // 6.0 → 6.28 → 0.2,最后一步跨零点,多圈应继续增加
+    CHECK(actuator.update(target, make_feedback(6.0f, 0.0f, now), now, 0.001f));
+    CHECK(near(actuator.position_multi_turn_rad(), 6.0f));
+    CHECK(!actuator.command().is_active);
+
+    now += std::chrono::milliseconds{1};
+    CHECK(actuator.update(target, make_feedback(6.28f, 0.0f, now), now, 0.001f));
+    now += std::chrono::milliseconds{1};
+    CHECK(actuator.update(target, make_feedback(0.2f, 0.0f, now), now, 0.001f));
+    CHECK(near(actuator.position_multi_turn_rad(), 6.4832f, 1e-3f));
+
+    // 反馈超时:不输出
+    const core::TimePoint stale_now = now + std::chrono::milliseconds{200};
+    CHECK(!actuator.update(target, make_feedback(0.2f, 0.0f, now), stale_now, 0.001f));
+    CHECK(!actuator.command().is_active);
+
+    // 无效反馈、非法 dt 同样不输出
+    device::MotorFeedback invalid{};
+    CHECK(!actuator.update(target, invalid, now, 0.001f));
+    CHECK(!actuator.update(target, make_feedback(0.2f, 0.0f, now), now, 0.0f));
+
+    // 复位后多圈位置重新从上电位置开始
+    actuator.reset();
+    CHECK(near(actuator.position_multi_turn_rad(), 0.0f));
+}
+
+int main()
+{
+    test_step();
+    test_tilt();
+    test_vibration();
+    test_actuator_velocity();
+    test_actuator_position();
+    test_actuator_guards();
+    return thmtest::summary();
+}
