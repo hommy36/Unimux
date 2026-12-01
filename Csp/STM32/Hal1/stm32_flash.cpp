@@ -42,7 +42,7 @@ struct EraseUnitLocation
     std::uint32_t bank{1};     // Bank 编号
 };
 
-#if defined(UNIMUX_STM32_F4) || defined(STM32F2xx)
+#if defined(UNIMUX_STM32_F4) || defined(UNIMUX_STM32_F2)
 // F2/F4 系列扇区大小不均匀(16/64/128 KB)，只能查表。
 constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_WORD;
 constexpr std::size_t WRITE_UNIT_SIZE = 4U;
@@ -102,20 +102,86 @@ constexpr EraseUnitEntry ERASE_LAYOUT_BANK1[] = {
     {0x00160000U, 128U * 1024U, FLASH_SECTOR_15},
 };
 #endif
+#elif defined(UNIMUX_STM32_F7)
+// F7 系列扇区大小不均匀，按字编程
+constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_WORD;
+constexpr std::size_t WRITE_UNIT_SIZE = 4U;
+
+#if (FLASH_END == 0x081FFFFFUL)
+// 2 MB 型号(F765/F767/F769/F777/F779)出厂为双 Bank，每 Bank 1 MB
+// Bank 1: 扇区 0 ~ 11；Bank 2: 扇区 12 ~ 23，布局与 Bank 1 对称
+constexpr EraseUnitEntry ERASE_LAYOUT_BANK1[] = {
+    {0x00000000U, 16U * 1024U, FLASH_SECTOR_0},
+    {0x00004000U, 16U * 1024U, FLASH_SECTOR_1},
+    {0x00008000U, 16U * 1024U, FLASH_SECTOR_2},
+    {0x0000C000U, 16U * 1024U, FLASH_SECTOR_3},
+    {0x00010000U, 64U * 1024U, FLASH_SECTOR_4},
+    {0x00020000U, 128U * 1024U, FLASH_SECTOR_5},
+    {0x00040000U, 128U * 1024U, FLASH_SECTOR_6},
+    {0x00060000U, 128U * 1024U, FLASH_SECTOR_7},
+    {0x00080000U, 128U * 1024U, FLASH_SECTOR_8},
+    {0x000A0000U, 128U * 1024U, FLASH_SECTOR_9},
+    {0x000C0000U, 128U * 1024U, FLASH_SECTOR_10},
+    {0x000E0000U, 128U * 1024U, FLASH_SECTOR_11},
+};
+
+constexpr EraseUnitEntry ERASE_LAYOUT_BANK2[] = {
+    {0x00000000U, 16U * 1024U, FLASH_SECTOR_12},
+    {0x00004000U, 16U * 1024U, FLASH_SECTOR_13},
+    {0x00008000U, 16U * 1024U, FLASH_SECTOR_14},
+    {0x0000C000U, 16U * 1024U, FLASH_SECTOR_15},
+    {0x00010000U, 64U * 1024U, FLASH_SECTOR_16},
+    {0x00020000U, 128U * 1024U, FLASH_SECTOR_17},
+    {0x00040000U, 128U * 1024U, FLASH_SECTOR_18},
+    {0x00060000U, 128U * 1024U, FLASH_SECTOR_19},
+    {0x00080000U, 128U * 1024U, FLASH_SECTOR_20},
+    {0x000A0000U, 128U * 1024U, FLASH_SECTOR_21},
+    {0x000C0000U, 128U * 1024U, FLASH_SECTOR_22},
+    {0x000E0000U, 128U * 1024U, FLASH_SECTOR_23},
+};
+#else
+// 1 MB 及以下型号(F72x/F73x/F745/F746/F750)为单 Bank:
+// 4 个 32 KB、1 个 128 KB，其余 256 KB；扇区总数不足时多出的表项不会被命中
+constexpr EraseUnitEntry ERASE_LAYOUT_BANK1[] = {
+    {0x00000000U, 32U * 1024U, FLASH_SECTOR_0},
+    {0x00008000U, 32U * 1024U, FLASH_SECTOR_1},
+    {0x00010000U, 32U * 1024U, FLASH_SECTOR_2},
+    {0x00018000U, 32U * 1024U, FLASH_SECTOR_3},
+    {0x00020000U, 128U * 1024U, FLASH_SECTOR_4},
+    {0x00040000U, 256U * 1024U, FLASH_SECTOR_5},
+    {0x00080000U, 256U * 1024U, FLASH_SECTOR_6},
+    {0x000C0000U, 256U * 1024U, FLASH_SECTOR_7},
+};
+#endif
 #elif defined(UNIMUX_STM32_H7)
 // H7 系列为 128 KB 均匀扇区，256 位 flash word 编程
 constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_FLASHWORD;    // 256 位 flash word 编程
 constexpr std::size_t WRITE_UNIT_SIZE = 32U;
 constexpr std::size_t ERASE_UNIT_SIZE = FLASH_SECTOR_SIZE;
-#elif defined(UNIMUX_STM32_F1)
-// F1 系列按页擦除且用页地址寻址，半字编程
+#elif defined(UNIMUX_STM32_H5)
+// H5 系列为 8 KB 均匀扇区，128 位四字编程，HAL 的第三个参数是数据源地址
+constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_QUADWORD;
+constexpr std::size_t WRITE_UNIT_SIZE = 16U;
+constexpr std::size_t ERASE_UNIT_SIZE = FLASH_SECTOR_SIZE;
+#elif defined(UNIMUX_STM32_U5)
+// U5 系列为 8 KB 均匀页，128 位四字编程，HAL 的第三个参数是数据源地址
+constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_QUADWORD;
+constexpr std::size_t WRITE_UNIT_SIZE = 16U;
+constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
+#elif defined(UNIMUX_STM32_F1) || defined(UNIMUX_STM32_F3)
+// F1/F3 系列按页擦除且用页地址寻址，半字编程
 constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_HALFWORD;    // 16 位 flash halfword 编程
 constexpr std::size_t WRITE_UNIT_SIZE = 2U;
 constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
-#elif defined(UNIMUX_STM32_G4) || defined(UNIMUX_STM32_L4)
-// G4/L4 系列按页擦除，双字编程
+#elif defined(UNIMUX_STM32_G4) || defined(UNIMUX_STM32_L4) || defined(UNIMUX_STM32_L5)
+// G4/L4/L5 系列按页擦除，双字编程
 constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_DOUBLEWORD;    // 64 位(8 字节)双字编程
 constexpr std::size_t WRITE_UNIT_SIZE = 8U;
+constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
+#elif defined(UNIMUX_STM32_L1)
+// L1 系列按页擦除且用页地址寻址，字编程
+constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_WORD;    // 32 位字编程
+constexpr std::size_t WRITE_UNIT_SIZE = 4U;
 constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
 #else
 #error "Stm32Flash 尚未适配该系列"
@@ -127,7 +193,7 @@ constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
  */
 std::uint32_t bank_size() noexcept
 {
-#if defined(UNIMUX_STM32_F4) || defined(STM32F2xx)
+#if defined(UNIMUX_STM32_F4) || defined(UNIMUX_STM32_F2) || defined(UNIMUX_STM32_F7)
     return (FLASH_END == 0x081FFFFFUL) ? 0x00100000UL : 0U;
 #elif defined(FLASH_BANK_SIZE) && defined(FLASH_SIZE)
     return (FLASH_BANK_SIZE < FLASH_SIZE) ? FLASH_BANK_SIZE : 0U;
@@ -178,11 +244,11 @@ EraseUnitLocation locate_erase_unit(std::uint32_t address) noexcept
     const std::uint32_t bank = (bank_base == FLASH_BASE) ? 1U : 2U;    // 是 Bank 1 还是 Bank 2
     const std::uint32_t offset = address - bank_base;                  // 地址在 Bank 内的偏移量
 
-#if defined(UNIMUX_STM32_F4) || defined(STM32F2xx)
+#if defined(UNIMUX_STM32_F4) || defined(UNIMUX_STM32_F2) || defined(UNIMUX_STM32_F7)
     // 按 Bank 选择布局表: Bank 2 的扇区编号从 12 起,与 Bank 1 不同
     const EraseUnitEntry *units = ERASE_LAYOUT_BANK1;
     std::size_t count = sizeof(ERASE_LAYOUT_BANK1) / sizeof(ERASE_LAYOUT_BANK1[0]);
-#if defined(FLASH_SECTOR_23)
+#if defined(ERASE_LAYOUT_BANK2)
     if (bank == 2U)
     {
         units = ERASE_LAYOUT_BANK2;
@@ -278,28 +344,41 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
     }
 
     FLASH_EraseInitTypeDef init{};
-#if defined(UNIMUX_STM32_F1)
+#if defined(UNIMUX_STM32_F1) || defined(UNIMUX_STM32_F3) || defined(UNIMUX_STM32_L1)
     init.TypeErase = FLASH_TYPEERASE_PAGES;
     init.PageAddress = first_unit.start;
     init.NbPages = count;
-#elif defined(UNIMUX_STM32_G4) || defined(UNIMUX_STM32_L4)
+#elif defined(UNIMUX_STM32_G4) || defined(UNIMUX_STM32_L4) || defined(UNIMUX_STM32_L5)
     init.TypeErase = FLASH_TYPEERASE_PAGES;
+    // HAL 的 FLASH_PageErase(Page, Banks) 用 PNB 写页号、BKER 选 Bank，
+    // 所以 Page 是 Bank 内编号，不能加 Bank 偏移
     init.Page = first_unit.index;
-#if defined(FLASH_BANK_SIZE) && defined(FLASH_PAGE_SIZE)
-    // G4/L4 的页号跨 Bank 连续，Bank 2 要加上每 Bank 的页数
-    if (first_unit.bank == 2U)
-    {
-        init.Page += static_cast<std::uint32_t>(FLASH_BANK_SIZE / FLASH_PAGE_SIZE);
-    }
-#endif
     init.NbPages = count;
+#elif defined(UNIMUX_STM32_U5)
+    init.TypeErase = FLASH_TYPEERASE_PAGES;
+    // U5 的页号是 Bank 内编号(HAL 用 PNB 写页号、BKER 选 Bank)，不能加 Bank 偏移
+    init.Page = first_unit.index;
+    init.NbPages = count;
+#elif defined(UNIMUX_STM32_H5)
+    // H5 的擦除结构体没有 VoltageRange 字段
+    init.TypeErase = FLASH_TYPEERASE_SECTORS;
+    init.Sector = first_unit.code;
+    init.NbSectors = count;
 #else
     init.TypeErase = FLASH_TYPEERASE_SECTORS;
     init.Sector = first_unit.code;
     init.NbSectors = count;
     init.VoltageRange = FLASH_VOLTAGE_RANGE_3;
+#if defined(UNIMUX_STM32_H7)
+    // H7 的扇区号跨 Bank 连续(Bank 2 从 FLASH_SECTOR_8 起)，
+    // 而 locate_erase_unit 给出的是 Bank 内编号，这里换算成全局编号
+    if (first_unit.bank == 2U)
+    {
+        init.Sector += static_cast<std::uint32_t>(bank_size() / ERASE_UNIT_SIZE);
+    }
 #endif
-#if !defined(UNIMUX_STM32_F1) && defined(FLASH_BANK_2)
+#endif
+#if !defined(UNIMUX_STM32_F1) && !defined(UNIMUX_STM32_L1) && defined(FLASH_BANK_2)
     init.Banks = (first_unit.bank == 2U) ? FLASH_BANK_2 : FLASH_BANK_1;
 #endif
 
@@ -367,8 +446,21 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
         // 保证数据对齐，避免因调用方缓冲区对齐问题导致的写入失败。
         alignas(WRITE_UNIT_SIZE) std::uint8_t buffer[WRITE_UNIT_SIZE]{};
         std::memcpy(buffer, data + offset, WRITE_UNIT_SIZE);
-        status = HAL_FLASH_Program(HAL_PROGRAM_TYPE, address + static_cast<std::uint32_t>(offset),
-                                   reinterpret_cast<std::uint32_t>(buffer));
+        const std::uint32_t target = address + static_cast<std::uint32_t>(offset);
+#if defined(UNIMUX_STM32_H7) || defined(UNIMUX_STM32_H5) || defined(UNIMUX_STM32_U5)
+        // H7/H5/U5 的第三个参数是数据源地址，HAL 自己从内存搬整个写单位
+        status = HAL_FLASH_Program(HAL_PROGRAM_TYPE, target, reinterpret_cast<std::uint32_t>(buffer));
+#elif defined(UNIMUX_STM32_L1)
+        // L1 的第三个参数是 32 位数据本身
+        std::uint32_t word = 0U;
+        std::memcpy(&word, buffer, sizeof(word));
+        status = HAL_FLASH_Program(HAL_PROGRAM_TYPE, target, word);
+#else
+        // 其余系列的第三个参数是数据本身，最宽 64 位
+        std::uint64_t word = 0U;
+        std::memcpy(&word, buffer, sizeof(word));
+        status = HAL_FLASH_Program(HAL_PROGRAM_TYPE, target, word);
+#endif
         if (status != HAL_OK)
         {
             break;

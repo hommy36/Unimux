@@ -1,3 +1,18 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+
+last update: 2026-12-01
+================================================================================
+ * @brief 提供 BMI088 惯性传感器的具体实现。
+================================================================================
+ */
 #include "Sensor/bmi088.hpp"
 
 namespace unimux::device
@@ -104,15 +119,14 @@ bool Bmi088::init() noexcept
 
     is_initialized_ = false;
 
-    if (!gpio_.set_output(config_.accel_cs, csp::PinOutputType::PushPull,
-                                csp::PinSpeed::VeryHigh) ||
-        !gpio_.set_output(config_.gyro_cs, csp::PinOutputType::PushPull,
-                                csp::PinSpeed::VeryHigh))
+    // 两路片选初始为高,切换到输出模式的瞬间即保持未选中。
+    if (!gpio_.set_output(config_.accel_cs, csp::PinOutputType::PushPull, true,
+                          csp::PinSpeed::VeryHigh) ||
+        !gpio_.set_output(config_.gyro_cs, csp::PinOutputType::PushPull, true,
+                          csp::PinSpeed::VeryHigh))
     {
         return false;
     }
-    gpio_.write(config_.accel_cs, true);
-    gpio_.write(config_.gyro_cs, true);
 
     if (!init_accel() || !init_gyro())
     {

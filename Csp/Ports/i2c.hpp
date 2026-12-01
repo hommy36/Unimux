@@ -5,21 +5,26 @@
 
 namespace unimux::csp
 {
-// 一次 I2C 事务。tx 与 rx 至少有一个非空。
+/**
+ * @brief I2C 请求
+ */
 struct I2cRequest
 {
     std::uint8_t address{0U};           // 7 位地址
-    const std::uint8_t *tx{nullptr};    // 发送数据或寄存器地址
-    std::size_t tx_size{0U};
-    std::uint8_t *rx{nullptr};
-    std::size_t rx_size{0U};
+    const std::uint8_t *tx{nullptr};    // 发送数据
+    std::size_t tx_size{0U};            // 发送数据长度
+    std::uint8_t *rx{nullptr};          // 接收数据
+    std::size_t rx_size{0U};            // 接收数据长度
 };
 
-// 完成回调在中断上下文执行,只允许置标志、发信号量或写队列。
+/**
+ * @brief I2C 完成回调,参数为是否成功完成
+ */
 using I2cCompletion = core::Callback<void(bool)>;
 
-// 7 位地址 I2C 主机。所有调用阻塞到事务结束或超时。
-// 同一条总线同一时刻只允许一个调用者;需要并发时由上层串行化。
+/**
+ * @brief I2C 总线接口
+ */
 class I2cBus
 {
 public:

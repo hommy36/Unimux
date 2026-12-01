@@ -29,7 +29,7 @@ last update: 2026-11-27
 namespace unimux::csp::stm32
 {
 /**
- * @brief 基于 bxCAN 的经典 CAN 端口
+ * @brief STM32 HAL1 的 bxCAN 的经典 CAN 端口实现
  * @note 构造后需要调用 start() 启动外设并打开接收
  */
 class Stm32BxCan final : public CanPort

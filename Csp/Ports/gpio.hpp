@@ -1,5 +1,21 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+
+last update: 2026-12-01
+================================================================================
+ * @brief 提供公共 GPIO 端口接口。
+================================================================================
+ */
 #pragma once
 #include <cstdint>
+#include <optional>
 
 namespace unimux::csp
 {
@@ -37,6 +53,9 @@ enum class PinSpeed : std::uint8_t
     VeryHigh    // 极高
 };
 
+/**
+ * @brief GPIO 端口接口
+ */
 class Gpio
 {
 public:
@@ -55,12 +74,15 @@ public:
      * @brief 将引脚配置为输出
      * @param pin 引脚编号
      * @param type 输出类型
+     * @param initial_high 初始电平
      * @param speed 输出速度
-     * @note 速度设置默认为低，根据具体芯片映射到最接近的挡位上，不支持速度设置的后端应忽略
+     * @note 初始电平在切换到输出模式前写入,避免配置瞬间产生毛刺;
+     *       速度默认为低,后端映射到最接近的挡位,不支持速度设置的后端应忽略
      * @return true 成功
      * @return false 失败
      */
-    virtual bool set_output(Pin pin, PinOutputType type, PinSpeed speed = PinSpeed::Low) noexcept = 0;
+    virtual bool set_output(Pin pin, PinOutputType type, bool initial_high = false,
+                            PinSpeed speed = PinSpeed::Low) noexcept = 0;
 
     /**
      * @brief 写入高/低电平
@@ -77,6 +99,6 @@ public:
      * @return true 成功
      * @return false 失败
      */
-    virtual bool read(Pin pin, bool &high) const noexcept = 0;
+    virtual std::optional<bool> read(Pin pin) const noexcept = 0;
 };
 }    // namespace unimux::csp

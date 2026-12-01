@@ -21,7 +21,7 @@ last update: 2026-12-1
 namespace unimux::csp::stm32
 {
 /**
- * @brief STM32 Flash 擦写端口
+ * @brief STM32 HAL1 的 Flash 擦写端口实现
  */
 class Stm32Flash final : public FlashPort
 {

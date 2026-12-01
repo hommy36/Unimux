@@ -14,11 +14,11 @@
 | 接口 | 返回 | 上下文 | 说明 |
 |---|---|---|---|
 | `set_input(pin, pull)` | `bool` | 启动、任务 | 端口或编号非法返回 `false` |
-| `set_output(pin, type, speed)` | `bool` | 启动、任务 | 配置后输出低电平 |
+| `set_output(pin, type, initial_high, speed)` | `bool` | 启动、任务 | 配置后输出 `initial_high` 指定的电平 |
 | `write(pin, high)` | `void` | 任意 | 非法引脚断言；写入失败直接返回 |
-| `read(pin, high)` | `bool` | 任意，含中断 | 非法引脚返回 `false`，不修改 `high` |
+| `read(pin)` | `std::optional<bool>` | 任意，含中断 | 引脚非法返回 `nullopt`，否则返回电平 |
 
-`read` 用返回值表示“是否读到”，避免用 `true/false` 同时表达“高电平”和“失败”。
+`read` 用三态表达：“引脚不存在”和“读到低电平”不再混淆。`nullopt` 表示引脚或端口非法，`true` / `false` 是真实电平。
 
 ## 3. 引脚表示
 
@@ -41,7 +41,8 @@ gpio.write(unimux::csp::stm32::PC15, true);   // 使能 5V
 
 ## 4. 配置语义
 
-- `set_output` 先把输出锁存器写 0，再配置模式，保证重配后不会残留上一个状态的高电平。
+- `set_output` 先把输出锁存器写成 `initial_high` 指定的电平，再配置输出模式，保证切换瞬间即为目标电平、不产生毛刺。
+- 片选、使能这类“配置后必须为高”的引脚，应传 `initial_high = true`，而不是配置完再 `write`。
 - 输出速度只影响边沿斜率，不改变逻辑电平；默认 `low` 足够驱动 LED、片选和方向脚。
 - 开漏输出必须由外部上拉，端口不会自动打开内部上拉。
 - 输入模式支持内部上拉/下拉，配置为 `none` 时引脚浮空。
@@ -71,8 +72,8 @@ class StatusLed
 public:
     explicit StatusLed(unimux::csp::Gpio &gpio, unimux::csp::Pin pin) : gpio_{gpio}, pin_{pin}
     {
-        gpio_.set_output(pin_, unimux::csp::PinOutputType::PushPull,
-                               unimux::csp::PinSpeed::Low);
+        gpio_.set_output(pin_, unimux::csp::PinOutputType::PushPull, false,
+                         unimux::csp::PinSpeed::Low);
     }
 
     void set_high(bool high) { gpio_.write(pin_, high); }
@@ -86,16 +87,20 @@ private:
 读输入：
 
 ```cpp
-bool high = false;
-if (gpio.read(unimux::csp::stm32::PC13, high))
+const std::optional<bool> level = gpio.read(unimux::csp::stm32::PC13);
+if (!level.has_value())
 {
-    // high 有效
+    // 引脚非法
+}
+else if (*level)
+{
+    // 高电平
 }
 ```
 
 ## 8. 验证清单
 
-- [ ] 输出配置后默认低电平，重配不会残留高电平。
+- [ ] 输出配置后为 `initial_high` 指定的电平，且切换瞬间无毛刺。
 - [ ] 输入上拉/下拉在悬空时读到预期电平。
 - [ ] 开漏输出接外部上拉时高低电平正确。
 - [ ] 非法引脚编码（端口超过 K、高位越界）返回 `false`，不访问野地址。

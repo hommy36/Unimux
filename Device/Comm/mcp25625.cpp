@@ -1,3 +1,18 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+
+last update: 2026-12-01
+================================================================================
+ * @brief 提供 MCP25625 CAN 控制器的具体实现。
+================================================================================
+ */
 #include "Comm/mcp25625.hpp"
 
 #include <cstring>
@@ -61,15 +76,14 @@ bool Mcp25625::init() noexcept
         return false;
     }
 
-    if (!gpio_.set_output(config_.cs, csp::PinOutputType::PushPull,
-                                csp::PinSpeed::VeryHigh) ||
-        !gpio_.set_output(config_.rst, csp::PinOutputType::PushPull,
-                                csp::PinSpeed::VeryHigh))
+    // 片选初始为高、复位初始为低,配置成输出的瞬间即为目标电平。
+    if (!gpio_.set_output(config_.cs, csp::PinOutputType::PushPull, true,
+                          csp::PinSpeed::VeryHigh) ||
+        !gpio_.set_output(config_.rst, csp::PinOutputType::PushPull, false,
+                          csp::PinSpeed::VeryHigh))
     {
         return false;
     }
-    gpio_.write(config_.cs, true);
-    gpio_.write(config_.rst, false);
     clock_.delay_us(1'000U);
     gpio_.write(config_.rst, true);
     clock_.delay_us(10'000U);

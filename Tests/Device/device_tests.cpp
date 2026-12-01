@@ -1,3 +1,18 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+
+last update: 2026-12-01
+================================================================================
+ * @brief 提供设备层的主机测试。
+================================================================================
+ */
 #include "Actuator/ws2812.hpp"
 #include "Comm/can_router.hpp"
 #include "Comm/mcp25625.hpp"
@@ -185,14 +200,14 @@ public:
     {
         return true;
     }
-    bool set_output(csp::Pin, csp::PinOutputType, csp::PinSpeed) noexcept override
+    bool set_output(csp::Pin, csp::PinOutputType, bool, csp::PinSpeed) noexcept override
     {
         return true;
     }
     void write(csp::Pin, bool) noexcept override
     {
     }
-    bool read(csp::Pin, bool &) const noexcept override
+    std::optional<bool> read(csp::Pin) const noexcept override
     {
         return false;
     }

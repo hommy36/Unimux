@@ -110,7 +110,9 @@ bool Stm32Uart::arm() noexcept
     {
         return HAL_UART_Receive_IT(&handle_, &rx_byte_, 1U) == HAL_OK;
     }
-#if defined(HAL_UART_RECEPTION_TOIDLE)
+// H5/U5 改用 GPDMA，字段名和中断宏都和 F4 系的老 DMA 不同，
+// 这里只对老 DMA 生效；H5 走 DMA 收包暂不支持，arm() 会返回 false。
+#if defined(HAL_UART_RECEPTION_TOIDLE) && defined(DMA_MDATAALIGN_BYTE)
     if (handle_.hdmarx == nullptr || handle_.hdmarx->Init.Mode != DMA_NORMAL ||
         handle_.hdmarx->Init.MemDataAlignment != DMA_MDATAALIGN_BYTE ||
         handle_.hdmarx->Init.PeriphDataAlignment != DMA_PDATAALIGN_BYTE ||

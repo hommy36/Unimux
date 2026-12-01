@@ -1,3 +1,18 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+
+last update: 2026-12-01
+================================================================================
+ * @brief 提供 STM32 HAL2 GPIO 的具体实现。
+================================================================================
+ */
 #include "STM32/Hal2/stm32_gpio.hpp"
 #include "STM32/Hal2/stm32_pin.hpp"
 #include <array>
@@ -33,7 +48,7 @@ bool Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
     return HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &config) == HAL_OK;
 }
 
-bool Stm32Gpio::set_output(Pin pin, PinOutputType type, PinSpeed speed) noexcept
+bool Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_high, PinSpeed speed) noexcept
 {
     constexpr std::array speeds{HAL_GPIO_SPEED_FREQ_LOW, HAL_GPIO_SPEED_FREQ_MEDIUM,
                                 HAL_GPIO_SPEED_FREQ_HIGH, HAL_GPIO_SPEED_FREQ_VERY_HIGH};
@@ -42,7 +57,8 @@ bool Stm32Gpio::set_output(Pin pin, PinOutputType type, PinSpeed speed) noexcept
     {
         return false;
     }
-    write(pin, false);
+    // 先把输出锁存器写成目标电平,再切到输出模式,避免切换瞬间产生毛刺。
+    write(pin, initial_high);
     hal_gpio_config_t config{};
     config.mode = HAL_GPIO_MODE_OUTPUT;
     config.pull = HAL_GPIO_PULL_NO;
@@ -61,15 +77,14 @@ void Stm32Gpio::write(Pin pin, bool high) noexcept
     }
 }
 
-bool Stm32Gpio::read(Pin pin, bool &high) const noexcept
+std::optional<bool> Stm32Gpio::read(Pin pin) const noexcept
 {
     const auto port = detail::to_hal2_port(pin);
     if (!port)
     {
-        return false;
+        return std::nullopt;
     }
-    high = HAL_GPIO_ReadPin(port, detail::to_pin_mask(pin)) == HAL_GPIO_PIN_SET;
-    return true;
+    return HAL_GPIO_ReadPin(port, detail::to_pin_mask(pin)) == HAL_GPIO_PIN_SET;
 }
 }    // namespace unimux::csp::stm32
 #endif

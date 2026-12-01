@@ -19,7 +19,7 @@ last update: 2026-11-27
 namespace unimux::csp::stm32
 {
 /**
- * @brief STM32 HAL1 的 Exti 端口实现
+ * @brief STM32 HAL1 的 EXTI 端口实现
  * @note 16 条 EXTI 线，同一条线只能绑定一个引脚
  */
 class Stm32Exti final : public Exti
