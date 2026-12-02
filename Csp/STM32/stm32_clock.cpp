@@ -1,5 +1,6 @@
 #include "STM32/stm32_clock.hpp"
 #include "STM32/stm32_series.hpp"
+#include "STM32/stm32_dwt.hpp"
 #include "assert.hpp"
 
 namespace unimux::csp::stm32

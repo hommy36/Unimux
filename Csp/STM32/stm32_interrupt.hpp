@@ -1,4 +1,5 @@
 #pragma once
+#include "STM32/stm32_series.hpp"
 #include <cstdint>
 
 namespace unimux::csp::stm32
@@ -24,4 +25,24 @@ public:
 private:
     std::uint32_t primask_;
 };
+
+/**
+ * @brief 判断当前是否处于不能做阻塞轮询的上下文
+ * @details ISR 内、PRIMASK 关中断、或 BASEPRI 屏蔽了 SysTick 时都算。
+ *          HAL_GetTick() 依赖 SysTick 递增,在上面这些上下文里超时循环永远不会退出。
+ * @note M0/M0+ 没有 BASEPRI,PRIMASK 已经涵盖它的语义。
+ * @return true 不能阻塞
+ * @return false 可以阻塞
+ */
+[[nodiscard]] inline bool is_blocking_forbidden_context() noexcept
+{
+#if defined(__ARM_ARCH_6M__)
+    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U)
+        return true;
+#else
+    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U || __get_BASEPRI() != 0U)
+        return true;
+#endif
+    return false;
+}
 }    // namespace unimux::csp::stm32

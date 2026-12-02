@@ -28,6 +28,26 @@
 #include "stm32l5xx.h"
 #elif defined(UNIMUX_STM32_L1)
 #include "stm32l1xx.h"
+#elif defined(UNIMUX_STM32_L0)
+#include "stm32l0xx.h"
+#elif defined(UNIMUX_STM32_G0)
+#include "stm32g0xx.h"
+#elif defined(UNIMUX_STM32_U0)
+#include "stm32u0xx.h"
+#elif defined(UNIMUX_STM32_F0)
+#include "stm32f0xx.h"
 #else
 #error "未选择 STM32 系列:检查 Unimux/CMakeLists.txt 的系列推断或手动定义 UNIMUX_STM32_Hx"
+#endif
+
+/*
+H7/F7 有内核 D-Cache，且 DTCM 无法被 DMA 访问。缓冲区若留在默认段，可能落进 DTCM 导致 DMA 读写失败，
+这两个系列要求链接脚本提供 .dma_buffer 段，并放在 DMA 可达的 RAM 区
+其余系列既没有 D-Cache 也没有 DTCM 限制,宏展开为空，工程不用改链接脚本
+定义在内核 cache 之外的外设 cache(如 U5/H5 的 ICACHE)不影响 DMA，所以也不需要
+*/
+#if defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
+#define UNIMUX_DMA_BUFFER_SECTION __attribute__((section(".dma_buffer")))
+#else
+#define UNIMUX_DMA_BUFFER_SECTION
 #endif

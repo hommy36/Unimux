@@ -7,7 +7,7 @@ constexpr std::size_t MAX_INSTANCES = 8U;
 constexpr std::size_t CACHE_LINE_SIZE = 32U;
 using unimux::csp::stm32::Stm32Uart;
 alignas(CACHE_LINE_SIZE) std::uint8_t dma_rx[MAX_INSTANCES][Stm32Uart::DMA_RX_SIZE]
-    __attribute__((section(".dma_buffer")));
+    UNIMUX_DMA_BUFFER_SECTION;
 
 void invalidate_dma_rx(std::uint8_t *buffer) noexcept
 {
@@ -182,7 +182,7 @@ bool Stm32Uart::write(const std::uint8_t *data, std::size_t size,
     {
         return false;
     }
-    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U)
+    if (is_blocking_forbidden_context())
     {
         return false;
     }

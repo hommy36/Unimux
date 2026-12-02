@@ -96,9 +96,9 @@ public:
      * @brief 读取高/低电平
      * @param pin 引脚编号
      * @param high 高电平
-     * @return true 成功
-     * @return false 失败
+     * @return true 高电平
+     * @return false 低电平
      */
-    virtual std::optional<bool> read(Pin pin) const noexcept = 0;
+    virtual bool read(Pin pin) const noexcept = 0;
 };
 }    // namespace unimux::csp

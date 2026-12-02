@@ -143,12 +143,12 @@ void Stm32Gpio::write(Pin pin, bool high) noexcept
     HAL_GPIO_WritePin(port, detail::to_pin_mask(pin), to_hal_level(high));
 }
 
-std::optional<bool> Stm32Gpio::read(Pin pin) const noexcept
+bool Stm32Gpio::read(Pin pin) const noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)
     {
-        return std::nullopt;
+        return false;
     }
     return HAL_GPIO_ReadPin(port, detail::to_pin_mask(pin)) == GPIO_PIN_SET;
 }

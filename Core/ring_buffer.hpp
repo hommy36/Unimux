@@ -46,7 +46,8 @@ class RingBuffer
     static_assert(Capacity >= 2U, "容量至少为 2");
     static_assert(std::is_trivially_copyable_v<T>, "元素必须可平凡复制");
     static_assert(std::is_default_constructible_v<T>, "元素必须可默认构造");
-    static_assert(std::atomic<std::uint32_t>::is_always_lock_free, "需要无锁的 32 位原子量");
+    // M0/M0+ 没有 LDREX/STREX，is_always_lock_free 为假，于是使用原子量是否与 32 位整数同宽为判断标准；
+    static_assert(sizeof(std::atomic<std::uint32_t>) == 4, "原子量必须与 32 位整数同宽");
 
 public:
     /**

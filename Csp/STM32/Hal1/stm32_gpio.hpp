@@ -55,6 +55,6 @@ public:
      * @param high 引脚状态
      * @return true 成功
      */
-    std::optional<bool> read(Pin pin) const noexcept override;
+    bool read(Pin pin) const noexcept override;
 };
 }    // namespace unimux::csp::stm32

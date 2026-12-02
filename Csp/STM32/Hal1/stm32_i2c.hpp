@@ -13,26 +13,80 @@ class Stm32I2c final : public I2cBus, public I2cAsync
 public:
     static constexpr std::size_t DMA_STAGE_SIZE = 128U;
 
+    /**
+     * @brief 构造函数
+     * @param handle I2C 处柄
+     */
     explicit Stm32I2c(I2C_HandleTypeDef &handle) noexcept;
+
+    /**
+     * @brief 析构函数
+     */
     ~Stm32I2c() override;
 
     Stm32I2c(const Stm32I2c &) = delete;
     Stm32I2c &operator=(const Stm32I2c &) = delete;
 
-    bool write(std::uint8_t address, const std::uint8_t *data,
-               std::size_t size, std::uint32_t timeout_ms) noexcept override;
+    /**
+     * @brief 主机发送
+     * @param address 右对齐 7 位地址
+     * @param data 数据指针
+     * @param size 数据长度
+     * @param timeout 超时时间
+     * @return core::Status 状态
+     */
+    core::Status write(std::uint8_t address, const std::uint8_t *data,
+                       std::size_t size, core::Duration timeout) noexcept override;
 
-    bool read(std::uint8_t address, std::uint8_t *data,
-              std::size_t size, std::uint32_t timeout_ms) noexcept override;
+    /**
+     * @brief 主机接收
+     * @param address 右对齐 7 位地址
+     * @param data 数据指针
+     * @param size 数据长度
+     * @param timeout 超时时间
+     * @return core::Status 状态
+     */
+    core::Status read(std::uint8_t address, std::uint8_t *data,
+                      std::size_t size, core::Duration timeout) noexcept override;
 
-    bool write_read(std::uint8_t address, const std::uint8_t *tx,
-                    std::size_t tx_size, std::uint8_t *rx,
-                    std::size_t rx_size, std::uint32_t timeout_ms) noexcept override;
+    /**
+     * @brief 主机发送接收
+     * @param address 右对齐 7 位地址
+     * @param tx 发送数据指针
+     * @param tx_size 发送数据长度
+     * @param rx 接收数据指针
+     * @param rx_size 接收数据长度
+     * @param timeout 超时时间
+     * @return core::Status 状态
+     */
+    core::Status write_read(std::uint8_t address, const std::uint8_t *tx,
+                            std::size_t tx_size, std::uint8_t *rx,
+                            std::size_t rx_size, core::Duration timeout) noexcept override;
 
-    bool recover() noexcept override;
+    /**
+     * @brief 主机恢复
+     * @return core::Status 状态
+     */
+    core::Status recover() noexcept override;
 
-    bool submit(const I2cRequest &request, I2cCompletion done) noexcept override;
-    bool abort() noexcept override;
+    /**
+     * @brief 主机提交请求
+     * @param request 请求
+     * @param done 完成回调
+     * @return core::Status 状态
+     */
+    core::Status submit(const I2cRequest &request, I2cCompletion done) noexcept override;
+
+    /**
+     * @brief 主机取消请求
+     * @return core::Status 状态
+     */
+    core::Status abort() noexcept override;
+
+    /**
+     * @brief 主机是否繁忙
+     * @return true 繁忙 false 未繁忙
+     */
     [[nodiscard]] bool is_busy() const noexcept override;
 
     // 供 HAL 回调入口使用,按句柄找到实例并收尾。
@@ -50,22 +104,43 @@ private:
         Aborting,
     };
 
-    // 地址范围、外设存在性、调用上下文和空闲状态。
+    /**
+     * @brief 检查是否可以开始传输
+     * @param address 右对齐 7 位地址
+     * @return true 可以开始传输 
+     * @return false 不能开始传输
+     */
     [[nodiscard]] bool can_start(std::uint8_t address) const noexcept;
+
+    /**
+     * @brief 抢占空闲状态
+     * @return true 抢占成功 
+     * @return false 抢占失败
+     */
     [[nodiscard]] bool claim_idle() noexcept;
+
+    /**
+     * @brief 根据句柄查找实例
+     * @param handle I2C 处柄
+     * @return Stm32I2c* 实例指针
+     */
     [[nodiscard]] static Stm32I2c *find(I2C_HandleTypeDef *handle) noexcept;
 
-    // 中断上下文:拷回接收数据、释放状态、按需回调。
-    void finish(bool is_ok) noexcept;
+    /**
+     * @brief 完成传输,拷回接收数据、释放状态、按需回调
+     * @param is_ok 是否成功完成
+     */
+    void finish(core::Status status) noexcept;
 
-    I2C_HandleTypeDef &handle_;
-    std::uint8_t slot_{0xFFU};
+    static constexpr std::uint8_t INVALID_SLOT = 0xFFU;    // 无效槽号
 
-    // 任务与中断共同访问,读写都在 PRIMASK 临界区或 volatile 下进行。
-    volatile State state_{State::Idle};
-    std::uint16_t address_{0U};
+    I2C_HandleTypeDef &handle_;          // HAL I2C 句柄
+    std::uint8_t slot_{INVALID_SLOT};    // 实例在注册表中的槽号
 
-    I2cRequest active_{};
-    I2cCompletion done_{};
+    volatile State state_{State::Idle};    // 传输状态
+    std::uint16_t address_{0U};            // 当前地址
+
+    I2cRequest active_;                // 当前请求
+    I2cCompletion done_callback_{};    // 当前完成回调
 };
 }    // namespace unimux::csp::stm32

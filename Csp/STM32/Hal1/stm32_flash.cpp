@@ -13,6 +13,7 @@ last update: 2026-12-1
 ================================================================================
  */
 #include "STM32/Hal1/stm32_flash.hpp"
+#include "STM32/stm32_interrupt.hpp"
 #include <cstdint>
 #include <cstring>
 
@@ -168,18 +169,19 @@ constexpr std::size_t ERASE_UNIT_SIZE = FLASH_SECTOR_SIZE;
 constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_QUADWORD;
 constexpr std::size_t WRITE_UNIT_SIZE = 16U;
 constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
-#elif defined(UNIMUX_STM32_F1) || defined(UNIMUX_STM32_F3)
-// F1/F3 系列按页擦除且用页地址寻址，半字编程
+#elif defined(UNIMUX_STM32_F1) || defined(UNIMUX_STM32_F3) || defined(UNIMUX_STM32_F0)
+// F0/F1/F3 系列按页擦除且用页地址寻址，半字编程
 constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_HALFWORD;    // 16 位 flash halfword 编程
 constexpr std::size_t WRITE_UNIT_SIZE = 2U;
 constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
-#elif defined(UNIMUX_STM32_G4) || defined(UNIMUX_STM32_L4) || defined(UNIMUX_STM32_L5)
-// G4/L4/L5 系列按页擦除，双字编程
+#elif defined(UNIMUX_STM32_G4) || defined(UNIMUX_STM32_L4) || defined(UNIMUX_STM32_L5) || \
+        defined(UNIMUX_STM32_G0) || defined(UNIMUX_STM32_U0)
+// G0/G4/L4/L5/U0 系列按页擦除，双字编程
 constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_DOUBLEWORD;    // 64 位(8 字节)双字编程
 constexpr std::size_t WRITE_UNIT_SIZE = 8U;
 constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
-#elif defined(UNIMUX_STM32_L1)
-// L1 系列按页擦除且用页地址寻址，字编程
+#elif defined(UNIMUX_STM32_L1) || defined(UNIMUX_STM32_L0)
+// L0/L1 系列按页擦除且用页地址寻址，字编程
 constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_WORD;    // 32 位字编程
 constexpr std::size_t WRITE_UNIT_SIZE = 4U;
 constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
@@ -319,7 +321,7 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
         return {StatusCode::OutOfRange, Source::Csp};
     }
     // 不允许在中断中擦除
-    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U)
+    if (is_blocking_forbidden_context())
     {
         return {StatusCode::InvalidContext, Source::Csp};
     }
@@ -344,11 +346,13 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
     }
 
     FLASH_EraseInitTypeDef init{};
-#if defined(UNIMUX_STM32_F1) || defined(UNIMUX_STM32_F3) || defined(UNIMUX_STM32_L1)
+#if defined(UNIMUX_STM32_F1) || defined(UNIMUX_STM32_F3) || defined(UNIMUX_STM32_L1) || defined(UNIMUX_STM32_F0) || \
+        defined(UNIMUX_STM32_L0)
     init.TypeErase = FLASH_TYPEERASE_PAGES;
     init.PageAddress = first_unit.start;
     init.NbPages = count;
-#elif defined(UNIMUX_STM32_G4) || defined(UNIMUX_STM32_L4) || defined(UNIMUX_STM32_L5)
+#elif defined(UNIMUX_STM32_G4) || defined(UNIMUX_STM32_L4) || defined(UNIMUX_STM32_L5) || \
+        defined(UNIMUX_STM32_G0) || defined(UNIMUX_STM32_U0)
     init.TypeErase = FLASH_TYPEERASE_PAGES;
     // HAL 的 FLASH_PageErase(Page, Banks) 用 PNB 写页号、BKER 选 Bank，
     // 所以 Page 是 Bank 内编号，不能加 Bank 偏移
@@ -378,7 +382,8 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
     }
 #endif
 #endif
-#if !defined(UNIMUX_STM32_F1) && !defined(UNIMUX_STM32_L1) && defined(FLASH_BANK_2)
+#if !defined(UNIMUX_STM32_F1) && !defined(UNIMUX_STM32_L1) && !defined(UNIMUX_STM32_F0) && !defined(UNIMUX_STM32_L0) && \
+        defined(FLASH_BANK_2)
     init.Banks = (first_unit.bank == 2U) ? FLASH_BANK_2 : FLASH_BANK_1;
 #endif
 
@@ -419,7 +424,7 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
     {
         return {StatusCode::InvalidArgument, Source::Csp};
     }
-    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U)
+    if (is_blocking_forbidden_context())
     {
         return {StatusCode::InvalidContext, Source::Csp};
     }
@@ -450,8 +455,8 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
 #if defined(UNIMUX_STM32_H7) || defined(UNIMUX_STM32_H5) || defined(UNIMUX_STM32_U5)
         // H7/H5/U5 的第三个参数是数据源地址，HAL 自己从内存搬整个写单位
         status = HAL_FLASH_Program(HAL_PROGRAM_TYPE, target, reinterpret_cast<std::uint32_t>(buffer));
-#elif defined(UNIMUX_STM32_L1)
-        // L1 的第三个参数是 32 位数据本身
+#elif defined(UNIMUX_STM32_L1) || defined(UNIMUX_STM32_L0)
+        // L0/L1 的第三个参数是 32 位数据本身
         std::uint32_t word = 0U;
         std::memcpy(&word, buffer, sizeof(word));
         status = HAL_FLASH_Program(HAL_PROGRAM_TYPE, target, word);

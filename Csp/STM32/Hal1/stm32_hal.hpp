@@ -1,7 +1,7 @@
 #pragma once
 #include "STM32/stm32_series.hpp"
 
-// 系列对应的 HAL 总头。只有使用 HAL 的实现文件包含它,纯 CMSIS 的实现不需要。
+// 系列对应的 HAL 头文件
 #if defined(UNIMUX_STM32_H7)
 #include "stm32h7xx_hal.h"
 #elif defined(UNIMUX_STM32_H5)
@@ -26,4 +26,12 @@
 #include "stm32l5xx_hal.h"
 #elif defined(UNIMUX_STM32_L1)
 #include "stm32l1xx_hal.h"
+#elif defined(UNIMUX_STM32_L0)
+#include "stm32l0xx_hal.h"
+#elif defined(UNIMUX_STM32_G0)
+#include "stm32g0xx_hal.h"
+#elif defined(UNIMUX_STM32_U0)
+#include "stm32u0xx_hal.h"
+#elif defined(UNIMUX_STM32_F0)
+#include "stm32f0xx_hal.h"
 #endif

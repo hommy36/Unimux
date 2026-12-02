@@ -75,7 +75,7 @@ core::Status Stm32UsbCdc::write(core::ByteView data, core::Duration timeout) noe
     {
         return {StatusCode::InvalidArgument, Source::Csp};
     }
-    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U || slot_ >= MAX_INSTANCES)
+    if (is_blocking_forbidden_context() || slot_ >= MAX_INSTANCES)
     {
         return {StatusCode::NotReady, Source::Csp};
     }

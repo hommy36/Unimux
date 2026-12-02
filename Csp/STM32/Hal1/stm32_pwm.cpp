@@ -1,4 +1,5 @@
 #include "STM32/Hal1/stm32_pwm.hpp"
+#include "STM32/stm32_interrupt.hpp"
 #include <cmath>
 
 namespace unimux::csp::stm32
@@ -30,9 +31,9 @@ std::uint32_t dma_request_from_channel(std::uint32_t channel) noexcept
 }
 }    // namespace
 
-// H7 的 DMA 访问不到 DTCM,比较值暂存必须放 RAM_D2 的 .dma_buffer 段。
+// 比较值暂存:H7/F7 的 DMA 访问不到 DTCM,由链接脚本放进 .dma_buffer 段。
 alignas(32) std::uint32_t Stm32Pwm::compares_[Stm32Pwm::MAX_SEQUENCE]
-    __attribute__((section(".dma_buffer")));
+    UNIMUX_DMA_BUFFER_SECTION;
 
 Stm32Pwm::Stm32Pwm(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept
     : handle_{handle}, channel_{channel}
@@ -127,6 +128,12 @@ volatile std::uint32_t *Stm32Pwm::compare_register() const noexcept
 bool Stm32Pwm::write_sequence(const float *ratios, std::size_t count,
                               std::uint32_t timeout_ms) noexcept
 {
+    // 下面要等 DMA 完成,靠 HAL_GetTick() 计时
+    if (is_blocking_forbidden_context())
+    {
+        return false;
+    }
+
     if (ratios == nullptr || count == 0U || count > MAX_SEQUENCE || handle_.Instance == nullptr)
     {
         return false;

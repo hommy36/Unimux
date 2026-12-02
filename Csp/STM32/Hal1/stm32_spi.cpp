@@ -20,11 +20,11 @@ constexpr std::size_t MAX_INSTANCES = 4U;
 // H7 的缓存行是 32 字节。
 constexpr std::size_t CACHE_LINE = 32U;
 
-// DMA 暂存缓冲放 RAM_D2:避开 DMA 访问不到的 DTCM,并按缓存行对齐。
+// DMA 暂存缓冲:有 D-Cache 的系列由链接脚本放进 .dma_buffer 段,并按缓存行对齐。
 alignas(CACHE_LINE) std::uint8_t dma_tx[MAX_INSTANCES][Stm32Spi::DMA_STAGE_SIZE]
-    __attribute__((section(".dma_buffer")));
+    UNIMUX_DMA_BUFFER_SECTION;
 alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][Stm32Spi::DMA_STAGE_SIZE]
-    __attribute__((section(".dma_buffer")));
+    UNIMUX_DMA_BUFFER_SECTION;
 
 // HAL 回调只给句柄,靠这张表反查实例。
 Stm32Spi *registry[MAX_INSTANCES]{};
@@ -174,7 +174,7 @@ bool Stm32Spi::transfer(const SpiRequest &request, std::uint32_t timeout_ms) noe
         return false;
     }
     // 阻塞传输不能在中断里做,也不适合在关中断状态下做。
-    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U)
+    if (is_blocking_forbidden_context())
     {
         return false;
     }
@@ -273,7 +273,7 @@ bool Stm32Spi::submit(const SpiRequest &request, SpiCompletion done) noexcept
         return false;
     }
     // 提交只允许在任务上下文,回调里请改用信号量通知任务。
-    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U)
+    if (is_blocking_forbidden_context())
     {
         return false;
     }
@@ -356,7 +356,7 @@ bool Stm32Spi::abort() noexcept
     {
         return false;
     }
-    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U)
+    if (is_blocking_forbidden_context())
     {
         return false;
     }

@@ -166,7 +166,7 @@ core::Status Stm32BxCan::send(const CanFrame &frame, core::Duration timeout) noe
         header.ExtId = 0U;
     }
 
-    if (timeout > core::Duration::zero() && (__get_IPSR() != 0U || __get_PRIMASK() != 0U))
+    if (timeout > core::Duration::zero() && is_blocking_forbidden_context())
     {
         return {StatusCode::InvalidContext, Source::Csp};
     }

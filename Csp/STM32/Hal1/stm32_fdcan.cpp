@@ -201,7 +201,7 @@ core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noe
     header.TxEventFifoControl = FDCAN_NO_TX_EVENTS;                                    // 关闭发送事件 FIFO 控制
     header.MessageMarker = 0U;                                                         // 配置消息标记为 0
 
-    if (timeout > core::Duration::zero() && (__get_IPSR() != 0U || __get_PRIMASK() != 0U))
+    if (timeout > core::Duration::zero() && is_blocking_forbidden_context())
     {
         return {StatusCode::InvalidContext, Source::Csp};
     }
@@ -271,7 +271,7 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
     header.TxEventFifoControl = FDCAN_NO_TX_EVENTS;                                  // 关闭发送事件 FIFO 控制
     header.MessageMarker = 0U;                                                       // 配置消息标记为 0
 
-    if (timeout > core::Duration::zero() && (__get_IPSR() != 0U || __get_PRIMASK() != 0U))
+    if (timeout > core::Duration::zero() && is_blocking_forbidden_context())
     {
         return {StatusCode::InvalidContext, Source::Csp};
     }

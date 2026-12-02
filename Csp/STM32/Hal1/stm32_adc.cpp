@@ -13,6 +13,7 @@ last update: 2026-11-28
 ================================================================================
  */
 #include "STM32/Hal1/stm32_adc.hpp"
+#include "STM32/stm32_interrupt.hpp"
 #include "assert.hpp"
 #include "status.hpp"
 #include <algorithm>
@@ -29,10 +30,13 @@ namespace unimux::csp::stm32
 Stm32Adc::Stm32Adc(ADC_HandleTypeDef &handle, float vref_v) noexcept
     : handle_{handle}, vref_v_{vref_v}
 {
-    UNIMUX_ASSERT(handle_.Instance != nullptr);                  // 确保句柄有效
+    UNIMUX_ASSERT(handle_.Instance != nullptr);    // 确保句柄有效
+#if !defined(UNIMUX_STM32_F0) && !defined(UNIMUX_STM32_L0)
+    // F0/L0 的规则组只有单通道，结构体里没有 NbrOfConversion
     UNIMUX_ASSERT(handle_.Init.NbrOfConversion >= 1U);           // 确保通道数有效
     UNIMUX_ASSERT(handle_.Init.NbrOfConversion <= MAX_RANKS);    // 确保通道数不超过最大
-    UNIMUX_ASSERT(vref_v_ > 0.0f);                               // 确保参考电压有效
+#endif
+    UNIMUX_ASSERT(vref_v_ > 0.0f);    // 确保参考电压有效
 }
 
 /**
@@ -41,13 +45,23 @@ Stm32Adc::Stm32Adc(ADC_HandleTypeDef &handle, float vref_v) noexcept
  */
 std::size_t Stm32Adc::channel_count() const noexcept
 {
+#if defined(UNIMUX_STM32_F0) || defined(UNIMUX_STM32_L0)
+    // F0/L0 没有序列长度寄存器，规则组的转换次数就是 CHSELR 里被选中的通道数，
+    // 顺序由 CFGR1.SCANDIR 决定
+    const ADC_TypeDef *adc = handle_.Instance;
+    if (adc == nullptr)
+    {
+        return 0U;
+    }
+    return static_cast<std::size_t>(__builtin_popcount(static_cast<unsigned>(adc->CHSELR)));
+#else
     return static_cast<std::size_t>(handle_.Init.NbrOfConversion);
+#endif
 }
 
 /**
  * @brief 获取配置的分辨率位数
  * @details 通过switch检查 ADC 初始化结构体的 Resolution 字段，获取配置的分辨率位数
- *          把不通用的分辨率宏定义包在 #if defined() 中，通用的分辨率宏定义直接放在 switch 内
  * @return std::uint32_t 分辨率位数
  */
 std::uint32_t Stm32Adc::resolution_bits() const noexcept
@@ -106,8 +120,27 @@ core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration time
     {
         return {StatusCode::InvalidArgument, Source::Csp};
     }
-    // 轮询式需要 HAL_GetTick()，不允许在关掉中断的上下文里执行
-    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U || __get_BASEPRI() != 0U)
+    // 仅支持最多 16 个通道
+    if (count == 0U || count > MAX_RANKS)
+    {
+        return {StatusCode::Unsupported, Source::Csp};
+    }
+
+#if defined(UNIMUX_STM32_F0) || defined(UNIMUX_STM32_L0)
+    // 不连续模式每转换一个通道就会暂停序列，本实现不支持不连续模式
+    if ((handle_.Instance->CFGR1 & ADC_CFGR1_DISCEN) != 0U)
+    {
+        return {StatusCode::Unsupported, Source::Csp};
+    }
+    // DMA 会取走 DR,轮询读不到转换结果，本实现暂不支持 DMA 模式
+    if ((handle_.Instance->CFGR1 & ADC_CFGR1_DMAEN) != 0U)
+    {
+        return {StatusCode::Unsupported, Source::Csp};
+    }
+#endif
+
+    // 轮询式需要 HAL_GetTick()，不允许在拿不到 tick 的上下文里执行
+    if (is_blocking_forbidden_context())
     {
         return {StatusCode::InvalidContext, Source::Csp};
     }

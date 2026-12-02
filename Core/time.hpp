@@ -68,4 +68,8 @@ constexpr Duration from_ms(std::uint32_t duration_ms) noexcept
 {
     return std::chrono::milliseconds{duration_ms};
 }
+
+// 短别名:core::ms{5} 等价于 std::chrono::milliseconds{5}
+using sec = std::chrono::seconds;
+using ms = std::chrono::milliseconds;
 }    // namespace unimux::core
