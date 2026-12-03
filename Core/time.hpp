@@ -15,6 +15,7 @@ last update: 2026-11-27
 #pragma once
 #include <chrono>
 #include <cstdint>
+#include <limits>
 
 namespace unimux::core
 {
@@ -32,6 +33,10 @@ struct SteadyClock
 
 using Duration = SteadyClock::duration;
 using TimePoint = SteadyClock::time_point;
+
+// 短别名:core::ms{5} 等价于 std::chrono::milliseconds{5}
+using sec = std::chrono::seconds;
+using ms = std::chrono::milliseconds;
 
 /**
  * @brief 检查时间戳是否过期
@@ -56,7 +61,16 @@ constexpr std::uint32_t to_ms(Duration duration_us) noexcept
     {
         return 0;
     }
-    return std::chrono::ceil<std::chrono::milliseconds>(duration_us).count();
+    // 在 uint32_t 范围内向上取整，超过上限则返回最大值
+    const auto duration_ms = std::chrono::ceil<ms>(duration_us).count();
+    if (duration_ms > static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max()))
+    {
+        return std::numeric_limits<std::uint32_t>::max();
+    }
+    else
+    {
+        return duration_ms;
+    }
 }
 
 /**
@@ -68,8 +82,4 @@ constexpr Duration from_ms(std::uint32_t duration_ms) noexcept
 {
     return std::chrono::milliseconds{duration_ms};
 }
-
-// 短别名:core::ms{5} 等价于 std::chrono::milliseconds{5}
-using sec = std::chrono::seconds;
-using ms = std::chrono::milliseconds;
 }    // namespace unimux::core

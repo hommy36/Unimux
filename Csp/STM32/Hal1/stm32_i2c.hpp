@@ -6,8 +6,11 @@
 
 namespace unimux::csp::stm32
 {
-// 7 位地址 I2C 主机实现:阻塞接口走 HAL 轮询,异步接口走 DMA。
-// 时钟、上拉和引脚由 CubeMX 初始化,本类不改变外设配置。
+/**
+ * @brief 7 位地址 I2C 主机实现:阻塞接口走 HAL 轮询,异步接口走 DMA。
+ * @note 仅支持 7 位地址,不支持 10 位地址。
+ * @note 阻塞模式无上限限制，会自动分块，每块独立 START/STOP，DMA 模式上限取决于 DMA 缓冲区大小。
+ */
 class Stm32I2c final : public I2cBus, public I2cAsync
 {
 public:
@@ -105,12 +108,18 @@ private:
     };
 
     /**
-     * @brief 检查是否可以开始传输
+     * @brief 校验参数与调用上下文是否符合要求
      * @param address 右对齐 7 位地址
+     * @return core::Status Ok 表示可以继续
+     */
+    [[nodiscard]] core::Status check_request(std::uint8_t address) const noexcept;
+
+    /**
+     * @brief 检查是否可以开始传输
      * @return true 可以开始传输 
      * @return false 不能开始传输
      */
-    [[nodiscard]] bool can_start(std::uint8_t address) const noexcept;
+    [[nodiscard]] bool can_start() const noexcept;
 
     /**
      * @brief 抢占空闲状态
@@ -128,7 +137,7 @@ private:
 
     /**
      * @brief 完成传输,拷回接收数据、释放状态、按需回调
-     * @param is_ok 是否成功完成
+     * @param status 状态
      */
     void finish(core::Status status) noexcept;
 

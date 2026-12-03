@@ -78,6 +78,35 @@ void cache_invalidate(const void *address, std::size_t size) noexcept
     static_cast<void>(size);
 #endif
 }
+
+/**
+ * @brief 把 HAL 的失败原因折成 core::Status
+ * @param handle HAL 句柄,用于取 ErrorCode
+ * @param status HAL 返回码
+ * @return core::Status 状态
+ */
+core::Status error_from_hal(const I2C_HandleTypeDef &handle, HAL_StatusTypeDef status) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (status == HAL_BUSY)
+    {
+        return {StatusCode::Busy, Source::Csp, static_cast<std::uint8_t>(status)};
+    }
+    if (status == HAL_TIMEOUT)
+    {
+        return {StatusCode::Timeout, Source::Csp, static_cast<std::uint8_t>(status)};
+    }
+    // 从机 NACK 属于设备无应答,和总线电气故障分开报。
+    if ((handle.ErrorCode & HAL_I2C_ERROR_AF) != 0U)
+    {
+        return {StatusCode::NotReady, Source::Csp,
+                static_cast<std::uint8_t>(handle.ErrorCode & 0xFFU)};
+    }
+    return {StatusCode::PlatformError, Source::Csp,
+            static_cast<std::uint8_t>(handle.ErrorCode & 0xFFU)};
+}
 }    // namespace
 
 /**
@@ -104,6 +133,13 @@ Stm32I2c::Stm32I2c(I2C_HandleTypeDef &handle) noexcept
  */
 Stm32I2c::~Stm32I2c() noexcept
 {
+    // 先关中断再析构
+    if (handle_.Instance != nullptr &&
+        (state_ != State::Idle || handle_.State != HAL_I2C_STATE_READY))
+    {
+        (void)HAL_I2C_DeInit(&handle_);
+    }
+
     const InterruptMask mask;
     if (slot_ < MAX_INSTANCES)
     {
@@ -112,17 +148,34 @@ Stm32I2c::~Stm32I2c() noexcept
 }
 
 /**
+ * @brief 校验参数与调用上下文是否符合要求
+ * @param address 右对齐 7 位地址
+ * @return core::Status Ok 表示可以继续
+ */
+core::Status Stm32I2c::check_request(std::uint8_t address) const noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (handle_.Instance == nullptr || address > 0x7FU)
+    {
+        return {StatusCode::InvalidArgument, Source::Csp};
+    }
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Csp};
+    }
+    return core::Ok;
+}
+
+/**
  * @brief 检查是否可以开始传输
- * @param address I2C 地址
  * @return true 可以开始 
  * @return false 不能开始
  */
-bool Stm32I2c::can_start(std::uint8_t address) const noexcept
+bool Stm32I2c::can_start() const noexcept
 {
-    // 阻塞事务依赖 SysTick 计时,关中断时超时永远不会到达。
-    return handle_.Instance != nullptr && address <= 0x7FU &&
-           !is_blocking_forbidden_context() &&
-           state_ == State::Idle && handle_.State == HAL_I2C_STATE_READY;
+    return state_ == State::Idle && handle_.State == HAL_I2C_STATE_READY;
 }
 
 /**
@@ -143,12 +196,12 @@ bool Stm32I2c::claim_idle() noexcept
 
 /**
  * @brief 主机发送
+ * @note 超过65535时，会分块发送
  * @param address 右对齐 7 位地址
  * @param data 数据指针
  * @param size 数据长度
- * @param timeout_ms 超时时间
- * @return true 发送成功 
- * @return false 发送失败
+ * @param timeout 超时时间 为 0 时表示只尝试一次，不等待
+ * @return core::Status 状态
  */
 core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
                              std::size_t size, core::Duration timeout) noexcept
@@ -160,9 +213,14 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
     {
         return {StatusCode::InvalidArgument, Source::Csp};
     }
-    if (!can_start(address))
+    const auto check_status = check_request(address);
+    if (!check_status)
     {
-        return {StatusCode::NotReady, Source::Csp};
+        return check_status;
+    }
+    if (!can_start())
+    {
+        return {StatusCode::Busy, Source::Csp};
     }
 
     // 转换为 HAL 地址格式
@@ -181,7 +239,7 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
                                               chunk, timeout_ms);
         if (status != HAL_OK)
         {
-            return {StatusCode::PlatformError, Source::Csp, static_cast<uint8_t>(status)};
+            return error_from_hal(handle_, status);
         }
         offset += chunk;
     }
@@ -190,12 +248,12 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
 
 /**
  * @brief 主机接收
+ * @note 超过65535时，会分块接收
  * @param address 右对齐 7 位地址
  * @param data 数据指针
  * @param size 数据长度
- * @param timeout_ms 超时时间
- * @return true 接收成功 
- * @return false 接收失败
+ * @param timeout 超时时间 为 0 时表示只尝试一次，不等待
+ * @return core::Status 状态
  */
 core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
                             std::size_t size, core::Duration timeout) noexcept
@@ -207,9 +265,14 @@ core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
     {
         return {StatusCode::InvalidArgument, Source::Csp};
     }
-    if (!can_start(address))
+    const auto check_status = check_request(address);
+    if (!check_status)
     {
-        return {StatusCode::NotReady, Source::Csp};
+        return check_status;
+    }
+    if (!can_start())
+    {
+        return {StatusCode::Busy, Source::Csp};
     }
 
     // 转换为 HAL 地址格式
@@ -226,7 +289,7 @@ core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
                                              data + offset, chunk, timeout_ms);
         if (status != HAL_OK)
         {
-            return {StatusCode::PlatformError, Source::Csp, static_cast<uint8_t>(status)};
+            return error_from_hal(handle_, status);
         }
         offset += chunk;
     }
@@ -240,9 +303,8 @@ core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
  * @param tx_size 数据长度
  * @param rx 数据指针
  * @param rx_size 数据长度
- * @param timeout_ms 超时时间
- * @return true 发送接收成功 
- * @return false 发送接收失败
+ * @param timeout 超时时间 为 0 时表示只尝试一次，不等待
+ * @return core::Status 状态
  */
 core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
                                   std::size_t tx_size, std::uint8_t *rx,
@@ -255,9 +317,14 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
     {
         return {StatusCode::InvalidArgument, Source::Csp};
     }
-    if (!can_start(address))
+    const auto check_status = check_request(address);
+    if (!check_status)
     {
-        return {StatusCode::NotReady, Source::Csp};
+        return check_status;
+    }
+    if (!can_start())
+    {
+        return {StatusCode::Busy, Source::Csp};
     }
 
     // 转换为 HAL 地址格式
@@ -269,7 +336,7 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
                                              static_cast<std::uint16_t>(rx_size), timeout_ms);
         if (status != HAL_OK)
         {
-            return {StatusCode::PlatformError, Source::Csp, static_cast<uint8_t>(status)};
+            return error_from_hal(handle_, status);
         }
         else
         {
@@ -291,7 +358,7 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
                                    static_cast<std::uint16_t>(rx_size), timeout_ms);
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<uint8_t>(status)};
+        return error_from_hal(handle_, status);
     }
     else
     {
@@ -301,8 +368,8 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
 
 /**
  * @brief 主机恢复
- * @return true 恢复成功 
- * @return false 恢复失败
+ * @note 仅覆盖 BERR/ARLO/OVR/NACK 这类可由 DeInit+Init 清掉的错误。
+ * @return core::Status 状态
  */
 core::Status Stm32I2c::recover() noexcept
 {
@@ -318,17 +385,29 @@ core::Status Stm32I2c::recover() noexcept
         return {StatusCode::InvalidArgument, Source::Csp};
     }
 
+    // 传输中调用会留下未收尾的 DMA，先中止再复位外设。
+    if (state_ != State::Idle)
+    {
+        (void)HAL_I2C_Master_Abort_IT(&handle_, address_);
+    }
+
     auto status = HAL_I2C_DeInit(&handle_);    // 解除初始化
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<uint8_t>(status)};
+        return error_from_hal(handle_, status);
     }
 
     status = HAL_I2C_Init(&handle_);    // 重新初始化
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<uint8_t>(status)};
+        return error_from_hal(handle_, status);
     }
+
+    // 把软件状态机一并复位
+    const InterruptMask mask;
+    active_ = I2cRequest{};
+    done_callback_ = I2cCompletion{};
+    state_ = State::Idle;
 
     return core::Ok;
 }
@@ -435,7 +514,7 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
         const InterruptMask mask;
         done_callback_ = I2cCompletion{};
         state_ = State::Idle;
-        return {StatusCode::PlatformError, Source::Csp, static_cast<uint8_t>(status)};
+        return error_from_hal(handle_, status);
     }
     return core::Ok;
 }
@@ -470,7 +549,7 @@ core::Status Stm32I2c::abort() noexcept
         {
             state_ = State::Pending;
         }
-        return {StatusCode::PlatformError, Source::Csp, static_cast<uint8_t>(status)};
+        return error_from_hal(handle_, status);
     }
     return core::Ok;
 }
@@ -504,7 +583,7 @@ core::Status Stm32I2c::abort() noexcept
 
 /**
  * @brief 完成传输,拷回接收数据、释放状态、按需回调
- * @param core::Status 状态
+ * @param status 状态
  */
 void Stm32I2c::finish(core::Status status) noexcept
 {
@@ -589,7 +668,7 @@ void Stm32I2c::dispatch_error(I2C_HandleTypeDef *handle) noexcept
     Stm32I2c *instance = find(handle);
     if (instance != nullptr)
     {
-        instance->finish({core::StatusCode::PlatformError, core::Source::Csp});
+        instance->finish(error_from_hal(*handle, HAL_ERROR));
     }
 }
 

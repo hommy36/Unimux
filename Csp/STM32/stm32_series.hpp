@@ -48,6 +48,4 @@ H7/F7 有内核 D-Cache，且 DTCM 无法被 DMA 访问。缓冲区若留在默�
 */
 #if defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
 #define UNIMUX_DMA_BUFFER_SECTION __attribute__((section(".dma_buffer")))
-#else
-#define UNIMUX_DMA_BUFFER_SECTION
 #endif
