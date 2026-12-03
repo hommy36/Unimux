@@ -1,3 +1,18 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-03
+================================================================================
+ * @brief 提供 STM32 HAL1 I2C 主机的接口声明。
+ * @note 阻塞接口走 HAL 轮询,异步接口走 DMA;同一总线上的并发由内部状态机串行化。
+================================================================================
+ */
 #pragma once
 #include "Ports/i2c.hpp"
 #include "STM32/Hal1/stm32_hal.hpp"
@@ -82,6 +97,7 @@ public:
 
     /**
      * @brief 主机取消请求
+     * @note 只对异步 DMA 请求有效。阻塞传输在途时返回 Busy 且不中断，由阻塞调用自己的超时结束
      * @return core::Status 状态
      */
     core::Status abort() noexcept override;
@@ -103,7 +119,8 @@ private:
     enum class State : std::uint8_t
     {
         Idle,
-        Pending,
+        Pending,     // 正在异步 DMA 传输
+        Blocking,    // 正在阻塞轮询
         Aborting,
         Recovering,    // 正在做 DeInit/Init,期间独占总线
     };
@@ -124,10 +141,11 @@ private:
 
     /**
      * @brief 抢占空闲状态
+     * @param target 抢占成功后要置位的状态,异步 DMA 用 Pending,阻塞轮询用 Blocking
      * @return true 抢占成功 
      * @return false 抢占失败
      */
-    [[nodiscard]] bool claim_idle() noexcept;
+    [[nodiscard]] bool claim(State target) noexcept;
 
     /**
      * @brief 释放总线占用,置回空闲

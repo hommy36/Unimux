@@ -1,7 +1,21 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-03
+================================================================================
+ * @brief 提供 STM32 HAL1 I2C 主机的具体实现。
+ * @note 阻塞接口走 HAL 轮询,异步接口走 DMA;同一总线上的并发由内部状态机串行化。
+================================================================================
+ */
 #include "STM32/Hal1/stm32_i2c.hpp"
 #include "STM32/stm32_interrupt.hpp"
 #include "time.hpp"
-#include "status.hpp"
 #include "status.hpp"
 #include <cstdint>
 #include <cstring>
@@ -180,17 +194,18 @@ bool Stm32I2c::can_start() const noexcept
 
 /**
  * @brief 抢占空闲状态
+ * @param target 抢占成功后置成的状态
  * @return true 抢占成功 
  * @return false 抢占失败
  */
-bool Stm32I2c::claim_idle() noexcept
+bool Stm32I2c::claim(State target) noexcept
 {
     const InterruptMask mask;
     if (state_ != State::Idle)
     {
         return false;
     }
-    state_ = State::Pending;
+    state_ = target;
     return true;
 }
 
@@ -200,7 +215,11 @@ bool Stm32I2c::claim_idle() noexcept
 void Stm32I2c::release_idle() noexcept
 {
     const InterruptMask mask;
-    state_ = State::Idle;
+    // 只释放自己抢下的 Blocking;被 recover() 接管(Recovering)时不能覆盖
+    if (state_ == State::Blocking)
+    {
+        state_ = State::Idle;
+    }
 }
 
 /**
@@ -227,7 +246,7 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
     {
         return check_status;
     }
-    if (!can_start() || !claim_idle())    // 总线忙,或已被抢占
+    if (!can_start() || !claim(State::Blocking))    // 总线忙,或已被抢占
     {
         return {StatusCode::Busy, Source::Csp};
     }
@@ -283,7 +302,7 @@ core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
     {
         return check_status;
     }
-    if (!can_start() || !claim_idle())    // 总线忙,或已被抢占
+    if (!can_start() || !claim(State::Blocking))    // 总线忙,或已被抢占
     {
         return {StatusCode::Busy, Source::Csp};
     }
@@ -343,7 +362,7 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
     {
         return check_status;
     }
-    if (!can_start() || !claim_idle())    // 总线忙,或已被抢占
+    if (!can_start() || !claim(State::Blocking))    // 总线忙,或已被抢占
     {
         return {StatusCode::Busy, Source::Csp};
     }
@@ -401,8 +420,8 @@ core::Status Stm32I2c::recover() noexcept
         return {StatusCode::InvalidArgument, Source::Csp};
     }
 
-    // 置成 Recovering 后 can_start() 与 claim_idle() 都会失败,
-    // 阻塞接口和 submit() 插不进来，state_ 也不会被别的路径改写。
+    // 置成 Recovering 后 can_start() 与 claim() 都会失败
+    // 阻塞接口和 submit() 插不进来，state_ 也不会被别的路径改写
     bool was_busy = false;
     {
         const InterruptMask mask;
@@ -501,10 +520,14 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
         }
     }
 
-    if (!claim_idle())    // 抢占空闲状态
+    if (!claim(State::Pending))    // 抢占异步 DMA 占用状态
     {
-        return {StatusCode::NotReady, Source::Csp};
+        return {StatusCode::Busy, Source::Csp};
     }
+
+    // claim 成功到启动 DMA 之间必须整段关中断:否则 abort() 可能在这个窗口
+    // 把状态改成 Aborting,而 DMA 已经启动,完成回调会按中止处理,调用方收不到通知
+    const InterruptMask mask;
 
     std::uint8_t *tx_stage = dma_tx[slot_];
     std::uint8_t *rx_stage = dma_rx[slot_];
@@ -520,7 +543,6 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
         cache_invalidate(rx_stage, request.rx_size);
     }
 
-    const InterruptMask mask;
     active_ = request;
     done_callback_ = callback;
     address_ = static_cast<std::uint16_t>(request.address) << 1U;
@@ -544,7 +566,6 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
 
     if (status != HAL_OK)
     {
-        const InterruptMask mask;
         done_callback_ = I2cCompletion{};
         state_ = State::Idle;
         return error_from_hal(handle_, status);
@@ -567,6 +588,11 @@ core::Status Stm32I2c::abort() noexcept
     }
 
     const InterruptMask mask;
+    if (state_ == State::Blocking)
+    {
+        // 阻塞轮询没法安全中止,等它自己超时
+        return {StatusCode::Busy, Source::Csp};
+    }
     if (state_ == State::Idle || state_ == State::Aborting || state_ == State::Recovering)
     {
         return core::Ok;
@@ -625,9 +651,11 @@ void Stm32I2c::finish(core::Status status) noexcept
         const InterruptMask mask;
         state = state_;
     }
-    if (state == State::Idle || state == State::Recovering)
+    // 只有异步 DMA(Pending)和正在中止(Aborting)才归回调收尾
+    // 阻塞轮询(Blocking)与恢复流程(Recovering)由各自路径自己结束
+    if (state != State::Pending && state != State::Aborting)
     {
-        return;    // 恢复流程自己收尾,迟到的回调直接丢弃
+        return;
     }
 
     const I2cRequest request = active_;
