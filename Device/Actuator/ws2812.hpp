@@ -2,6 +2,7 @@
 #include "Ports/pwm.hpp"
 #include "Ports/spi.hpp"
 #include <cstdint>
+#include <span>
 
 namespace unimux::device
 {
@@ -213,7 +214,7 @@ public:
     static constexpr std::uint8_t BITS_PER_LED = Ws2812Pattern::BITS_PER_LED;
     static constexpr std::uint16_t RESET_PULSES = 80U;
 
-    Ws2812Pwm(csp::PwmSequence &pwm, std::uint8_t led_count) noexcept
+    Ws2812Pwm(csp::PwmStream &pwm, std::uint8_t led_count) noexcept
         : pwm_{pwm}, pattern_{led_count}
     {
     }
@@ -243,7 +244,7 @@ public:
         }
 
         encode();
-        return pwm_.write_sequence(ratios_, sequence_length_, timeout_ms);
+        return pwm_.write_stream(std::span<const float>{ratios_, sequence_length_}, timeout_ms).is_ok();
     }
 
     void set_pixel(std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept
@@ -281,7 +282,7 @@ private:
         }
     }
 
-    csp::PwmSequence &pwm_;
+    csp::PwmStream &pwm_;
     Ws2812Pattern pattern_;
     std::uint16_t sequence_length_{0U};
     float ratios_[LED_MAX * BITS_PER_LED + RESET_PULSES]{};

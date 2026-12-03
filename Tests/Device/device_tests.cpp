@@ -25,6 +25,7 @@ last update: 2026-12-01
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <span>
 
 namespace
 {
@@ -326,16 +327,16 @@ void test_ws2812_spi()
     CHECK(!invalid.show());
 }
 
-class LedPwm final : public csp::PwmSequence
+class LedPwm final : public csp::PwmStream
 {
 public:
-    bool write_sequence(const float *ratios, std::size_t count, std::uint32_t) noexcept override
+    core::Status write_stream(std::span<const float> ratios, std::uint32_t) noexcept override
     {
-        if (ratios == nullptr || count > values.size())
-            return false;
-        length = count;
-        std::copy_n(ratios, count, values.begin());
-        return true;
+        if (ratios.size() > values.size())
+            return {core::StatusCode::InvalidArgument, core::Source::Csp};
+        length = ratios.size();
+        std::copy(ratios.begin(), ratios.end(), values.begin());
+        return core::Ok;
     }
     std::array<float, 352> values{};
     std::size_t length{};

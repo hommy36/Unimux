@@ -1,10 +1,29 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-03
+================================================================================
+ * @brief 提供 STM32 引脚编码到 HAL1 编码转换的具体实现。
+================================================================================
+ */
 #pragma once
 #include "STM32/Hal1/stm32_hal.hpp"
 #include "STM32/stm32_pin.hpp"
 
-// 经典 HAL 的引脚换算:Pin 编码 → 端口寄存器基址。
+// 经典 HAL 的引脚换算，Pin 编码 -> 端口寄存器基址
 namespace unimux::csp::stm32::detail
 {
+/**
+ * @brief 将 Pin 编码转换为对应的端口寄存器基址
+ * @param pin Pin 编码
+ * @return GPIO_TypeDef* 端口寄存器基址
+ */
 inline GPIO_TypeDef *to_port(Pin pin) noexcept
 {
     if (pin > MAX_PIN)
@@ -61,6 +80,11 @@ inline GPIO_TypeDef *to_port(Pin pin) noexcept
     }
 }
 
+/**
+ * @brief 将 PinPull 枚举转换为对应的 HAL 枚举
+ * @param pull PinPull 枚举
+ * @return std::uint32_t HAL 枚举
+ */
 inline std::uint32_t to_hal_pull(PinPull pull) noexcept
 {
     switch (pull)

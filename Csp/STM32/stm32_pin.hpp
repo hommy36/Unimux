@@ -1,11 +1,28 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-03
+================================================================================
+ * @brief 提供 STM32 引脚编码的约定。
+ * @note 引脚编码为端口序号 << 4 | 引脚号。
+ * @note 引脚号范围为 [0, 15]。
+================================================================================
+ */
 #pragma once
 #include "Ports/gpio.hpp"
 #include <cstdint>
 
-// STM32 引脚编码与换算。高 4 位端口序号,低 4 位引脚号,只在本后端内部解释。
-// 本文件不包含任何 HAL 头:端口指针/句柄的换算由各后端自己的 stm32_pin.hpp 提供。
 namespace unimux::csp::stm32
 {
+/**
+ * @brief STM32 端口枚举
+ */
 enum class Port : std::uint8_t
 {
     A = 0,
@@ -21,21 +38,32 @@ enum class Port : std::uint8_t
     K
 };
 
+/**
+ * @brief 创建 STM32 引脚编码
+ * @param port 端口
+ * @param number 引脚号
+ * @return Pin 引脚编码
+ */
 constexpr Pin make_pin(Port port, std::uint8_t number) noexcept
 {
     return static_cast<Pin>((static_cast<std::uint16_t>(port) << 4U) | (number & 0x0FU));
 }
 
+/**
+ * @brief 从 Pin 编码中提取引脚号
+ * @param pin Pin 编码
+ * @return std::uint8_t 引脚号
+ */
 constexpr std::uint8_t pin_number(Pin pin) noexcept
 {
     return static_cast<std::uint8_t>(pin & 0x0FU);
 }
 
-// 合法编码的上界,超过说明 ID 里有越界的高位。
+// 合法编码的上界，超过说明 ID 里有越界的高位
 inline constexpr Pin MAX_PIN = make_pin(Port::K, 15);
 
-// 引脚常量,命名与 CubeMX、原理图一致。
-#define UNIMUX_STM32_PORT_PINS(port, upper)                     \
+// 引脚常量，命名与 CubeMX 一致
+#define UNIMUX_STM32_PORT_PINS(port, upper)                    \
     inline constexpr Pin upper##0 {make_pin(Port::port, 0)};   \
     inline constexpr Pin upper##1 {make_pin(Port::port, 1)};   \
     inline constexpr Pin upper##2 {make_pin(Port::port, 2)};   \
@@ -68,9 +96,13 @@ UNIMUX_STM32_PORT_PINS(K, PK)
 #undef UNIMUX_STM32_PORT_PINS
 }    // namespace unimux::csp::stm32
 
-// 引脚位掩码,与 HAL 无关,两个后端共用。
 namespace unimux::csp::stm32::detail
 {
+/**
+ * @brief 将 Pin 编码转换为对应的引脚位掩码
+ * @param pin Pin 编码
+ * @return std::uint16_t 引脚位掩码
+ */
 constexpr std::uint16_t to_pin_mask(Pin pin) noexcept
 {
     return static_cast<std::uint16_t>(1U << pin_number(pin));

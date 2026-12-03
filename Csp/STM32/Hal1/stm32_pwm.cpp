@@ -6,46 +6,65 @@ namespace unimux::csp::stm32
 {
 namespace
 {
-// TIM_CHANNEL_x -> hdma[] 下标(TIM_DMA_ID_CCx)
+/**
+ * @brief 从 TIM 通道获取 DMA 数组索引
+ * @return std::uint16_t DMA 数组索引
+ */
 std::uint16_t dma_index_from_channel(std::uint32_t channel) noexcept
 {
     return static_cast<std::uint16_t>((channel >> 2U) + 1U);
 }
 
-// TIM_CHANNEL_x -> DIER 里的 DMA 使能位(TIM_DMA_CCx)
+/**
+ * @brief 从 TIM 通道获取 DMA 请求位
+ * @return std::uint32_t DMA 请求位
+ */
 std::uint32_t dma_request_from_channel(std::uint32_t channel) noexcept
 {
     switch (channel)
     {
-    case TIM_CHANNEL_1:
-        return TIM_DMA_CC1;
-    case TIM_CHANNEL_2:
-        return TIM_DMA_CC2;
-    case TIM_CHANNEL_3:
-        return TIM_DMA_CC3;
-    case TIM_CHANNEL_4:
-        return TIM_DMA_CC4;
-    default:
-        return 0U;
+        case TIM_CHANNEL_1:
+            return TIM_DMA_CC1;
+        case TIM_CHANNEL_2:
+            return TIM_DMA_CC2;
+        case TIM_CHANNEL_3:
+            return TIM_DMA_CC3;
+        case TIM_CHANNEL_4:
+            return TIM_DMA_CC4;
+        default:
+            return 0U;
     }
 }
 }    // namespace
 
-// 比较值暂存:H7/F7 的 DMA 访问不到 DTCM,由链接脚本放进 .dma_buffer 段。
-alignas(32) std::uint32_t Stm32Pwm::compares_[Stm32Pwm::MAX_SEQUENCE]
-    UNIMUX_DMA_BUFFER_SECTION;
+// 比较值缓冲区 H7/F7 的 DMA 访问不到 DTCM,由链接脚本放进 .dma_buffer 段。
+#if defined(UNIMUX_DMA_BUFFER_SECTION)
+alignas(32) std::uint32_t Stm32Pwm::compares_[Stm32Pwm::MAX_STREAM] UNIMUX_DMA_BUFFER_SECTION;
+#else
+alignas(32) std::uint32_t Stm32Pwm::compares_[Stm32Pwm::MAX_STREAM];
+#endif
 
+/**
+ * @brief 构造函数
+ * @param handle TIM 句柄
+ * @param channel PWM 通道
+ */
 Stm32Pwm::Stm32Pwm(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept
     : handle_{handle}, channel_{channel}
 {
-    // 上电默认不输出有效电平,避免比较值寄存器残留未知占空比。
-    // 允许在 MX_TIMx_Init 之前构造,此时句柄还没有绑定外设。
+    // 上电默认不输出有效电平，避免比较值寄存器残留未知占空比。
+    // 允许在 MX_TIMx_Init 之前构造，此时句柄还没有绑定外设。
     if (handle_.Instance != nullptr)
     {
         __HAL_TIM_SET_COMPARE(&handle_, channel_, 0U);
     }
 }
 
+/**
+ * @brief 占空比转比较值
+ * @param ratio 占空比
+ * @return std::uint32_t 比较值
+ */
 std::uint32_t Stm32Pwm::compare_from_ratio(float ratio) const noexcept
 {
     // 比例 1.0 对应 ARR + 1,CCR 大于 ARR 时输出常有效。
@@ -53,57 +72,98 @@ std::uint32_t Stm32Pwm::compare_from_ratio(float ratio) const noexcept
     return static_cast<std::uint32_t>(ratio * (static_cast<float>(period) + 1.0f) + 0.5f);
 }
 
-bool Stm32Pwm::set_duty_ratio(float ratio) noexcept
+/**
+ * @brief 设置占空比
+ * @param ratio 占空比
+ * @return core::Status 状态
+ */
+core::Status Stm32Pwm::set_duty_ratio(float ratio) noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     if (!std::isfinite(ratio) || handle_.Instance == nullptr)
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Csp};
     }
     const float clamped = ratio < 0.0f ? 0.0f : (ratio > 1.0f ? 1.0f : ratio);
     __HAL_TIM_SET_COMPARE(&handle_, channel_, compare_from_ratio(clamped));
-    return true;
+
+    return core::Ok;
 }
 
+/**
+ * @brief 获取占空比
+ * @return float 占空比
+ */
 float Stm32Pwm::duty_ratio() const noexcept
 {
-    const std::uint32_t span = __HAL_TIM_GET_AUTORELOAD(&handle_) + 1U;
-    if (span == 0U)
+    const std::uint32_t period_count = __HAL_TIM_GET_AUTORELOAD(&handle_) + 1U;
+    if (period_count == 0U)
     {
         return 0.0f;
     }
     return static_cast<float>(__HAL_TIM_GET_COMPARE(&handle_, channel_)) /
-           static_cast<float>(span);
+           static_cast<float>(period_count);
 }
 
-bool Stm32Pwm::start() noexcept
+/**
+ * @brief 启动 PWM 输出
+ * @return core::Status 状态
+ */
+core::Status Stm32Pwm::start() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     if (handle_.Instance == nullptr)
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Csp};
     }
-    if (HAL_TIM_PWM_Start(&handle_, channel_) != HAL_OK)
+    const HAL_StatusTypeDef status = HAL_TIM_PWM_Start(&handle_, channel_);
+    if (status != HAL_OK)
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
     }
     is_running_ = true;
-    return true;
+    return core::Ok;
 }
 
-void Stm32Pwm::stop() noexcept
+/**
+ * @brief 停止 PWM 输出
+ * @return core::Status 状态
+ */
+core::Status Stm32Pwm::stop() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     if (handle_.Instance == nullptr)
     {
-        return;
+        return {StatusCode::InvalidArgument, Source::Csp};
     }
-    (void)HAL_TIM_PWM_Stop(&handle_, channel_);
+    const HAL_StatusTypeDef status = HAL_TIM_PWM_Stop(&handle_, channel_);
     is_running_ = false;
+    if (status != HAL_OK)
+    {
+        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+    }
+    return core::Ok;
 }
 
+/**
+ * @brief 是否正在运行
+ * @return bool 是否正在运行
+ */
 bool Stm32Pwm::is_running() const noexcept
 {
     return is_running_;
 }
 
+/**
+ * @brief 获取比较值寄存器
+ * @return volatile std::uint32_t* 比较值寄存器
+ */
 volatile std::uint32_t *Stm32Pwm::compare_register() const noexcept
 {
     if (handle_.Instance == nullptr)
@@ -112,84 +172,116 @@ volatile std::uint32_t *Stm32Pwm::compare_register() const noexcept
     }
     switch (channel_)
     {
-    case TIM_CHANNEL_1:
-        return &handle_.Instance->CCR1;
-    case TIM_CHANNEL_2:
-        return &handle_.Instance->CCR2;
-    case TIM_CHANNEL_3:
-        return &handle_.Instance->CCR3;
-    case TIM_CHANNEL_4:
-        return &handle_.Instance->CCR4;
-    default:
-        return nullptr;
+        case TIM_CHANNEL_1:
+            return &handle_.Instance->CCR1;
+        case TIM_CHANNEL_2:
+            return &handle_.Instance->CCR2;
+        case TIM_CHANNEL_3:
+            return &handle_.Instance->CCR3;
+        case TIM_CHANNEL_4:
+            return &handle_.Instance->CCR4;
+        default:
+            return nullptr;
     }
 }
 
-bool Stm32Pwm::write_sequence(const float *ratios, std::size_t count,
-                              std::uint32_t timeout_ms) noexcept
+/**
+ * @brief 写入占空比流
+ * @note 发完即停，不会保存占空比状态，且会打断当前运行的占空比输出
+ * @param ratios 占空比流
+ * @param timeout 超时时间
+ * @return core::Status 状态
+ */
+core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duration timeout) noexcept
 {
-    // 下面要等 DMA 完成,靠 HAL_GetTick() 计时
+    using core::Source;
+    using core::StatusCode;
+
+    // 下面要等 DMA 完成，靠 HAL_GetTick() 计时，不能在中断中使用
     if (is_blocking_forbidden_context())
     {
-        return false;
+        return {StatusCode::InvalidContext, Source::Csp};
     }
 
-    if (ratios == nullptr || count == 0U || count > MAX_SEQUENCE || handle_.Instance == nullptr)
+    if (ratios.empty() || ratios.size() > MAX_STREAM || handle_.Instance == nullptr)
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Csp};
     }
 
-    volatile std::uint32_t *ccr = compare_register();
-    const std::uint16_t dma_index = dma_index_from_channel(channel_);
+    // 先确认通道能映射到 DMA,再取 hdma 下标;否则 TIM_CHANNEL_ALL 会算出越界下标
     const std::uint32_t dma_request = dma_request_from_channel(channel_);
-    DMA_HandleTypeDef *dma = handle_.hdma[dma_index];
-    if (ccr == nullptr || dma_request == 0U || dma == nullptr ||
-        dma->State != HAL_DMA_STATE_READY)
+    volatile std::uint32_t *ccr = compare_register();
+    if (ccr == nullptr || dma_request == 0U)
     {
-        return false;
+        return {StatusCode::Unsupported, Source::Csp};
+    }
+    DMA_HandleTypeDef *dma = handle_.hdma[dma_index_from_channel(channel_)];
+    if (dma == nullptr)
+    {
+        return {StatusCode::Unsupported, Source::Csp};
+    }
+    if (dma->State != HAL_DMA_STATE_READY)
+    {
+        return {StatusCode::Busy, Source::Csp};
     }
 
-    for (std::size_t index = 0U; index < count; ++index)
+    // 先批量转换为比较值
+    for (std::size_t index = 0U; index < ratios.size(); ++index)
     {
         const float ratio = ratios[index];
         if (!std::isfinite(ratio))
         {
-            return false;
+            return {StatusCode::InvalidArgument, Source::Csp};
         }
         const float clamped = ratio < 0.0f ? 0.0f : (ratio > 1.0f ? 1.0f : ratio);
         compares_[index] = compare_from_ratio(clamped);
     }
 
-    if (HAL_DMA_Start_IT(dma, reinterpret_cast<std::uint32_t>(compares_),
-                         reinterpret_cast<std::uint32_t>(ccr),
-                         static_cast<std::uint32_t>(count)) != HAL_OK)
+    // 启动 DMA 传输
+    HAL_StatusTypeDef status = HAL_DMA_Start_IT(dma, reinterpret_cast<std::uint32_t>(compares_),
+                                                reinterpret_cast<std::uint32_t>(ccr),
+                                                static_cast<std::uint32_t>(ratios.size()));
+    if (status != HAL_OK)
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
     }
+    is_running_ = true;
 
     __HAL_TIM_ENABLE_DMA(&handle_, dma_request);
-    if (HAL_TIM_PWM_Start(&handle_, channel_) != HAL_OK)
+    status = HAL_TIM_PWM_Start(&handle_, channel_);
+    if (status != HAL_OK)
     {
         __HAL_TIM_DISABLE_DMA(&handle_, dma_request);
-        (void)HAL_DMA_Abort(dma);
-        return false;
+        (void)HAL_DMA_Abort(dma);    // 取消 DMA 传输
+        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
     }
 
     const std::uint32_t start = HAL_GetTick();
-    while (dma->State == HAL_DMA_STATE_BUSY)
+    const std::uint32_t timeout_ms = core::to_ms(timeout);
+    while (dma->State == HAL_DMA_STATE_BUSY)    // 等待 DMA 传输完成
     {
         if (HAL_GetTick() - start >= timeout_ms)
         {
+            // 超时，取消 DMA 传输，停止 PWM 输出
             __HAL_TIM_DISABLE_DMA(&handle_, dma_request);
             (void)HAL_TIM_PWM_Stop(&handle_, channel_);
             (void)HAL_DMA_Abort(dma);
-            return false;
+            is_running_ = false;
+            return {StatusCode::Timeout, Source::Csp};
         }
     }
 
     __HAL_TIM_DISABLE_DMA(&handle_, dma_request);
     (void)HAL_TIM_PWM_Stop(&handle_, channel_);
     __HAL_TIM_SET_COMPARE(&handle_, channel_, 0U);
-    return dma->ErrorCode == HAL_DMA_ERROR_NONE;
+
+    // 流式输出完就停止传输了,与 start()/stop() 维护的标志保持同步
+    is_running_ = false;
+    if (dma->ErrorCode != HAL_DMA_ERROR_NONE)
+    {
+        return {StatusCode::PlatformError, Source::Csp,
+                static_cast<std::uint8_t>(dma->ErrorCode & 0xFFU)};
+    }
+    return core::Ok;
 }
 }    // namespace unimux::csp::stm32

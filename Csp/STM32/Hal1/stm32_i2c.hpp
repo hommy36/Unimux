@@ -22,7 +22,7 @@ last update: 2026-12-03
 namespace unimux::csp::stm32
 {
 /**
- * @brief 7 位地址 I2C 主机实现:阻塞接口走 HAL 轮询,异步接口走 DMA。
+ * @brief 7 位地址 I2C 主机 STM32 HAL1 实现:阻塞接口走 HAL 轮询,异步接口走 DMA。
  * @note 仅支持 7 位地址,不支持 10 位地址。
  * @note 阻塞模式无上限限制，会自动分块，每块独立 START/STOP，DMA 模式上限取决于 DMA 缓冲区大小。
  */
