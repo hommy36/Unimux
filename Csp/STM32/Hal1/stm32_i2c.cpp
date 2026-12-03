@@ -195,6 +195,15 @@ bool Stm32I2c::claim_idle() noexcept
 }
 
 /**
+ * @brief 释放总线占用,置回空闲
+ */
+void Stm32I2c::release_idle() noexcept
+{
+    const InterruptMask mask;
+    state_ = State::Idle;
+}
+
+/**
  * @brief 主机发送
  * @note 超过65535时，会分块发送
  * @param address 右对齐 7 位地址
@@ -218,7 +227,7 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
     {
         return check_status;
     }
-    if (!can_start())
+    if (!can_start() || !claim_idle())    // 总线忙,或已被抢占
     {
         return {StatusCode::Busy, Source::Csp};
     }
@@ -227,6 +236,7 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
     const std::uint16_t hal_address = static_cast<std::uint16_t>(address) << 1U;
     std::size_t offset = 0U;
     const std::uint32_t timeout_ms = core::to_ms(timeout);
+    core::Status result = core::Ok;
     while (offset < size)    // 循环发送所有数据，超过最大发送大小时分块发送
     {
         const std::size_t remaining = size - offset;    // 剩余字节数
@@ -234,16 +244,19 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
         const std::uint16_t chunk = remaining > MAX_HAL_SIZE
                                         ? static_cast<std::uint16_t>(MAX_HAL_SIZE)
                                         : static_cast<std::uint16_t>(remaining);
-        auto status = HAL_I2C_Master_Transmit(&handle_, hal_address,
-                                              const_cast<std::uint8_t *>(data + offset),
-                                              chunk, timeout_ms);
+        const auto status = HAL_I2C_Master_Transmit(&handle_, hal_address,
+                                                    const_cast<std::uint8_t *>(data + offset),
+                                                    chunk, timeout_ms);
         if (status != HAL_OK)
         {
-            return error_from_hal(handle_, status);
+            result = error_from_hal(handle_, status);
+            break;
         }
         offset += chunk;
     }
-    return core::Ok;
+
+    release_idle();
+    return result;
 }
 
 /**
@@ -270,7 +283,7 @@ core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
     {
         return check_status;
     }
-    if (!can_start())
+    if (!can_start() || !claim_idle())    // 总线忙,或已被抢占
     {
         return {StatusCode::Busy, Source::Csp};
     }
@@ -279,21 +292,25 @@ core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
     const std::uint16_t hal_address = static_cast<std::uint16_t>(address) << 1U;
     std::size_t offset = 0U;
     const std::uint32_t timeout_ms = core::to_ms(timeout);
+    core::Status result = core::Ok;
     while (offset < size)    // 循环接收所有数据，超过最大接收大小时分块接收
     {
         const std::size_t remaining = size - offset;
         const std::uint16_t chunk = remaining > MAX_HAL_SIZE
                                         ? static_cast<std::uint16_t>(MAX_HAL_SIZE)
                                         : static_cast<std::uint16_t>(remaining);
-        auto status = HAL_I2C_Master_Receive(&handle_, hal_address,
-                                             data + offset, chunk, timeout_ms);
+        const auto status = HAL_I2C_Master_Receive(&handle_, hal_address,
+                                                   data + offset, chunk, timeout_ms);
         if (status != HAL_OK)
         {
-            return error_from_hal(handle_, status);
+            result = error_from_hal(handle_, status);
+            break;
         }
         offset += chunk;
     }
-    return core::Ok;
+
+    release_idle();
+    return result;
 }
 
 /**
@@ -317,12 +334,16 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
     {
         return {StatusCode::InvalidArgument, Source::Csp};
     }
+    if (tx_size != 0U && (tx == nullptr || tx_size > 2U))    // 子地址只能是 1 或 2 字节
+    {
+        return {StatusCode::InvalidArgument, Source::Csp};
+    }
     const auto check_status = check_request(address);
     if (!check_status)
     {
         return check_status;
     }
-    if (!can_start())
+    if (!can_start() || !claim_idle())    // 总线忙,或已被抢占
     {
         return {StatusCode::Busy, Source::Csp};
     }
@@ -330,40 +351,35 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
     // 转换为 HAL 地址格式
     const std::uint16_t hal_address = static_cast<std::uint16_t>(address) << 1U;
     const std::uint32_t timeout_ms = core::to_ms(timeout);
+
+    core::Status result = core::Ok;
     if (tx_size == 0U)
     {
-        auto status = HAL_I2C_Master_Receive(&handle_, hal_address, rx,
-                                             static_cast<std::uint16_t>(rx_size), timeout_ms);
+        const auto status = HAL_I2C_Master_Receive(&handle_, hal_address, rx,
+                                                   static_cast<std::uint16_t>(rx_size), timeout_ms);
         if (status != HAL_OK)
         {
-            return error_from_hal(handle_, status);
+            result = error_from_hal(handle_, status);
         }
-        else
-        {
-            return core::Ok;
-        }
-    }
-    if (tx == nullptr || tx_size > 2U)
-    {
-        return {StatusCode::InvalidArgument, Source::Csp};
-    }
-
-    // HAL 的阻塞组合事务只支持 1 或 2 字节子地址，但足够覆盖寄存器和 EEPROM。
-    const std::uint16_t mem_address = tx_size == 1U ? static_cast<std::uint16_t>(tx[0])
-                                                    : static_cast<std::uint16_t>((static_cast<std::uint16_t>(tx[0]) << 8U) |
-                                                                                 static_cast<std::uint16_t>(tx[1]));
-    const std::uint16_t mem_size = tx_size == 1U ? I2C_MEMADD_SIZE_8BIT : I2C_MEMADD_SIZE_16BIT;
-    auto status = HAL_I2C_Mem_Read(&handle_, hal_address,
-                                   mem_address, mem_size, rx,
-                                   static_cast<std::uint16_t>(rx_size), timeout_ms);
-    if (status != HAL_OK)
-    {
-        return error_from_hal(handle_, status);
     }
     else
     {
-        return core::Ok;
+        // HAL 的阻塞组合事务只支持 1 或 2 字节子地址，但足够覆盖寄存器和 EEPROM。
+        const std::uint16_t mem_address = tx_size == 1U ? static_cast<std::uint16_t>(tx[0])
+                                                        : static_cast<std::uint16_t>((static_cast<std::uint16_t>(tx[0]) << 8U) |
+                                                                                     static_cast<std::uint16_t>(tx[1]));
+        const std::uint16_t mem_size = tx_size == 1U ? I2C_MEMADD_SIZE_8BIT : I2C_MEMADD_SIZE_16BIT;
+        const auto status = HAL_I2C_Mem_Read(&handle_, hal_address,
+                                             mem_address, mem_size, rx,
+                                             static_cast<std::uint16_t>(rx_size), timeout_ms);
+        if (status != HAL_OK)
+        {
+            result = error_from_hal(handle_, status);
+        }
     }
+
+    release_idle();
+    return result;
 }
 
 /**
@@ -385,31 +401,48 @@ core::Status Stm32I2c::recover() noexcept
         return {StatusCode::InvalidArgument, Source::Csp};
     }
 
-    // 传输中调用会留下未收尾的 DMA，先中止再复位外设。
-    if (state_ != State::Idle)
+    // 置成 Recovering 后 can_start() 与 claim_idle() 都会失败,
+    // 阻塞接口和 submit() 插不进来，state_ 也不会被别的路径改写。
+    bool was_busy = false;
+    {
+        const InterruptMask mask;
+        if (state_ == State::Recovering)
+        {
+            return {StatusCode::Busy, Source::Csp};    // 已有一条恢复在跑
+        }
+        was_busy = state_ != State::Idle;
+        state_ = State::Recovering;
+    }
+
+    // 在途 DMA 先打断。
+    if (was_busy)
     {
         (void)HAL_I2C_Master_Abort_IT(&handle_, address_);
     }
 
+    core::Status result = core::Ok;
     auto status = HAL_I2C_DeInit(&handle_);    // 解除初始化
     if (status != HAL_OK)
     {
-        return error_from_hal(handle_, status);
+        result = error_from_hal(handle_, status);
     }
-
-    status = HAL_I2C_Init(&handle_);    // 重新初始化
-    if (status != HAL_OK)
+    else
     {
-        return error_from_hal(handle_, status);
+        status = HAL_I2C_Init(&handle_);    // 重新初始化
+        if (status != HAL_OK)
+        {
+            result = error_from_hal(handle_, status);
+        }
     }
 
-    // 把软件状态机一并复位
-    const InterruptMask mask;
-    active_ = I2cRequest{};
-    done_callback_ = I2cCompletion{};
-    state_ = State::Idle;
-
-    return core::Ok;
+    // 无论成功与否都要放开,否则总线永久停在 Recovering。
+    {
+        const InterruptMask mask;
+        active_ = I2cRequest{};
+        done_callback_ = I2cCompletion{};
+        state_ = State::Idle;
+    }
+    return result;
 }
 
 /**
@@ -534,7 +567,7 @@ core::Status Stm32I2c::abort() noexcept
     }
 
     const InterruptMask mask;
-    if (state_ == State::Idle || state_ == State::Aborting)
+    if (state_ == State::Idle || state_ == State::Aborting || state_ == State::Recovering)
     {
         return core::Ok;
     }
@@ -592,9 +625,9 @@ void Stm32I2c::finish(core::Status status) noexcept
         const InterruptMask mask;
         state = state_;
     }
-    if (state == State::Idle)
+    if (state == State::Idle || state == State::Recovering)
     {
-        return;
+        return;    // 恢复流程自己收尾,迟到的回调直接丢弃
     }
 
     const I2cRequest request = active_;

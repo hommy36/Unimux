@@ -105,6 +105,7 @@ private:
         Idle,
         Pending,
         Aborting,
+        Recovering,    // 正在做 DeInit/Init,期间独占总线
     };
 
     /**
@@ -127,6 +128,11 @@ private:
      * @return false 抢占失败
      */
     [[nodiscard]] bool claim_idle() noexcept;
+
+    /**
+     * @brief 释放总线占用,置回空闲
+     */
+    void release_idle() noexcept;
 
     /**
      * @brief 根据句柄查找实例
