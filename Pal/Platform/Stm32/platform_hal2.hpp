@@ -1,16 +1,30 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-04
+================================================================================
+ * @brief 提供 STM32 HAL2 后端的平台别名。
+================================================================================
+ */
 #pragma once
-#include "STM32/Hal2/stm32_adc.hpp"
-#include "STM32/Hal2/stm32_exti.hpp"
-#include "STM32/Hal2/stm32_fdcan.hpp"
-#include "STM32/Hal2/stm32_flash.hpp"
-#include "STM32/Hal2/stm32_gpio.hpp"
-#include "STM32/Hal2/stm32_i2c.hpp"
-#include "STM32/Hal2/stm32_pwm.hpp"
-#include "STM32/Hal2/stm32_spi.hpp"
-#include "STM32/Hal2/stm32_uart.hpp"
-#include "STM32/stm32_clock.hpp"
+#include "Platform/STM32/Hal2/stm32_adc.hpp"
+#include "Platform/STM32/Hal2/stm32_exti.hpp"
+#include "Platform/STM32/Hal2/stm32_fdcan.hpp"
+#include "Platform/STM32/Hal2/stm32_flash.hpp"
+#include "Platform/STM32/Hal2/stm32_gpio.hpp"
+#include "Platform/STM32/Hal2/stm32_i2c.hpp"
+#include "Platform/STM32/Hal2/stm32_pwm.hpp"
+#include "Platform/STM32/Hal2/stm32_spi.hpp"
+#include "Platform/STM32/Hal2/stm32_uart.hpp"
+#include "Platform/STM32/stm32_clock.hpp"
 #if defined(UNIMUX_STM32_USBX_CDC)
-#include "STM32/Hal2/stm32_usb_cdc.hpp"
+#include "Platform/STM32/Hal2/stm32_usb_cdc.hpp"
 #endif
 
 // STM32 HAL2 后端:与 Hal1 同名同命名空间,模块没启用就不提供对应别名。

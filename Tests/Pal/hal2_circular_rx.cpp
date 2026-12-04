@@ -1,4 +1,4 @@
-#include "STM32/Hal2/circular_rx.hpp"
+#include "Platform/STM32/Hal2/circular_rx.hpp"
 #include "test_check.hpp"
 
 int main()

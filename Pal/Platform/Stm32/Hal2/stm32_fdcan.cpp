@@ -1,0 +1,417 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-04
+================================================================================
+ * @brief 提供 STM32 HAL2 FDCAN 端口的具体实现。
+================================================================================
+ */
+#include "Platform/STM32/Hal2/stm32_fdcan.hpp"
+#include "Platform/STM32/stm32_interrupt.hpp"
+#include <algorithm>
+#include <array>
+#include <optional>
+
+#if USE_HAL_FDCAN_MODULE
+namespace unimux::pal::stm32
+{
+namespace
+{
+constexpr std::size_t MAX_INSTANCES = 2U;
+Stm32Fdcan *registry[MAX_INSTANCES]{};
+
+// FD 的 DLC 编码，0~8 与字节数一致，9~15 分别对应 12/16/20/24/32/48/64。
+constexpr std::uint8_t FD_DLC_BYTES[16] = {0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U,
+                                           8U, 12U, 16U, 20U, 24U, 32U, 48U, 64U};
+
+std::optional<hal_fdcan_data_length_code_t> size_to_dlc(std::size_t size) noexcept
+{
+    switch (size)
+    {
+        case 0U:
+        case 1U:
+        case 2U:
+        case 3U:
+        case 4U:
+        case 5U:
+        case 6U:
+        case 7U:
+        case 8U:
+            return static_cast<hal_fdcan_data_length_code_t>(size);
+        case 12U:
+            return HAL_FDCAN_DATA_LEN_FDCAN_12_BYTE;
+        case 16U:
+            return HAL_FDCAN_DATA_LEN_FDCAN_16_BYTE;
+        case 20U:
+            return HAL_FDCAN_DATA_LEN_FDCAN_20_BYTE;
+        case 24U:
+            return HAL_FDCAN_DATA_LEN_FDCAN_24_BYTE;
+        case 32U:
+            return HAL_FDCAN_DATA_LEN_FDCAN_32_BYTE;
+        case 48U:
+            return HAL_FDCAN_DATA_LEN_FDCAN_48_BYTE;
+        case 64U:
+            return HAL_FDCAN_DATA_LEN_FDCAN_64_BYTE;
+        default:
+            return std::nullopt;
+    }
+}
+
+core::Status transmit(hal_fdcan_handle_t &can, const hal_fdcan_tx_header_t &header,
+                      const std::uint8_t *data, core::Duration timeout) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (timeout > core::Duration::zero() && is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
+    }
+
+    const std::uint32_t timeout_ms = core::to_ms(timeout);
+    const std::uint32_t start = HAL_GetTick();
+    for (;;)
+    {
+        if (HAL_FDCAN_GetTxFifoFreeLevel(&can) != HAL_FDCAN_TX_FIFO_FREE_LEVEL_0)
+        {
+            const hal_status_t status = HAL_FDCAN_ReqTransmitMsgFromFIFOQ(&can, &header, data);
+            return status == HAL_OK
+                       ? core::Ok
+                       : core::Status{StatusCode::PlatformError, Source::Pal,
+                                      static_cast<std::uint8_t>(status)};
+        }
+        if (HAL_GetTick() - start >= timeout_ms)
+        {
+            return {timeout_ms == 0U ? StatusCode::Busy : StatusCode::Timeout, Source::Pal};
+        }
+    }
+}
+}    // namespace
+
+Stm32Fdcan::Stm32Fdcan(hal_fdcan_handle_t &can) noexcept : can_{can}
+{
+    const InterruptMask lock;
+    if (find(&can_) != nullptr)
+    {
+        return;
+    }
+    for (std::size_t index = 0U; index < MAX_INSTANCES; ++index)
+    {
+        if (registry[index] == nullptr)
+        {
+            registry[index] = this;
+            slot_ = static_cast<std::uint8_t>(index);
+            return;
+        }
+    }
+}
+
+Stm32Fdcan::~Stm32Fdcan() noexcept
+{
+    if (started_)
+    {
+        (void)HAL_FDCAN_DisableInterrupts(&can_, HAL_FDCAN_IT_RX_FIFO_0_NEW_MSG |
+                                                     HAL_FDCAN_IT_RX_FIFO_1_NEW_MSG |
+                                                     HAL_FDCAN_IT_BUS_OFF |
+                                                     HAL_FDCAN_IT_ERROR_PASSIVE);
+        (void)HAL_FDCAN_Stop(&can_);
+    }
+
+    const InterruptMask lock;
+    if (slot_ < MAX_INSTANCES)
+    {
+        registry[slot_] = nullptr;
+    }
+}
+
+Stm32Fdcan *Stm32Fdcan::find(hal_fdcan_handle_t *handle) noexcept
+{
+    for (auto *instance : registry)
+    {
+        if (instance != nullptr && &instance->can_ == handle)
+        {
+            return instance;
+        }
+    }
+    return nullptr;
+}
+
+bool Stm32Fdcan::start() noexcept
+{
+    if (started_)
+    {
+        return true;
+    }
+    if (find(&can_) != this)
+    {
+        return false;
+    }
+    if (HAL_FDCAN_Start(&can_) != HAL_OK)
+    {
+        return false;
+    }
+
+#if defined(USE_HAL_FDCAN_REGISTER_CALLBACKS) && (USE_HAL_FDCAN_REGISTER_CALLBACKS == 1)
+    if (HAL_FDCAN_RegisterRxFifo0Callback(
+            &can_, [](hal_fdcan_handle_t *handle, std::uint32_t)
+                   { dispatch_rx0(handle); }) != HAL_OK ||
+        HAL_FDCAN_RegisterRxFifo1Callback(
+            &can_, [](hal_fdcan_handle_t *handle, std::uint32_t)
+                   { dispatch_rx1(handle); }) != HAL_OK ||
+        HAL_FDCAN_RegisterErrorCallback(&can_, [](hal_fdcan_handle_t *handle)
+                                        { dispatch_error(handle); }) != HAL_OK)
+    {
+        (void)HAL_FDCAN_Stop(&can_);
+        return false;
+    }
+#endif
+
+    if (HAL_FDCAN_EnableInterrupts(&can_, HAL_FDCAN_IT_RX_FIFO_0_NEW_MSG |
+                                                HAL_FDCAN_IT_RX_FIFO_1_NEW_MSG |
+                                                HAL_FDCAN_IT_BUS_OFF |
+                                                HAL_FDCAN_IT_ERROR_PASSIVE) != HAL_OK)
+    {
+        (void)HAL_FDCAN_Stop(&can_);
+        return false;
+    }
+    started_ = true;
+    return true;
+}
+
+core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (!frame.id.is_valid() || frame.size > sizeof(frame.data) ||
+        timeout < core::Duration::zero())
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    if (!started_)
+    {
+        return {StatusCode::NotReady, Source::Pal};
+    }
+
+    hal_fdcan_tx_header_t header{};
+    header.b.identifier = frame.id.value;
+    header.b.identifier_type =
+        frame.id.is_extended ? HAL_FDCAN_ID_EXTENDED : HAL_FDCAN_ID_STANDARD;
+    header.b.data_length = static_cast<hal_fdcan_data_length_code_t>(frame.size);
+    header.b.frame_type = HAL_FDCAN_FRAME_DATA;
+    header.b.error_state_indicator = HAL_FDCAN_ERROR_STATE_IND_ACTIVE;
+    header.b.bit_rate_switch = HAL_FDCAN_BIT_RATE_SWITCH_OFF;
+    header.b.frame_format = HAL_FDCAN_HEADER_FRAME_FORMAT_CAN;
+    header.b.event_fifo_control = HAL_FDCAN_TX_EVENTS_FIFO_DISCARD;
+    header.b.message_marker = 0U;
+
+    return transmit(can_, header, frame.data, timeout);
+}
+
+core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (!frame.id.is_valid() || frame.size > CanFdFrame::MAX_DATA ||
+        timeout < core::Duration::zero())
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    const auto data_length = size_to_dlc(frame.size);
+    if (!data_length.has_value())
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    if (!started_)
+    {
+        return {StatusCode::NotReady, Source::Pal};
+    }
+    if (HAL_FDCAN_GetFrameFormat(&can_) == HAL_FDCAN_FRAME_FORMAT_CLASSIC_CAN)
+    {
+        return {StatusCode::Unsupported, Source::Pal};
+    }
+
+    hal_fdcan_tx_header_t header{};
+    header.b.identifier = frame.id.value;
+    header.b.identifier_type =
+        frame.id.is_extended ? HAL_FDCAN_ID_EXTENDED : HAL_FDCAN_ID_STANDARD;
+    header.b.data_length = *data_length;
+    header.b.frame_type = HAL_FDCAN_FRAME_DATA;
+    header.b.error_state_indicator = HAL_FDCAN_ERROR_STATE_IND_ACTIVE;
+    header.b.bit_rate_switch =
+        frame.brs ? HAL_FDCAN_BIT_RATE_SWITCH_ON : HAL_FDCAN_BIT_RATE_SWITCH_OFF;
+    header.b.frame_format = HAL_FDCAN_HEADER_FRAME_FORMAT_FD_CAN;
+    header.b.event_fifo_control = HAL_FDCAN_TX_EVENTS_FIFO_DISCARD;
+    header.b.message_marker = 0U;
+
+    return transmit(can_, header, frame.data, timeout);
+}
+
+bool Stm32Fdcan::receive(CanFrame &frame) noexcept
+{
+    const InterruptMask lock;
+    if (queue_.pop(frame))
+    {
+        return true;
+    }
+    if (!started_)
+    {
+        return false;
+    }
+    // 中断未使能或尚未被服务时，主动把硬件 FIFO 搬进软件队列。
+    drain_fifo(HAL_FDCAN_RX_FIFO_0);
+    drain_fifo(HAL_FDCAN_RX_FIFO_1);
+    return queue_.pop(frame);
+}
+
+bool Stm32Fdcan::receive(CanFdFrame &frame) noexcept
+{
+    const InterruptMask lock;
+    if (fd_queue_.pop(frame))
+    {
+        return true;
+    }
+    if (!started_)
+    {
+        return false;
+    }
+    drain_fifo(HAL_FDCAN_RX_FIFO_0);
+    drain_fifo(HAL_FDCAN_RX_FIFO_1);
+    return fd_queue_.pop(frame);
+}
+
+bool Stm32Fdcan::is_bus_ok() const noexcept
+{
+    if (!started_)
+    {
+        return false;
+    }
+    hal_fdcan_protocol_status_t status{};
+    return HAL_FDCAN_GetProtocolStatus(&can_, &status) == HAL_OK &&
+           status.bus_off == HAL_FDCAN_BUS_OFF_FLAG_RESET &&
+           status.error_status == HAL_FDCAN_ERROR_ACTIVE;
+}
+
+std::uint32_t Stm32Fdcan::dropped() const noexcept
+{
+    return dropped_;
+}
+
+std::uint32_t Stm32Fdcan::error_events() const noexcept
+{
+    return error_events_;
+}
+
+void Stm32Fdcan::dispatch_rx0(hal_fdcan_handle_t *handle) noexcept
+{
+    if (auto *instance = find(handle))
+    {
+        const InterruptMask lock;
+        instance->drain_fifo(HAL_FDCAN_RX_FIFO_0);
+    }
+}
+
+void Stm32Fdcan::dispatch_rx1(hal_fdcan_handle_t *handle) noexcept
+{
+    if (auto *instance = find(handle))
+    {
+        const InterruptMask lock;
+        instance->drain_fifo(HAL_FDCAN_RX_FIFO_1);
+    }
+}
+
+void Stm32Fdcan::dispatch_error(hal_fdcan_handle_t *handle) noexcept
+{
+    if (auto *instance = find(handle))
+    {
+        instance->error_events_ = instance->error_events_ + 1U;
+    }
+}
+
+void Stm32Fdcan::push(const CanFrame &frame) noexcept
+{
+    if (!queue_.push(frame))
+    {
+        dropped_ = dropped_ + 1U;
+    }
+}
+
+void Stm32Fdcan::push(const CanFdFrame &frame) noexcept
+{
+    if (!fd_queue_.push(frame))
+    {
+        dropped_ = dropped_ + 1U;
+    }
+}
+
+void Stm32Fdcan::drain_fifo(hal_fdcan_rx_location_t fifo) noexcept
+{
+    std::uint32_t pending{};
+    HAL_FDCAN_GetRxFifoFillLevel(&can_, fifo, &pending);
+    while (pending-- > 0U)
+    {
+        hal_fdcan_rx_header_t header{};
+        std::array<std::uint8_t, 64> payload{};
+        if (HAL_FDCAN_GetReceivedMessage(&can_, fifo, &header, payload.data()) != HAL_OK)
+        {
+            return;
+        }
+        if (header.b.frame_type != HAL_FDCAN_FRAME_DATA)
+        {
+            continue;
+        }
+
+        const std::uint32_t dlc = static_cast<std::uint32_t>(header.b.data_length);
+        if (header.b.frame_format == HAL_FDCAN_HEADER_FRAME_FORMAT_CAN)
+        {
+            if (dlc > 8U)
+            {
+                continue;
+            }
+            CanFrame frame{};
+            frame.id = {header.b.identifier,
+                        header.b.identifier_type == HAL_FDCAN_ID_EXTENDED};
+            frame.size = static_cast<std::uint8_t>(dlc);
+            std::copy_n(payload.begin(), frame.size, frame.data);
+            push(frame);
+            continue;
+        }
+
+        if (dlc > 15U)
+        {
+            continue;
+        }
+        CanFdFrame frame{};
+        frame.id = {header.b.identifier, header.b.identifier_type == HAL_FDCAN_ID_EXTENDED};
+        frame.size = FD_DLC_BYTES[dlc];
+        frame.brs = header.b.bit_rate_switch == HAL_FDCAN_BIT_RATE_SWITCH_ON;
+        std::copy_n(payload.begin(), frame.size, frame.data);
+        push(frame);
+    }
+}
+}    // namespace unimux::pal::stm32
+
+#if !defined(USE_HAL_FDCAN_REGISTER_CALLBACKS) || (USE_HAL_FDCAN_REGISTER_CALLBACKS == 0)
+extern "C" void HAL_FDCAN_RxFifo0Callback(hal_fdcan_handle_t *hfdcan, std::uint32_t)
+{
+    unimux::pal::stm32::Stm32Fdcan::dispatch_rx0(hfdcan);
+}
+
+extern "C" void HAL_FDCAN_RxFifo1Callback(hal_fdcan_handle_t *hfdcan, std::uint32_t)
+{
+    unimux::pal::stm32::Stm32Fdcan::dispatch_rx1(hfdcan);
+}
+
+extern "C" void HAL_FDCAN_ErrorCallback(hal_fdcan_handle_t *hfdcan)
+{
+    unimux::pal::stm32::Stm32Fdcan::dispatch_error(hfdcan);
+}
+#endif
+#endif

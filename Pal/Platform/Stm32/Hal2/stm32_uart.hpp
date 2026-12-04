@@ -1,0 +1,92 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-04
+================================================================================
+ * @brief 提供 STM32 HAL2 UART 端口的接口。
+================================================================================
+ */
+#pragma once
+#include "Ports/uart.hpp"
+#include "Platform/STM32/Hal2/stm32_hal.hpp"
+#include "Platform/STM32/Hal2/circular_rx.hpp"
+#include "ring_buffer.hpp"
+#include <array>
+#include <cstddef>
+#include <cstdint>
+
+#if USE_HAL_UART_MODULE
+namespace unimux::pal::stm32
+{
+// 发送采用 3 槽非阻塞队列(中断或 DMA 搬运)。
+// 接收可选逐字节中断或循环 DMA + IDLE，两者都汇入同一个软件环形缓冲。
+class Stm32Uart final : public UartPort
+{
+public:
+    static constexpr std::size_t RX_CAPACITY = 256U;
+    static constexpr std::size_t DMA_RX_SIZE = 128U;
+    static constexpr std::size_t TX_SLOTS = 3U;
+    static constexpr std::size_t TX_SLOT_SIZE = 128U;
+
+    explicit Stm32Uart(hal_uart_handle_t &uart, UartMode mode = UartMode::Interrupt) noexcept;
+    ~Stm32Uart() override;
+
+    Stm32Uart(const Stm32Uart &) = delete;
+    Stm32Uart &operator=(const Stm32Uart &) = delete;
+
+    bool start_rx() noexcept;
+    void stop_rx() noexcept;
+
+    core::Status write(const std::uint8_t *data, std::size_t size) noexcept override;
+    core::Status write_blocking(const std::uint8_t *data, std::size_t size,
+                                core::Duration timeout) noexcept override;
+    [[nodiscard]] std::size_t tx_pending() const noexcept override;
+
+    [[nodiscard]] std::uint32_t tx_drop_count() const noexcept;
+    [[nodiscard]] bool rx_alive() const noexcept;
+    [[nodiscard]] std::uint32_t rx_restart_fail_count() const noexcept;
+
+    std::size_t read(std::uint8_t *data, std::size_t capacity) noexcept override;
+    [[nodiscard]] core::RingView peek(std::uint8_t *data,
+                                      std::size_t capacity) const noexcept override;
+    void consume_to(std::uint32_t position) noexcept override;
+    [[nodiscard]] std::size_t read_available() const noexcept override;
+
+    // 供 HAL 回调入口使用。
+    static void rx_event(hal_uart_handle_t *uart) noexcept;
+    static void rx_error(hal_uart_handle_t *uart) noexcept;
+    static void tx_event(hal_uart_handle_t *uart) noexcept;
+
+private:
+    [[nodiscard]] static Stm32Uart *find(hal_uart_handle_t *uart) noexcept;
+    core::Status rearm_rx() noexcept;
+    void track_rearm(core::Status status) noexcept;
+    core::Status start_tx() noexcept;
+
+    hal_uart_handle_t &uart_;
+    UartMode mode_;
+    std::uint8_t slot_{0xFFU};
+    bool is_started_{false};
+    bool callbacks_registered_{false};
+    std::uint32_t rx_restart_fail_count_{0U};
+
+    CircularRx<DMA_RX_SIZE> dma_{};
+    std::uint8_t byte_{0U};
+    core::RingBuffer<std::uint8_t, RX_CAPACITY> queue_{};
+
+    // 发送队列:任务态写 tx_tail_，中断态读 tx_head_，读写都在临界区内。
+    std::uint8_t tx_head_{0U};
+    std::uint8_t tx_tail_{0U};
+    std::uint8_t tx_count_{0U};
+    std::uint32_t tx_drop_count_{0U};
+    std::uint16_t tx_size_[TX_SLOTS]{};
+    std::array<std::array<std::uint8_t, TX_SLOT_SIZE>, TX_SLOTS> tx_stage_{};
+};
+}    // namespace unimux::pal::stm32
+#endif

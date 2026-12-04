@@ -15,14 +15,14 @@ struct EraseUnit
 class FlashPort
 {
 public:
-    virtual bool erase(std::uint32_t address, std::size_t size) noexcept = 0;
-    virtual bool write(std::uint32_t address, const std::uint8_t *data,
-                       std::size_t size) noexcept = 0;
-    virtual bool read(std::uint32_t address, std::uint8_t *data,
-                      std::size_t size) const noexcept = 0;
+    virtual core::Status erase(std::uint32_t address, std::size_t size) noexcept = 0;
+    virtual core::Status write(std::uint32_t address, const std::uint8_t *data,
+                               std::size_t size) noexcept = 0;
+    virtual core::Status read(std::uint32_t address, std::uint8_t *data,
+                              std::size_t size) const noexcept = 0;
 
     [[nodiscard]] virtual EraseUnit erase_unit_at(std::uint32_t address) const noexcept = 0;
-    [[nodiscard]] virtual std::size_t write_granularity() const noexcept = 0;
+    [[nodiscard]] virtual std::size_t write_unit() const noexcept = 0;
 };
 ```
 
@@ -31,7 +31,7 @@ public:
 - `erase`:擦除覆盖区间 `[address, address + size)` 的所有单元,`address` 必须是单元起点。
 - `write`:只做编程,不会自动擦除;写入前必须保证目标已是 `0xFF`。
 - `read`:直接内存读取,不做校验。
-- `write_granularity`:最小编程单位。这个值是一颗芯片一个常数,不随地址变化,所以不加地址参数。
+- `write_unit`:最小编程单位。这个值是一颗芯片一个常数,不随地址变化,所以不加地址参数。
 
 ## 2. STM32 实现
 
@@ -94,7 +94,7 @@ if (!unit.is_valid())
     // 地址不在数据区内
 }
 
-std::uint8_t buffer[32]{};                             // 按 write_granularity() 取整
+std::uint8_t buffer[32]{};                             // 按 write_unit() 取整
 std::memcpy(buffer, &params, sizeof(params));
 
 if (flash.erase(unit.start, unit.size))
@@ -107,7 +107,7 @@ ParamBlock loaded{};
 flash.read(PARAM_ADDRESS, reinterpret_cast<std::uint8_t *>(&loaded), sizeof(loaded));
 ```
 
-- 结构体大小按 `write_granularity()` 向上取整,不足部分用 `0xFF` 填充。
+- 结构体大小按 `write_unit()` 向上取整,不足部分用 `0xFF` 填充。
 - 建议在数据后追加 CRC,读回时校验后再使用。
 - 要遍历整个数据区时,用 `erase_unit_at` 的返回值跳下一个单元,不要自己按对齐方式推算:
 
@@ -129,14 +129,14 @@ while (true)
 
 | 情况 | 结果 |
 |---|---|
-| 地址不在构造时给的数据区内、`size == 0` | `false` |
-| `erase` 起点不是擦除单元起点 | `false` |
-| `write` 地址或长度未按 `write_granularity()` 对齐 | `false` |
-| `write` 目标区未擦除(存在非 `0xFF` 字节) | `false`,一个字节都不写 |
-| 跨 Bank 擦除 | `false` |
-| 中断上下文或关中断状态 | `false` |
-| HAL 解锁、擦除或编程失败 | `false`,已写入的部分不回收 |
-| `read` 地址越界 | `false`,不读取 |
+| 地址不在构造时给的数据区内、`size == 0` | `OutOfRange` |
+| `erase` 起点不是擦除单元起点 | `OutOfRange` |
+| `write` 地址或长度未按 `write_unit()` 对齐 | `InvalidArgument` |
+| `write` 目标区未擦除(存在非 `0xFF` 字节) | `NotReady`,一个字节都不写 |
+| 跨 Bank 擦除 | `OutOfRange` |
+| 中断上下文或关中断状态 | `InvalidContext` |
+| HAL 解锁、擦除或编程失败 | `PlatformError`,已写入的部分不回收 |
+| `read` 地址越界 | `OutOfRange`,不读取 |
 | `erase_unit_at` 地址越界 | `is_valid() == false` |
 
 ## 6. 验证清单

@@ -4,7 +4,25 @@
 
 板级装配持有后端对象，通过构造函数把所需端口传给 Device。平台头提供 `Clock`、`Gpio`、`Exti`、`Can`、`Uart` 等后端类型别名，以及统一的 `UartMode`。
 
-两代后端同构：驱动类型都在 `unimux::pal::stm32`，别名都在 `Platform/Stm32/` 下，按 `UNIMUX_HAL1` / `UNIMUX_HAL2` 二选一。别名跟随 HAL 模块开关，**模块没启用就不提供对应别名**，应用可以用 `#if defined` 判断能力。
+两代后端在**端口类型**上同构：驱动类型都在 `unimux::pal::stm32`，别名都在 `Platform/STM32/` 下，按 `UNIMUX_HAL1` / `UNIMUX_HAL2` 二选一。别名跟随 HAL 模块开关，**模块没启用就不提供对应别名**，应用可以用 `#if defined` 判断能力。
+
+## 装配约定
+
+`Ports/` 是 Device/Module 看到的接口；板级装配负责创建具体后端对象。HAL1/HAL2 的别名同名，但构造参数按后端不同：
+
+| 类型 | HAL1 | HAL2 |
+|---|---|---|
+| `Spi` | `Stm32Spi{SPI_HandleTypeDef&}` | `Stm32Spi{hal_spi_handle_t&, Gpio&}` |
+| `Exti` | 默认构造 | `Stm32Exti{std::span<hal_exti_handle_t* const>}` |
+| `I2c` | `Stm32I2c{I2C_HandleTypeDef&}` | `Stm32I2c{hal_i2c_handle_t&, Reinitialize}` |
+| `Flash` | `Stm32Flash{region_start, region_size}` | `Stm32Flash{hal_flash_handle_t&, region_start, region_size}` |
+| `UsbCdc` | `Stm32UsbCdc{USBD_HandleTypeDef&}` | 默认构造 + `activate()` |
+
+因此移植时只改**构建宏和板级装配**，Device/Module 代码不变。这和 LibXR 的做法一致：应用代码只持有抽象接口的引用，板级代码负责 `STM32UART{&huart1, ...}` 这类具体构造。
+
+后端引脚映射在 `Hal1/stm32_pin_map.hpp` / `Hal2/stm32_pin_map.hpp`，公共 Pin 编码/解码在 `Platform/STM32/stm32_pin_codec.hpp`。
+
+配置相关的能力（CAN FD 是否启用、PWM 流式 DMA 是否配置）由板级代码按实际配置直接使用，失败时以 `send()` / `write_stream()` 返回的 `Status` 为准；模块级能力仍由 `#if` 别名判断。库不额外提供 `supports_*` 运行时查询接口。
 
 `UartMode` 定义在 `Pal/Ports/uart.hpp`，只有 `Interrupt` 和 `Dma` 两个取值，表达"字节由谁搬运"；Hal1 的 `Dma` 用 Normal DMA + IDLE，Hal2 的 `Dma` 用循环链表 DMA，差异留在后端内部。
 

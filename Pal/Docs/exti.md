@@ -78,7 +78,7 @@ HAL 的 `EXTIx_IRQHandler` 会调用 `HAL_GPIO_EXTI_IRQHandler`，后者清除�
 
 ```cpp
 #include "Ports/exti.hpp"
-#include "STM32/stm32_pin.hpp"
+#include "Platform/STM32/stm32_pin_codec.hpp"
 
 struct ButtonContext
 {

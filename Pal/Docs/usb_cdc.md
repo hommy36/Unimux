@@ -4,8 +4,8 @@ USB CDC 有两套后端，接口相同、按 HAL 后端选择，并且都实现 
 
 | 后端 | 位置 | 依赖 |
 |---|---|---|
-| ST USB Device | `Pal/STM32/Hal1/stm32_usb_cdc.*` | CubeMX + HAL1 |
-| Azure USBX | `Pal/STM32/Hal2/stm32_usb_cdc.*` | CubeMX2 + USBX Device Standalone |
+| ST USB Device | `Pal/Platform/STM32/Hal1/stm32_usb_cdc.*` | CubeMX + HAL1 |
+| Azure USBX | `Pal/Platform/STM32/Hal2/stm32_usb_cdc.*` | CubeMX2 + USBX Device Standalone |
 
 ```cpp
 pal::UartPort &link = cdc;      // Vofa / 日志 / 上位机协议
@@ -38,6 +38,8 @@ CDC 和 UART 有三处物理差异，本实现按下面的方式处理：
 
 ## 接线
 
+### ST USB Device（HAL1）
+
 CubeMX 负责初始化 USB 设备，应用在板级装配中创建驱动并保持 USB 句柄在整个外设运行期内有效。`usbd_cdc_if.c` 的 USER CODE 段需要挂三个钩子：
 
 ```c
@@ -54,8 +56,29 @@ ThmlibUsbCdc_ControlLineState(&hUsbDeviceFS,
 
 第二个钩子驱动发送队列出队，第三个钩子把主机的 DTR 交给驱动；缺任何一个都会表现为“只能发一帧”或“发不出去”。
 
+### USBX（HAL2）
+
+由同一 USB 服务上下文持有一个长生命周期的 `Stm32UsbCdc`。在生成的 CDC ACM activate / deactivate 回调中，把收到的 `UX_SLAVE_CLASS_CDC_ACM` 实例分别传给 `activate()` 和 `deactivate()`：
+
+```cpp
+platform::UsbCdc cdc;
+
+void app_cdc_activate(UX_SLAVE_CLASS_CDC_ACM &instance)
+{
+    cdc.activate(instance);
+}
+
+void app_cdc_deactivate(const UX_SLAVE_CLASS_CDC_ACM &instance)
+{
+    cdc.deactivate(instance);
+}
+
+// 每轮 USBX 设备处理后
+cdc.poll();
+```
+
+`poll()` 负责读取 DTR、推进在途发送、补零长包并取走新数据。`activate` / `deactivate` / `poll` 和所有收发调用必须在同一个 USB 服务上下文里执行。
+
 ## 接收
 
 `read()` 读取并消费，`peek()` 拷贝但保留数据，`read_available()` 返回积压字节数。接收缓冲 512 字节，满时覆盖最旧字节。
-
-USBX 后端是轮询式的：`activate` / `deactivate` / `poll` 和所有收发调用必须在同一个 USB 服务上下文里执行，`poll()` 负责推进在途发送并取走新数据。

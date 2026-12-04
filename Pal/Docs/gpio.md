@@ -16,9 +16,9 @@
 | `set_input(pin, pull)` | `bool` | 启动、任务 | 端口或编号非法返回 `false` |
 | `set_output(pin, type, initial_high, speed)` | `bool` | 启动、任务 | 配置后输出 `initial_high` 指定的电平 |
 | `write(pin, high)` | `void` | 任意 | 非法引脚断言；写入失败直接返回 |
-| `read(pin)` | `std::optional<bool>` | 任意，含中断 | 引脚非法返回 `nullopt`，否则返回电平 |
+| `read(pin)` | `bool` | 任意，含中断 | 引脚非法返回 `false`，否则返回电平 |
 
-`read` 用三态表达：“引脚不存在”和“读到低电平”不再混淆。`nullopt` 表示引脚或端口非法，`true` / `false` 是真实电平。
+`read` 与其它端口保持一致，用 `bool` 返回电平；非法引脚返回 `false`，调用方需要区分时先校验引脚编码。
 
 ## 3. 引脚表示
 
@@ -29,7 +29,7 @@ using Pin = std::uint16_t;   // 编码由后端定义
 上层只透传 ID，不解释位含义。STM32 后端把 ID 编码为 `(端口序号 << 4) | 引脚号`，解码时校验范围，并提供与原理图同名的常量：
 
 ```cpp
-#include "STM32/stm32_pin.hpp"
+#include "Platform/STM32/stm32_pin_codec.hpp"
 
 gpio.write(unimux::pal::stm32::PC15, true);   // 使能 5V
 ```
@@ -87,7 +87,7 @@ private:
 读输入：
 
 ```cpp
-const std::optional<bool> level = gpio.read(unimux::pal::stm32::PC13);
+const bool level = gpio.read(unimux::pal::stm32::PC13);
 if (!level.has_value())
 {
     // 引脚非法

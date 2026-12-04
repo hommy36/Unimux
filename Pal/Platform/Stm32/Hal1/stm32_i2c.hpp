@@ -1,0 +1,179 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-03
+================================================================================
+ * @brief 提供 STM32 HAL1 I2C 主机的接口声明。
+ * @note 阻塞接口走 HAL 轮询,异步接口走 DMA;同一总线上的并发由内部状态机串行化。
+================================================================================
+ */
+#pragma once
+#include "Ports/i2c.hpp"
+#include "Platform/STM32/Hal1/stm32_hal.hpp"
+#include <cstddef>
+#include <cstdint>
+
+namespace unimux::pal::stm32
+{
+/**
+ * @brief 7 位地址 I2C 主机 STM32 HAL1 实现:阻塞接口走 HAL 轮询,异步接口走 DMA。
+ * @note 仅支持 7 位地址,不支持 10 位地址。
+ * @note 阻塞模式无上限限制，会自动分块，每块独立 START/STOP，DMA 模式上限取决于 DMA 缓冲区大小。
+ */
+class Stm32I2c final : public I2cBus, public I2cAsync
+{
+public:
+    static constexpr std::size_t DMA_STAGE_SIZE = 128U;
+
+    /**
+     * @brief 构造函数
+     * @param handle I2C 处柄
+     */
+    explicit Stm32I2c(I2C_HandleTypeDef &handle) noexcept;
+
+    /**
+     * @brief 析构函数
+     */
+    ~Stm32I2c() override;
+
+    Stm32I2c(const Stm32I2c &) = delete;
+    Stm32I2c &operator=(const Stm32I2c &) = delete;
+
+    /**
+     * @brief 主机发送
+     * @param address 右对齐 7 位地址
+     * @param data 数据指针
+     * @param size 数据长度
+     * @param timeout 超时时间
+     * @return core::Status 状态
+     */
+    core::Status write(std::uint8_t address, const std::uint8_t *data,
+                       std::size_t size, core::Duration timeout) noexcept override;
+
+    /**
+     * @brief 主机接收
+     * @param address 右对齐 7 位地址
+     * @param data 数据指针
+     * @param size 数据长度
+     * @param timeout 超时时间
+     * @return core::Status 状态
+     */
+    core::Status read(std::uint8_t address, std::uint8_t *data,
+                      std::size_t size, core::Duration timeout) noexcept override;
+
+    /**
+     * @brief 主机发送接收
+     * @param address 右对齐 7 位地址
+     * @param tx 发送数据指针
+     * @param tx_size 发送数据长度
+     * @param rx 接收数据指针
+     * @param rx_size 接收数据长度
+     * @param timeout 超时时间
+     * @return core::Status 状态
+     */
+    core::Status write_read(std::uint8_t address, const std::uint8_t *tx,
+                            std::size_t tx_size, std::uint8_t *rx,
+                            std::size_t rx_size, core::Duration timeout) noexcept override;
+
+    /**
+     * @brief 主机恢复
+     * @return core::Status 状态
+     */
+    core::Status recover() noexcept override;
+
+    /**
+     * @brief 主机提交请求
+     * @param request 请求
+     * @param done 完成回调
+     * @return core::Status 状态
+     */
+    core::Status submit(const I2cRequest &request, I2cCompletion callback) noexcept override;
+
+    /**
+     * @brief 主机取消请求
+     * @note 只对异步 DMA 请求有效。阻塞传输在途时返回 Busy 且不中断，由阻塞调用自己的超时结束
+     * @return core::Status 状态
+     */
+    core::Status abort() noexcept override;
+
+    /**
+     * @brief 主机是否繁忙
+     * @return true 繁忙 false 未繁忙
+     */
+    [[nodiscard]] bool is_busy() const noexcept override;
+
+    // 供 HAL 回调入口使用,按句柄找到实例并收尾。
+    static void dispatch_tx_complete(I2C_HandleTypeDef *handle) noexcept;
+    static void dispatch_rx_complete(I2C_HandleTypeDef *handle) noexcept;
+    static void dispatch_mem_rx_complete(I2C_HandleTypeDef *handle) noexcept;
+    static void dispatch_error(I2C_HandleTypeDef *handle) noexcept;
+    static void dispatch_abort(I2C_HandleTypeDef *handle) noexcept;
+
+private:
+    enum class State : std::uint8_t
+    {
+        Idle,
+        Pending,     // 正在异步 DMA 传输
+        Blocking,    // 正在阻塞轮询
+        Aborting,
+        Recovering,    // 正在做 DeInit/Init,期间独占总线
+    };
+
+    /**
+     * @brief 校验参数与调用上下文是否符合要求
+     * @param address 右对齐 7 位地址
+     * @return core::Status Ok 表示可以继续
+     */
+    [[nodiscard]] core::Status check_request(std::uint8_t address) const noexcept;
+
+    /**
+     * @brief 检查是否可以开始传输
+     * @return true 可以开始传输 
+     * @return false 不能开始传输
+     */
+    [[nodiscard]] bool can_start() const noexcept;
+
+    /**
+     * @brief 抢占空闲状态
+     * @param target 抢占成功后要置位的状态,异步 DMA 用 Pending,阻塞轮询用 Blocking
+     * @return true 抢占成功 
+     * @return false 抢占失败
+     */
+    [[nodiscard]] bool claim(State target) noexcept;
+
+    /**
+     * @brief 释放总线占用,置回空闲
+     */
+    void release_idle() noexcept;
+
+    /**
+     * @brief 根据句柄查找实例
+     * @param handle I2C 处柄
+     * @return Stm32I2c* 实例指针
+     */
+    [[nodiscard]] static Stm32I2c *find(I2C_HandleTypeDef *handle) noexcept;
+
+    /**
+     * @brief 完成传输,拷回接收数据、释放状态、按需回调
+     * @param status 状态
+     */
+    void finish(core::Status status) noexcept;
+
+    static constexpr std::uint8_t INVALID_SLOT = 0xFFU;    // 无效槽号
+
+    I2C_HandleTypeDef &handle_;          // HAL I2C 句柄
+    std::uint8_t slot_{INVALID_SLOT};    // 实例在注册表中的槽号
+
+    volatile State state_{State::Idle};    // 传输状态
+    std::uint16_t address_{0U};            // 当前地址
+
+    I2cRequest active_;                // 当前请求
+    I2cCompletion done_callback_{};    // 当前完成回调
+};
+}    // namespace unimux::pal::stm32

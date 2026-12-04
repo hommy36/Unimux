@@ -1,0 +1,438 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-04
+================================================================================
+ * @brief 提供 STM32 HAL2 SPI 端口的具体实现。
+================================================================================
+ */
+#include "Platform/STM32/Hal2/stm32_spi.hpp"
+#include "Platform/STM32/Hal2/stm32_pin_map.hpp"
+#include "Platform/STM32/stm32_interrupt.hpp"
+#include <algorithm>
+#include <cstring>
+
+#if USE_HAL_SPI_MODULE
+namespace unimux::pal::stm32
+{
+namespace
+{
+constexpr std::size_t MAX_INSTANCES = 4U;
+constexpr std::size_t MAX_HAL_SIZE = 0xFFFFU;
+constexpr std::size_t READ_CHUNK = 32U;
+constexpr std::uint8_t READ_FILL = 0xFFU;
+
+alignas(32) std::uint8_t dma_tx[MAX_INSTANCES][Stm32Spi::DMA_STAGE_SIZE];
+alignas(32) std::uint8_t dma_rx[MAX_INSTANCES][Stm32Spi::DMA_STAGE_SIZE];
+
+Stm32Spi *registry[MAX_INSTANCES]{};
+
+class ChipSelectGuard
+{
+public:
+    ChipSelectGuard(pal::Gpio &gpio, Pin cs) noexcept : gpio_{gpio}, cs_{cs}
+    {
+        if (cs_ != NO_CS)
+        {
+            gpio_.write(cs_, false);
+        }
+    }
+
+    ~ChipSelectGuard()
+    {
+        if (cs_ != NO_CS)
+        {
+            gpio_.write(cs_, true);
+        }
+    }
+
+    ChipSelectGuard(const ChipSelectGuard &) = delete;
+    ChipSelectGuard &operator=(const ChipSelectGuard &) = delete;
+
+private:
+    pal::Gpio &gpio_;
+    Pin cs_;
+};
+}    // namespace
+
+Stm32Spi::Stm32Spi(hal_spi_handle_t &spi, pal::Gpio &gpio) noexcept : spi_{spi}, gpio_{gpio}
+{
+    const InterruptMask lock;
+    for (std::size_t index = 0U; index < MAX_INSTANCES; ++index)
+    {
+        if (registry[index] == nullptr)
+        {
+            registry[index] = this;
+            slot_ = static_cast<std::uint8_t>(index);
+            break;
+        }
+    }
+}
+
+Stm32Spi::~Stm32Spi()
+{
+    if (state_ != State::Idle)
+    {
+        (void)HAL_SPI_Abort(&spi_);
+        write_cs(true);
+    }
+
+    const InterruptMask lock;
+    if (slot_ < MAX_INSTANCES)
+    {
+        registry[slot_] = nullptr;
+    }
+}
+
+Stm32Spi *Stm32Spi::find(hal_spi_handle_t *handle) noexcept
+{
+    for (auto *instance : registry)
+    {
+        if (instance != nullptr && &instance->spi_ == handle)
+        {
+            return instance;
+        }
+    }
+    return nullptr;
+}
+
+bool Stm32Spi::is_ready() const noexcept
+{
+    return HAL_SPI_GetState(&spi_) != HAL_SPI_STATE_RESET &&
+           HAL_SPI_GetDataWidth(&spi_) == HAL_SPI_DATA_WIDTH_8_BIT;
+}
+
+bool Stm32Spi::claim(State target) noexcept
+{
+    const InterruptMask lock;
+    if (state_ != State::Idle)
+    {
+        return false;
+    }
+    state_ = target;
+    return true;
+}
+
+void Stm32Spi::release_idle() noexcept
+{
+    const InterruptMask lock;
+    state_ = State::Idle;
+}
+
+void Stm32Spi::write_cs(bool high) noexcept
+{
+    if (cs_ != NO_CS)
+    {
+        gpio_.write(cs_, high);
+    }
+}
+
+bool Stm32Spi::is_busy() const noexcept
+{
+    const InterruptMask lock;
+    return state_ != State::Idle;
+}
+
+core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeout) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (!is_ready())
+    {
+        return {StatusCode::NotInitialized, Source::Pal};
+    }
+    if (request.segments.empty())
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    for (const SpiSegment &segment : request.segments)
+    {
+        if (segment.tx_size == 0U && segment.rx_size == 0U)
+        {
+            return {StatusCode::InvalidArgument, Source::Pal};
+        }
+        if ((segment.tx_size > 0U && segment.tx == nullptr) ||
+            (segment.rx_size > 0U && segment.rx == nullptr))
+        {
+            return {StatusCode::InvalidArgument, Source::Pal};
+        }
+    }
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
+    }
+    if (request.cs != NO_CS && detail::to_hal2_port(request.cs) == 0)
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    if (!claim(State::Blocking))
+    {
+        return {StatusCode::Busy, Source::Pal};
+    }
+
+    cs_ = request.cs;
+    const ChipSelectGuard chip_select{gpio_, cs_};
+    const std::uint32_t timeout_ms = core::to_ms(timeout);
+
+    std::uint8_t fill[READ_CHUNK];
+    std::fill_n(fill, READ_CHUNK, READ_FILL);
+    std::uint8_t discard[READ_CHUNK];
+
+    for (const SpiSegment &segment : request.segments)
+    {
+        const std::size_t clock =
+            segment.tx_size > segment.rx_size ? segment.tx_size : segment.rx_size;
+        std::size_t offset = 0U;
+        while (offset < clock)
+        {
+            const std::size_t remaining = clock - offset;
+            const std::size_t tx_left =
+                segment.tx_size > offset ? segment.tx_size - offset : 0U;
+            const std::size_t rx_left =
+                segment.rx_size > offset ? segment.rx_size - offset : 0U;
+
+            const bool direct = (tx_left >= remaining) &&
+                                (segment.rx == nullptr || rx_left >= remaining);
+            const std::size_t limit = direct ? MAX_HAL_SIZE : READ_CHUNK;
+            std::size_t chunk = remaining < limit ? remaining : limit;
+            if (tx_left > 0U && tx_left < chunk)
+            {
+                chunk = tx_left;
+            }
+            if (rx_left > 0U && rx_left < chunk)
+            {
+                chunk = rx_left;
+            }
+
+            const bool tx_full = tx_left >= chunk;
+            const bool rx_full = rx_left >= chunk;
+            const std::uint8_t *tx_ptr = tx_full ? segment.tx + offset : fill;
+            std::uint8_t *rx_ptr = rx_full ? segment.rx + offset : discard;
+            const auto count = static_cast<std::uint32_t>(chunk);
+
+            hal_status_t status = HAL_ERROR;
+            if (rx_full)
+            {
+                status = HAL_SPI_TransmitReceive(&spi_, tx_ptr, rx_ptr, count, timeout_ms);
+            }
+            else if (tx_full)
+            {
+                status = HAL_SPI_Transmit(&spi_, tx_ptr, count, timeout_ms);
+            }
+            else
+            {
+                status = HAL_SPI_Transmit(&spi_, fill, count, timeout_ms);
+            }
+            if (status != HAL_OK)
+            {
+                release_idle();
+                return {StatusCode::PlatformError, Source::Pal,
+                        static_cast<std::uint8_t>(status)};
+            }
+            offset += chunk;
+        }
+    }
+
+    release_idle();
+    return core::Ok;
+}
+
+core::Status Stm32Spi::submit(const SpiRequest &request, SpiCompletion callback) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (!is_ready())
+    {
+        return {StatusCode::NotInitialized, Source::Pal};
+    }
+    if (request.segments.size() != 1U)
+    {
+        return {StatusCode::Unsupported, Source::Pal};
+    }
+
+    const SpiSegment &segment = request.segments.front();
+    const std::size_t clock =
+        segment.tx_size > segment.rx_size ? segment.tx_size : segment.rx_size;
+    if (clock == 0U || clock > DMA_STAGE_SIZE)
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    if (segment.tx == nullptr && segment.rx == nullptr)
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    if ((segment.tx_size > 0U && segment.tx == nullptr) ||
+        (segment.rx_size > 0U && segment.rx == nullptr))
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    if (slot_ >= MAX_INSTANCES || spi_.hdma_tx == nullptr || spi_.hdma_rx == nullptr)
+    {
+        return {StatusCode::Unsupported, Source::Pal};
+    }
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
+    }
+    if (request.cs != NO_CS && detail::to_hal2_port(request.cs) == 0)
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    if (!claim(State::Pending))
+    {
+        return {StatusCode::Busy, Source::Pal};
+    }
+
+    std::uint8_t *tx_stage = dma_tx[slot_];
+    std::uint8_t *rx_stage = dma_rx[slot_];
+    if (segment.tx != nullptr && segment.tx_size > 0U)
+    {
+        std::memcpy(tx_stage, segment.tx, segment.tx_size);
+        if (segment.tx_size < clock)
+        {
+            std::memset(tx_stage + segment.tx_size, READ_FILL, clock - segment.tx_size);
+        }
+    }
+    else
+    {
+        std::memset(tx_stage, READ_FILL, clock);
+    }
+    std::memset(rx_stage, 0, clock);
+
+#if defined(USE_HAL_SPI_REGISTER_CALLBACKS) && (USE_HAL_SPI_REGISTER_CALLBACKS == 1)
+    if (HAL_SPI_RegisterTxRxCpltCallback(
+            &spi_, [](hal_spi_handle_t *handle) { dispatch_complete(handle); }) != HAL_OK ||
+        HAL_SPI_RegisterErrorCallback(
+            &spi_, [](hal_spi_handle_t *handle) { dispatch_error(handle); }) != HAL_OK)
+    {
+        release_idle();
+        return {StatusCode::PlatformError, Source::Pal};
+    }
+#endif
+
+    {
+        const InterruptMask lock;
+        active_segment_ = segment;
+        active_size_ = clock;
+        done_callback_ = callback;
+        cs_ = request.cs;
+    }
+
+    write_cs(false);
+    if (HAL_SPI_TransmitReceive_DMA(&spi_, tx_stage, rx_stage,
+                                    static_cast<std::uint32_t>(clock)) != HAL_OK)
+    {
+        write_cs(true);
+        const InterruptMask lock;
+        done_callback_ = SpiCompletion{};
+        state_ = State::Idle;
+        return {StatusCode::PlatformError, Source::Pal};
+    }
+    return core::Ok;
+}
+
+core::Status Stm32Spi::abort() noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
+    }
+
+    {
+        const InterruptMask lock;
+        if (state_ == State::Idle)
+        {
+            return core::Ok;
+        }
+        if (state_ == State::Blocking)
+        {
+            return {StatusCode::Busy, Source::Pal};
+        }
+        state_ = State::Aborting;
+    }
+
+    const hal_status_t status = HAL_SPI_Abort(&spi_);
+    write_cs(true);
+    {
+        const InterruptMask lock;
+        done_callback_ = SpiCompletion{};
+        state_ = State::Idle;
+    }
+    return status == HAL_OK
+               ? core::Ok
+               : core::Status{StatusCode::PlatformError, Source::Pal,
+                              static_cast<std::uint8_t>(status)};
+}
+
+void Stm32Spi::finish_dma(core::Status status) noexcept
+{
+    {
+        const InterruptMask lock;
+        if (state_ != State::Pending)
+        {
+            return;
+        }
+    }
+
+    if (status.is_ok() && active_segment_.rx != nullptr && slot_ < MAX_INSTANCES)
+    {
+        const std::size_t copy =
+            active_segment_.rx_size < active_size_ ? active_segment_.rx_size : active_size_;
+        std::memcpy(active_segment_.rx, dma_rx[slot_], copy);
+    }
+    write_cs(true);
+
+    SpiCompletion callback{};
+    {
+        const InterruptMask lock;
+        callback = done_callback_;
+        done_callback_ = SpiCompletion{};
+        __DMB();
+        state_ = State::Idle;
+    }
+    if (callback.is_valid())
+    {
+        callback(status);
+    }
+}
+
+void Stm32Spi::dispatch_complete(hal_spi_handle_t *handle) noexcept
+{
+    if (auto *instance = find(handle))
+    {
+        instance->finish_dma(core::Ok);
+    }
+}
+
+void Stm32Spi::dispatch_error(hal_spi_handle_t *handle) noexcept
+{
+    if (auto *instance = find(handle))
+    {
+        instance->finish_dma({core::StatusCode::PlatformError, core::Source::Pal});
+    }
+}
+}    // namespace unimux::pal::stm32
+
+#if !defined(USE_HAL_SPI_REGISTER_CALLBACKS) || (USE_HAL_SPI_REGISTER_CALLBACKS == 0)
+extern "C" void HAL_SPI_TxRxCpltCallback(hal_spi_handle_t *hspi)
+{
+    unimux::pal::stm32::Stm32Spi::dispatch_complete(hspi);
+}
+
+extern "C" void HAL_SPI_ErrorCallback(hal_spi_handle_t *hspi)
+{
+    unimux::pal::stm32::Stm32Spi::dispatch_error(hspi);
+}
+#endif
+#endif

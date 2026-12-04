@@ -86,19 +86,19 @@ if(UNIMUX_STM32_BACKEND STREQUAL "HAL2")
     # CubeMX2 puts board includes and definitions directly on the firmware target.
     add_library(unimux_pal_stm32 INTERFACE)
     target_sources(unimux_pal_stm32 INTERFACE
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/stm32_clock.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/Hal2/stm32_adc.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/Hal2/stm32_exti.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/Hal2/stm32_fdcan.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/Hal2/stm32_flash.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/Hal2/stm32_gpio.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/Hal2/stm32_i2c.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/Hal2/stm32_pwm.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/Hal2/stm32_spi.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/Hal2/stm32_uart.cpp)
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/stm32_clock.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_adc.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_exti.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_fdcan.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_flash.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_gpio.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_i2c.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_pwm.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_spi.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_uart.cpp)
     target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_C5 UNIMUX_HAL2)
     if(UNIMUX_STM32_USBX_CDC)
-        target_sources(unimux_pal_stm32 INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Pal/STM32/Hal2/stm32_usb_cdc.cpp)
+        target_sources(unimux_pal_stm32 INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_usb_cdc.cpp)
         target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_USBX_CDC)
     endif()
     target_link_libraries(unimux_pal_stm32 INTERFACE unimux_pal_ports)
@@ -111,24 +111,24 @@ elseif(NOT TARGET stm32cubemx)
     return()
 endif()
 
-add_library(unimux_pal_stm32 STATIC
-        Pal/STM32/Hal1/stm32_adc.cpp
-        Pal/STM32/Hal1/stm32_bxcan.cpp
-        Pal/STM32/Hal1/stm32_fdcan.cpp
-        Pal/STM32/Hal1/stm32_flash.cpp
-        Pal/STM32/stm32_clock.cpp
-        Pal/STM32/Hal1/stm32_exti.cpp
-        Pal/STM32/Hal1/stm32_gpio.cpp
-        Pal/STM32/Hal1/stm32_i2c.cpp
-        Pal/STM32/Hal1/stm32_pwm.cpp
-        Pal/STM32/Hal1/stm32_spi.cpp
-        Pal/STM32/Hal1/stm32_uart.cpp
-        Pal/STM32/Hal1/stm32_usb_cdc.cpp
+add_library(unimux_pal_stm32_hal1 STATIC
+        Pal/Platform/STM32/Hal1/stm32_adc.cpp
+        Pal/Platform/STM32/Hal1/stm32_bxcan.cpp
+        Pal/Platform/STM32/Hal1/stm32_fdcan.cpp
+        Pal/Platform/STM32/Hal1/stm32_flash.cpp
+        Pal/Platform/STM32/stm32_clock.cpp
+        Pal/Platform/STM32/Hal1/stm32_exti.cpp
+        Pal/Platform/STM32/Hal1/stm32_gpio.cpp
+        Pal/Platform/STM32/Hal1/stm32_i2c.cpp
+        Pal/Platform/STM32/Hal1/stm32_pwm.cpp
+        Pal/Platform/STM32/Hal1/stm32_spi.cpp
+        Pal/Platform/STM32/Hal1/stm32_uart.cpp
+        Pal/Platform/STM32/Hal1/stm32_usb_cdc.cpp
 )
-target_link_libraries(unimux_pal_stm32 PUBLIC unimux_pal_ports stm32cubemx)
-target_compile_features(unimux_pal_stm32 PUBLIC cxx_std_20)
+target_link_libraries(unimux_pal_stm32_hal1 PUBLIC unimux_pal_ports stm32cubemx)
+target_compile_features(unimux_pal_stm32_hal1 PUBLIC cxx_std_20)
 # 使用方通过 platform.hpp 选择后端,不需要自己写宏。
-target_compile_definitions(unimux_pal_stm32 PUBLIC UNIMUX_HAL1)
+target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_HAL1)
 
 # 从 CubeMX 的设备宏推断芯片系列,实现文件不写死型号。
 get_target_property(UNIMUX_CUBE_DEFINITIONS stm32cubemx INTERFACE_COMPILE_DEFINITIONS)
@@ -167,4 +167,9 @@ elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F0")
 else()
     message(FATAL_ERROR "无法从 stm32cubemx 的设备宏推断 STM32 系列: ${UNIMUX_CUBE_DEFINITIONS}")
 endif()
-target_compile_definitions(unimux_pal_stm32 PUBLIC ${UNIMUX_STM32_SERIES})
+target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC ${UNIMUX_STM32_SERIES})
+
+# 公开目标统一为 INTERFACE:消费方只链接 unimux_pal_stm32,
+# 不感知 HAL1 的 STATIC / HAL2 的 INTERFACE 差异。
+add_library(unimux_pal_stm32 INTERFACE)
+target_link_libraries(unimux_pal_stm32 INTERFACE unimux_pal_stm32_hal1)

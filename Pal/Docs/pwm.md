@@ -8,15 +8,15 @@
 class PwmChannel
 {
 public:
-    virtual bool set_duty_ratio(float ratio) noexcept = 0;
+    virtual core::Status set_duty_ratio(float ratio) noexcept = 0;
     [[nodiscard]] virtual float duty_ratio() const noexcept = 0;
-    virtual bool start() noexcept = 0;
-    virtual void stop() noexcept = 0;
+    virtual core::Status start() noexcept = 0;
+    virtual core::Status stop() noexcept = 0;
     [[nodiscard]] virtual bool is_running() const noexcept = 0;
 };
 ```
 
-- `set_duty_ratio`:0.0~1.0,超出范围钳到边界,非有限值返回 `false` 且不改占空比。
+- `set_duty_ratio`:0.0~1.0,超出范围钳到边界,非有限值返回 `InvalidArgument` 且不改占空比。
 - `duty_ratio`:读回当前比例,按 `CCR / (ARR + 1)` 换算。
 - `start` / `stop`:启停输出;`stop` 后引脚回到无效电平,占空比设置保留。
 - 构造时比较值为 0,`start` 前设置的占空比会立即生效。
@@ -35,6 +35,10 @@ public:
 - 比例 1.0 对应 `CCR = ARR + 1`,保证全程有效,不会残留一个计数周期的窄脉冲。
 - 不修改 `ARR`、预分频和引脚;这些由 CubeMX 配置。
 - 只支持 `TIM_CHANNEL_1` ~ `TIM_CHANNEL_4`。
+
+### 流式输出
+
+HAL1 的 `Stm32Pwm` 同时实现 `PwmStream`，用 DMA 逐拍写 CCR，供 WS2812 这类把数据编码在占空比里的负载使用。HAL2 在 `USE_HAL_TIM_DMA=1` 时提供同样的 `write_stream()`；未开启时该方法返回 `Unsupported`，但类型仍可交给 `Ws2812Pwm`。HAL2 的 DMA 缓冲按 32 位比较值配置，长度以字节传入。
 
 ## 3. CubeMX 前提
 
@@ -62,14 +66,14 @@ fan_pwm.stop();
 
 | 情况 | 结果 |
 |---|---|
-| 比例是 NaN / Inf | `false`,占空比不变 |
-| 外设句柄为空 | `false` |
-| `HAL_TIM_PWM_Start` 失败 | `false`,`is_running()` 保持原值 |
-| 比例小于 0 或大于 1 | 钳到 0 或 1,返回 `true` |
+| 比例是 NaN / Inf | `InvalidArgument`,占空比不变 |
+| 外设句柄为空 | `InvalidArgument` |
+| `HAL_TIM_PWM_Start` 失败 | `PlatformError`,`is_running()` 保持原值 |
+| 比例小于 0 或大于 1 | 钳到 0 或 1,返回 `Ok` |
 
 ## 6. 验证清单
 
 - `set_duty_ratio(0.5)` 后示波器测得高电平时间约为周期的 50%。
 - 比例 0 时输出常低,比例 1 时输出常高,没有窄毛刺。
 - `stop()` 后输出回到无效电平,重新 `start()` 恢复原占空比。
-- 传入 NaN 返回 `false`,输出不变。
+- 传入 NaN 返回 `InvalidArgument`,输出不变。

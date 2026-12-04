@@ -1,0 +1,443 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-04
+================================================================================
+ * @brief 提供 STM32 HAL2 UART 端口的具体实现。
+================================================================================
+ */
+#include "Platform/STM32/Hal2/stm32_uart.hpp"
+#include "Platform/STM32/stm32_interrupt.hpp"
+#include <algorithm>
+#include <array>
+#include <cstring>
+#if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
+#include "stm32c5xx_ll_dma.h"
+#endif
+
+#if USE_HAL_UART_MODULE
+namespace unimux::pal::stm32
+{
+namespace
+{
+constexpr std::size_t MAX_INSTANCES = 8U;
+std::array<Stm32Uart *, MAX_INSTANCES> instances{};
+
+constexpr std::size_t MAX_HAL_SIZE = 0xFFFFU;
+}    // namespace
+
+Stm32Uart *Stm32Uart::find(hal_uart_handle_t *uart) noexcept
+{
+    for (auto *instance : instances)
+    {
+        if (instance != nullptr && &instance->uart_ == uart)
+        {
+            return instance;
+        }
+    }
+    return nullptr;
+}
+
+Stm32Uart::Stm32Uart(hal_uart_handle_t &uart, UartMode mode) noexcept : uart_{uart}, mode_{mode}
+{
+    const InterruptMask lock;
+    if (find(&uart_) != nullptr)
+    {
+        return;
+    }
+    for (std::size_t index = 0U; index < MAX_INSTANCES; ++index)
+    {
+        if (instances[index] == nullptr)
+        {
+            instances[index] = this;
+            slot_ = static_cast<std::uint8_t>(index);
+            break;
+        }
+    }
+}
+
+Stm32Uart::~Stm32Uart()
+{
+    stop_rx();
+    // 在途发送不会再有完成回调，必须停掉，否则外设停在 TX ACTIVE。
+    if (HAL_UART_GetTxState(&uart_) == HAL_UART_TX_STATE_ACTIVE)
+    {
+        (void)HAL_UART_AbortTransmit(&uart_);
+    }
+
+    const InterruptMask lock;
+    tx_head_ = 0U;
+    tx_tail_ = 0U;
+    tx_count_ = 0U;
+    if (slot_ < MAX_INSTANCES)
+    {
+        instances[slot_] = nullptr;
+    }
+}
+
+bool Stm32Uart::start_rx() noexcept
+{
+    const InterruptMask lock;
+    if (find(&uart_) != this)
+    {
+        return false;
+    }
+    if (is_started_)
+    {
+        return true;
+    }
+    if (HAL_UART_GetState(&uart_) != HAL_UART_STATE_CONFIGURED ||
+        (HAL_UART_GetWordLength(&uart_) == HAL_UART_WORD_LENGTH_9_BIT &&
+         HAL_UART_GetParity(&uart_) == HAL_UART_PARITY_NONE))
+    {
+        return false;
+    }
+
+    if (mode_ == UartMode::Dma)
+    {
+#if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
+        if (uart_.hdma_rx == nullptr ||
+            uart_.hdma_rx->xfer_mode != HAL_DMA_XFER_MODE_LINKEDLIST_CIRCULAR)
+        {
+            return false;
+        }
+#else
+        return false;
+#endif
+    }
+
+#if defined(USE_HAL_UART_REGISTER_CALLBACKS) && (USE_HAL_UART_REGISTER_CALLBACKS == 1)
+    if (!callbacks_registered_)
+    {
+        if (HAL_UART_RegisterRxHalfCpltCallback(&uart_, rx_event) != HAL_OK ||
+            HAL_UART_RegisterRxCpltCallback(
+                &uart_, [](hal_uart_handle_t *handle, std::uint32_t,
+                           hal_uart_rx_event_types_t)
+                        { rx_event(handle); }) != HAL_OK ||
+            HAL_UART_RegisterErrorCallback(&uart_, rx_error) != HAL_OK ||
+            HAL_UART_RegisterTxCpltCallback(&uart_, tx_event) != HAL_OK)
+        {
+            return false;
+        }
+        callbacks_registered_ = true;
+    }
+#endif
+
+    queue_.clear();
+    dma_.reset();
+    is_started_ = true;
+    if (!rearm_rx())
+    {
+        is_started_ = false;
+        return false;
+    }
+    return true;
+}
+
+void Stm32Uart::stop_rx() noexcept
+{
+    {
+        const InterruptMask lock;
+        if (!is_started_)
+        {
+            return;
+        }
+        is_started_ = false;
+    }
+    (void)HAL_UART_AbortReceive(&uart_);
+}
+
+core::Status Stm32Uart::rearm_rx() noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (mode_ == UartMode::Interrupt)
+    {
+        const hal_status_t status = HAL_UART_Receive_IT(&uart_, &byte_, 1U);
+        return status == HAL_OK
+                   ? core::Ok
+                   : core::Status{StatusCode::PlatformError, Source::Pal,
+                                  static_cast<std::uint8_t>(status)};
+    }
+
+#if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
+    dma_.reset();
+    const hal_status_t status =
+        HAL_UART_ReceiveToIdle_DMA(&uart_, dma_.bytes.data(), dma_.bytes.size());
+    return status == HAL_OK
+               ? core::Ok
+               : core::Status{StatusCode::PlatformError, Source::Pal,
+                              static_cast<std::uint8_t>(status)};
+#else
+    return {StatusCode::Unsupported, Source::Pal};
+#endif
+}
+
+void Stm32Uart::track_rearm(core::Status status) noexcept
+{
+    if (status.is_ok())
+    {
+        is_started_ = true;
+        return;
+    }
+    // 重挂失败后接收就停了，计数留给任务侧发现。
+    is_started_ = false;
+    rx_restart_fail_count_ = rx_restart_fail_count_ + 1U;
+}
+
+void Stm32Uart::rx_event(hal_uart_handle_t *uart) noexcept
+{
+    const InterruptMask lock;
+    auto *self = find(uart);
+    if (self == nullptr || !self->is_started_)
+    {
+        return;
+    }
+
+    if (self->mode_ == UartMode::Interrupt)
+    {
+        (void)self->queue_.push(self->byte_);
+        self->track_rearm(self->rearm_rx());
+        return;
+    }
+
+#if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
+    // USART 和 DMA 通知顺序不固定，每次都按当前位置取差量。
+    auto *channel = reinterpret_cast<DMA_Channel_TypeDef *>(uart->hdma_rx->instance);
+    const auto remaining = LL_DMA_GetBlkDataLength(channel);
+    __DMB();
+    self->dma_.collect(remaining, self->queue_);
+#endif
+}
+
+void Stm32Uart::rx_error(hal_uart_handle_t *uart) noexcept
+{
+    const InterruptMask lock;
+    auto *self = find(uart);
+    if (self != nullptr && self->is_started_ &&
+        HAL_UART_GetRxState(uart) == HAL_UART_RX_STATE_IDLE)
+    {
+        self->track_rearm(self->rearm_rx());
+    }
+}
+
+void Stm32Uart::tx_event(hal_uart_handle_t *uart) noexcept
+{
+    const InterruptMask lock;
+    auto *self = find(uart);
+    if (self == nullptr || self->tx_count_ == 0U)
+    {
+        return;
+    }
+    self->tx_head_ = static_cast<std::uint8_t>((self->tx_head_ + 1U) % TX_SLOTS);
+    --self->tx_count_;
+    if (self->tx_count_ == 0U)
+    {
+        return;
+    }
+    (void)self->start_tx();
+}
+
+core::Status Stm32Uart::start_tx() noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    auto &buffer = tx_stage_[tx_head_];
+    const std::size_t size = tx_size_[tx_head_];
+
+    bool use_dma = false;
+#if USE_HAL_UART_DMA
+    use_dma = mode_ == UartMode::Dma && uart_.hdma_tx != nullptr;
+#endif
+
+    hal_status_t status;
+#if USE_HAL_UART_DMA
+    if (use_dma)
+    {
+        status = HAL_UART_Transmit_DMA(&uart_, buffer.data(),
+                                       static_cast<std::uint32_t>(size));
+    }
+    else
+#endif
+    {
+        status = HAL_UART_Transmit_IT(&uart_, buffer.data(),
+                                      static_cast<std::uint32_t>(size));
+    }
+
+    if (status != HAL_OK)
+    {
+        // 启动失败这一帧不会再有完成中断，直接丢弃，否则队列永远卡在队头。
+        tx_head_ = static_cast<std::uint8_t>((tx_head_ + 1U) % TX_SLOTS);
+        --tx_count_;
+        tx_drop_count_ = tx_drop_count_ + 1U;
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+    }
+    return core::Ok;
+}
+
+core::Status Stm32Uart::write(const std::uint8_t *data, std::size_t size) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (data == nullptr || size == 0U ||
+        (HAL_UART_GetWordLength(&uart_) == HAL_UART_WORD_LENGTH_9_BIT &&
+         HAL_UART_GetParity(&uart_) == HAL_UART_PARITY_NONE))
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    if (size > TX_SLOT_SIZE)
+    {
+        return {StatusCode::OutOfRange, Source::Pal};
+    }
+
+    const InterruptMask lock;
+    if (tx_count_ >= TX_SLOTS)
+    {
+        return {StatusCode::Busy, Source::Pal};
+    }
+    std::memcpy(tx_stage_[tx_tail_].data(), data, size);
+    tx_size_[tx_tail_] = static_cast<std::uint16_t>(size);
+    tx_tail_ = static_cast<std::uint8_t>((tx_tail_ + 1U) % TX_SLOTS);
+    ++tx_count_;
+    if (tx_count_ == 1U)
+    {
+        return start_tx();
+    }
+    return core::Ok;
+}
+
+core::Status Stm32Uart::write_blocking(const std::uint8_t *data, std::size_t size,
+                                       core::Duration timeout) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (data == nullptr || size == 0U ||
+        (HAL_UART_GetWordLength(&uart_) == HAL_UART_WORD_LENGTH_9_BIT &&
+         HAL_UART_GetParity(&uart_) == HAL_UART_PARITY_NONE))
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
+    }
+
+    const std::uint32_t timeout_ms = core::to_ms(timeout);
+    const std::uint32_t start = HAL_GetTick();
+    // 先等在队帧发完，否则和异步队列抢同一个外设。
+    while (tx_count_ != 0U)
+    {
+        if ((HAL_GetTick() - start) >= timeout_ms)
+        {
+            return {StatusCode::Timeout, Source::Pal};
+        }
+    }
+
+    std::size_t offset = 0U;
+    while (offset < size)
+    {
+        const std::size_t remaining = size - offset;
+        const auto chunk = static_cast<std::uint32_t>(
+            remaining > MAX_HAL_SIZE ? MAX_HAL_SIZE : remaining);
+        if (HAL_UART_Transmit(&uart_, data + offset, chunk, timeout_ms) != HAL_OK)
+        {
+            return {StatusCode::PlatformError, Source::Pal};
+        }
+        offset += chunk;
+    }
+    return core::Ok;
+}
+
+std::size_t Stm32Uart::tx_pending() const noexcept
+{
+    const InterruptMask lock;
+    std::size_t pending = 0U;
+    for (std::uint8_t index = 0U; index < tx_count_; ++index)
+    {
+        pending += tx_size_[(tx_head_ + index) % TX_SLOTS];
+    }
+    return pending;
+}
+
+std::uint32_t Stm32Uart::tx_drop_count() const noexcept
+{
+    const InterruptMask lock;
+    return tx_drop_count_;
+}
+
+bool Stm32Uart::rx_alive() const noexcept
+{
+    const InterruptMask lock;
+    return is_started_;
+}
+
+std::uint32_t Stm32Uart::rx_restart_fail_count() const noexcept
+{
+    const InterruptMask lock;
+    return rx_restart_fail_count_;
+}
+
+std::size_t Stm32Uart::read(std::uint8_t *data, std::size_t capacity) noexcept
+{
+    if (data == nullptr || capacity == 0U)
+    {
+        return 0U;
+    }
+    const InterruptMask lock;
+    const core::RingView view = queue_.peek(data, capacity);
+    queue_.consume_to(view.begin + static_cast<std::uint32_t>(view.size));
+    return view.size;
+}
+
+core::RingView Stm32Uart::peek(std::uint8_t *data, std::size_t capacity) const noexcept
+{
+    const InterruptMask lock;
+    return queue_.peek(data, capacity);
+}
+
+void Stm32Uart::consume_to(std::uint32_t position) noexcept
+{
+    const InterruptMask lock;
+    queue_.consume_to(position);
+}
+
+std::size_t Stm32Uart::read_available() const noexcept
+{
+    const InterruptMask lock;
+    return queue_.size();
+}
+}    // namespace unimux::pal::stm32
+
+#if !defined(USE_HAL_UART_REGISTER_CALLBACKS) || (USE_HAL_UART_REGISTER_CALLBACKS == 0)
+extern "C" void HAL_UART_TxCpltCallback(hal_uart_handle_t *uart)
+{
+    unimux::pal::stm32::Stm32Uart::tx_event(uart);
+}
+
+extern "C" void HAL_UART_RxCpltCallback(hal_uart_handle_t *uart, std::uint32_t,
+                                        hal_uart_rx_event_types_t)
+{
+    unimux::pal::stm32::Stm32Uart::rx_event(uart);
+}
+
+extern "C" void HAL_UART_RxHalfCpltCallback(hal_uart_handle_t *uart)
+{
+    unimux::pal::stm32::Stm32Uart::rx_event(uart);
+}
+
+extern "C" void HAL_UART_ErrorCallback(hal_uart_handle_t *uart)
+{
+    unimux::pal::stm32::Stm32Uart::rx_error(uart);
+}
+#endif
+#endif

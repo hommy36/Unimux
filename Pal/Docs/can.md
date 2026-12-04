@@ -164,6 +164,7 @@ CubeMX 需要完成：
   - FDCAN：`FDCANx_IT0_IRQn`
   - bxCAN：`CANx_RX0_IRQn`、`CANx_SCE_IRQn`
 - 若需要发送完成中断，另行配置，当前接口不依赖。
+- HAL2 还要求打开 FDCAN 的 RX FIFO0/1 与错误中断；驱动的 `start()` 会注册/使能这些中断。中断不可用时 `receive()` 会退回轮询硬件 FIFO。
 
 ## 失败语义
 
@@ -176,7 +177,7 @@ CubeMX 需要完成：
 | 发送邮箱一直满，等待到期 | `Timeout` |
 | HAL 提交失败 | `PlatformError` |
 | 接收缓冲空 | `receive` 返回 `false` |
-| 接收缓冲满 | STM32 软件队列覆盖最旧帧 |
+| 接收缓冲满 | 丢弃新帧，`dropped()` 增加 |
 | bus-off | `is_bus_ok` 返回 `false` |
 
 ## 验证清单

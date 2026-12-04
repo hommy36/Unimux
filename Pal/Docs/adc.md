@@ -8,17 +8,18 @@
 class AdcPort
 {
 public:
-    virtual bool read(std::uint16_t *values, std::size_t count,
-                      std::uint32_t timeout_ms) noexcept = 0;
-    [[nodiscard]] virtual std::size_t channels() const noexcept = 0;
+    virtual core::Status read(std::span<std::uint16_t> values,
+                              core::Duration timeout) noexcept = 0;
+    [[nodiscard]] virtual std::size_t channel_count() const noexcept = 0;
     [[nodiscard]] virtual float to_voltage(std::uint16_t raw) const noexcept = 0;
 };
 ```
 
-- `read`:启动一次转换,按 rank 顺序读 `count` 个值;`count` 必须等于 `channels()`。
-- `channels`:CubeMX 里配置的规则组 rank 数量。
+- `read`:启动一次转换,按 rank 顺序读到 `values`;`values.size()` 必须不小于 `channel_count()`。
+- `channel_count`:CubeMX 里配置的规则组 rank 数量。
 - `to_voltage`:按 Vref 和分辨率换算成伏特。
 - 失败是原子的:超时或参数非法时 `values` 完全不变。
+- `timeout` 是整批转换的总预算,失败时 `detail` 记录出错的 rank。
 
 ## 2. STM32 实现
 
@@ -28,14 +29,14 @@ class Stm32Adc final : public AdcPort
 public:
     static constexpr std::size_t MAX_RANKS = 16U;
 
-    explicit Stm32Adc(ADC_HandleTypeDef &handle, std::uint32_t vref_mv = 3300U) noexcept;
+    explicit Stm32Adc(ADC_HandleTypeDef &handle, float vref_v = 3.3f) noexcept;
 };
 ```
 
-- `HAL_ADC_Start` → 逐个 rank `HAL_ADC_PollForConversion` + `HAL_ADC_GetValue` → `HAL_ADC_Stop`。
+- HAL1 用 `HAL_ADC_Start` → 逐个 rank `HAL_ADC_PollForConversion` + `HAL_ADC_GetValue` → `HAL_ADC_Stop`；HAL2 用对应的 `HAL_ADC_REG_*` 接口。
 - 先读到局部缓冲,全部成功后才拷给调用方。
-- 分辨率从 `handle.Init.Resolution` 推导;F1 固定 12 位。
-- `vref_mv` 是板级参数,由应用显式传入;默认 3300 mV。
+- 分辨率从 HAL 配置推导；HAL1 的 F1 固定 12 位。
+- `vref_v` 是板级参数,由应用显式传入;默认 3.3 V。
 - 不修改通道、采样时间和 rank 顺序,这些由 CubeMX 配置。
 
 ## 3. CubeMX 前提
@@ -48,10 +49,10 @@ public:
 ## 4. 典型用法
 
 ```cpp
-platform::Adc battery_adc{hadc1, 3300U};    // Vref 3.3 V
+platform::Adc battery_adc{hadc1, 3.3f};    // Vref 3.3 V
 
 std::uint16_t raw[2]{};
-if (battery_adc.read(raw, battery_adc.channels(), 5U))
+if (battery_adc.read(raw, core::ms{5}))
 {
     const float voltage_v = battery_adc.to_voltage(raw[0]);
     // 分压比换算属于板级,由应用自己做
@@ -65,13 +66,13 @@ if (battery_adc.read(raw, battery_adc.channels(), 5U))
 
 | 情况 | 结果 |
 |---|---|
-| `values` 为空、`count == 0` | `false` |
-| `count != channels()` 或超过 16 | `false` |
-| 中断上下文或关中断状态调用 | `false` |
-| `HAL_ADC_Start` 返回非 OK | `false` |
-| 任一 rank 转换超时 | `false`,`values` 不变 |
+| `values.size()` 小于通道数 | `InvalidArgument` |
+| 通道数为 0 或超过 16 | `Unsupported` |
+| 中断上下文或关中断状态调用 | `InvalidContext` |
+| `HAL_ADC_Start` 返回非 OK | `PlatformError` |
+| 任一 rank 转换超时 | `Timeout`，`detail` 为 rank，`values` 不变 |
 
-`timeout_ms` 是每个 rank 的超时,不是整批的总超时。
+`timeout` 是整批转换的总预算。
 
 ## 6. 验证清单
 

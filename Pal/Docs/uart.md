@@ -58,6 +58,8 @@ public:
 
 实例上限为 8 个。HAL 的接收完成、接收事件和错误回调由本模块分发。
 
+HAL2 后端使用同一套 `start_rx()` / 3 槽发送队列 / 诊断计数；`Dma` 接收要求单节点 linked-list circular DMA，`Interrupt` 仍为逐字节中断。两代后端的差异只在 HAL 调用与 DMA 位置计算，端口语义一致。
+
 ## 3. CubeMX 前提
 
 1. USART/UART 模式为 Asynchronous,波特率、校验位、停止位按设备要求配置。

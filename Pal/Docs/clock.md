@@ -13,8 +13,8 @@
 
 | 接口 | 单位 | 上下文 | 失败行为 |
 |---|---|---|---|
-| `now()` | 微秒 | 任务、中断 | 未初始化时断言；返回 0 |
-| `delay_us(us)` | 微秒 | 启动、任务；中断仅限极短延时 | 未初始化时断言；直接返回 |
+| `now()` | 微秒 | 任务、中断 | 未初始化时断言失败，不返回 |
+| `delay_us(us)` | 微秒 | 启动、任务；中断仅限极短延时 | 未初始化时断言失败，不返回 |
 
 `now()` 只保证**差分**有意义，不保证绝对值对应芯片上电时刻。
 
@@ -37,7 +37,7 @@ microseconds = seconds * 1e6 + remainder * 1e6 / f
 
 余数项最大为 `f * 1e6`，550 MHz 时约 `5.5e14`，远小于 `2^63`。
 
-回绕检测在 `now()` 内完成：本次 `CYCCNT` 小于上次记录值时，说明计数器已回绕，高 16 位加一。
+回绕检测在 `now()` / `delay_us()` 内完成：本次 `CYCCNT` 小于上次记录值时，说明计数器已回绕，高 32 位加一。
 
 ## 4. 调用频率要求
 
@@ -47,18 +47,19 @@ microseconds = seconds * 1e6 + remainder * 1e6 / f
 2^32 / 550e6 ≈ 7.81 s
 ```
 
-`now()` 必须在**一个回绕周期内至少调用一次**。超过这个间隔，实现无法判断中间回绕过几次，时间会倒退。
+`now()` 或 `delay_us()` 必须**在一个回绕周期内至少调用一次**。超过这个间隔，实现无法判断中间回绕过几次，时间会倒退。
 
 规避办法：
 
 - System 层的心跳任务、任务监控本来就会周期调用，正常运行时不会触发。
-- 长时间调试暂停、低功耗停机后，重新调用 `init()` 复位高 16 位并重新锚定。
+- `delay_us()` 在开始和每个等待段结束时都会更新回绕状态，长时间忙等不会让下一次 `now()` 漏计。
+- 长时间调试暂停、低功耗停机后，重新调用 `init()` 复位高 32 位并重新锚定。
 
 中断里调用同样计入频率要求，不要只在启动时读一次。
 
 ## 5. 并发与临界区
 
-回绕扩展是“读 `CYCCNT`、比较、写回状态”三步，中断打断会造成漏计。因此 `now()` 每次调用都会短暂关中断（PRIMASK 保存与恢复，约十几条指令）。
+回绕扩展是“读 `CYCCNT`、比较、写回状态”三步，中断打断会造成漏计。因此 `now()` 每次调用、`delay_us()` 在开始和每个等待段结束时都会短暂关中断（PRIMASK 保存与恢复，约十几条指令）。
 
 代价与边界：
 
@@ -70,14 +71,15 @@ microseconds = seconds * 1e6 + remainder * 1e6 / f
 
 ```cpp
 unimux::pal::stm32::Stm32Clock clock;
-const bool is_ok = clock.init();            // 使用 SystemCoreClock
-const bool is_ok_explicit = clock.init(550'000'000); // 或显式给频率
+const core::Status status = clock.init();                    // 使用 SystemCoreClock
+const core::Status status_explicit = clock.init(550'000'000); // 或显式给频率
 ```
 
 - 必须在系统时钟配置完成后调用，否则频率记录错误。
 - 不清零 `CYCCNT`，因为 TaskMonitor 等模块可能已把它用于运行时间统计；重复初始化只重置回绕计数。
 - 时钟树变化后需要重新 `init()`，否则频率变了而换算仍用旧值。
-- 内核没有周期计数器（`DWT_CTRL_NOCYCCNT`）时返回 `false`。
+- 每个内核只创建一个 `Stm32Clock` 实例；DWT 是内核级外设，构造函数用断言拦截第二个实例，析构时释放该约束。
+- 频率为 0（`SystemCoreClock` 未配置）时返回 `InvalidArgument`；内核没有周期计数器（`DWT_CTRL_NOCYCCNT`）或使能失败时返回 `Unsupported`。
 
 ## 7. 精度
 
@@ -135,7 +137,7 @@ clock.delay_us(1000);      // 等待上电稳定
 
 ## 10. 系列适配
 
-`stm32_clock.cpp` 不直接包含 `stm32h7xx.h`，而是包含 `STM32/stm32_series.hpp`，由它按宏选择 CMSIS 设备头：
+`stm32_clock.cpp` 不直接包含 `stm32h7xx.h`，而是包含 `Platform/STM32/stm32_series.hpp`，由它按宏选择 CMSIS 设备头：
 
 ```text
 UNIMUX_STM32_H7 -> stm32h7xx.h
@@ -149,15 +151,17 @@ UNIMUX_STM32_L4 -> stm32l4xx.h
 
 单独编译 `stm32_clock.cpp` 时，需要同时提供 CubeMX 的设备宏和系列宏，例如 `-DSTM32H723xx -DUNIMUX_STM32_H7`。前者让 `stm32h7xx.h` 选中具体型号，后者由 `stm32_series.hpp` 用来选择系列头。板级构建里两者都会自动带上。
 
-一份实现能覆盖多个系列，是因为只用到内核通用的 CMSIS 接口：`DWT`、`CoreDebug`、`SystemCoreClock`、`__get_PRIMASK`。唯一的内核差异是软件锁：
+一份实现能覆盖多个系列，是因为只用到内核通用的 CMSIS 接口：`DWT`、`CoreDebug`、`SystemCoreClock`、`__get_PRIMASK`。唯一的内核差异是 Cortex-M7 的 DWT 软件锁：
 
 ```cpp
-#if defined(__CM7_REV) || defined(__CM33_REV)
+#if defined(__CM7_REV)
     DWT->LAR = 0xC5ACCE55UL;
 #endif
 ```
 
-Cortex-M3/M4 没有 `LAR` 成员且不需要解锁，所以必须用这个守卫。
+- Cortex-M3/M4 没有 `LAR` 成员且不需要解锁，所以必须用这个守卫。
+- Cortex-M33（H5/U5/C5）的 CMSIS `core_cm33.h` 当前没有把 `LAR` 暴露到 `DWT_Type` 里，不能直接照搬 `DWT->LAR`。这些系列要先确认 DWT 是否被锁：如果 `init()` 返回 `Unsupported`，需要按芯片手册用 `0xE0001FB0` 裸写解锁，或确认该系列不需要软件锁。
+- Cortex-M33 在 TrustZone 下还要确认 DWT 是否只允许安全域访问。
 
 新增系列时：
 

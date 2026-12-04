@@ -2,7 +2,7 @@
 #include "Platform/platform.hpp"
 #include "Communication/snapshot.hpp"
 #include "Motor/dji_motor.hpp"
-#include "STM32/stm32_interrupt.hpp"
+#include "Platform/STM32/stm32_interrupt.hpp"
 #include "OS/os.hpp"
 #include "Planner/online.hpp"
 

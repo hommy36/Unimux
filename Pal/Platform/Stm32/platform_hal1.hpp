@@ -1,3 +1,17 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-04
+================================================================================
+ * @brief 提供 STM32 HAL1 后端的平台别名。
+================================================================================
+ */
 #pragma once
 #include "Ports/adc.hpp"
 #include "Ports/can.hpp"
@@ -9,18 +23,18 @@
 #include "Ports/pwm.hpp"
 #include "Ports/spi.hpp"
 #include "Ports/uart.hpp"
-#include "STM32/Hal1/stm32_adc.hpp"
-#include "STM32/Hal1/stm32_bxcan.hpp"
-#include "STM32/Hal1/stm32_fdcan.hpp"
-#include "STM32/Hal1/stm32_exti.hpp"
-#include "STM32/Hal1/stm32_flash.hpp"
-#include "STM32/Hal1/stm32_gpio.hpp"
-#include "STM32/Hal1/stm32_i2c.hpp"
-#include "STM32/Hal1/stm32_pwm.hpp"
-#include "STM32/Hal1/stm32_spi.hpp"
-#include "STM32/Hal1/stm32_uart.hpp"
-#include "STM32/Hal1/stm32_usb_cdc.hpp"
-#include "STM32/stm32_clock.hpp"
+#include "Platform/STM32/Hal1/stm32_adc.hpp"
+#include "Platform/STM32/Hal1/stm32_bxcan.hpp"
+#include "Platform/STM32/Hal1/stm32_fdcan.hpp"
+#include "Platform/STM32/Hal1/stm32_exti.hpp"
+#include "Platform/STM32/Hal1/stm32_flash.hpp"
+#include "Platform/STM32/Hal1/stm32_gpio.hpp"
+#include "Platform/STM32/Hal1/stm32_i2c.hpp"
+#include "Platform/STM32/Hal1/stm32_pwm.hpp"
+#include "Platform/STM32/Hal1/stm32_spi.hpp"
+#include "Platform/STM32/Hal1/stm32_uart.hpp"
+#include "Platform/STM32/Hal1/stm32_usb_cdc.hpp"
+#include "Platform/STM32/stm32_clock.hpp"
 
 // STM32 经典 HAL 后端:提供具体类型，由板级装配持有实例。
 // 与 Hal2 一致:模块没启用就不提供对应别名,应用据此判断能力。
