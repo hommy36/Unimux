@@ -17,7 +17,7 @@
 namespace unimux::pal::platform
 {
 using Clock = stm32::Stm32Clock;
-using UartRxMode = pal::UartRxMode;
+using UartMode = pal::UartMode;
 
 #if USE_HAL_ADC_MODULE
 using Adc = stm32::Stm32Adc;

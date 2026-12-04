@@ -12,7 +12,7 @@ extern "C" void unimux_stm32c5_board_link_check()
     platform::Gpio gpio;
     const std::array exti_handles{mx_gpio_default_exti15_gethandle()};
     platform::Exti exti{exti_handles};
-    platform::Uart uart{*mx_usart1_uart_gethandle(), platform::UartRxMode::CircularDmaIdle};
+    platform::Uart uart{*mx_usart1_uart_gethandle(), platform::UartMode::Dma};
     platform::Spi spi{*mx_spi1_gethandle(), gpio};
     platform::Can can{*mx_fdcan1_gethandle()};
     platform::Pwm pwm{*mx_tim8_gethandle(), HAL_TIM_CHANNEL_1};

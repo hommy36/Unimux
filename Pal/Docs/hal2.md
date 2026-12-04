@@ -2,7 +2,7 @@
 
 C593 后端使用 CubeMX2 工程自带的 CMSIS、STM32C5 HAL2 和板级初始化。完成板级初始化后，由装配对象持有驱动，通过 `Pal/Ports` 把端口传给 Device。
 
-`STM32/Hal2/` 和 `STM32/Hal1/` 都按外设配对组织源码，类型同处 `unimux::pal::stm32`，平台别名同处 `Platform/Stm32/platform_hal2.hpp` 与 `platform_hal1.hpp`。例如，两代 FDCAN 实现均位于各自的 `stm32_fdcan.hpp/.cpp`。SPI 和 I²C 的同步传输、DMA 收发和回调分别集中到各自的驱动。应用继续包含 `Platform/platform.hpp`，通过 `platform::Can`、`platform::Spi` 等名称装配设备。`UartRxMode` 由 `Pal/Ports/uart.hpp` 统一定义，两个后端共享同一套取值。共用的 DWT 时钟位于 `STM32/`，USBX CDC 适配位于 `STM32/Hal2/stm32_usb_cdc.*`，与 HAL1 的 ST USB Device 适配在 `STM32/Hal1/` 对应。
+`STM32/Hal2/` 和 `STM32/Hal1/` 都按外设配对组织源码，类型同处 `unimux::pal::stm32`，平台别名同处 `Platform/Stm32/platform_hal2.hpp` 与 `platform_hal1.hpp`。例如，两代 FDCAN 实现均位于各自的 `stm32_fdcan.hpp/.cpp`。SPI 和 I²C 的同步传输、DMA 收发和回调分别集中到各自的驱动。应用继续包含 `Platform/platform.hpp`，通过 `platform::Can`、`platform::Spi` 等名称装配设备。`UartMode` 由 `Pal/Ports/uart.hpp` 统一定义，两个后端共享同一套取值。共用的 DWT 时钟位于 `STM32/`，USBX CDC 适配位于 `STM32/Hal2/stm32_usb_cdc.*`，与 HAL1 的 ST USB Device 适配在 `STM32/Hal1/` 对应。
 
 ## CMake 接入
 
@@ -27,7 +27,7 @@ namespace platform = unimux::pal::platform;
 
 // 在 mx_usart1_uart_init() 成功之后执行。对象的生命周期覆盖所有接收回调。
 static platform::Uart remote_uart{*mx_usart1_uart_gethandle(),
-                                  platform::UartRxMode::CircularDmaIdle};
+                                  platform::UartMode::Dma};
 const bool receiving = remote_uart.start();
 ```
 
@@ -35,7 +35,7 @@ const bool receiving = remote_uart.start();
 |---|---|
 | Clock | 共用 CMSIS DWT 时钟，初始化后至少每个 CYCCNT 回绕周期调用一次 now() |
 | GPIO、EXTI | CubeMX2 打开端口时钟和 NVIC。Exti 接收板级 EXTI 句柄数组，使用 REGISTER_CALLBACKS 和 USER_DATA。绑定前交出该线及句柄的所有权 |
-| UART | 默认单字节中断。CircularDmaIdle 要求单节点循环 RX DMA、字节宽度、内存递增；DmaIdle 是 Hal1 专用，传入时 start() 返回 false。128 字节 DMA 区位于 DMA 可访问的 SRAM。HT、TC 和 IDLE 按当前位置合并数据，IRQ 延迟必须短于 DMA 写满一圈的时间 |
+| UART | 默认单字节中断。Dma 要求单节点循环 RX DMA、字节宽度、内存递增。128 字节 DMA 区位于 DMA 可访问的 SRAM。HT、TC 和 IDLE 按当前位置合并数据，IRQ 延迟必须短于 DMA 写满一圈的时间 |
 | SPI | 同步轮询，异步全双工 SPI DMA 通过 SpiAsync::submit()。需要配置两个字节宽度的普通 DMA 通道，TX 在提交时复制，RX 缓冲保持到回调。每次异步事务最多 352 字节 |
 | FDCAN | 经典 CAN 数据帧。CubeMX2 配置接收过滤器，应用调用 receive() 轮询硬件 FIFO0、FIFO1。调用周期需满足硬件 FIFO 深度 |
 | ADC、PWM | ADC 支持软件触发、单次规则序列。PWM 使用 HAL2 通道枚举，计数器由通道共享 |

@@ -1,23 +1,61 @@
 # USB CDC
 
-USB CDC 有两套后端，接口相同、按 HAL 后端选择：
+USB CDC 有两套后端，接口相同、按 HAL 后端选择，并且都实现 `UartPort`——对 Device 层来说它就是一条字节流串口，和物理串口可以互换。
 
 | 后端 | 位置 | 依赖 |
 |---|---|---|
 | ST USB Device | `Pal/STM32/Hal1/stm32_usb_cdc.*` | CubeMX + HAL1 |
 | Azure USBX | `Pal/STM32/Hal2/stm32_usb_cdc.*` | CubeMX2 + USBX Device Standalone |
 
-CubeMX 负责初始化 USB 设备。两个 H723 固件通过 CDC 接收回调里的 `ThmlibUsbCdc_Receive()` 把数据交给已注册的 `Stm32UsbCdc`。应用在板级装配中创建驱动，并保持 CubeMX USB 句柄在整个外设运行期内有效。
+```cpp
+pal::UartPort &link = cdc;      // Vofa / 日志 / 上位机协议
+link.write(frame, size);
+```
 
-`write(core::ByteView, core::Duration)` 接受 1～512 字节。驱动先把数据拷贝到固定的发送暂存区，在 USB 栈释放该区前阻止其他发送覆盖它。调用结束后，调用方可立即复用自己的缓冲区。
+## 发送
 
-| 返回状态 | 含义 |
+`write` 非阻塞：数据拷进 3 槽环形队列（每槽 256 字节）就返回，`Ok` 表示受理，`Busy` 表示队列满，`NotReady` 表示主机没打开串口，`OutOfRange` 表示超过单帧上限。`write_blocking` 提交后等主机取走，`timeout` 为 0 表示只提交不等待。
+
+CDC 和 UART 有三处物理差异，本实现按下面的方式处理：
+
+| 差异 | 处理 |
 |---|---|
-| `Ok` | USB 栈报告发送完成 |
-| `Busy` | 上次传输仍在进行，本次没有提交 |
-| `Timeout` | 本次已经提交，等待完成超时。USB 栈继续持有驱动的暂存区 |
-| `NotReady` | USB 未配置、驱动未注册，或当前上下文不能等待 |
-| `InvalidArgument` | 缓冲为空、超过上限或超时为负 |
-| `PlatformError` | USB 栈拒绝提交 |
+| IN 传输要主机发令牌才会完成 | 用 DTR 判断可达性，DTR 撤销时清队列并返回 `NotReady`，不往队列里堆陈旧数据 |
+| 整包结尾需要零长包 | `size % 64 == 0` 时自动补一个零长包，否则主机的 `read()` 收不到帧尾 |
+| 同一时刻只允许一个 IN 传输 | 队列持有缓冲到发送完成，队头出队后再启动下一帧 |
 
-任务上下文可以发送。绑定驱动的 USB 句柄应统一通过该驱动写入。接收缓冲满时覆盖最旧字节，`read()` 读取并消费，`peek()` 拷贝但保留数据。
+## 返回状态
+
+| 状态 | 含义 |
+|---|---|
+| `Ok` | 已受理，由 USB 栈异步发送 |
+| `Busy` | 队列已满，本次未入队 |
+| `Timeout` | `write_blocking` 等主机取走超时 |
+| `NotReady` | 未枚举、主机关了串口（DTR=0），或上下文不允许阻塞 |
+| `InvalidArgument` | 指针为空或长度为 0 |
+| `OutOfRange` | 单帧超过 256 字节 |
+| `PlatformError` | USB 栈拒绝提交，`detail` 为失败阶段 |
+
+## 接线
+
+CubeMX 负责初始化 USB 设备，应用在板级装配中创建驱动并保持 USB 句柄在整个外设运行期内有效。`usbd_cdc_if.c` 的 USER CODE 段需要挂三个钩子：
+
+```c
+/* CDC_Receive_FS */
+ThmlibUsbCdc_Receive(&hUsbDeviceFS, Buf, *Len);
+
+/* CDC_TransmitCplt_FS */
+ThmlibUsbCdc_TransmitCplt(&hUsbDeviceFS);
+
+/* CDC_Control_FS, SET_CONTROL_LINE_STATE */
+ThmlibUsbCdc_ControlLineState(&hUsbDeviceFS,
+    (wLength >= 2U && (Buf[0] & 0x01U) != 0U) ? 1U : 0U);
+```
+
+第二个钩子驱动发送队列出队，第三个钩子把主机的 DTR 交给驱动；缺任何一个都会表现为“只能发一帧”或“发不出去”。
+
+## 接收
+
+`read()` 读取并消费，`peek()` 拷贝但保留数据，`read_available()` 返回积压字节数。接收缓冲 512 字节，满时覆盖最旧字节。
+
+USBX 后端是轮询式的：`activate` / `deactivate` / `poll` 和所有收发调用必须在同一个 USB 服务上下文里执行，`poll()` 负责推进在途发送并取走新数据。

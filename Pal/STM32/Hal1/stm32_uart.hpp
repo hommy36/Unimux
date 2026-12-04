@@ -1,3 +1,17 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-04
+================================================================================
+ * @brief 提供 STM32 HAL1 串口传输的接口。
+================================================================================
+ */
 #pragma once
 #include "Ports/uart.hpp"
 #include "STM32/Hal1/stm32_hal.hpp"
@@ -7,8 +21,9 @@
 
 namespace unimux::pal::stm32
 {
-// 发送走阻塞接口。接收可选逐字节中断，或 DMA Normal + IDLE。
-// 接收中断由 HAL 回调分发,实例通过构造登记到内部注册表。
+/**
+ * @brief STM32 HAL1 串口后端。
+ */
 class Stm32Uart final : public UartPort
 {
 public:
@@ -16,47 +31,149 @@ public:
 
     static constexpr std::size_t DMA_RX_SIZE = 128U;
 
+    // 发送队列槽位数
+    static constexpr std::size_t TX_SLOTS = 3U;
+
+    static constexpr std::size_t TX_SLOT_SIZE = 128U;
+
+    /**
+     * @brief 构造函数。
+     * @param handle 串口外设句柄。
+     * @param mode 工作方式,收发都按它选择中断或 DMA。
+     */
     explicit Stm32Uart(UART_HandleTypeDef &handle,
-                       UartRxMode rx_mode = UartRxMode::Interrupt) noexcept;
+                       UartMode mode = UartMode::Interrupt) noexcept;
     ~Stm32Uart() override;
 
     Stm32Uart(const Stm32Uart &) = delete;
     Stm32Uart &operator=(const Stm32Uart &) = delete;
 
-    // 使能接收中断。串口外设本身由 CubeMX 初始化。
-    // CircularDmaIdle 需要循环 DMA,本后端不支持,返回 false。
-    bool start() noexcept;
-    void stop() noexcept;
+    /**
+     * @brief 启动串口接收。
+     */
+    bool start_rx() noexcept;
 
-    bool write(const std::uint8_t *data, std::size_t size,
-               std::uint32_t timeout_ms) noexcept override;
+    /**
+     * @brief 停止串口接收。
+     */
+    void stop_rx() noexcept;
 
+    /**
+     * @brief 发送数据,非阻塞
+     * @param data 数据指针
+     * @param size 数据大小
+     * @return 发送状态
+     */
+    core::Status write(const std::uint8_t *data, std::size_t size) noexcept override;
+
+    /**
+     * @brief 发送数据,阻塞直到发送完成
+     * @param data 数据指针
+     * @param size 数据大小
+     * @param timeout 超时时间
+     * @return 发送状态
+     */
+    core::Status write_blocking(const std::uint8_t *data, std::size_t size,
+                                core::Duration timeout) noexcept override;
+
+    /**
+     * @brief 获取发送队列中待发送数据的字节数。
+     * @return 待发送数据字节数
+     */
+    [[nodiscard]] std::size_t tx_pending() const noexcept override;
+
+    /**
+     * @brief 因启动发送失败被丢弃的帧数。
+     * @return std::uint32_t 累计丢帧数,用于排查“少一帧”这类问题
+     * @note 发送由中断出队启动,失败时调用方早已收到 Ok,只能靠这个计数发现。
+     */
+    [[nodiscard]] std::uint32_t tx_drop_count() const noexcept;
+
+    /**
+     * @brief 接收是否仍在工作。
+     * @return true 接收中断或 DMA 已挂起
+     * @note 返回 false 时 read_available() 会一直是 0,可以据此区分“接收已停”和“暂时没数据”。
+     */
+    [[nodiscard]] bool rx_alive() const noexcept;
+
+    /**
+     * @brief 接收重挂失败的累计次数。
+     * @return std::uint32_t 累计失败次数
+     * @note 中断里重挂失败会静默停在收不到数据的状态,靠这个计数定位线路或 DMA 配置问题。
+     */
+    [[nodiscard]] std::uint32_t rx_restart_fail_count() const noexcept;
+
+    /**
+     * @brief 从接收队列读取数据
+     * @param data 数据指针
+     * @param capacity 数据大小
+     * @return 读取的字节数
+     */
     std::size_t read(std::uint8_t *data, std::size_t capacity) noexcept override;
-    [[nodiscard]] core::RingView peek(std::uint8_t *data,
-                                      std::size_t capacity) const noexcept override;
+
+    /**
+     * @brief 查看接收队列中数据
+     * @param data 数据指针
+     * @param capacity 数据大小
+     * @return 接收队列视图
+     */
+    [[nodiscard]] core::RingView peek(std::uint8_t *data, std::size_t capacity) const noexcept override;
+
+    /**
+     * @brief 消费接收队列中数据
+     * @param position 消费到的位置
+     */
     void consume_to(std::uint32_t position) noexcept override;
-    [[nodiscard]] std::size_t available() const noexcept override;
 
-    // 供 HAL 回调反查实例使用。
-    [[nodiscard]] UART_HandleTypeDef *handle_ptr() const noexcept
-    {
-        return &handle_;
-    }
+    /**
+     * @brief 获取接收队列中可用数据的字节数
+     * @return 可用数据字节数
+     */
+    [[nodiscard]] std::size_t read_available() const noexcept override;
 
-    // 由 HAL 接收完成回调调用。
-    void dispatch_rx() noexcept;
-    void dispatch_rx_event(std::uint16_t size) noexcept;
-    // 由 HAL 错误回调调用,重新挂起接收。
-    void dispatch_error() noexcept;
+    // 供 HAL 回调入口使用,按句柄找到实例并收尾。
+    static void dispatch_rx(UART_HandleTypeDef *handle) noexcept;
+    static void dispatch_rx_event(UART_HandleTypeDef *handle, std::uint16_t size) noexcept;
+    static void dispatch_tx(UART_HandleTypeDef *handle) noexcept;
+    static void dispatch_error(UART_HandleTypeDef *handle) noexcept;
 
 private:
-    bool arm() noexcept;
+    /**
+     * @brief 根据句柄查找实例。
+     * @param handle 串口外设句柄
+     * @return Stm32Uart* 实例指针,找不到返回 nullptr
+     */
+    [[nodiscard]] static Stm32Uart *find(UART_HandleTypeDef *handle) noexcept;
 
-    UART_HandleTypeDef &handle_;
-    const UartRxMode rx_mode_;
+    // HAL 回调收尾入口
+    void on_rx() noexcept;
+    void on_rx_event(std::uint16_t size) noexcept;
+    void on_tx() noexcept;
+    void on_error() noexcept;
+
+    /**
+     * @brief 重新启动接收。
+     * @return core::Status 状态
+     */
+    core::Status rearm_rx() noexcept;
+    // 记录重挂结果:成功保持运行,失败停接收并计数。
+    void track_rearm(core::Status status) noexcept;
+    // 从队列头取一帧启动 DMA/中断发送,失败时丢弃该帧。
+    core::Status start_tx() noexcept;
+
+    UART_HandleTypeDef &handle_;    // 串口外设句柄
+    const UartMode mode_;           // 中断或 DMA,收发共用
     std::size_t slot_;
     bool is_started_{false};
+    std::uint32_t rx_restart_fail_count_{0U};    // 接收重挂失败次数
     core::RingBuffer<std::uint8_t, RX_CAPACITY> queue_{};
     std::uint8_t rx_byte_{0U};
+
+    // 发送队列:任务态写 tx_tail_,中断态读 tx_head_,读写都在临界区内。
+    std::uint8_t tx_head_{0U};             // 发送队列头指针
+    std::uint8_t tx_tail_{0U};             // 发送队列尾指针
+    std::uint8_t tx_count_{0U};
+    std::uint32_t tx_drop_count_{0U};    // 启动失败被丢弃的帧数            // 发送队列中待发送数据的字节数
+    std::uint16_t tx_size_[TX_SLOTS]{};    // 发送队列槽位大小
 };
 }    // namespace unimux::pal::stm32

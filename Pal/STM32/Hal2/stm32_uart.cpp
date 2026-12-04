@@ -1,6 +1,21 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-04
+================================================================================
+ * @brief 提供 STM32 HAL2 串口传输的接口。
+================================================================================
+ */
 #include "STM32/Hal2/stm32_uart.hpp"
 #include "STM32/stm32_interrupt.hpp"
 #include <array>
+#include <cstring>
 #if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
 #include "stm32c5xx_ll_dma.h"
 #endif
@@ -46,12 +61,7 @@ bool Stm32Uart::start() noexcept
         return false;
     }
 
-    if (mode_ == UartRxMode::DmaIdle)
-    {
-        return false;    // 普通 DMA 模式只在 Hal1 提供
-    }
-
-    if (mode_ == UartRxMode::CircularDmaIdle)
+    if (mode_ == UartMode::Dma)
     {
 #if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
         if (!uart_.hdma_rx || uart_.hdma_rx->xfer_mode != HAL_DMA_XFER_MODE_LINKEDLIST_CIRCULAR)
@@ -118,7 +128,7 @@ bool Stm32Uart::arm() noexcept
 {
     dma_.reset();
 #if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
-    if (mode_ == UartRxMode::CircularDmaIdle)
+    if (mode_ == UartMode::Dma)
     {
         return HAL_UART_ReceiveToIdle_DMA(&uart_, dma_.bytes.data(), dma_.bytes.size()) == HAL_OK;
     }
@@ -135,7 +145,7 @@ void Stm32Uart::rx_event(hal_uart_handle_t *uart) noexcept
         return;
     }
 
-    if (self->mode_ == UartRxMode::Interrupt)
+    if (self->mode_ == UartMode::Interrupt)
     {
         (void)self->queue_.push(self->byte_);
         (void)self->arm();
@@ -162,16 +172,72 @@ void Stm32Uart::rx_error(hal_uart_handle_t *uart) noexcept
     }
 }
 
-bool Stm32Uart::write(const std::uint8_t *data, std::size_t size, std::uint32_t timeout_ms) noexcept
+core::Status Stm32Uart::write(const std::uint8_t *data, std::size_t size) noexcept
 {
-    if (!data || size == 0 || __get_IPSR() || __get_PRIMASK() ||
-        HAL_UART_GetState(&uart_) != HAL_UART_STATE_CONFIGURED ||
+    using core::Source;
+    using core::StatusCode;
+
+    if (!data || size == 0U ||
         (HAL_UART_GetWordLength(&uart_) == HAL_UART_WORD_LENGTH_9_BIT &&
          HAL_UART_GetParity(&uart_) == HAL_UART_PARITY_NONE))
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
-    return HAL_UART_Transmit(&uart_, data, size, timeout_ms) == HAL_OK;
+    if (size > TX_SLOT_SIZE)
+    {
+        return {StatusCode::OutOfRange, Source::Pal};
+    }
+    // 上一帧没发完就拒绝,单槽队列
+    if (HAL_UART_GetState(&uart_) != HAL_UART_STATE_CONFIGURED)
+    {
+        return {StatusCode::Busy, Source::Pal};
+    }
+
+    std::memcpy(tx_stage_, data, size);
+    tx_size_ = static_cast<std::uint16_t>(size);
+    if (HAL_UART_Transmit_IT(&uart_, tx_stage_, tx_size_) != HAL_OK)
+    {
+        tx_size_ = 0U;
+        return {StatusCode::PlatformError, Source::Pal};
+    }
+    return core::Ok;
+}
+
+core::Status Stm32Uart::write_blocking(const std::uint8_t *data, std::size_t size,
+                                       core::Duration timeout) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (!data || size == 0U ||
+        (HAL_UART_GetWordLength(&uart_) == HAL_UART_WORD_LENGTH_9_BIT &&
+         HAL_UART_GetParity(&uart_) == HAL_UART_PARITY_NONE))
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
+    if (__get_IPSR() || __get_PRIMASK())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
+    }
+
+    const std::uint32_t timeout_ms = core::to_ms(timeout);
+    const std::uint32_t start = HAL_GetTick();
+    while (HAL_UART_GetState(&uart_) != HAL_UART_STATE_CONFIGURED)
+    {
+        if ((HAL_GetTick() - start) >= timeout_ms)
+        {
+            return {StatusCode::Timeout, Source::Pal};
+        }
+    }
+    return HAL_UART_Transmit(&uart_, data, size, timeout_ms) == HAL_OK
+               ? core::Ok
+               : core::Status{StatusCode::PlatformError, Source::Pal};
+}
+
+std::size_t Stm32Uart::tx_pending() const noexcept
+{
+    const InterruptMask lock;
+    return HAL_UART_GetState(&uart_) == HAL_UART_STATE_CONFIGURED ? 0U : tx_size_;
 }
 
 std::size_t Stm32Uart::read(std::uint8_t *data, std::size_t size) noexcept
@@ -194,7 +260,7 @@ void Stm32Uart::consume_to(std::uint32_t position) noexcept
     queue_.consume_to(position);
 }
 
-std::size_t Stm32Uart::available() const noexcept
+std::size_t Stm32Uart::read_available() const noexcept
 {
     const InterruptMask lock;
     return queue_.size();

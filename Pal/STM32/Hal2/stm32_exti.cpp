@@ -34,7 +34,7 @@ Stm32Exti::~Stm32Exti()
 {
     for (const auto &line : lines_)
     {
-        if (line.callback)
+        if (line.callback.is_valid())
         {
             (void)detach(line.pin);
         }
@@ -46,13 +46,13 @@ bool Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) 
     constexpr std::array edges{HAL_EXTI_TRIGGER_RISING, HAL_EXTI_TRIGGER_FALLING,
                                HAL_EXTI_TRIGGER_RISING_FALLING};
     const auto edge_index = static_cast<std::size_t>(edge);
-    if (!detail::to_hal2_port(pin) || !callback || edge_index >= edges.size())
+    if (!detail::to_hal2_port(pin) || !callback.is_valid() || edge_index >= edges.size())
     {
         return false;
     }
     auto &line = lines_[pin_number(pin)];
     const InterruptMask lock;
-    if (!line.handle || line.callback || HAL_EXTI_GetUserData(line.handle))
+    if (!line.handle || line.callback.is_valid() || HAL_EXTI_GetUserData(line.handle))
     {
         return false;
     }
@@ -95,14 +95,14 @@ bool Stm32Exti::detach(Pin pin) noexcept
 {
     const InterruptMask lock;
     auto &line = lines_[pin_number(pin)];
-    if (!line.callback || line.pin != pin || HAL_EXTI_Disable(line.handle) != HAL_OK)
+    if (!line.callback.is_valid() || line.pin != pin || HAL_EXTI_Disable(line.handle) != HAL_OK)
     {
         return false;
     }
 
     HAL_EXTI_ClearPending(line.handle, HAL_EXTI_TRIGGER_RISING_FALLING);
     HAL_EXTI_SetUserData(line.handle, nullptr);
-    line.callback = nullptr;
+    line.callback = ExtiCallback{};
     const hal_gpio_config_t analog{.mode = HAL_GPIO_MODE_ANALOG};
     return HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &analog) == HAL_OK;
 }

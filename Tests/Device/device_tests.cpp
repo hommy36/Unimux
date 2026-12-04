@@ -34,7 +34,7 @@ using namespace unimux;
 class TestUart final : public pal::UartPort
 {
 public:
-    bool write(const std::uint8_t *bytes, std::size_t size, std::uint32_t) noexcept override
+    core::Status write(const std::uint8_t *bytes, std::size_t size) noexcept override
     {
         if (tx_count < tx.size())
         {
@@ -43,7 +43,18 @@ public:
             tx_size[tx_count] = size;
         }
         ++tx_count;
-        return true;
+        return core::Ok;
+    }
+
+    core::Status write_blocking(const std::uint8_t *bytes, std::size_t size,
+                                core::Duration) noexcept override
+    {
+        return write(bytes, size);
+    }
+
+    std::size_t tx_pending() const noexcept override
+    {
+        return 0U;
     }
 
     std::size_t read(std::uint8_t *out, std::size_t capacity) noexcept override
@@ -55,7 +66,7 @@ public:
 
     core::RingView peek(std::uint8_t *out, std::size_t capacity) const noexcept override
     {
-        const auto count = std::min(capacity, available());
+        const auto count = std::min(capacity, read_available());
         std::copy_n(data.begin() + position_, count, out);
         return {position_, count};
     }
@@ -65,7 +76,7 @@ public:
         position_ = position;
     }
 
-    std::size_t available() const noexcept override
+    std::size_t read_available() const noexcept override
     {
         return length - position_;
     }

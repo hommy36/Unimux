@@ -14,7 +14,7 @@ Vofa::Vofa(pal::UartPort &uart) noexcept
 {
 }
 
-bool Vofa::send(const float *values, std::size_t count, std::uint32_t timeout_ms) noexcept
+bool Vofa::send(const float *values, std::size_t count) noexcept
 {
     if (values == nullptr || count == 0U || count > MAX_CHANNELS)
     {
@@ -25,15 +25,15 @@ bool Vofa::send(const float *values, std::size_t count, std::uint32_t timeout_ms
     std::memcpy(buffer, values, count * sizeof(float));
     std::memcpy(&buffer[count * sizeof(float)], TAIL, sizeof(TAIL));
 
-    return uart_.write(buffer, count * sizeof(float) + sizeof(TAIL), timeout_ms);
+    return uart_.write(buffer, count * sizeof(float) + sizeof(TAIL)).is_ok();
 }
 
-bool Vofa::send_text(const char *text, std::size_t size, std::uint32_t timeout_ms) noexcept
+bool Vofa::send_text(const char *text, std::size_t size) noexcept
 {
     if (text == nullptr || size == 0U)
     {
         return false;
     }
-    return uart_.write(reinterpret_cast<const std::uint8_t *>(text), size, timeout_ms);
+    return uart_.write(reinterpret_cast<const std::uint8_t *>(text), size).is_ok();
 }
 }    // namespace unimux::device

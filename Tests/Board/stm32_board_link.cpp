@@ -12,7 +12,7 @@ extern "C" void unimux_board_link_check(FDCAN_HandleTypeDef &fdcan, UART_HandleT
     namespace platform = thm::bsp::platform;
     platform::Clock clock;
     platform::Can bus{fdcan};
-    platform::Uart stream{uart, platform::UartRxMode::DmaIdle};
+    platform::Uart stream{uart, platform::UartMode::Dma};
     thm::device::DjiMotor device{{}};
     thm::device::DjiMotorBus group{bus};
     thm::system::Snapshot<thm::device::MotorFeedback, thm::bsp::stm32::InterruptMask> feedback;
@@ -26,7 +26,7 @@ extern "C" void unimux_board_link_check(FDCAN_HandleTypeDef &fdcan, UART_HandleT
     (void)task;
     (void)clock.init();
     (void)bus.start();
-    (void)stream.start();
+    (void)stream.start_rx();
     (void)group.add(device);
     (void)group.send();
     feedback.write(device.feedback());

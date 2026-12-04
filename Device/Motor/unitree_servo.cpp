@@ -149,7 +149,8 @@ bool UnitreeServo::write_command(std::uint8_t status) noexcept
             static_cast<std::uint16_t>(to_int16(target_kd_ * KD_RAW_PER_UNIT)));
 
     put_u32(&buffer[16], crc32_core(buffer, 16U));
-    return uart_.write(buffer, sizeof(buffer), 1U);
+    // 单总线半双工:必须确认这一帧发完才能转向接收
+    return uart_.write_blocking(buffer, sizeof(buffer), core::ms{1}).is_ok();
 }
 
 bool UnitreeServo::send() noexcept

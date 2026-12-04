@@ -28,7 +28,7 @@ public:
     bool set_output(Pin pin, PinOutputType type, bool initial_high = false,
                     PinSpeed speed = PinSpeed::Low) noexcept override;
     void write(Pin pin, bool high) noexcept override;
-    std::optional<bool> read(Pin pin) const noexcept override;
+    bool read(Pin pin) const noexcept override;
 };
 }    // namespace unimux::pal::stm32
 #endif

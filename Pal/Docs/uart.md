@@ -1,6 +1,6 @@
 # uart.hpp
 
-字节流串口，阻塞发送，任务侧非阻塞读取。接收可选逐字节中断或 DMA + IDLE。
+字节流串口，发送按帧非阻塞受理、由 IT/DMA 搬走，任务侧非阻塞读取。接收可选逐字节中断或 DMA + IDLE。
 
 ## 1. 接口
 
@@ -8,21 +8,25 @@
 class UartPort
 {
 public:
-    virtual bool write(const std::uint8_t *data, std::size_t size,
-                       std::uint32_t timeout_ms) noexcept = 0;
+    virtual core::Status write(const std::uint8_t *data, std::size_t size) noexcept = 0;
+    virtual core::Status write_blocking(const std::uint8_t *data, std::size_t size,
+                                        core::Duration timeout) noexcept = 0;
+    [[nodiscard]] virtual std::size_t tx_pending() const noexcept = 0;
     virtual std::size_t read(std::uint8_t *data, std::size_t capacity) noexcept = 0;
     [[nodiscard]] virtual core::RingView peek(std::uint8_t *data,
                                               std::size_t capacity) const noexcept = 0;
     virtual void consume_to(std::uint32_t position) noexcept = 0;
-    [[nodiscard]] virtual std::size_t available() const noexcept = 0;
+    [[nodiscard]] virtual std::size_t read_available() const noexcept = 0;
 };
 ```
 
-- `write`:阻塞直到全部字节送入发送寄存器,失败或超时返回 `false`。
+- `write`:非阻塞。数据复制进后端暂存队列后立即返回，`Ok` 表示受理，`Busy` 表示队列满，`OutOfRange` 表示超过单帧上限。
+- `write_blocking`:阻塞到全部字节发完，只用在外设初始化、半双工方向切换这类必须确认发完的场合。
+- `tx_pending`:已受理但还没发完的字节数，0 表示空闲。
 - `read`:最多拷贝 `capacity` 字节并消费,返回实际数量,不阻塞。
 - `peek`:只拷贝不消费,返回视图起点序号和数量,用于“看清一帧再决定”。
 - `consume_to`:推进到指定绝对序号,只能前进,超出时钳到写位置。
-- `available`:当前积压字节数。
+- `read_available`:当前积压字节数。
 
 ## 2. STM32 实现
 
@@ -31,20 +35,26 @@ class Stm32Uart final : public UartPort
 {
 public:
     static constexpr std::size_t RX_CAPACITY = 256U;
+    static constexpr std::size_t TX_SLOTS = 3U;        // 发送队列槽位数
+    static constexpr std::size_t TX_SLOT_SIZE = 128U;  // 单帧上限
 
     explicit Stm32Uart(UART_HandleTypeDef &handle,
-                       UartRxMode rx_mode = UartRxMode::Interrupt) noexcept;
+                       UartMode mode = UartMode::Interrupt) noexcept;
 
-    bool start() noexcept;   // 使能接收中断
-    void stop() noexcept;    // 关闭接收
+    bool start_rx() noexcept;   // 使能接收中断
+    void stop_rx() noexcept;    // 关闭接收
 };
 ```
 
-- 构造函数把实例登记到内部表,`HAL_UART_RxCpltCallback` / `HAL_UART_ErrorCallback` 按句柄分发。
-- `UartRxMode` 定义在 `Pal/Ports/uart.hpp`,三个取值对两个后端都可见。本后端实现 `Interrupt` 和 `DmaIdle`,传入 `CircularDmaIdle` 时 `start()` 返回 `false`。
-- 默认逐字节中断接收。`UartRxMode::DmaIdle` 使用 128 字节的 Normal DMA 缓冲区，在 IDLE 或传输完成时复制收到的字节并重新启动 DMA。两种模式都写同一个 256 字节软件环形缓冲区，满时覆盖最旧字节。
-- `read` / `peek` / `consume_to` 期间短暂关闭中断,避免正在拷贝的字节被覆盖。
-- `write` 拒绝中断上下文调用,并按 `uint16_t` 分块,单次可发送任意长度。
+- 构造函数把实例登记到内部表,`HAL_UART_RxCpltCallback` / `HAL_UART_TxCpltCallback` / `HAL_UART_ErrorCallback` 按句柄分发,分发入口是 `dispatch_*` 静态函数。
+- `UartMode` 定义在 `Pal/Ports/uart.hpp`,只有 `Interrupt` 和 `Dma` 两个取值,表达"字节由谁搬运",收发都按它选择;具体用空闲中断收尾还是循环 DMA 由后端内部决定。
+- 默认逐字节中断收发。`UartMode::Dma` 的接收使用 128 字节的 Normal DMA 缓冲区，在 IDLE 或传输完成时复制收到的字节并重新启动 DMA；发送用 `HAL_UART_Transmit_DMA`。两种模式都写同一个 256 字节软件环形缓冲区，满时覆盖最旧字节。
+- `read` / `peek` / `consume_to` / `read_available` 期间短暂关闭中断,避免正在拷贝的字节被覆盖。
+- 发送是 3 槽环形队列,每槽 128 字节。`write` 在临界区内完成"查忙 + 入队 + 启动",所以任务和中断同时发送也不会抢 HAL 的锁;有 `hdmatx` 时用 DMA,否则用中断。每次发送完成中断出队并接着启动下一帧。单帧超过 128 字节返回 `OutOfRange`,由上层拆包。
+- `write_blocking` 先等在队帧发完再直接 `HAL_UART_Transmit`,不经过队列。`timeout` 为 0 表示不等待。
+- 启动发送失败的那一帧会被丢弃,`tx_drop_count()` 累计次数,用于排查偶发少帧。
+- 中断里重挂接收失败时接收会停下,`rx_alive()` 变 `false`、`rx_restart_fail_count()` 累加;任务侧用这两个接口区分"接收已停"和"暂时没数据"。
+- 收发互不阻塞:HAL 的 `gState` 管发送、`RxState` 管接收,发送队列运行时接收照常进行。
 
 实例上限为 8 个。HAL 的接收完成、接收事件和错误回调由本模块分发。
 
@@ -59,7 +69,7 @@ public:
 
 ```cpp
 platform::Uart uart1{huart1};
-uart1.start();
+uart1.start_rx();
 
 // 任务里轮询
 std::uint8_t buffer[64];
@@ -69,8 +79,11 @@ if (count > 0U)
     parse(buffer, count);
 }
 
-// 发送
-uart1.write(frame, frame_size, 10U);
+// 发送:入队即返回
+if (!uart1.write(frame, frame_size).is_ok())
+{
+    // Busy 表示队列满,可由上层下个周期重试或直接丢弃
+}
 ```
 
 ## 4.1 不丢字节地解析变长帧
@@ -99,11 +112,11 @@ if (window.size >= 2U && view[0] == 0x80U)
 
 ## 5. RS485 方向控制
 
-`write` 返回时最后一个字节已经进入移位寄存器,可以立刻切回接收:
+方向切换必须确认最后一字节已在线上，因此用 `write_blocking`，不能用会立刻返回的 `write`:
 
 ```cpp
 de.write(pins::rs485_de, true);
-const bool is_ok = uart1.write(frame, size, 10U);
+const bool is_ok = uart1.write_blocking(frame, size, core::ms{10}).is_ok();
 de.write(pins::rs485_de, false);
 ```
 
@@ -113,15 +126,19 @@ de.write(pins::rs485_de, false);
 
 | 情况 | 结果 |
 |---|---|
-| 数据为空、`size == 0` | `false` |
-| 中断上下文调用 `write` | `false` |
-| 发送状态不是 READY | `false` |
-| HAL 返回错误或超时 | `false`,已发送的字节不回收 |
+| 数据为空、`size == 0` | `InvalidArgument` |
+| 单帧超过 `TX_SLOT_SIZE` | `OutOfRange` |
+| 发送队列已满 | `Busy`,未入队 |
+| HAL 启动 DMA/中断失败 | `PlatformError`,该帧丢弃 |
+| `write_blocking` 超时 | `Timeout`,已发送的字节不回收 |
+| 中断上下文调用 `write_blocking` | `InvalidContext` |
+| 中断上下文调用 `write` | 允许,只入队 |
 | 接收缓冲满 | 覆盖最旧字节,不阻塞 |
 
 ## 7. 验证清单
 
-- 上电后 `start()` 返回 `true`,发送一段数据后回环能读到相同字节。
+- 上电后 `start_rx()` 返回 `true`,发送一段数据后回环能读到相同字节。
 - 连续发送 300 字节(超过缓冲)不崩溃,读到的是最新 256 字节。
 - 拔掉 TX 制造错误后,下一次接收仍能进入中断。
-- 中断里调用 `write` 返回 `false` 且不卡死。
+- 连续入队 4 帧,第 4 次 `write` 返回 `Busy`,发送完成后能继续入队。
+- 在 1 kHz 任务里连续 `write`,发送帧顺序与入队顺序一致,不丢帧。

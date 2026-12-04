@@ -8,7 +8,7 @@
 #include "Ports/i2c.hpp"
 #include "Ports/pwm.hpp"
 #include "Ports/spi.hpp"
-#include "Ports/usb_cdc.hpp"
+#include "Ports/uart.hpp"
 #include "STM32/Hal1/stm32_adc.hpp"
 #include "STM32/Hal1/stm32_bxcan.hpp"
 #include "STM32/Hal1/stm32_fdcan.hpp"
@@ -27,7 +27,7 @@
 namespace unimux::pal::platform
 {
 using Clock = stm32::Stm32Clock;
-using UartRxMode = pal::UartRxMode;
+using UartMode = pal::UartMode;
 
 #if defined(HAL_ADC_MODULE_ENABLED)
 using Adc = stm32::Stm32Adc;
