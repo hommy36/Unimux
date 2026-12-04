@@ -1,6 +1,6 @@
 # uart.hpp
 
-字节流串口，发送按帧非阻塞受理、由 IT/DMA 搬走，任务侧非阻塞读取。接收可选逐字节中断或 DMA + IDLE。
+字节流串口，发送按帧非阻塞受理、由 IT/DMA 搬走，任务侧非阻塞读取。接收可选逐字节中断，或 direct/normal DMA + IDLE 后重新挂载。
 
 ## 1. 接口
 
@@ -47,8 +47,8 @@ public:
 ```
 
 - 构造函数把实例登记到内部表,`HAL_UART_RxCpltCallback` / `HAL_UART_TxCpltCallback` / `HAL_UART_ErrorCallback` 按句柄分发,分发入口是 `dispatch_*` 静态函数。
-- `UartMode` 定义在 `Pal/Ports/uart.hpp`,只有 `Interrupt` 和 `Dma` 两个取值,表达"字节由谁搬运",收发都按它选择;具体用空闲中断收尾还是循环 DMA 由后端内部决定。
-- 默认逐字节中断收发。`UartMode::Dma` 的接收使用 128 字节的 Normal DMA 缓冲区，在 IDLE 或传输完成时复制收到的字节并重新启动 DMA；发送用 `HAL_UART_Transmit_DMA`。两种模式都写同一个 256 字节软件环形缓冲区，满时覆盖最旧字节。
+- `UartMode` 定义在 `Pal/Ports/uart.hpp`,只有 `Interrupt` 和 `Dma` 两个取值,表达"字节由谁搬运",收发都按它选择。两个后端的 `Dma` 都使用 **direct/normal** 模式：启动一次 `ReceiveToIdle_DMA`，在 IDLE/TC 中断里复制本次收到的字节并重新挂载。
+- 默认逐字节中断收发。`UartMode::Dma` 的接收使用 128 字节 DMA 缓冲区；HAL1 在 F4/H7 上使用经典 DMA Normal，在 H5/U5 上使用 GPDMA direct（外设固定、内存递增、字节宽度），HAL2 在 C5 上使用 GPDMA direct。发送用 `HAL_UART_Transmit_DMA`。两种模式都写同一个 256 字节软件环形缓冲区，满时覆盖最旧字节。
 - `read` / `peek` / `consume_to` / `read_available` 期间短暂关闭中断,避免正在拷贝的字节被覆盖。
 - 发送是 3 槽环形队列,每槽 128 字节。`write` 在临界区内完成"查忙 + 入队 + 启动",所以任务和中断同时发送也不会抢 HAL 的锁;有 `hdmatx` 时用 DMA,否则用中断。每次发送完成中断出队并接着启动下一帧。单帧超过 128 字节返回 `OutOfRange`,由上层拆包。
 - `write_blocking` 先等在队帧发完再直接 `HAL_UART_Transmit`,不经过队列。`timeout` 为 0 表示不等待。
@@ -58,14 +58,14 @@ public:
 
 实例上限为 8 个。HAL 的接收完成、接收事件和错误回调由本模块分发。
 
-HAL2 后端使用同一套 `start_rx()` / 3 槽发送队列 / 诊断计数；`Dma` 接收要求单节点 linked-list circular DMA，`Interrupt` 仍为逐字节中断。两代后端的差异只在 HAL 调用与 DMA 位置计算，端口语义一致。
+HAL2 后端使用同一套 `start_rx()` / 3 槽发送队列 / 诊断计数；`Dma` 接收同样要求 direct 模式，`Interrupt` 仍为逐字节中断。两代后端的差异只在 HAL 调用和 DMA 字段校验，端口语义一致。
 
 ## 3. CubeMX 前提
 
 1. USART/UART 模式为 Asynchronous,波特率、校验位、停止位按设备要求配置。
 2. NVIC 使能对应的 `USARTx_IRQn`。
 3. 若使用 RS485 收发器,方向引脚单独配成推挽输出,不在本模块内处理。
-4. DMA + IDLE 模式要求 HAL 提供 ReceiveToIdle、开启 RX DMA 中断、DMA 配置为 Normal、外设和内存均按字节对齐、内存地址递增。H7 的 `.dma_buffer` 须位于 DMA 可访问的 RAM。Normal DMA 重启期间存在接收间隙，连续字节流应在目标波特率下验证。
+4. DMA + IDLE 模式要求 HAL 提供 ReceiveToIdle、开启 RX DMA 中断、DMA 配置为 **direct/normal**（不要用 linked-list circular）、外设和内存均按字节对齐、内存地址递增。C5 CubeMX2 的 UART RX DMA 要选 Direct；H5/U5 GPDMA 的 `SrcInc` 为固定、`DestInc` 为递增、数据宽度为 byte。H7 的 `.dma_buffer` 须位于 DMA 可访问的 RAM。direct DMA 重新挂载期间存在接收间隙，连续字节流应在目标波特率下验证。
 
 ## 4. 典型用法
 

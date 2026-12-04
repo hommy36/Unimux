@@ -23,7 +23,7 @@ namespace unimux::pal
 {
 /**
  * @brief 串口工作方式。
- * @note 只表达字节由谁搬运,收发都按它选择;具体用空闲中断还是循环 DMA 由后端决定。
+ * @note 只表达字节由谁搬运,收发都按它选择;两个后端都使用 direct DMA + IDLE 重挂。
 */
 enum class UartMode : std::uint8_t
 {

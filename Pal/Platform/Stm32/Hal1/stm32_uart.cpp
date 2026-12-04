@@ -189,16 +189,33 @@ core::Status Stm32Uart::rearm_rx() noexcept
         auto status = HAL_UART_Receive_IT(&handle_, &rx_byte_, 1U);
         return status == HAL_OK ? core::Ok : core::Status{StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
     }
-// H5/U5 改用 GPDMA，字段名和中断宏都和 F4 系的老 DMA 不同，
-// 这里只对老 DMA 生效；H5 走 DMA 收包暂不支持，arm() 会返回 false。
-#if defined(HAL_UART_RECEPTION_TOIDLE) && defined(DMA_MDATAALIGN_BYTE)
-    if (handle_.hdmarx == nullptr || handle_.hdmarx->Init.Mode != DMA_NORMAL ||
+#if defined(HAL_UART_RECEPTION_TOIDLE)
+    if (handle_.hdmarx == nullptr)
+    {
+        return {StatusCode::Unsupported, Source::Pal};
+    }
+#if defined(DMA_SINC_FIXED)
+    // GPDMA (H5/U5): 外设地址固定、内存递增、字节宽度。
+    if (handle_.hdmarx->Init.Direction != DMA_PERIPH_TO_MEMORY ||
+        handle_.hdmarx->Init.SrcInc != DMA_SINC_FIXED ||
+        handle_.hdmarx->Init.DestInc != DMA_DINC_INCREMENTED ||
+        handle_.hdmarx->Init.SrcDataWidth != DMA_SRC_DATAWIDTH_BYTE ||
+        handle_.hdmarx->Init.DestDataWidth != DMA_DEST_DATAWIDTH_BYTE)
+    {
+        return {StatusCode::Unsupported, Source::Pal};
+    }
+#elif defined(DMA_MDATAALIGN_BYTE)
+    // 经典 DMA (F4/H7): Normal 模式、字节对齐、内存递增。
+    if (handle_.hdmarx->Init.Mode != DMA_NORMAL ||
         handle_.hdmarx->Init.MemDataAlignment != DMA_MDATAALIGN_BYTE ||
         handle_.hdmarx->Init.PeriphDataAlignment != DMA_PDATAALIGN_BYTE ||
         handle_.hdmarx->Init.MemInc != DMA_MINC_ENABLE)
     {
         return {StatusCode::Unsupported, Source::Pal};
     }
+#else
+    return {StatusCode::Unsupported, Source::Pal};
+#endif
 
     auto *stage = dma_rx[slot_];
     invalidate_dma_rx(stage);

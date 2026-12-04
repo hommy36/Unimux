@@ -24,7 +24,7 @@
 
 配置相关的能力（CAN FD 是否启用、PWM 流式 DMA 是否配置）由板级代码按实际配置直接使用，失败时以 `send()` / `write_stream()` 返回的 `Status` 为准；模块级能力仍由 `#if` 别名判断。库不额外提供 `supports_*` 运行时查询接口。
 
-`UartMode` 定义在 `Pal/Ports/uart.hpp`，只有 `Interrupt` 和 `Dma` 两个取值，表达"字节由谁搬运"；Hal1 的 `Dma` 用 Normal DMA + IDLE，Hal2 的 `Dma` 用循环链表 DMA，差异留在后端内部。
+`UartMode` 定义在 `Pal/Ports/uart.hpp`，只有 `Interrupt` 和 `Dma` 两个取值，表达"字节由谁搬运"；两个后端的 `Dma` 都使用 direct/normal DMA + IDLE 重挂：Hal1 在 F4/H7 用经典 DMA Normal，在 H5/U5 用 GPDMA direct；Hal2 在 C5 用 GPDMA direct。
 
 ```cpp
 namespace platform = unimux::pal::platform;

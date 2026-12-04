@@ -35,7 +35,7 @@ const bool receiving = remote_uart.start_rx();
 |---|---|
 | Clock | 共用 CMSIS DWT 时钟，初始化后至少每个 CYCCNT 回绕周期调用一次 now() |
 | GPIO、EXTI | CubeMX2 打开端口时钟和 NVIC。Exti 接收板级 EXTI 句柄数组，使用 REGISTER_CALLBACKS 和 USER_DATA。绑定前交出该线及句柄的所有权 |
-| UART | 默认单字节中断。`Dma` 要求单节点循环 RX DMA、字节宽度、内存递增。128 字节 DMA 区位于 DMA 可访问的 SRAM。HT、TC 和 IDLE 按当前位置合并数据，IRQ 延迟必须短于 DMA 写满一圈的时间。发送为 3 槽 × 128 字节队列，DMA 通道可用时走 DMA，否则走中断；`tx_drop_count()`、`rx_alive()`、`rx_restart_fail_count()` 用于诊断 |
+| UART | 默认单字节中断。`Dma` 要求 **direct** RX DMA、字节宽度、内存递增；CubeMX2 里不要选 linked-list circular。128 字节 DMA 区位于 DMA 可访问的 SRAM。TC/IDLE 回调复制本次收到的字节并重新挂载，HT 回调忽略。发送为 3 槽 × 128 字节队列，DMA 通道可用时走 DMA，否则走中断；`tx_drop_count()`、`rx_alive()`、`rx_restart_fail_count()` 用于诊断 |
 | SPI | 同步段式轮询；异步全双工 SPI DMA 通过 `SpiAsync::submit()`。需要配置两个字节宽度的普通 DMA 通道，TX 在提交时复制，RX 缓冲保持到回调。每次异步事务最多 352 字节，同步事务按段处理，片选由 RAII 守卫恢复 |
 | FDCAN | 经典 CAN 与 CAN FD 数据帧。`start()` 使能 RX FIFO0/1 和错误中断，帧进入软件队列，`receive()` 不依赖调用周期；中断不可用时 `receive()` 会主动轮询硬件 FIFO。`dropped()` 统计队列满丢弃，`error_events()` 统计错误回调。FD 发送要求 CubeMX2 把控制器配置为 FD 模式 |
 | ADC、PWM | ADC 支持软件触发、单次规则序列，接口为 `read(span, Duration)`。PWM 使用 HAL2 通道枚举，计数器由通道共享；`PwmStream::write_stream()` 需要 CubeMX2 打开 `USE_HAL_TIM_DMA`，否则返回 `Unsupported` |
@@ -51,4 +51,4 @@ const bool receiving = remote_uart.start_rx();
 
 ## 构建验证
 
-C593 专用的 Tests/Board/stm32c5_board_link.cpp 引用 CubeMX2 的生成句柄。可将它加入固件目标，并添加链接选项 `-Wl,--undefined=unimux_stm32c5_board_link_check` 来检测符号集成。该探针只用于链接，运行时由应用初始化真实外设。Tests/Pal/hal2_circular_rx.cpp 在主机验证重复通知、回绕以及重新启动时的接收位置。
+C593 专用的 Tests/Board/stm32c5_board_link.cpp 引用 CubeMX2 的生成句柄。可将它加入固件目标，并添加链接选项 `-Wl,--undefined=unimux_stm32c5_board_link_check` 来检测符号集成。该探针只用于链接，运行时由应用初始化真实外设。

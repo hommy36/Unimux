@@ -17,9 +17,6 @@ last update: 2026-12-04
 #include <algorithm>
 #include <array>
 #include <cstring>
-#if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
-#include "stm32c5xx_ll_dma.h"
-#endif
 
 #if USE_HAL_UART_MODULE
 namespace unimux::pal::stm32
@@ -101,12 +98,19 @@ bool Stm32Uart::start_rx() noexcept
 
     if (mode_ == UartMode::Dma)
     {
-#if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
+#if USE_HAL_UART_DMA
+#if defined(USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
         if (uart_.hdma_rx == nullptr ||
-            uart_.hdma_rx->xfer_mode != HAL_DMA_XFER_MODE_LINKEDLIST_CIRCULAR)
+            uart_.hdma_rx->xfer_mode != HAL_DMA_XFER_MODE_DIRECT)
         {
             return false;
         }
+#else
+        if (uart_.hdma_rx == nullptr)
+        {
+            return false;
+        }
+#endif
 #else
         return false;
 #endif
@@ -115,11 +119,11 @@ bool Stm32Uart::start_rx() noexcept
 #if defined(USE_HAL_UART_REGISTER_CALLBACKS) && (USE_HAL_UART_REGISTER_CALLBACKS == 1)
     if (!callbacks_registered_)
     {
-        if (HAL_UART_RegisterRxHalfCpltCallback(&uart_, rx_event) != HAL_OK ||
+        if (HAL_UART_RegisterRxHalfCpltCallback(&uart_, rx_half) != HAL_OK ||
             HAL_UART_RegisterRxCpltCallback(
-                &uart_, [](hal_uart_handle_t *handle, std::uint32_t,
-                           hal_uart_rx_event_types_t)
-                        { rx_event(handle); }) != HAL_OK ||
+                &uart_, [](hal_uart_handle_t *handle, std::uint32_t size,
+                           hal_uart_rx_event_types_t event)
+                        { rx_complete(handle, size, event); }) != HAL_OK ||
             HAL_UART_RegisterErrorCallback(&uart_, rx_error) != HAL_OK ||
             HAL_UART_RegisterTxCpltCallback(&uart_, tx_event) != HAL_OK)
         {
@@ -130,7 +134,6 @@ bool Stm32Uart::start_rx() noexcept
 #endif
 
     queue_.clear();
-    dma_.reset();
     is_started_ = true;
     if (!rearm_rx())
     {
@@ -167,10 +170,9 @@ core::Status Stm32Uart::rearm_rx() noexcept
                                   static_cast<std::uint8_t>(status)};
     }
 
-#if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
-    dma_.reset();
-    const hal_status_t status =
-        HAL_UART_ReceiveToIdle_DMA(&uart_, dma_.bytes.data(), dma_.bytes.size());
+#if USE_HAL_UART_DMA
+    const hal_status_t status = HAL_UART_ReceiveToIdle_DMA(
+        &uart_, dma_rx_.data(), static_cast<std::uint32_t>(dma_rx_.size()));
     return status == HAL_OK
                ? core::Ok
                : core::Status{StatusCode::PlatformError, Source::Pal,
@@ -192,7 +194,8 @@ void Stm32Uart::track_rearm(core::Status status) noexcept
     rx_restart_fail_count_ = rx_restart_fail_count_ + 1U;
 }
 
-void Stm32Uart::rx_event(hal_uart_handle_t *uart) noexcept
+void Stm32Uart::rx_complete(hal_uart_handle_t *uart, std::uint32_t size,
+                            hal_uart_rx_event_types_t event) noexcept
 {
     const InterruptMask lock;
     auto *self = find(uart);
@@ -208,13 +211,25 @@ void Stm32Uart::rx_event(hal_uart_handle_t *uart) noexcept
         return;
     }
 
-#if USE_HAL_UART_DMA && USE_HAL_DMA_LINKEDLIST
-    // USART 和 DMA 通知顺序不固定，每次都按当前位置取差量。
-    auto *channel = reinterpret_cast<DMA_Channel_TypeDef *>(uart->hdma_rx->instance);
-    const auto remaining = LL_DMA_GetBlkDataLength(channel);
-    __DMB();
-    self->dma_.collect(remaining, self->queue_);
+#if USE_HAL_UART_DMA
+    // direct DMA：TC/IDLE 回调给出本次收到的字节数，拷走后重新挂载。
+    (void)event;
+    const std::size_t received = size < DMA_RX_SIZE ? size : DMA_RX_SIZE;
+    for (std::size_t index = 0U; index < received; ++index)
+    {
+        (void)self->queue_.push(self->dma_rx_[index]);
+    }
+    self->track_rearm(self->rearm_rx());
+#else
+    (void)size;
+    (void)event;
 #endif
+}
+
+void Stm32Uart::rx_half(hal_uart_handle_t *uart) noexcept
+{
+    // direct 模式只在 TC/IDLE 收尾，半传输不处理。
+    (void)uart;
 }
 
 void Stm32Uart::rx_error(hal_uart_handle_t *uart) noexcept
@@ -424,15 +439,15 @@ extern "C" void HAL_UART_TxCpltCallback(hal_uart_handle_t *uart)
     unimux::pal::stm32::Stm32Uart::tx_event(uart);
 }
 
-extern "C" void HAL_UART_RxCpltCallback(hal_uart_handle_t *uart, std::uint32_t,
-                                        hal_uart_rx_event_types_t)
+extern "C" void HAL_UART_RxCpltCallback(hal_uart_handle_t *uart, std::uint32_t size,
+                                        hal_uart_rx_event_types_t event)
 {
-    unimux::pal::stm32::Stm32Uart::rx_event(uart);
+    unimux::pal::stm32::Stm32Uart::rx_complete(uart, size, event);
 }
 
 extern "C" void HAL_UART_RxHalfCpltCallback(hal_uart_handle_t *uart)
 {
-    unimux::pal::stm32::Stm32Uart::rx_event(uart);
+    unimux::pal::stm32::Stm32Uart::rx_half(uart);
 }
 
 extern "C" void HAL_UART_ErrorCallback(hal_uart_handle_t *uart)

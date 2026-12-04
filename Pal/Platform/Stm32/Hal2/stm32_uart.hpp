@@ -15,7 +15,6 @@ last update: 2026-12-04
 #pragma once
 #include "Ports/uart.hpp"
 #include "Platform/STM32/Hal2/stm32_hal.hpp"
-#include "Platform/STM32/Hal2/circular_rx.hpp"
 #include "ring_buffer.hpp"
 #include <array>
 #include <cstddef>
@@ -25,7 +24,7 @@ last update: 2026-12-04
 namespace unimux::pal::stm32
 {
 // 发送采用 3 槽非阻塞队列(中断或 DMA 搬运)。
-// 接收可选逐字节中断或循环 DMA + IDLE，两者都汇入同一个软件环形缓冲。
+// 接收可选逐字节中断或 direct DMA + IDLE，两者都汇入同一个软件环形缓冲。
 class Stm32Uart final : public UartPort
 {
 public:
@@ -59,7 +58,9 @@ public:
     [[nodiscard]] std::size_t read_available() const noexcept override;
 
     // 供 HAL 回调入口使用。
-    static void rx_event(hal_uart_handle_t *uart) noexcept;
+    static void rx_complete(hal_uart_handle_t *uart, std::uint32_t size,
+                            hal_uart_rx_event_types_t event) noexcept;
+    static void rx_half(hal_uart_handle_t *uart) noexcept;
     static void rx_error(hal_uart_handle_t *uart) noexcept;
     static void tx_event(hal_uart_handle_t *uart) noexcept;
 
@@ -76,7 +77,7 @@ private:
     bool callbacks_registered_{false};
     std::uint32_t rx_restart_fail_count_{0U};
 
-    CircularRx<DMA_RX_SIZE> dma_{};
+    std::array<std::uint8_t, DMA_RX_SIZE> dma_rx_{};
     std::uint8_t byte_{0U};
     core::RingBuffer<std::uint8_t, RX_CAPACITY> queue_{};
 
