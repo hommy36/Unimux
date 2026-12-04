@@ -98,7 +98,7 @@ float gyro_sensitivity(Bmi088GyroRange range) noexcept
 }
 }    // namespace
 
-Bmi088::Bmi088(csp::SpiBus &spi, csp::Gpio &gpio, csp::Clock &clock,
+Bmi088::Bmi088(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
                const Bmi088Config &config) noexcept
     : spi_{spi},
       gpio_{gpio},
@@ -111,7 +111,7 @@ Bmi088::Bmi088(csp::SpiBus &spi, csp::Gpio &gpio, csp::Clock &clock,
 
 bool Bmi088::init() noexcept
 {
-    if (config_.accel_cs == csp::NO_CS || config_.gyro_cs == csp::NO_CS ||
+    if (config_.accel_cs == pal::NO_CS || config_.gyro_cs == pal::NO_CS ||
         config_.accel_cs == config_.gyro_cs)
     {
         return false;
@@ -120,10 +120,10 @@ bool Bmi088::init() noexcept
     is_initialized_ = false;
 
     // 两路片选初始为高,切换到输出模式的瞬间即保持未选中。
-    if (!gpio_.set_output(config_.accel_cs, csp::PinOutputType::PushPull, true,
-                          csp::PinSpeed::VeryHigh) ||
-        !gpio_.set_output(config_.gyro_cs, csp::PinOutputType::PushPull, true,
-                          csp::PinSpeed::VeryHigh))
+    if (!gpio_.set_output(config_.accel_cs, pal::PinOutputType::PushPull, true,
+                          pal::PinSpeed::VeryHigh) ||
+        !gpio_.set_output(config_.gyro_cs, pal::PinOutputType::PushPull, true,
+                          pal::PinSpeed::VeryHigh))
     {
         return false;
     }

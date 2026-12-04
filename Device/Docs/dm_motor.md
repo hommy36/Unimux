@@ -20,7 +20,7 @@ struct DmMotorConfig
 class DmMotor
 {
 public:
-    DmMotor(csp::CanPort &can, const DmMotorConfig &config) noexcept;
+    DmMotor(pal::CanPort &can, const DmMotorConfig &config) noexcept;
 
     bool enable() noexcept;
     bool disable() noexcept;
@@ -31,7 +31,7 @@ public:
     void set_torque(float torque_nm) noexcept;
     bool send(core::TimePoint now) noexcept;
 
-    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
     DmMotorFeedback feedback() const noexcept;
     bool is_online(core::TimePoint now) const noexcept;
 };
@@ -84,7 +84,7 @@ motor.send(clock.now());
 收帧与 DJI 相同,应用侧统一分发:
 
 ```cpp
-csp::CanFrame frame;
+pal::CanFrame frame;
 while (can1.receive(frame))
 {
     if (motor.feed(frame, now)) { /* 已更新 */ }

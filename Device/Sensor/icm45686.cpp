@@ -79,7 +79,7 @@ float gyro_sensitivity(Icm45686GyroRange range) noexcept
 }
 }    // namespace
 
-Icm45686::Icm45686(csp::SpiBus &spi, csp::Gpio &gpio, csp::Clock &clock,
+Icm45686::Icm45686(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
                    const Icm45686Config &config) noexcept
     : spi_{spi},
       gpio_{gpio},
@@ -92,7 +92,7 @@ Icm45686::Icm45686(csp::SpiBus &spi, csp::Gpio &gpio, csp::Clock &clock,
 
 bool Icm45686::init() noexcept
 {
-    if (config_.cs == csp::NO_CS)
+    if (config_.cs == pal::NO_CS)
     {
         return false;
     }
@@ -100,8 +100,8 @@ bool Icm45686::init() noexcept
     is_initialized_ = false;
 
     // 片选初始为高,切换到输出模式的瞬间即保持未选中。
-    if (!gpio_.set_output(config_.cs, csp::PinOutputType::PushPull, true,
-                          csp::PinSpeed::VeryHigh))
+    if (!gpio_.set_output(config_.cs, pal::PinOutputType::PushPull, true,
+                          pal::PinSpeed::VeryHigh))
     {
         return false;
     }

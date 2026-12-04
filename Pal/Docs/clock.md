@@ -69,7 +69,7 @@ microseconds = seconds * 1e6 + remainder * 1e6 / f
 ## 6. 初始化
 
 ```cpp
-unimux::csp::stm32::Stm32Clock clock;
+unimux::pal::stm32::Stm32Clock clock;
 const bool is_ok = clock.init();            // 使用 SystemCoreClock
 const bool is_ok_explicit = clock.init(550'000'000); // 或显式给频率
 ```
@@ -92,8 +92,8 @@ const bool is_ok_explicit = clock.init(550'000'000); // 或显式给频率
 
 旧 `TICK_BSP` 基于 HAL tick，提供毫秒级 `TICK_Is_Due`、`TICK_Delay_ms`。新分层中：
 
-- 周期判断应由 System 层的调度器完成，不再放在 csp。
-- 毫秒级忙等属于 RTOS API，不属于 csp。
+- 周期判断应由 System 层的调度器完成，不再放在 pal。
+- 毫秒级忙等属于 RTOS API，不属于 pal。
 - 微秒级忙等由 `delay_us()` 覆盖。
 
 两者在旧 `thm` target 中继续存在，新代码只依赖 `Clock`。
@@ -107,7 +107,7 @@ const bool is_ok_explicit = clock.init(550'000'000); // 或显式给频率
 class SomeDevice
 {
 public:
-    explicit SomeDevice(unimux::csp::Clock &clock) : clock_{clock} {}
+    explicit SomeDevice(unimux::pal::Clock &clock) : clock_{clock} {}
 
     void poll()
     {
@@ -120,7 +120,7 @@ public:
     }
 
 private:
-    unimux::csp::Clock &clock_;
+    unimux::pal::Clock &clock_;
     core::TimePoint last_poll_{};
 };
 ```
@@ -164,7 +164,7 @@ Cortex-M3/M4 没有 `LAR` 成员且不需要解锁，所以必须用这个守卫
 1. 在 `stm32_series.hpp` 加一个 `#elif`。
 2. 在 `Unimux/CMakeLists.txt` 的推断链里加对应映射。
 3. Cortex-M33（H5/U5）还要确认 TrustZone 是否把 DWT 限制在安全域，必要时放开访问权限。
-4. 非 ST 厂商不放这里，另建 `Csp/<vendor>/`，实现同一套 Ports。
+4. 非 ST 厂商不放这里，另建 `Pal/<vendor>/`，实现同一套 Ports。
 
 ## 11. 验证清单
 

@@ -19,7 +19,7 @@ last update: 2026-11-28
 #include <cstdint>
 #include <span>
 
-namespace unimux::csp
+namespace unimux::pal
 {
 /**
  * @brief 共用 ADC 端口接口。
@@ -51,4 +51,4 @@ public:
      */
     [[nodiscard]] virtual float to_voltage(std::uint16_t raw) const noexcept = 0;
 };
-}    // namespace unimux::csp
+}    // namespace unimux::pal

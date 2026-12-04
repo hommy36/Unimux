@@ -17,7 +17,7 @@ last update: 2026-12-1
 #include <cstdint>
 #include <cstring>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 namespace
 {
@@ -318,31 +318,31 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
 
     if (!is_inside(address, size))
     {
-        return {StatusCode::OutOfRange, Source::Csp};
+        return {StatusCode::OutOfRange, Source::Pal};
     }
     // 不允许在中断中擦除
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     const EraseUnitLocation first_unit = locate_erase_unit(address);
     if (first_unit.size == 0U || first_unit.start != address)
     {
-        return {StatusCode::OutOfRange, Source::Csp};    // 起点不在擦除单元边界上
+        return {StatusCode::OutOfRange, Source::Pal};    // 起点不在擦除单元边界上
     }
     const std::uint64_t end = static_cast<std::uint64_t>(address) + size;
     const EraseUnitLocation last_unit = locate_erase_unit(static_cast<std::uint32_t>(end - 1U));
     if (last_unit.size == 0U || last_unit.bank != first_unit.bank)
     {
-        return {StatusCode::OutOfRange, Source::Csp};    // 越过 Bank 边界
+        return {StatusCode::OutOfRange, Source::Pal};    // 越过 Bank 边界
     }
     const std::uint32_t count = last_unit.index - first_unit.index + 1U;
 
     auto status = HAL_FLASH_Unlock();
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
     }
 
     FLASH_EraseInitTypeDef init{};
@@ -394,7 +394,7 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
 
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
     }
     return {core::Ok};
 }
@@ -414,19 +414,19 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
 
     if (data == nullptr)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (!is_inside(address, size))
     {
-        return {StatusCode::OutOfRange, Source::Csp};
+        return {StatusCode::OutOfRange, Source::Pal};
     }
     if ((address % WRITE_UNIT_SIZE) != 0U || (size % WRITE_UNIT_SIZE) != 0U)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     // 写入前先清缓存再确认目标已擦除，往非 0xFF 的区域写会出问题
@@ -436,14 +436,14 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
     {
         if (current[num] != 0xFFU)
         {
-            return {StatusCode::NotReady, Source::Csp};    // 目标区域未擦除，不能写入
+            return {StatusCode::NotReady, Source::Pal};    // 目标区域未擦除，不能写入
         }
     }
 
     auto status = HAL_FLASH_Unlock();
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
     }
 
     for (std::size_t offset = 0U; offset < size; offset += WRITE_UNIT_SIZE)
@@ -477,7 +477,7 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
 
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
     }
     return {core::Ok};
 }
@@ -497,11 +497,11 @@ core::Status Stm32Flash::read(std::uint32_t address, std::uint8_t *data,
 
     if (data == nullptr)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (!is_inside(address, size))
     {
-        return {StatusCode::OutOfRange, Source::Csp};
+        return {StatusCode::OutOfRange, Source::Pal};
     }
 
     std::memcpy(data, reinterpret_cast<const void *>(address), size);
@@ -532,4 +532,4 @@ std::size_t Stm32Flash::write_unit() const noexcept
 {
     return WRITE_UNIT_SIZE;
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

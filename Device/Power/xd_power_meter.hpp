@@ -26,7 +26,7 @@ class XdPowerMeter
 public:
     explicit XdPowerMeter(const XdPowerMeterConfig &config) noexcept;
 
-    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
 
     [[nodiscard]] PowerMeterState state() const noexcept;
     [[nodiscard]] bool is_online(core::TimePoint now) const noexcept;

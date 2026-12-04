@@ -11,7 +11,7 @@ class Vofa
 public:
     static constexpr std::size_t MAX_CHANNELS = 16U;
 
-    explicit Vofa(csp::UartPort &uart) noexcept;
+    explicit Vofa(pal::UartPort &uart) noexcept;
 
     Vofa(const Vofa &) = delete;
     Vofa &operator=(const Vofa &) = delete;
@@ -23,6 +23,6 @@ public:
     bool send_text(const char *text, std::size_t size, std::uint32_t timeout_ms) noexcept;
 
 private:
-    csp::UartPort &uart_;
+    pal::UartPort &uart_;
 };
 }    // namespace unimux::device

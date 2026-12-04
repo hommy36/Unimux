@@ -20,7 +20,7 @@ last update: 2026-12-03
 #include <cstdint>
 #include <cstring>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 namespace
 {
@@ -106,19 +106,19 @@ core::Status error_from_hal(const I2C_HandleTypeDef &handle, HAL_StatusTypeDef s
 
     if (status == HAL_BUSY)
     {
-        return {StatusCode::Busy, Source::Csp, static_cast<std::uint8_t>(status)};
+        return {StatusCode::Busy, Source::Pal, static_cast<std::uint8_t>(status)};
     }
     if (status == HAL_TIMEOUT)
     {
-        return {StatusCode::Timeout, Source::Csp, static_cast<std::uint8_t>(status)};
+        return {StatusCode::Timeout, Source::Pal, static_cast<std::uint8_t>(status)};
     }
     // 从机 NACK 属于设备无应答,和总线电气故障分开报。
     if ((handle.ErrorCode & HAL_I2C_ERROR_AF) != 0U)
     {
-        return {StatusCode::NotReady, Source::Csp,
+        return {StatusCode::NotReady, Source::Pal,
                 static_cast<std::uint8_t>(handle.ErrorCode & 0xFFU)};
     }
-    return {StatusCode::PlatformError, Source::Csp,
+    return {StatusCode::PlatformError, Source::Pal,
             static_cast<std::uint8_t>(handle.ErrorCode & 0xFFU)};
 }
 }    // namespace
@@ -173,11 +173,11 @@ core::Status Stm32I2c::check_request(std::uint8_t address) const noexcept
 
     if (handle_.Instance == nullptr || address > 0x7FU)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
     return core::Ok;
 }
@@ -239,7 +239,7 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
 
     if (data == nullptr || size == 0U)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     const auto check_status = check_request(address);
     if (!check_status)
@@ -248,7 +248,7 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
     }
     if (!can_start() || !claim(State::Blocking))    // 总线忙,或已被抢占
     {
-        return {StatusCode::Busy, Source::Csp};
+        return {StatusCode::Busy, Source::Pal};
     }
 
     // 转换为 HAL 地址格式
@@ -295,7 +295,7 @@ core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
 
     if (data == nullptr || size == 0U)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     const auto check_status = check_request(address);
     if (!check_status)
@@ -304,7 +304,7 @@ core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
     }
     if (!can_start() || !claim(State::Blocking))    // 总线忙,或已被抢占
     {
-        return {StatusCode::Busy, Source::Csp};
+        return {StatusCode::Busy, Source::Pal};
     }
 
     // 转换为 HAL 地址格式
@@ -351,11 +351,11 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
 
     if (rx == nullptr || rx_size == 0U || rx_size > MAX_HAL_SIZE)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (tx_size != 0U && (tx == nullptr || tx_size > 2U))    // 子地址只能是 1 或 2 字节
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     const auto check_status = check_request(address);
     if (!check_status)
@@ -364,7 +364,7 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
     }
     if (!can_start() || !claim(State::Blocking))    // 总线忙,或已被抢占
     {
-        return {StatusCode::Busy, Source::Csp};
+        return {StatusCode::Busy, Source::Pal};
     }
 
     // 转换为 HAL 地址格式
@@ -413,11 +413,11 @@ core::Status Stm32I2c::recover() noexcept
 
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
     if (handle_.Instance == nullptr)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
 
     // 置成 Recovering 后 can_start() 与 claim() 都会失败
@@ -427,7 +427,7 @@ core::Status Stm32I2c::recover() noexcept
         const InterruptMask mask;
         if (state_ == State::Recovering)
         {
-            return {StatusCode::Busy, Source::Csp};    // 已有一条恢复在跑
+            return {StatusCode::Busy, Source::Pal};    // 已有一条恢复在跑
         }
         was_busy = state_ != State::Idle;
         state_ = State::Recovering;
@@ -478,12 +478,12 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
 
     if (handle_.Instance == nullptr || request.address > 0x7FU || slot_ >= MAX_INSTANCES)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     // 提交只允许在任务上下文，回调里应改用信号量通知任务。
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     // 检查是否为纯写操作
@@ -496,20 +496,20 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
         if (request.tx == nullptr || request.tx_size == 0U ||
             request.tx_size > DMA_STAGE_SIZE || handle_.hdmatx == nullptr)
         {
-            return {StatusCode::InvalidArgument, Source::Csp};
+            return {StatusCode::InvalidArgument, Source::Pal};
         }
     }
     else
     {
         if (request.rx_size > DMA_STAGE_SIZE || handle_.hdmarx == nullptr)
         {
-            return {StatusCode::InvalidArgument, Source::Csp};
+            return {StatusCode::InvalidArgument, Source::Pal};
         }
         if (request.tx_size != 0U)
         {
             if (request.tx == nullptr || request.tx_size > 2U)
             {
-                return {StatusCode::InvalidArgument, Source::Csp};
+                return {StatusCode::InvalidArgument, Source::Pal};
             }
             mem_address = request.tx_size == 1U
                               ? static_cast<std::uint16_t>(request.tx[0])
@@ -522,7 +522,7 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
 
     if (!claim(State::Pending))    // 抢占异步 DMA 占用状态
     {
-        return {StatusCode::Busy, Source::Csp};
+        return {StatusCode::Busy, Source::Pal};
     }
 
     // claim 成功到启动 DMA 之间必须整段关中断:否则 abort() 可能在这个窗口
@@ -584,14 +584,14 @@ core::Status Stm32I2c::abort() noexcept
 
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     const InterruptMask mask;
     if (state_ == State::Blocking)
     {
         // 阻塞轮询没法安全中止,等它自己超时
-        return {StatusCode::Busy, Source::Csp};
+        return {StatusCode::Busy, Source::Pal};
     }
     if (state_ == State::Idle || state_ == State::Aborting || state_ == State::Recovering)
     {
@@ -744,32 +744,32 @@ void Stm32I2c::dispatch_abort(I2C_HandleTypeDef *handle) noexcept
     Stm32I2c *instance = find(handle);
     if (instance != nullptr)
     {
-        instance->finish({core::StatusCode::NotReady, core::Source::Csp});
+        instance->finish({core::StatusCode::NotReady, core::Source::Pal});
     }
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 
 extern "C" void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimux::csp::stm32::Stm32I2c::dispatch_tx_complete(hi2c);
+    unimux::pal::stm32::Stm32I2c::dispatch_tx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimux::csp::stm32::Stm32I2c::dispatch_rx_complete(hi2c);
+    unimux::pal::stm32::Stm32I2c::dispatch_rx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimux::csp::stm32::Stm32I2c::dispatch_mem_rx_complete(hi2c);
+    unimux::pal::stm32::Stm32I2c::dispatch_mem_rx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimux::csp::stm32::Stm32I2c::dispatch_error(hi2c);
+    unimux::pal::stm32::Stm32I2c::dispatch_error(hi2c);
 }
 
 extern "C" void HAL_I2C_AbortCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimux::csp::stm32::Stm32I2c::dispatch_abort(hi2c);
+    unimux::pal::stm32::Stm32I2c::dispatch_abort(hi2c);
 }

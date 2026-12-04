@@ -3,16 +3,16 @@
 #include "STM32/Hal1/stm32_usb_cdc_hook.h"
 #include <cstring>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 namespace
 {
 constexpr std::size_t MAX_INSTANCES = 2U;
 
-unimux::csp::stm32::Stm32UsbCdc *registry[MAX_INSTANCES]{};
+unimux::pal::stm32::Stm32UsbCdc *registry[MAX_INSTANCES]{};
 
 // 发送缓冲的生命周期独立于 C++ 包装对象。销毁实例时，未完成的发送仍可使用该缓冲。
-using unimux::csp::stm32::Stm32UsbCdc;
+using unimux::pal::stm32::Stm32UsbCdc;
 struct TxSlot
 {
     USBD_HandleTypeDef *handle{nullptr};
@@ -73,11 +73,11 @@ core::Status Stm32UsbCdc::write(core::ByteView data, core::Duration timeout) noe
     using core::StatusCode;
     if (data.empty() || data.size() > TX_CAPACITY || timeout < core::Duration::zero())
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (is_blocking_forbidden_context() || slot_ >= MAX_INSTANCES)
     {
-        return {StatusCode::NotReady, Source::Csp};
+        return {StatusCode::NotReady, Source::Pal};
     }
 
     const std::uint32_t start = HAL_GetTick();
@@ -85,11 +85,11 @@ core::Status Stm32UsbCdc::write(core::ByteView data, core::Duration timeout) noe
         const InterruptMask mask;
         if (handle_.dev_state != USBD_STATE_CONFIGURED || cdc_state(handle_) == nullptr)
         {
-            return {StatusCode::NotReady, Source::Csp};
+            return {StatusCode::NotReady, Source::Pal};
         }
         if (is_writing_ || is_transmitting(handle_))
         {
-            return {StatusCode::Busy, Source::Csp};
+            return {StatusCode::Busy, Source::Pal};
         }
 
         auto &stage = tx_slots[slot_].bytes;
@@ -97,11 +97,11 @@ core::Status Stm32UsbCdc::write(core::ByteView data, core::Duration timeout) noe
         // detail 记录失败阶段:0x01 设置发送缓冲,0x02 启动发送。
         if (USBD_CDC_SetTxBuffer(&handle_, stage, static_cast<std::uint16_t>(data.size())) != USBD_OK)
         {
-            return {StatusCode::PlatformError, Source::Csp, 0x01U};
+            return {StatusCode::PlatformError, Source::Pal, 0x01U};
         }
         if (USBD_CDC_TransmitPacket(&handle_) != USBD_OK)
         {
-            return {StatusCode::PlatformError, Source::Csp, 0x02U};
+            return {StatusCode::PlatformError, Source::Pal, 0x02U};
         }
         is_writing_ = true;
     }
@@ -112,7 +112,7 @@ core::Status Stm32UsbCdc::write(core::ByteView data, core::Duration timeout) noe
         core::Status result{};
         if (handle_.dev_state != USBD_STATE_CONFIGURED || cdc_state(handle_) == nullptr)
         {
-            result = {StatusCode::NotReady, Source::Csp};
+            result = {StatusCode::NotReady, Source::Pal};
         }
         else if (is_transmitting(handle_))
         {
@@ -121,7 +121,7 @@ core::Status Stm32UsbCdc::write(core::ByteView data, core::Duration timeout) noe
             {
                 continue;
             }
-            result = {StatusCode::Timeout, Source::Csp};
+            result = {StatusCode::Timeout, Source::Pal};
         }
         is_writing_ = false;
         return result;
@@ -196,11 +196,11 @@ void Stm32UsbCdc::dispatch_receive(USBD_HandleTypeDef *handle, const std::uint8_
         instance->on_receive(data, size);
     }
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 
 extern "C" void ThmlibUsbCdc_Receive(USBD_HandleTypeDef *handle, const uint8_t *data,
                                      uint32_t size)
 {
-    unimux::csp::stm32::Stm32UsbCdc::dispatch_receive(
+    unimux::pal::stm32::Stm32UsbCdc::dispatch_receive(
         handle, data, static_cast<std::size_t>(size));
 }

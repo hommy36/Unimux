@@ -20,7 +20,7 @@ last update: 2026-12-03
 #include <cstdint>
 #include <span>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief STM32 PWM 输出的 HAL1 实现
@@ -93,4 +93,4 @@ private:
     std::uint32_t channel_;        // PWM 通道
     bool is_running_{false};       // 是否正在运行
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

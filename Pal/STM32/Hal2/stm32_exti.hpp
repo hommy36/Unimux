@@ -6,10 +6,10 @@
 
 #if USE_HAL_EXTI_MODULE && USE_HAL_GPIO_MODULE && USE_HAL_EXTI_REGISTER_CALLBACKS && \
     USE_HAL_EXTI_USER_DATA
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 // 绑定板级 EXTI 句柄。句柄和回调上下文需要覆盖绑定的生命周期。
-class Stm32Exti final : public csp::Exti
+class Stm32Exti final : public pal::Exti
 {
 public:
     explicit Stm32Exti(std::span<hal_exti_handle_t *const> handles) noexcept;
@@ -28,5 +28,5 @@ private:
     };
     std::array<Line, 16> lines_{};
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

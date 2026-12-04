@@ -18,7 +18,7 @@ last update: 2026-12-01
 #include <array>
 
 #if USE_HAL_GPIO_MODULE
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 namespace
 {
@@ -86,5 +86,5 @@ std::optional<bool> Stm32Gpio::read(Pin pin) const noexcept
     }
     return HAL_GPIO_ReadPin(port, detail::to_pin_mask(pin)) == HAL_GPIO_PIN_SET;
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

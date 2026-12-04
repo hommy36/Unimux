@@ -2,7 +2,7 @@
 #include "STM32/stm32_series.hpp"
 #include <cstdint>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 // 短暂关闭全部中断,用于保护与中断共享的索引或总线状态。
 // 只允许包住几条指令,不能嵌套长操作。
@@ -45,4 +45,4 @@ private:
 #endif
     return false;
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

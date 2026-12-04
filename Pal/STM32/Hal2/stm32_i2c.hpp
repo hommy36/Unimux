@@ -3,7 +3,7 @@
 #include "STM32/Hal2/stm32_hal.hpp"
 
 #if USE_HAL_I2C_MODULE
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 // 7 位地址主机。组合读取使用 1 或 2 字节寄存器地址。
 #if USE_HAL_I2C_DMA
@@ -44,5 +44,5 @@ private:
     hal_i2c_handle_t &bus_;
     Reinitialize reinitialize_;
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

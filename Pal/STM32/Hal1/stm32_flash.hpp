@@ -18,7 +18,7 @@ last update: 2026-12-1
 #include <cstddef>
 #include <cstdint>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief STM32 HAL1 的 Flash 擦写端口实现
@@ -91,4 +91,4 @@ private:
     std::uint32_t start_{0};    // 数据区起始地址
     std::size_t size_{0};       // 数据区长度
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

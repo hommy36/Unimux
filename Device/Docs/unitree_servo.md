@@ -15,7 +15,7 @@ struct UnitreeServoConfig
 class UnitreeServo
 {
 public:
-    UnitreeServo(csp::UartPort &uart, const UnitreeServoConfig &config) noexcept;
+    UnitreeServo(pal::UartPort &uart, const UnitreeServoConfig &config) noexcept;
 
     void set_mit(float position_rad, float velocity_radps, float torque_nm,
                  float kp, float kd) noexcept;

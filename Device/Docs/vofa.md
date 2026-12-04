@@ -8,7 +8,7 @@ VOFA+ 上位机通信,提供 JustFloat 二进制帧和原始文本发送。
 class Vofa
 {
 public:
-    explicit Vofa(csp::UartPort &uart) noexcept;
+    explicit Vofa(pal::UartPort &uart) noexcept;
 
     bool send(const float *values, std::size_t count, std::uint32_t timeout_ms) noexcept;
     bool send_text(const char *text, std::size_t size, std::uint32_t timeout_ms) noexcept;

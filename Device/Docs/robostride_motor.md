@@ -43,7 +43,7 @@ public:
     bool set_torque(float torque_nm) noexcept;    // 恒为 true
     bool send() noexcept;
 
-    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
     RoboStrideMotorFeedback feedback() const noexcept;
     bool is_online(core::TimePoint now) const noexcept;
 };

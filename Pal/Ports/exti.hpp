@@ -17,7 +17,7 @@ last update: 2026-11-28
 #include "gpio.hpp"
 #include <cstdint>
 
-namespace unimux::csp
+namespace unimux::pal
 {
 /**
  * @brief 外部中断触发边沿
@@ -58,4 +58,4 @@ public:
      */
     virtual bool detach(Pin pin) noexcept = 0;
 };
-}    // namespace unimux::csp
+}    // namespace unimux::pal

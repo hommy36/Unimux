@@ -19,7 +19,7 @@ last update: 2026-11-28
 #include <algorithm>
 
 #if defined(HAL_ADC_MODULE_ENABLED)
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief 构造函数
@@ -118,31 +118,31 @@ core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration time
     const std::size_t count = channel_count();
     if (values.size() < count || handle_.Instance == nullptr)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     // 仅支持最多 16 个通道
     if (count == 0U || count > MAX_RANKS)
     {
-        return {StatusCode::Unsupported, Source::Csp};
+        return {StatusCode::Unsupported, Source::Pal};
     }
 
 #if defined(UNIMUX_STM32_F0) || defined(UNIMUX_STM32_L0)
     // 不连续模式每转换一个通道就会暂停序列，本实现不支持不连续模式
     if ((handle_.Instance->CFGR1 & ADC_CFGR1_DISCEN) != 0U)
     {
-        return {StatusCode::Unsupported, Source::Csp};
+        return {StatusCode::Unsupported, Source::Pal};
     }
     // DMA 会取走 DR,轮询读不到转换结果，本实现暂不支持 DMA 模式
     if ((handle_.Instance->CFGR1 & ADC_CFGR1_DMAEN) != 0U)
     {
-        return {StatusCode::Unsupported, Source::Csp};
+        return {StatusCode::Unsupported, Source::Pal};
     }
 #endif
 
     // 轮询式需要 HAL_GetTick()，不允许在拿不到 tick 的上下文里执行
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     const std::uint32_t start = HAL_GetTick();
@@ -151,7 +151,7 @@ core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration time
     auto status = HAL_ADC_Start(&handle_);
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
     }
 
     // 先放到局部缓冲区，避免在超时或失败时往调用方数组写入垃圾数据
@@ -164,7 +164,7 @@ core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration time
         const std::uint32_t elapsed = HAL_GetTick() - start;
         if (elapsed > timeout_ms)
         {
-            result = {StatusCode::Timeout, Source::Csp, rank};
+            result = {StatusCode::Timeout, Source::Pal, rank};
             break;
         }
         // 等待转换完成
@@ -173,12 +173,12 @@ core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration time
         {
             if (status == HAL_TIMEOUT)
             {
-                result = {StatusCode::Timeout, Source::Csp, rank};
+                result = {StatusCode::Timeout, Source::Pal, rank};
                 break;
             }
             else
             {
-                result = {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+                result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
                 break;
             }
         }
@@ -205,5 +205,5 @@ float Stm32Adc::to_voltage(std::uint16_t raw) const noexcept
     const std::uint32_t full_scale = (1UL << bits) - 1U;
     return static_cast<float>(raw) * vref_v_ / static_cast<float>(full_scale);
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

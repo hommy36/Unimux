@@ -56,7 +56,7 @@ constexpr std::uint32_t SPI_TIMEOUT_MS = 5U;
 constexpr std::uint32_t SEND_POLL_US = 100U;
 }    // namespace
 
-Mcp25625::Mcp25625(csp::SpiBus &spi, csp::Gpio &gpio, csp::Clock &clock,
+Mcp25625::Mcp25625(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
                    const Mcp25625Config &config) noexcept
     : spi_{spi}, gpio_{gpio}, clock_{clock}, config_{config}
 {
@@ -65,7 +65,7 @@ Mcp25625::Mcp25625(csp::SpiBus &spi, csp::Gpio &gpio, csp::Clock &clock,
 bool Mcp25625::init() noexcept
 {
     is_initialized_ = false;
-    if (config_.cs == csp::NO_CS || config_.rst == csp::NO_CS ||
+    if (config_.cs == pal::NO_CS || config_.rst == pal::NO_CS ||
         config_.oscillator_hz != 20'000'000U)
     {
         return false;
@@ -77,10 +77,10 @@ bool Mcp25625::init() noexcept
     }
 
     // 片选初始为高、复位初始为低,配置成输出的瞬间即为目标电平。
-    if (!gpio_.set_output(config_.cs, csp::PinOutputType::PushPull, true,
-                          csp::PinSpeed::VeryHigh) ||
-        !gpio_.set_output(config_.rst, csp::PinOutputType::PushPull, false,
-                          csp::PinSpeed::VeryHigh))
+    if (!gpio_.set_output(config_.cs, pal::PinOutputType::PushPull, true,
+                          pal::PinSpeed::VeryHigh) ||
+        !gpio_.set_output(config_.rst, pal::PinOutputType::PushPull, false,
+                          pal::PinSpeed::VeryHigh))
     {
         return false;
     }
@@ -140,7 +140,7 @@ bool Mcp25625::init() noexcept
     return true;
 }
 
-core::Status Mcp25625::send(const csp::CanFrame &frame, core::Duration timeout) noexcept
+core::Status Mcp25625::send(const pal::CanFrame &frame, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -219,7 +219,7 @@ core::Status Mcp25625::send(const csp::CanFrame &frame, core::Duration timeout) 
     return core::Ok;
 }
 
-bool Mcp25625::receive(csp::CanFrame &frame) noexcept
+bool Mcp25625::receive(pal::CanFrame &frame) noexcept
 {
     if (!is_initialized_)
     {
@@ -265,8 +265,8 @@ bool Mcp25625::receive(csp::CanFrame &frame) noexcept
         return false;
     }
 
-    csp::CanFrame sample{};
-    sample.id = csp::CanId{id, is_extended};
+    pal::CanFrame sample{};
+    sample.id = pal::CanId{id, is_extended};
     const auto dlc = static_cast<std::uint8_t>(raw[4] & 0x0FU);
     sample.size = dlc < 8U ? dlc : 8U;
     std::memcpy(sample.data, &raw[5], sample.size);

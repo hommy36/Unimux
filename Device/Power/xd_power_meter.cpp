@@ -12,7 +12,7 @@ XdPowerMeter::XdPowerMeter(const XdPowerMeterConfig &config) noexcept
 {
 }
 
-bool XdPowerMeter::feed(const csp::CanFrame &frame, core::TimePoint now) noexcept
+bool XdPowerMeter::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
 {
     if (frame.id.is_extended || frame.id.value != config_.rx_id || frame.size < 8U)
     {

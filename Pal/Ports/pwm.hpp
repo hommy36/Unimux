@@ -19,7 +19,7 @@ last update: 2026-12-03
 #include <cstdint>
 #include <span>
 
-namespace unimux::csp
+namespace unimux::pal
 {
 /**
  * @brief 单路 PWM 输出
@@ -80,4 +80,4 @@ public:
      */
     virtual core::Status write_stream(std::span<const float> ratios, core::Duration timeout) noexcept = 0;
 };
-}    // namespace unimux::csp
+}    // namespace unimux::pal

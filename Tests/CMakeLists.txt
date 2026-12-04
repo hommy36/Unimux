@@ -53,8 +53,8 @@ add_executable(unimux_device_tests Device/device_tests.cpp)
 target_link_libraries(unimux_device_tests PRIVATE unimux_device)
 unimux_test(unimux_device_tests)
 
-add_executable(unimux_hal2_rx_tests Csp/hal2_circular_rx.cpp)
-target_link_libraries(unimux_hal2_rx_tests PRIVATE unimux_csp_ports)
+add_executable(unimux_hal2_rx_tests Pal/hal2_circular_rx.cpp)
+target_link_libraries(unimux_hal2_rx_tests PRIVATE unimux_pal_ports)
 unimux_test(unimux_hal2_rx_tests)
 
 # Module 层:用假时钟与脚本化 IMU 单步验证,不依赖 HAL。

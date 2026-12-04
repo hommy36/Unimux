@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimux::csp
+namespace unimux::pal
 {
 /**
  * @brief I2C 请求
@@ -103,4 +103,4 @@ public:
      */
     [[nodiscard]] virtual bool is_busy() const noexcept = 0;
 };
-}    // namespace unimux::csp
+}    // namespace unimux::pal

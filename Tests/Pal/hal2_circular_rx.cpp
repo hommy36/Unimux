@@ -3,7 +3,7 @@
 
 int main()
 {
-    unimux::csp::stm32::CircularRx<8> dma;
+    unimux::pal::stm32::CircularRx<8> dma;
     dma.bytes = {0, 1, 2, 3, 4, 5, 6, 7};
     unimux::core::RingBuffer<std::uint8_t, 16> queue;
     for (auto remaining : {8, 6, 5, 4, 4, 0, 8})    // IDLE, half, duplicate event, TC and reload

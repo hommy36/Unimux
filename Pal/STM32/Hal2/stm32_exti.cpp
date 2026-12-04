@@ -6,7 +6,7 @@
 
 #if USE_HAL_EXTI_MODULE && USE_HAL_GPIO_MODULE && USE_HAL_EXTI_REGISTER_CALLBACKS && \
     USE_HAL_EXTI_USER_DATA
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 Stm32Exti::Stm32Exti(std::span<hal_exti_handle_t *const> handles) noexcept
 {
@@ -106,5 +106,5 @@ bool Stm32Exti::detach(Pin pin) noexcept
     const hal_gpio_config_t analog{.mode = HAL_GPIO_MODE_ANALOG};
     return HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &analog) == HAL_OK;
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

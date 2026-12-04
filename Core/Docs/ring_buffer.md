@@ -66,7 +66,7 @@ public:
 
 ```cpp
 // 任务侧
-const csp::stm32::InterruptMask mask;
+const pal::stm32::InterruptMask mask;
 queue_.pop(frame);
 ```
 
@@ -133,7 +133,7 @@ void on_frame(const CanFrame &frame)
 CanFrame frame;
 bool received = false;
 {
-    const csp::stm32::InterruptMask mask;
+    const pal::stm32::InterruptMask mask;
     received = queue.pop(frame);
 }
 ```

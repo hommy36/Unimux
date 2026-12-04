@@ -16,7 +16,7 @@ last update: 2026-12-03
 #include "STM32/stm32_interrupt.hpp"
 #include <cmath>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 namespace
 {
@@ -101,7 +101,7 @@ core::Status Stm32Pwm::set_duty_ratio(float ratio) noexcept
 
     if (!std::isfinite(ratio) || handle_.Instance == nullptr)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     const float clamped = ratio < 0.0f ? 0.0f : (ratio > 1.0f ? 1.0f : ratio);
     __HAL_TIM_SET_COMPARE(&handle_, channel_, compare_from_ratio(clamped));
@@ -135,12 +135,12 @@ core::Status Stm32Pwm::start() noexcept
 
     if (handle_.Instance == nullptr)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     const HAL_StatusTypeDef status = HAL_TIM_PWM_Start(&handle_, channel_);
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
     }
     is_running_ = true;
     return core::Ok;
@@ -157,13 +157,13 @@ core::Status Stm32Pwm::stop() noexcept
 
     if (handle_.Instance == nullptr)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     const HAL_StatusTypeDef status = HAL_TIM_PWM_Stop(&handle_, channel_);
     is_running_ = false;
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
     }
     return core::Ok;
 }
@@ -217,12 +217,12 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
     // 下面要等 DMA 完成，靠 HAL_GetTick() 计时，不能在中断中使用
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     if (ratios.empty() || ratios.size() > MAX_STREAM || handle_.Instance == nullptr)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
 
     // 先确认通道能映射到 DMA,再取 hdma 下标;否则 TIM_CHANNEL_ALL 会算出越界下标
@@ -230,16 +230,16 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
     volatile std::uint32_t *ccr = compare_register();
     if (ccr == nullptr || dma_request == 0U)
     {
-        return {StatusCode::Unsupported, Source::Csp};
+        return {StatusCode::Unsupported, Source::Pal};
     }
     DMA_HandleTypeDef *dma = handle_.hdma[dma_index_from_channel(channel_)];
     if (dma == nullptr)
     {
-        return {StatusCode::Unsupported, Source::Csp};
+        return {StatusCode::Unsupported, Source::Pal};
     }
     if (dma->State != HAL_DMA_STATE_READY)
     {
-        return {StatusCode::Busy, Source::Csp};
+        return {StatusCode::Busy, Source::Pal};
     }
 
     // 占比先校验,失败时不必占用标志位
@@ -247,7 +247,7 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
     {
         if (!std::isfinite(ratios[index]))
         {
-            return {StatusCode::InvalidArgument, Source::Csp};
+            return {StatusCode::InvalidArgument, Source::Pal};
         }
     }
 
@@ -256,7 +256,7 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
         const InterruptMask mask;
         if (stream_busy_)
         {
-            return {StatusCode::Busy, Source::Csp};
+            return {StatusCode::Busy, Source::Pal};
         }
         stream_busy_ = true;
     }
@@ -278,7 +278,7 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
                                                 static_cast<std::uint32_t>(ratios.size()));
     if (status != HAL_OK)
     {
-        result = {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+        result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
     }
     else
     {
@@ -288,7 +288,7 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
         {
             __HAL_TIM_DISABLE_DMA(&handle_, dma_request);
             (void)HAL_DMA_Abort(dma);    // 取消 DMA 传输
-            result = {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+            result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
         }
         else
         {
@@ -315,11 +315,11 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
             if (is_timeout)
             {
                 (void)HAL_DMA_Abort(dma);
-                result = {StatusCode::Timeout, Source::Csp};
+                result = {StatusCode::Timeout, Source::Pal};
             }
             else if (dma->ErrorCode != HAL_DMA_ERROR_NONE)
             {
-                result = {StatusCode::PlatformError, Source::Csp,
+                result = {StatusCode::PlatformError, Source::Pal,
                           static_cast<std::uint8_t>(dma->ErrorCode & 0xFFU)};
             }
         }
@@ -331,4 +331,4 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
     }
     return result;
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

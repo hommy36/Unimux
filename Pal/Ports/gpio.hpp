@@ -17,7 +17,7 @@ last update: 2026-12-01
 #include <cstdint>
 #include <optional>
 
-namespace unimux::csp
+namespace unimux::pal
 {
 using Pin = std::uint16_t;
 
@@ -101,4 +101,4 @@ public:
      */
     virtual bool read(Pin pin) const noexcept = 0;
 };
-}    // namespace unimux::csp
+}    // namespace unimux::pal

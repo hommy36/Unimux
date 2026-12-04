@@ -18,7 +18,7 @@ last update: 2026-12-04
 #include <cstddef>
 #include <cstdint>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief STM32 HAL 的 SPI 实现。
@@ -133,4 +133,4 @@ private:
     GPIO_TypeDef *cs_port_{nullptr};
     std::uint16_t cs_pin_{0U};
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

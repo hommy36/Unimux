@@ -22,7 +22,7 @@ last update: 2026-11-27
 
 namespace
 {
-using unimux::csp::stm32::InterruptMask;
+using unimux::pal::stm32::InterruptMask;
 
 // 根据被定义的 CAN 外设定义具体允许实例数量
 #if defined(CAN3)
@@ -33,16 +33,16 @@ constexpr std::size_t MAX_INSTANCES = 2U;
 constexpr std::size_t MAX_INSTANCES = 1U;
 #endif
 
-unimux::csp::stm32::Stm32BxCan *g_instances[MAX_INSTANCES]{};    // 实例注册表
+unimux::pal::stm32::Stm32BxCan *g_instances[MAX_INSTANCES]{};    // 实例注册表
 CAN_HandleTypeDef *g_handles[MAX_INSTANCES]{};                  // 句柄注册表
 
 /**
  * @brief 根据句柄查找实例
  * @param handle 要查找的句柄
- * @return unimux::csp::stm32::Stm32BxCan* 实例指针
+ * @return unimux::pal::stm32::Stm32BxCan* 实例指针
  * @return nullptr 未找到
  */
-unimux::csp::stm32::Stm32BxCan *find_instance(CAN_HandleTypeDef *handle) noexcept
+unimux::pal::stm32::Stm32BxCan *find_instance(CAN_HandleTypeDef *handle) noexcept
 {
     for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
     {
@@ -55,7 +55,7 @@ unimux::csp::stm32::Stm32BxCan *find_instance(CAN_HandleTypeDef *handle) noexcep
 }
 }    // namespace
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief 构造函数
@@ -142,11 +142,11 @@ core::Status Stm32BxCan::send(const CanFrame &frame, core::Duration timeout) noe
 
     if (!frame.id.is_valid() || frame.size > 8U || timeout < core::Duration::zero())
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (!is_started_)
     {
-        return {StatusCode::NotReady, Source::Csp};
+        return {StatusCode::NotReady, Source::Pal};
     }
 
     CAN_TxHeaderTypeDef header{};
@@ -168,7 +168,7 @@ core::Status Stm32BxCan::send(const CanFrame &frame, core::Duration timeout) noe
 
     if (timeout > core::Duration::zero() && is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     const std::uint32_t timeout_ms = core::to_ms(timeout);
@@ -183,13 +183,13 @@ core::Status Stm32BxCan::send(const CanFrame &frame, core::Duration timeout) noe
                 &handle_, &header, const_cast<std::uint8_t *>(frame.data), &mailbox);
 
             return status == HAL_OK ? core::Ok
-                                    : core::Status{StatusCode::PlatformError, Source::Csp,
+                                    : core::Status{StatusCode::PlatformError, Source::Pal,
                                                    static_cast<std::uint8_t>(status)};
         }
         // 发送超时时，非阻塞调用(timeout=0)时返回 Busy;阻塞等待模式耗尽预算后返回 Timeout
         if (HAL_GetTick() - start >= timeout_ms)
         {
-            return {timeout_ms == 0U ? StatusCode::Busy : StatusCode::Timeout, Source::Csp};
+            return {timeout_ms == 0U ? StatusCode::Busy : StatusCode::Timeout, Source::Pal};
         }
     }
 }
@@ -301,7 +301,7 @@ void Stm32BxCan::push(const CanFrame &frame) noexcept
         dropped_ = dropped_ + 1U;
     }
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 
 /**
  * @brief 接收中断处理函数
@@ -309,7 +309,7 @@ void Stm32BxCan::push(const CanFrame &frame) noexcept
  */
 extern "C" void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
-    unimux::csp::stm32::Stm32BxCan::dispatch_rx(hcan);
+    unimux::pal::stm32::Stm32BxCan::dispatch_rx(hcan);
 }
 
 /**
@@ -318,7 +318,7 @@ extern "C" void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
  */
 extern "C" void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
 {
-    unimux::csp::stm32::Stm32BxCan::dispatch_error(hcan);
+    unimux::pal::stm32::Stm32BxCan::dispatch_error(hcan);
 }
 
 #endif    // CAN1

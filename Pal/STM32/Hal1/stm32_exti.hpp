@@ -16,7 +16,7 @@ last update: 2026-11-27
 #include "Ports/exti.hpp"
 #include <cstdint>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief STM32 HAL1 的 EXTI 端口实现
@@ -50,4 +50,4 @@ public:
  * @param pin_mask 引脚掩码
  */
 void dispatch_exti(std::uint16_t pin_mask) noexcept;
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

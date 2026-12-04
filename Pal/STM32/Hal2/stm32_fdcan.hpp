@@ -3,7 +3,7 @@
 #include "STM32/Hal2/stm32_hal.hpp"
 
 #if USE_HAL_FDCAN_MODULE
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 // 经典 CAN 端口，任务从硬件 FIFO0、FIFO1 轮询标准帧与扩展帧。
 // FD 帧暂未接入:基类的 FD 方法默认返回 Unsupported / false。
@@ -28,5 +28,5 @@ private:
     hal_fdcan_handle_t &can_;
     bool started_{};
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

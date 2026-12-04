@@ -6,7 +6,7 @@
 #error "UNIMUX_STM32_USBX_CDC requires USBX Device Standalone"
 #endif
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 void Stm32UsbCdc::activate(UX_SLAVE_CLASS_CDC_ACM &instance) noexcept
 {
@@ -29,18 +29,18 @@ core::Status Stm32UsbCdc::advance_tx() noexcept
 {
     using enum core::StatusCode;
     if (!instance_)
-        return {NotReady, core::Source::Csp};
+        return {NotReady, core::Source::Pal};
     ULONG written{};
     const auto state = ux_device_class_cdc_acm_write_run(instance_, tx_stage_.data(), tx_size_, &written);
     if (state == UX_STATE_WAIT)
-        return {Busy, core::Source::Csp};
+        return {Busy, core::Source::Pal};
 
     const auto expected = tx_size_;
     tx_size_ = 0U;
     // detail 记录 UX 状态码,区分"没轮到"与"写少了"。
     return state == UX_STATE_NEXT && written == expected
                ? core::Ok
-               : core::Status{PlatformError, core::Source::Csp,
+               : core::Status{PlatformError, core::Source::Pal,
                               static_cast<std::uint8_t>(state)};
 }
 
@@ -62,7 +62,7 @@ void Stm32UsbCdc::poll() noexcept
 core::Status Stm32UsbCdc::write(core::ByteView data, core::Duration timeout) noexcept
 {
     using enum core::StatusCode;
-    constexpr auto source = core::Source::Csp;
+    constexpr auto source = core::Source::Pal;
     if (data.empty() || data.size() > tx_stage_.size() || timeout < core::Duration::zero())
         return {InvalidArgument, source};
     if (!instance_ || __get_IPSR() || __get_PRIMASK())
@@ -105,4 +105,4 @@ std::size_t Stm32UsbCdc::available() const noexcept
 {
     return rx_.size();
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

@@ -39,7 +39,7 @@ DjiMotor::DjiMotor(const DjiMotorConfig &config) noexcept
     }
 }
 
-bool DjiMotor::feed(const csp::CanFrame &frame, core::TimePoint now) noexcept
+bool DjiMotor::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
 {
     if (feedback_id_ == 0U || frame.id.is_extended || frame.id.value != feedback_id_ ||
         frame.size < 7U)
@@ -214,7 +214,7 @@ float DjiMotor::target_current_a() const noexcept
     return target_current_a_;
 }
 
-DjiMotorBus::DjiMotorBus(csp::CanPort &can) noexcept
+DjiMotorBus::DjiMotorBus(pal::CanPort &can) noexcept
     : can_{can}
 {
 }
@@ -295,8 +295,8 @@ bool DjiMotorBus::send() noexcept
             continue;
         }
 
-        csp::CanFrame frame{};
-        frame.id = csp::CanId{groups[index].command_id, false};
+        pal::CanFrame frame{};
+        frame.id = pal::CanId{groups[index].command_id, false};
         frame.size = 8U;
         std::memcpy(frame.data, groups[index].data, sizeof(frame.data));
 

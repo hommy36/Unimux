@@ -36,8 +36,8 @@ struct TofSenseSample
 class TofSense
 {
 public:
-    explicit TofSense(csp::UartPort &uart, const TofSenseConfig &config) noexcept;
-    explicit TofSense(csp::CanPort &can, const TofSenseConfig &config) noexcept;
+    explicit TofSense(pal::UartPort &uart, const TofSenseConfig &config) noexcept;
+    explicit TofSense(pal::CanPort &can, const TofSenseConfig &config) noexcept;
 
     TofSense(const TofSense &) = delete;
     TofSense &operator=(const TofSense &) = delete;
@@ -46,7 +46,7 @@ public:
     bool poll(core::TimePoint now) noexcept;
 
     // 解析由路由器分发的 CAN 帧。ID 不匹配或帧长不足返回 false。UART 接口上恒返回 false。
-    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
 
     [[nodiscard]] TofSenseSample sample() const noexcept
     {
@@ -71,8 +71,8 @@ private:
     bool publish(std::int32_t distance_mm, std::uint8_t status, std::uint16_t signal,
                  core::TimePoint now) noexcept;
 
-    csp::UartPort *uart_{nullptr};
-    csp::CanPort *can_{nullptr};
+    pal::UartPort *uart_{nullptr};
+    pal::CanPort *can_{nullptr};
     TofSenseConfig config_;
 
     TofSenseSample sample_{};

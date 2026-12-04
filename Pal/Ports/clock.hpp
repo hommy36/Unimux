@@ -4,7 +4,7 @@
 
 // 单调时钟端口:提供上电后的时间与短延时。
 // 时间只用于测量间隔,不表示日历时间;单位固定为微秒。
-namespace unimux::csp
+namespace unimux::pal
 {
 class Clock
 {
@@ -18,4 +18,4 @@ public:
     // 仅启动和任务上下文调用;中断里只用于很短的硬件延时。
     virtual void delay_us(std::uint32_t microseconds) noexcept = 0;
 };
-}    // namespace unimux::csp
+}    // namespace unimux::pal

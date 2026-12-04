@@ -4,7 +4,7 @@
 #include <limits>
 
 #if USE_HAL_ADC_MODULE
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 std::size_t Stm32Adc::channels() const noexcept
 {
@@ -80,5 +80,5 @@ bool Stm32Adc::read(std::uint16_t *values, std::size_t count, std::uint32_t time
     std::copy_n(samples.begin(), count, values);
     return true;
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

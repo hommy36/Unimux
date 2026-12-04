@@ -41,7 +41,7 @@ public:
 ```
 
 - 构造函数把实例登记到内部表,`HAL_UART_RxCpltCallback` / `HAL_UART_ErrorCallback` 按句柄分发。
-- `UartRxMode` 定义在 `Csp/Ports/uart.hpp`,三个取值对两个后端都可见。本后端实现 `Interrupt` 和 `DmaIdle`,传入 `CircularDmaIdle` 时 `start()` 返回 `false`。
+- `UartRxMode` 定义在 `Pal/Ports/uart.hpp`,三个取值对两个后端都可见。本后端实现 `Interrupt` 和 `DmaIdle`,传入 `CircularDmaIdle` 时 `start()` 返回 `false`。
 - 默认逐字节中断接收。`UartRxMode::DmaIdle` 使用 128 字节的 Normal DMA 缓冲区，在 IDLE 或传输完成时复制收到的字节并重新启动 DMA。两种模式都写同一个 256 字节软件环形缓冲区，满时覆盖最旧字节。
 - `read` / `peek` / `consume_to` 期间短暂关闭中断,避免正在拷贝的字节被覆盖。
 - `write` 拒绝中断上下文调用,并按 `uint16_t` 分块,单次可发送任意长度。

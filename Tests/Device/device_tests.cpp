@@ -31,7 +31,7 @@ namespace
 {
 using namespace unimux;
 
-class TestUart final : public csp::UartPort
+class TestUart final : public pal::UartPort
 {
 public:
     bool write(const std::uint8_t *bytes, std::size_t size, std::uint32_t) noexcept override
@@ -128,26 +128,26 @@ void test_dbus()
 void test_can_router()
 {
     // CanId 已并入 Ports/can.hpp,范围检查在这里验证
-    CHECK((csp::CanId{0x201, false}.is_valid()));
-    CHECK((csp::CanId{0x7FF, false}.is_valid()));
-    CHECK(!(csp::CanId{0x800, false}.is_valid()));
-    CHECK((csp::CanId{0x1FFFFFFF, true}.is_valid()));
-    CHECK((csp::CanId{0x800, true}.is_valid()));
-    CHECK(!(csp::CanId{0x20000000, true}.is_valid()));
-    CHECK((csp::CanId{0x201, false} == csp::CanId{0x201, false}));
-    CHECK((csp::CanId{0x201, false} != csp::CanId{0x201, true}));
+    CHECK((pal::CanId{0x201, false}.is_valid()));
+    CHECK((pal::CanId{0x7FF, false}.is_valid()));
+    CHECK(!(pal::CanId{0x800, false}.is_valid()));
+    CHECK((pal::CanId{0x1FFFFFFF, true}.is_valid()));
+    CHECK((pal::CanId{0x800, true}.is_valid()));
+    CHECK(!(pal::CanId{0x20000000, true}.is_valid()));
+    CHECK((pal::CanId{0x201, false} == pal::CanId{0x201, false}));
+    CHECK((pal::CanId{0x201, false} != pal::CanId{0x201, true}));
 
     device::CanRouter router;
     unsigned extended = 0U;
     unsigned standard = 0U;
-    const auto on_frame = [](void *context, const csp::CanFrame &)
+    const auto on_frame = [](void *context, const pal::CanFrame &)
     {
         ++*static_cast<unsigned *>(context);
     };
     CHECK(router.add_masked({0x02000000U, true}, 0x1F000000U, {on_frame, &extended}));
     CHECK(router.add({0x15U, false}, {on_frame, &standard}));
 
-    csp::CanFrame frame{};
+    pal::CanFrame frame{};
     frame.id = {0x02000115U, true};
     CHECK(router.dispatch(frame));
     frame.id = {0x15U, false};
@@ -160,14 +160,14 @@ void test_can_router()
 
     // FD 路由是独立的表,与经典路由互不影响
     unsigned fd_hits = 0U;
-    const auto on_fd_frame = [](void *context, const csp::CanFdFrame &)
+    const auto on_fd_frame = [](void *context, const pal::CanFdFrame &)
     {
         ++*static_cast<unsigned *>(context);
     };
     CHECK(router.add_fd({0x301U, false}, {on_fd_frame, &fd_hits}));
     CHECK_EQ(router.fd_count(), 1U);
 
-    csp::CanFdFrame fd_frame{};
+    pal::CanFdFrame fd_frame{};
     fd_frame.id = {0x301U, false};
     fd_frame.size = 32U;
     fd_frame.brs = true;
@@ -180,7 +180,7 @@ void test_can_router()
     CHECK_EQ(router.dropped(), 1U);
 }
 
-class TestClock final : public csp::Clock
+class TestClock final : public pal::Clock
 {
 public:
     core::TimePoint now() noexcept override
@@ -194,40 +194,40 @@ public:
     core::TimePoint current{};
 };
 
-class TestGpio final : public csp::Gpio
+class TestGpio final : public pal::Gpio
 {
 public:
-    bool set_input(csp::Pin, csp::PinPull) noexcept override
+    bool set_input(pal::Pin, pal::PinPull) noexcept override
     {
         return true;
     }
-    bool set_output(csp::Pin, csp::PinOutputType, bool, csp::PinSpeed) noexcept override
+    bool set_output(pal::Pin, pal::PinOutputType, bool, pal::PinSpeed) noexcept override
     {
         return true;
     }
-    void write(csp::Pin, bool) noexcept override
+    void write(pal::Pin, bool) noexcept override
     {
     }
-    bool read(csp::Pin) const noexcept override
+    bool read(pal::Pin) const noexcept override
     {
         return false;
     }
 };
 
-class McpRegisters final : public csp::SpiBus
+class McpRegisters final : public pal::SpiBus
 {
 public:
-    core::Status transfer(const csp::SpiRequest &request, core::Duration) noexcept override
+    core::Status transfer(const pal::SpiRequest &request, core::Duration) noexcept override
     {
         using core::Source;
         using core::StatusCode;
 
         if (fail || request.segments.empty())
-            return {StatusCode::InvalidArgument, Source::Csp};
+            return {StatusCode::InvalidArgument, Source::Pal};
 
-        const csp::SpiSegment &segment = request.segments.front();
+        const pal::SpiSegment &segment = request.segments.front();
         if (segment.tx == nullptr || segment.tx_size == 0U)
-            return {StatusCode::InvalidArgument, Source::Csp};
+            return {StatusCode::InvalidArgument, Source::Pal};
 
         const auto *bytes = segment.tx;
         const std::size_t size = segment.tx_size;
@@ -238,7 +238,7 @@ public:
                 return core::Ok;
             case 0xA0:    // READ STATUS
                 if (segment.rx == nullptr)
-                    return {StatusCode::InvalidArgument, Source::Csp};
+                    return {StatusCode::InvalidArgument, Source::Pal};
                 segment.rx[1] = static_cast<std::uint8_t>((regs[0x2C] & 3U) | (tx_busy ? 4U : 0U));
                 return core::Ok;
             case 0x81:    // RTS TXB0
@@ -246,7 +246,7 @@ public:
                 return core::Ok;
             case 0x03:    // READ
                 if (segment.rx == nullptr)
-                    return {StatusCode::InvalidArgument, Source::Csp};
+                    return {StatusCode::InvalidArgument, Source::Pal};
                 std::copy_n(regs.begin() + bytes[1], size - 2U, segment.rx + 2);
                 return core::Ok;
             case 0x02:    // WRITE
@@ -258,7 +258,7 @@ public:
                     regs[0x0E] = regs[0x0F] & 0xE0U;
                 return core::Ok;
             default:
-                return {StatusCode::PlatformError, Source::Csp};
+                return {StatusCode::PlatformError, Source::Pal};
         }
     }
     std::array<std::uint8_t, 256> regs{};
@@ -273,7 +273,7 @@ void test_mcp25625()
     TestClock clock;
     TestGpio gpio;
     device::Mcp25625 can{spi, gpio, clock, {1U, 2U}};
-    csp::CanFrame frame{{0x1FFFABCDU, true}, {0xA5U}, 1U};
+    pal::CanFrame frame{{0x1FFFABCDU, true}, {0xA5U}, 1U};
     CHECK_EQ(can.send(frame, core::Duration{0}).code, NotReady);
     CHECK(can.init());
     CHECK_EQ(can.send(frame, core::Duration{-1}).code, InvalidArgument);
@@ -286,7 +286,7 @@ void test_mcp25625()
     CHECK(std::equal(encoded.begin(), encoded.end(), spi.regs.begin() + 0x31));
     std::copy(encoded.begin(), encoded.end(), spi.regs.begin() + 0x61);
     spi.regs[0x2C] = 1U;
-    csp::CanFrame received{};
+    pal::CanFrame received{};
     CHECK(can.receive(received));
     CHECK_EQ(received.id, frame.id);
     CHECK_EQ(received.size, 1U);
@@ -307,17 +307,17 @@ void test_mcp25625()
     CHECK(!can.is_initialized());
 }
 
-class LedSpi final : public csp::SpiBus
+class LedSpi final : public pal::SpiBus
 {
 public:
-    core::Status transfer(const csp::SpiRequest &request, core::Duration) noexcept override
+    core::Status transfer(const pal::SpiRequest &request, core::Duration) noexcept override
     {
         if (request.segments.empty())
-            return {core::StatusCode::InvalidArgument, core::Source::Csp};
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
 
-        const csp::SpiSegment &segment = request.segments.front();
+        const pal::SpiSegment &segment = request.segments.front();
         if (segment.tx == nullptr || segment.tx_size > bytes.size())
-            return {core::StatusCode::InvalidArgument, core::Source::Csp};
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
 
         length = segment.tx_size;
         std::copy_n(segment.tx, length, bytes.begin());
@@ -345,13 +345,13 @@ void test_ws2812_spi()
     CHECK(!invalid.show());
 }
 
-class LedPwm final : public csp::PwmStream
+class LedPwm final : public pal::PwmStream
 {
 public:
     core::Status write_stream(std::span<const float> ratios, core::Duration) noexcept override
     {
         if (ratios.size() > values.size())
-            return {core::StatusCode::InvalidArgument, core::Source::Csp};
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
         length = ratios.size();
         std::copy(ratios.begin(), ratios.end(), values.begin());
         return core::Ok;
@@ -379,19 +379,19 @@ void test_ws2812_pwm()
     CHECK(!invalid.show());
 }
 
-class TestCan final : public csp::CanPort
+class TestCan final : public pal::CanPort
 {
 public:
-    csp::CanFrame last{};
+    pal::CanFrame last{};
     bool has_last{false};
 
-    core::Status send(const csp::CanFrame &frame, core::Duration) noexcept override
+    core::Status send(const pal::CanFrame &frame, core::Duration) noexcept override
     {
         last = frame;
         has_last = true;
         return core::Status{};
     }
-    bool receive(csp::CanFrame &) noexcept override
+    bool receive(pal::CanFrame &) noexcept override
     {
         return false;
     }
@@ -411,7 +411,7 @@ void test_tof_can()
     const std::chrono::milliseconds at{100};
     const core::TimePoint now{at};
 
-    csp::CanFrame frame{};
+    pal::CanFrame frame{};
     frame.id = {0x201U, false};
     frame.size = 8U;
     // 1500 mm,状态 0,信号 100
@@ -519,7 +519,7 @@ void test_dji_torque()
     CHECK(std::fabs(motor.target_current_a() - 20.0f) < 1e-5f);
 
     // 转子 1 rad 处。P19 减速比,输出轴约 0.0521 rad
-    csp::CanFrame frame{};
+    pal::CanFrame frame{};
     frame.id = {0x201U, false};
     frame.size = 7U;
     const auto raw = static_cast<std::uint16_t>(1.0f * 8192.0f / 6.2831853f);
@@ -572,7 +572,7 @@ void test_robostride_layout()
     CHECK_EQ((can.last.id.value >> 8U) & 0xFFFFU, 49151U);
 
     // 反馈:电机 ID 0x7F,主机 ID 0xFD,位置中点,力矩 0
-    csp::CanFrame feedback{};
+    pal::CanFrame feedback{};
     feedback.id = {0x02U << 24U | 0x7FU << 8U | 0xFDU, true};
     feedback.size = 8U;
     feedback.data[0] = 0x80U;

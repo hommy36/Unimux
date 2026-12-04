@@ -18,7 +18,7 @@ last update: 2026-11-27
 #include "assert.hpp"
 #include <optional>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 namespace
 {
@@ -170,7 +170,7 @@ void dispatch_exti(std::uint16_t pin_mask) noexcept
         }
     }
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 
 /**
  * @brief HAL 的外部中断处理回调函数
@@ -178,5 +178,5 @@ void dispatch_exti(std::uint16_t pin_mask) noexcept
  */
 extern "C" void HAL_GPIO_EXTI_Callback(std::uint16_t pin_mask)
 {
-    unimux::csp::stm32::dispatch_exti(pin_mask);
+    unimux::pal::stm32::dispatch_exti(pin_mask);
 }

@@ -14,10 +14,10 @@
 #endif
 
 // STM32 HAL2 后端:与 Hal1 同名同命名空间,模块没启用就不提供对应别名。
-namespace unimux::csp::platform
+namespace unimux::pal::platform
 {
 using Clock = stm32::Stm32Clock;
-using UartRxMode = csp::UartRxMode;
+using UartRxMode = pal::UartRxMode;
 
 #if USE_HAL_ADC_MODULE
 using Adc = stm32::Stm32Adc;
@@ -49,4 +49,4 @@ using Uart = stm32::Stm32Uart;
 #if defined(UNIMUX_STM32_USBX_CDC)
 using UsbCdc = stm32::Stm32UsbCdc;
 #endif
-}    // namespace unimux::csp::platform
+}    // namespace unimux::pal::platform

@@ -26,7 +26,7 @@ last update: 2026-11-27
 #define UNIMUX_CAN_RX_CAPACITY 32U
 #endif
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief STM32 HAL1 的 bxCAN 的经典 CAN 端口实现
@@ -114,6 +114,6 @@ private:
     volatile std::uint32_t dropped_{0U};                 // 丢弃的帧数
     volatile std::uint32_t error_events_{0U};            // 错误状态中断次数(bus-off / error passive)
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 
 #endif    // CAN1

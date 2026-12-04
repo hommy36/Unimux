@@ -18,8 +18,8 @@ enum class Mcp25625Mode : std::uint8_t
 
 struct Mcp25625Config
 {
-    csp::Pin cs{csp::NO_CS};
-    csp::Pin rst{csp::NO_CS};
+    pal::Pin cs{pal::NO_CS};
+    pal::Pin rst{pal::NO_CS};
     std::uint32_t oscillator_hz{20'000'000U};
     std::uint32_t bitrate{1'000'000U};
     Mcp25625Mode mode{Mcp25625Mode::Normal};
@@ -27,12 +27,12 @@ struct Mcp25625Config
 };
 
 // MCP25625 SPI-CAN 控制器,阻塞收发。只使用 TXB0 和 RXB0/RXB1,不做中断队列。
-class Mcp25625 final : public csp::CanPort
+class Mcp25625 final : public pal::CanPort
 {
 public:
     static constexpr std::uint32_t MODE_TIMEOUT_MS = 100U;
 
-    Mcp25625(csp::SpiBus &spi, csp::Gpio &gpio, csp::Clock &clock,
+    Mcp25625(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
              const Mcp25625Config &config) noexcept;
 
     Mcp25625(const Mcp25625 &) = delete;
@@ -41,10 +41,10 @@ public:
     bool init() noexcept;
 
     // 等待 TXB0 空闲并提交，成功表示控制器已接受发送请求。
-    core::Status send(const csp::CanFrame &frame, core::Duration timeout) noexcept override;
+    core::Status send(const pal::CanFrame &frame, core::Duration timeout) noexcept override;
 
     // 从 RXB0/RXB1 取一帧,无数据返回 false。
-    bool receive(csp::CanFrame &frame) noexcept override;
+    bool receive(pal::CanFrame &frame) noexcept override;
     [[nodiscard]] bool is_bus_ok() const noexcept override;
 
     [[nodiscard]] bool is_initialized() const noexcept;
@@ -59,9 +59,9 @@ private:
     bool set_mode(Mcp25625Mode mode) noexcept;
     bool load_timing() noexcept;
 
-    csp::SpiBus &spi_;
-    csp::Gpio &gpio_;
-    csp::Clock &clock_;
+    pal::SpiBus &spi_;
+    pal::Gpio &gpio_;
+    pal::Clock &clock_;
     Mcp25625Config config_;
 
     bool is_initialized_{false};

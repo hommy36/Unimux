@@ -16,7 +16,7 @@ last update: 2026-12-01
 #pragma once
 #include "STM32/stm32_pin.hpp"
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief STM32 HAL1 的 GPIO 的实现
@@ -57,4 +57,4 @@ public:
      */
     bool read(Pin pin) const noexcept override;
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

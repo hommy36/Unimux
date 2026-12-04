@@ -6,7 +6,7 @@
 #endif
 
 #if USE_HAL_UART_MODULE
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 namespace
 {
@@ -199,23 +199,23 @@ std::size_t Stm32Uart::available() const noexcept
     const InterruptMask lock;
     return queue_.size();
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 
 #if !USE_HAL_UART_REGISTER_CALLBACKS
 extern "C" void HAL_UART_RxCpltCallback(hal_uart_handle_t *uart, std::uint32_t,
                                         hal_uart_rx_event_types_t)
 {
-    unimux::csp::stm32::Stm32Uart::rx_event(uart);
+    unimux::pal::stm32::Stm32Uart::rx_event(uart);
 }
 
 extern "C" void HAL_UART_RxHalfCpltCallback(hal_uart_handle_t *uart)
 {
-    unimux::csp::stm32::Stm32Uart::rx_event(uart);
+    unimux::pal::stm32::Stm32Uart::rx_event(uart);
 }
 
 extern "C" void HAL_UART_ErrorCallback(hal_uart_handle_t *uart)
 {
-    unimux::csp::stm32::Stm32Uart::rx_error(uart);
+    unimux::pal::stm32::Stm32Uart::rx_error(uart);
 }
 #endif
 #endif

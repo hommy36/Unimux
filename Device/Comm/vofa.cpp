@@ -9,7 +9,7 @@ namespace
 constexpr std::uint8_t TAIL[4] = {0x00U, 0x00U, 0x80U, 0x7FU};
 }    // namespace
 
-Vofa::Vofa(csp::UartPort &uart) noexcept
+Vofa::Vofa(pal::UartPort &uart) noexcept
     : uart_{uart}
 {
 }

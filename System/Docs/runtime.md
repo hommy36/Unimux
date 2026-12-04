@@ -41,7 +41,7 @@ void delay_ms(std::uint32_t ms) noexcept;
 ```
 
 - FreeRTOS 后端使用 `taskENTER_CRITICAL`,屏蔽到 `configMAX_SYSCALL_INTERRUPT_PRIORITY`。
-- **只能在任务里使用**。中断里需要屏蔽时用 csp 的 `InterruptMask`(PRIMASK)。
+- **只能在任务里使用**。中断里需要屏蔽时用 pal 的 `InterruptMask`(PRIMASK)。
 - 临界区只包内存操作,不要在里面延时、打印或等待。
 
 ## 3. 信号与互斥
@@ -56,7 +56,7 @@ system::Lock lock{mutex, 5U};
 if (lock.is_locked()) { /* ... */ }
 ```
 
-- `Signal` 用于异步完成:csp 的 SPI/I2C DMA 回调里 `notify_from_isr`,任务里 `wait`。
+- `Signal` 用于异步完成:pal 的 SPI/I2C DMA 回调里 `notify_from_isr`,任务里 `wait`。
 - 通知会合并,不能把“收到一次通知”当成“恰好一个数据包”;数据本身要用队列或快照传递。
 - `Mutex` 不是递归锁,同一任务不要重复加锁。
 - 两者都使用 `StaticSemaphore_t`,不经过堆。
@@ -109,7 +109,7 @@ for (;;)
 }
 ```
 
-- 时间戳由调用方提供,单位微秒;建议用 csp 的 DWT 时钟,分辨率足够看 1 kHz 控制周期。
+- 时间戳由调用方提供,单位微秒;建议用 pal 的 DWT 时钟,分辨率足够看 1 kHz 控制周期。
 - 超过周期 1.5 倍记一次 `overruns`,过滤单 tick 抖动;阈值是编译期常量,便于统一调整。
 - `max_interval_us` / `max_duration_us` 是上电以来的峰值,`reset()` 后重新统计。
 - `TaskMonitor` 不做动态分配,最多 8 个任务;需要更多时改 `MAX_TASKS`。

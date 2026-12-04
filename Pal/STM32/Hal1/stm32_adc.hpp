@@ -20,7 +20,7 @@ last update: 2026-11-28
 #include <span>
 
 #if defined(HAL_ADC_MODULE_ENABLED)
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief STM32 HAL1 的 AdcPort 端口实现
@@ -71,5 +71,5 @@ private:
     ADC_HandleTypeDef &handle_;    // HAL1 ADC 句柄
     float vref_v_;                 // 参考电压,单位 V
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

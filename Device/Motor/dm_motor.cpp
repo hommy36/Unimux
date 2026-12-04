@@ -39,7 +39,7 @@ float uint_to_float(std::uint16_t value, float min_value, float max_value,
 }
 }    // namespace
 
-DmMotor::DmMotor(csp::CanPort &can, const DmMotorConfig &config) noexcept
+DmMotor::DmMotor(pal::CanPort &can, const DmMotorConfig &config) noexcept
     : can_{can}, config_{config}
 {
 }
@@ -103,7 +103,7 @@ bool DmMotor::send(core::TimePoint now) noexcept
         return enable();
     }
 
-    csp::CanFrame frame{};
+    pal::CanFrame frame{};
     if (!pack_mit(frame))
     {
         return false;
@@ -111,7 +111,7 @@ bool DmMotor::send(core::TimePoint now) noexcept
     return can_.send(frame, std::chrono::milliseconds{1}).is_ok();
 }
 
-bool DmMotor::feed(const csp::CanFrame &frame, core::TimePoint now) noexcept
+bool DmMotor::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
 {
     if (config_.master_id == 0U || frame.id.is_extended ||
         frame.id.value != config_.master_id || frame.size < 8U)
@@ -183,8 +183,8 @@ std::uint8_t DmMotor::master_id() const noexcept
 
 bool DmMotor::send_special(std::uint8_t command) noexcept
 {
-    csp::CanFrame frame{};
-    frame.id = csp::CanId{config_.device_id, false};
+    pal::CanFrame frame{};
+    frame.id = pal::CanId{config_.device_id, false};
     frame.size = 8U;
     for (std::size_t index = 0U; index < 7U; ++index)
     {
@@ -194,7 +194,7 @@ bool DmMotor::send_special(std::uint8_t command) noexcept
     return can_.send(frame, std::chrono::milliseconds{1}).is_ok();
 }
 
-bool DmMotor::pack_mit(csp::CanFrame &frame) const noexcept
+bool DmMotor::pack_mit(pal::CanFrame &frame) const noexcept
 {
     if (config_.device_id == 0U || config_.type.position_max_rad <= 0.0f ||
         config_.type.velocity_max_radps <= 0.0f || config_.type.torque_max_nm <= 0.0f)
@@ -215,7 +215,7 @@ bool DmMotor::pack_mit(csp::CanFrame &frame) const noexcept
     const std::uint16_t kp = float_to_uint(target_kp_, 0.0f, MIT_KP_MAX, GAIN_BITS);
     const std::uint16_t kd = float_to_uint(target_kd_, 0.0f, MIT_KD_MAX, GAIN_BITS);
 
-    frame.id = csp::CanId{config_.device_id, false};
+    frame.id = pal::CanId{config_.device_id, false};
     frame.size = 8U;
     frame.data[0] = static_cast<std::uint8_t>(position >> 8U);
     frame.data[1] = static_cast<std::uint8_t>(position & 0xFFU);

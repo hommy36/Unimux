@@ -2,15 +2,15 @@
 
 namespace unimux::device
 {
-bool CanRouter::add(csp::CanId id, Handler handler) noexcept
+bool CanRouter::add(pal::CanId id, Handler handler) noexcept
 {
-    return add_masked(id, id.is_extended ? csp::CanId::extended_max : csp::CanId::standard_max,
+    return add_masked(id, id.is_extended ? pal::CanId::extended_max : pal::CanId::standard_max,
                       handler);
 }
 
-bool CanRouter::add_masked(csp::CanId id, std::uint32_t mask, Handler handler) noexcept
+bool CanRouter::add_masked(pal::CanId id, std::uint32_t mask, Handler handler) noexcept
 {
-    const auto max_mask = id.is_extended ? csp::CanId::extended_max : csp::CanId::standard_max;
+    const auto max_mask = id.is_extended ? pal::CanId::extended_max : pal::CanId::standard_max;
     if (!handler.is_valid() || count_ >= MAX_ROUTES || !id.is_valid() || mask > max_mask)
     {
         return false;
@@ -30,7 +30,7 @@ bool CanRouter::add_masked(csp::CanId id, std::uint32_t mask, Handler handler) n
     return true;
 }
 
-bool CanRouter::dispatch(const csp::CanFrame &frame) noexcept
+bool CanRouter::dispatch(const pal::CanFrame &frame) noexcept
 {
     for (std::size_t index = 0U; index < count_; ++index)
     {
@@ -47,10 +47,10 @@ bool CanRouter::dispatch(const csp::CanFrame &frame) noexcept
     return false;
 }
 
-std::size_t CanRouter::poll(csp::CanPort &can, std::size_t budget) noexcept
+std::size_t CanRouter::poll(pal::CanPort &can, std::size_t budget) noexcept
 {
     std::size_t handled = 0U;
-    csp::CanFrame frame{};
+    pal::CanFrame frame{};
     while (handled < budget && can.receive(frame))
     {
         dispatch(frame);
@@ -69,15 +69,15 @@ std::uint32_t CanRouter::dropped() const noexcept
     return dropped_;
 }
 
-bool CanRouter::add_fd(csp::CanId id, FdHandler handler) noexcept
+bool CanRouter::add_fd(pal::CanId id, FdHandler handler) noexcept
 {
-    return add_masked_fd(id, id.is_extended ? csp::CanId::extended_max : csp::CanId::standard_max,
+    return add_masked_fd(id, id.is_extended ? pal::CanId::extended_max : pal::CanId::standard_max,
                          handler);
 }
 
-bool CanRouter::add_masked_fd(csp::CanId id, std::uint32_t mask, FdHandler handler) noexcept
+bool CanRouter::add_masked_fd(pal::CanId id, std::uint32_t mask, FdHandler handler) noexcept
 {
-    const auto max_mask = id.is_extended ? csp::CanId::extended_max : csp::CanId::standard_max;
+    const auto max_mask = id.is_extended ? pal::CanId::extended_max : pal::CanId::standard_max;
     if (!handler.is_valid() || fd_count_ >= MAX_FD_ROUTES || !id.is_valid() || mask > max_mask)
     {
         return false;
@@ -97,7 +97,7 @@ bool CanRouter::add_masked_fd(csp::CanId id, std::uint32_t mask, FdHandler handl
     return true;
 }
 
-bool CanRouter::dispatch(const csp::CanFdFrame &frame) noexcept
+bool CanRouter::dispatch(const pal::CanFdFrame &frame) noexcept
 {
     for (std::size_t index = 0U; index < fd_count_; ++index)
     {
@@ -114,10 +114,10 @@ bool CanRouter::dispatch(const csp::CanFdFrame &frame) noexcept
     return false;
 }
 
-std::size_t CanRouter::poll_fd(csp::CanPort &can, std::size_t budget) noexcept
+std::size_t CanRouter::poll_fd(pal::CanPort &can, std::size_t budget) noexcept
 {
     std::size_t handled = 0U;
-    csp::CanFdFrame frame{};
+    pal::CanFdFrame frame{};
     while (handled < budget && can.receive(frame))
     {
         dispatch(frame);

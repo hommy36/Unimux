@@ -36,11 +36,11 @@
 
 ```cpp
 enum class Source : std::uint8_t {
-    none = 0, core, algorithm, csp, device, module, system, app,
+    none = 0, core, algorithm, pal, device, module, system, app,
 };
 ```
 
-`none` 表示未指定，`Ok` 常量用它。同一个 `timeout` 可能来自 csp 的总线应答，也可能来自 Device 的设备应答，`source` 用来区分。
+`none` 表示未指定，`Ok` 常量用它。同一个 `timeout` 可能来自 pal 的总线应答，也可能来自 Device 的设备应答，`source` 用来区分。
 
 ## Status
 
@@ -88,7 +88,7 @@ Status init()
         return Status{StatusCode::InvalidArgument, Source::Device};
     }
     if (!spi_ready()) {
-        return Status{StatusCode::NotInitialized, Source::csp};
+        return Status{StatusCode::NotInitialized, Source::pal};
     }
     return Ok;
 }

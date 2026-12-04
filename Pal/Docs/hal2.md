@@ -1,8 +1,8 @@
 # 在 STM32C593 上使用 HAL2
 
-C593 后端使用 CubeMX2 工程自带的 CMSIS、STM32C5 HAL2 和板级初始化。完成板级初始化后，由装配对象持有驱动，通过 `Csp/Ports` 把端口传给 Device。
+C593 后端使用 CubeMX2 工程自带的 CMSIS、STM32C5 HAL2 和板级初始化。完成板级初始化后，由装配对象持有驱动，通过 `Pal/Ports` 把端口传给 Device。
 
-`STM32/Hal2/` 和 `STM32/Hal1/` 都按外设配对组织源码，类型同处 `unimux::csp::stm32`，平台别名同处 `Platform/Stm32/platform_hal2.hpp` 与 `platform_hal1.hpp`。例如，两代 FDCAN 实现均位于各自的 `stm32_fdcan.hpp/.cpp`。SPI 和 I²C 的同步传输、DMA 收发和回调分别集中到各自的驱动。应用继续包含 `Platform/platform.hpp`，通过 `platform::Can`、`platform::Spi` 等名称装配设备。`UartRxMode` 由 `Csp/Ports/uart.hpp` 统一定义，两个后端共享同一套取值。共用的 DWT 时钟位于 `STM32/`，USBX CDC 适配位于 `STM32/Hal2/stm32_usb_cdc.*`，与 HAL1 的 ST USB Device 适配在 `STM32/Hal1/` 对应。
+`STM32/Hal2/` 和 `STM32/Hal1/` 都按外设配对组织源码，类型同处 `unimux::pal::stm32`，平台别名同处 `Platform/Stm32/platform_hal2.hpp` 与 `platform_hal1.hpp`。例如，两代 FDCAN 实现均位于各自的 `stm32_fdcan.hpp/.cpp`。SPI 和 I²C 的同步传输、DMA 收发和回调分别集中到各自的驱动。应用继续包含 `Platform/platform.hpp`，通过 `platform::Can`、`platform::Spi` 等名称装配设备。`UartRxMode` 由 `Pal/Ports/uart.hpp` 统一定义，两个后端共享同一套取值。共用的 DWT 时钟位于 `STM32/`，USBX CDC 适配位于 `STM32/Hal2/stm32_usb_cdc.*`，与 HAL1 的 ST USB Device 适配在 `STM32/Hal1/` 对应。
 
 ## CMake 接入
 
@@ -12,7 +12,7 @@ C593 后端使用 CubeMX2 工程自带的 CMSIS、STM32C5 HAL2 和板级初始�
 set(UNIMUX_STM32_BACKEND HAL2)
 set(UNIMUX_STM32_USBX_CDC ON) # 使用 USBX Device Standalone CDC ACM 时开启
 add_subdirectory("${UNIMUX_DIR}" unimux)
-target_link_libraries(${CMAKE_PROJECT_NAME} unimux_csp_stm32 unimux_device)
+target_link_libraries(${CMAKE_PROJECT_NAME} unimux_pal_stm32 unimux_device)
 ```
 
 保留生成工程的 GCC preset、CPU_FLAGS 与组件列表。使用支持生成文件中 `$<QUOTE>` 表达式的 CMake 3.30 或更新版本。HAL2 源码随固件目标编译，直接继承 SDK 头文件、芯片宏和预包含文件。H723 工程继续通过已有的 `stm32cubemx` 目标选择 HAL1。
@@ -23,7 +23,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME} unimux_csp_stm32 unimux_device)
 #include "Platform/platform.hpp"
 #include "mx_usart1.h"
 
-namespace platform = unimux::csp::platform;
+namespace platform = unimux::pal::platform;
 
 // 在 mx_usart1_uart_init() 成功之后执行。对象的生命周期覆盖所有接收回调。
 static platform::Uart remote_uart{*mx_usart1_uart_gethandle(),
@@ -51,4 +51,4 @@ USB 发送暂存区为 256 字节，单次接收缓冲为 64 字节。发送超�
 
 ## 构建验证
 
-C593 专用的 Tests/Board/stm32c5_board_link.cpp 引用 CubeMX2 的生成句柄。可将它加入固件目标，并添加链接选项 `-Wl,--undefined=unimux_stm32c5_board_link_check` 来检测符号集成。该探针只用于链接，运行时由应用初始化真实外设。Tests/Csp/hal2_circular_rx.cpp 在主机验证重复通知、回绕以及重新启动时的接收位置。
+C593 专用的 Tests/Board/stm32c5_board_link.cpp 引用 CubeMX2 的生成句柄。可将它加入固件目标，并添加链接选项 `-Wl,--undefined=unimux_stm32c5_board_link_check` 来检测符号集成。该探针只用于链接，运行时由应用初始化真实外设。Tests/Pal/hal2_circular_rx.cpp 在主机验证重复通知、回绕以及重新启动时的接收位置。

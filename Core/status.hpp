@@ -45,7 +45,7 @@ enum class Source : std::uint8_t
     None = 0,     // 无来源
     Core,         // 来自Core库
     Algorithm,    // 来自Algorithm库
-    Csp,          // 来自Csp库
+    Pal,          // 来自Pal库
     Device,       // 来自Device库
     Module,       // 来自Module库
     System,       // 来自System库

@@ -4,7 +4,7 @@
 #include "ux_device_class_cdc_acm.h"
 #include <array>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 // USBX Device Standalone. Call these methods and the activation hooks from
 // the same USB service context.
@@ -31,4 +31,4 @@ private:
     ULONG tx_size_{};
     core::RingBuffer<std::uint8_t, 256> rx_{};
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

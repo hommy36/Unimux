@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace unimux::csp
+namespace unimux::pal
 {
 // 接收方式。DmaIdle 是普通 DMA + IDLE,DMA 每轮要重挂;CircularDmaIdle 是
 // 循环 DMA + IDLE,DMA 不需要重挂。后端按自身能力支持其中一种,不支持的
@@ -40,4 +40,4 @@ public:
     // 当前可读字节数。
     [[nodiscard]] virtual std::size_t available() const noexcept = 0;
 };
-}    // namespace unimux::csp
+}    // namespace unimux::pal

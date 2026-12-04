@@ -44,7 +44,7 @@ public:
     DjiMotor &operator=(DjiMotor &&) = delete;
 
     // 反馈帧 ID 匹配时解析并返回 true,否则返回 false 且不修改状态。
-    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
 
     // 未使能时目标电流恒为 0。大疆没有使能帧,这里只改本地标志,恒返回 true。
     bool enable() noexcept;
@@ -97,7 +97,7 @@ private:
 class DjiMotorBus
 {
 public:
-    explicit DjiMotorBus(csp::CanPort &can) noexcept;
+    explicit DjiMotorBus(pal::CanPort &can) noexcept;
 
     DjiMotorBus(const DjiMotorBus &) = delete;
     DjiMotorBus &operator=(const DjiMotorBus &) = delete;
@@ -118,7 +118,7 @@ private:
         std::uint8_t slot{0U};
     };
 
-    csp::CanPort &can_;
+    pal::CanPort &can_;
     Entry entries_[8]{};
     std::size_t count_{0U};
 };

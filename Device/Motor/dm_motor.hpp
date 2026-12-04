@@ -46,7 +46,7 @@ public:
     static constexpr float MIT_KD_MAX = 5.0f;
     static constexpr core::Duration ENABLE_RETRY_INTERVAL{std::chrono::milliseconds{100}};
 
-    explicit DmMotor(csp::CanPort &can, const DmMotorConfig &config) noexcept;
+    explicit DmMotor(pal::CanPort &can, const DmMotorConfig &config) noexcept;
 
     DmMotor(const DmMotor &) = delete;
     DmMotor &operator=(const DmMotor &) = delete;
@@ -68,7 +68,7 @@ public:
     bool send(core::TimePoint now) noexcept;
 
     // 反馈帧 ID 匹配时解析并返回 true。
-    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
 
     [[nodiscard]] DmMotorFeedback feedback() const noexcept;
     [[nodiscard]] std::uint32_t feedback_version() const noexcept;
@@ -79,9 +79,9 @@ public:
 
 private:
     bool send_special(std::uint8_t command) noexcept;
-    bool pack_mit(csp::CanFrame &frame) const noexcept;
+    bool pack_mit(pal::CanFrame &frame) const noexcept;
 
-    csp::CanPort &can_;
+    pal::CanPort &can_;
     DmMotorConfig config_;
 
     DmMotorFeedback state_{};

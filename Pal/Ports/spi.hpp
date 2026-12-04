@@ -24,7 +24,7 @@ last update: 2026-12-04
 /**
  * @brief SPI 总线接口
  */
-namespace unimux::csp
+namespace unimux::pal
 {
 // 0xFFFF 表示本次事务不控制片选。
 inline constexpr Pin NO_CS = 0xFFFFU;
@@ -105,7 +105,7 @@ public:
     {
         if (rx.size() < tx.size())
         {
-            return {core::StatusCode::InvalidArgument, core::Source::Csp};
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
         }
         const SpiSegment segment{tx.data(), tx.size(), rx.data(), rx.size()};
         return transfer(SpiRequest{cs, {&segment, 1U}}, timeout);
@@ -145,4 +145,4 @@ public:
 
     [[nodiscard]] virtual bool is_busy() const noexcept = 0;
 };
-}    // namespace unimux::csp
+}    // namespace unimux::pal

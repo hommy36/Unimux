@@ -2,7 +2,7 @@
 #include "ring_buffer.hpp"
 #include <array>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 // HAL2 can report multiple events for one DMA position. The half/full DMA
 // interrupts must be serviced before the writer completes an entire lap.
@@ -31,4 +31,4 @@ public:
 private:
     std::size_t cursor_{};
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

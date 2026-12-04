@@ -88,7 +88,7 @@ std::uint32_t decode_u32(const std::uint8_t *data) noexcept
 }
 }    // namespace
 
-UnitreeServo::UnitreeServo(csp::UartPort &uart, const UnitreeServoConfig &config) noexcept
+UnitreeServo::UnitreeServo(pal::UartPort &uart, const UnitreeServoConfig &config) noexcept
     : uart_{uart}, config_{config}
 {
 }

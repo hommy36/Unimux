@@ -5,7 +5,7 @@
 #include <limits>
 
 #if USE_HAL_SPI_MODULE
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 bool Stm32Spi::transfer(const SpiRequest &request, std::uint32_t timeout_ms) noexcept
 {
@@ -57,7 +57,7 @@ struct Transfer
 {
     hal_spi_handle_t *handle{};
     Stm32Spi *owner{};
-    csp::Gpio *gpio{};
+    pal::Gpio *gpio{};
     SpiRequest request{};
     SpiCompletion done{};
     std::array<std::uint8_t, Stm32Spi::DMA_STAGE_SIZE> tx{};
@@ -211,16 +211,16 @@ bool Stm32Spi::abort() noexcept
     return true;
 }
 #endif
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 
 #if USE_HAL_SPI_DMA && !USE_HAL_SPI_REGISTER_CALLBACKS
 extern "C" void HAL_SPI_TxRxCpltCallback(hal_spi_handle_t *spi)
 {
-    unimux::csp::stm32::Stm32Spi::complete(spi, true);
+    unimux::pal::stm32::Stm32Spi::complete(spi, true);
 }
 extern "C" void HAL_SPI_ErrorCallback(hal_spi_handle_t *spi)
 {
-    unimux::csp::stm32::Stm32Spi::complete(spi, false);
+    unimux::pal::stm32::Stm32Spi::complete(spi, false);
 }
 #endif
 #endif

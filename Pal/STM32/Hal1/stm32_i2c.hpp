@@ -19,7 +19,7 @@ last update: 2026-12-03
 #include <cstddef>
 #include <cstdint>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief 7 位地址 I2C 主机 STM32 HAL1 实现:阻塞接口走 HAL 轮询,异步接口走 DMA。
@@ -176,4 +176,4 @@ private:
     I2cRequest active_;                // 当前请求
     I2cCompletion done_callback_{};    // 当前完成回调
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

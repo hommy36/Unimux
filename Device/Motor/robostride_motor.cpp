@@ -47,7 +47,7 @@ std::uint16_t decode_be16(const std::uint8_t *data) noexcept
 }
 }    // namespace
 
-RoboStrideMotor::RoboStrideMotor(csp::CanPort &can, const RoboStrideMotorConfig &config) noexcept
+RoboStrideMotor::RoboStrideMotor(pal::CanPort &can, const RoboStrideMotorConfig &config) noexcept
     : can_{can}, config_{config}
 {
 }
@@ -120,8 +120,8 @@ bool RoboStrideMotor::send() noexcept
     const std::uint32_t id = static_cast<std::uint32_t>(TYPE_MIT) << 24U |
                              static_cast<std::uint32_t>(torque) << 8U | config_.device_id;
 
-    csp::CanFrame frame{};
-    frame.id = csp::CanId{id, true};
+    pal::CanFrame frame{};
+    frame.id = pal::CanId{id, true};
     frame.size = 8U;
     frame.data[0] = static_cast<std::uint8_t>(position >> 8U);
     frame.data[1] = static_cast<std::uint8_t>(position & 0xFFU);
@@ -134,7 +134,7 @@ bool RoboStrideMotor::send() noexcept
     return can_.send(frame, std::chrono::milliseconds{1}).is_ok();
 }
 
-bool RoboStrideMotor::feed(const csp::CanFrame &frame, core::TimePoint now) noexcept
+bool RoboStrideMotor::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
 {
     if (!frame.id.is_extended || frame.size < 8U)
     {
@@ -210,8 +210,8 @@ std::uint8_t RoboStrideMotor::master_id() const noexcept
 
 bool RoboStrideMotor::send_special(std::uint8_t type, const std::uint8_t *data) noexcept
 {
-    csp::CanFrame frame{};
-    frame.id = csp::CanId{build_special_id(type, config_.master_id, config_.device_id), true};
+    pal::CanFrame frame{};
+    frame.id = pal::CanId{build_special_id(type, config_.master_id, config_.device_id), true};
     frame.size = 8U;
     if (data != nullptr)
     {

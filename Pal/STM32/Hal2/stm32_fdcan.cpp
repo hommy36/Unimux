@@ -3,7 +3,7 @@
 #include <array>
 
 #if USE_HAL_FDCAN_MODULE
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 bool Stm32Fdcan::start() noexcept
 {
@@ -17,7 +17,7 @@ bool Stm32Fdcan::start() noexcept
 core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noexcept
 {
     using enum core::StatusCode;
-    constexpr auto source = core::Source::Csp;
+    constexpr auto source = core::Source::Pal;
     if (!frame.id.is_valid() || frame.size > sizeof(frame.data) || timeout < core::Duration::zero())
     {
         return {InvalidArgument, source};
@@ -88,5 +88,5 @@ bool Stm32Fdcan::is_bus_ok() const noexcept
            status.bus_off == HAL_FDCAN_BUS_OFF_FLAG_RESET &&
            status.error_status == HAL_FDCAN_ERROR_ACTIVE;
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

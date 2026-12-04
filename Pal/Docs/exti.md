@@ -51,7 +51,7 @@ STM32 的 EXTI 线按**引脚编号**编号，不按端口：`PA5`、`PB5`、`PC
 - CubeMX 中使能了对应的 `EXTIx_IRQn` 和 `EXTI9_5_IRQn`、`EXTI15_10_IRQn`；
 - 优先级已按系统要求设置。
 
-这样 csp 不替系统决定中断优先级，符合分层约定。
+这样 pal 不替系统决定中断优先级，符合分层约定。
 
 ## 6. 回调接线
 
@@ -60,7 +60,7 @@ STM32 的 EXTI 线按**引脚编号**编号，不按端口：`PA5`、`PB5`、`PC
 ```cpp
 extern "C" void HAL_GPIO_EXTI_Callback(uint16_t pin_mask)
 {
-    unimux::csp::stm32::dispatch_exti(pin_mask);
+    unimux::pal::stm32::dispatch_exti(pin_mask);
 }
 ```
 
@@ -93,8 +93,8 @@ void on_button(void *context) noexcept
 
 ButtonContext button_context;
 
-exti.attach(unimux::csp::stm32::PC13, unimux::csp::Edge::Falling,
-            unimux::csp::PinPull::Up, {&on_button, &button_context});
+exti.attach(unimux::pal::stm32::PC13, unimux::pal::Edge::Falling,
+            unimux::pal::PinPull::Up, {&on_button, &button_context});
 ```
 
 任务侧轮询标志并把工作搬到任务：

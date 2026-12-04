@@ -3,7 +3,7 @@
 #include "STM32/Hal2/stm32_hal.hpp"
 
 #if USE_HAL_TIM_MODULE
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 // 单通道 PWM 输出，多路通道共用一个定时器计数器。
 class Stm32Pwm final : public PwmChannel
@@ -28,5 +28,5 @@ private:
     hal_tim_handle_t &tim_;
     hal_tim_channel_t channel_;
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

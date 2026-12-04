@@ -18,7 +18,7 @@ last update: 2026-12-03
 #include "Ports/gpio.hpp"
 #include <cstdint>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief STM32 端口枚举
@@ -94,9 +94,9 @@ UNIMUX_STM32_PORT_PINS(J, PJ)
 UNIMUX_STM32_PORT_PINS(K, PK)
 
 #undef UNIMUX_STM32_PORT_PINS
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 
-namespace unimux::csp::stm32::detail
+namespace unimux::pal::stm32::detail
 {
 /**
  * @brief 将 Pin 编码转换为对应的引脚位掩码
@@ -107,4 +107,4 @@ constexpr std::uint16_t to_pin_mask(Pin pin) noexcept
 {
     return static_cast<std::uint16_t>(1U << pin_number(pin));
 }
-}    // namespace unimux::csp::stm32::detail
+}    // namespace unimux::pal::stm32::detail

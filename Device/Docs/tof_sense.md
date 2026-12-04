@@ -26,11 +26,11 @@ struct TofSenseSample
 class TofSense
 {
 public:
-    TofSense(csp::UartPort &uart, const TofSenseConfig &config);
-    TofSense(csp::CanPort &can, const TofSenseConfig &config);
+    TofSense(pal::UartPort &uart, const TofSenseConfig &config);
+    TofSense(pal::CanPort &can, const TofSenseConfig &config);
 
     bool poll(core::TimePoint now);                        // UART
-    bool feed(const csp::CanFrame &frame, core::TimePoint now);  // CAN
+    bool feed(const pal::CanFrame &frame, core::TimePoint now);  // CAN
     TofSenseSample sample() const;
     std::uint32_t sample_version() const;
     bool is_online(core::TimePoint now) const;

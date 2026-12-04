@@ -47,7 +47,7 @@ enum class Icm45686Odr : std::uint8_t
 
 struct Icm45686Config
 {
-    csp::Pin cs{csp::NO_CS};
+    pal::Pin cs{pal::NO_CS};
     Icm45686AccelRange accel_range{Icm45686AccelRange::Range16G};
     Icm45686GyroRange gyro_range{Icm45686GyroRange::Range2000};
     Icm45686Odr accel_odr{Icm45686Odr::Hz800};
@@ -62,7 +62,7 @@ class Icm45686 final : public ImuSource
 public:
     static constexpr std::uint32_t TRANSFER_TIMEOUT_MS = 5U;
 
-    Icm45686(csp::SpiBus &spi, csp::Gpio &gpio, csp::Clock &clock,
+    Icm45686(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
              const Icm45686Config &config) noexcept;
 
     Icm45686(const Icm45686 &) = delete;
@@ -84,9 +84,9 @@ private:
     bool write_reg(std::uint8_t reg, std::uint8_t value) noexcept;
     bool write_indirect(std::uint16_t address, std::uint8_t mask, std::uint8_t value) noexcept;
 
-    csp::SpiBus &spi_;
-    csp::Gpio &gpio_;
-    csp::Clock &clock_;
+    pal::SpiBus &spi_;
+    pal::Gpio &gpio_;
+    pal::Clock &clock_;
     Icm45686Config config_;
 
     float accel_sensitivity_{0.0f};    // m/s² 每 LSB

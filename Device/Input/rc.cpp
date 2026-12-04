@@ -76,7 +76,7 @@ bool is_valid_dbus_frame(const std::uint8_t *frame) noexcept
 }
 }    // namespace
 
-Rc::Rc(csp::UartPort &uart, const RcConfig &config) noexcept
+Rc::Rc(pal::UartPort &uart, const RcConfig &config) noexcept
     : uart_{uart}, config_{config}
 {
 }

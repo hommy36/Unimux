@@ -17,7 +17,7 @@ last update: 2026-12-1
 #include <cstddef>
 #include <cstdint>
 
-namespace unimux::csp
+namespace unimux::pal
 {
 /**
  * @brief 擦除单元
@@ -91,4 +91,4 @@ public:
      */
     [[nodiscard]] virtual std::size_t write_unit() const noexcept = 0;
 };
-}    // namespace unimux::csp
+}    // namespace unimux::pal

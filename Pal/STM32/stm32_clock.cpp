@@ -3,7 +3,7 @@
 #include "STM32/stm32_dwt.hpp"
 #include "assert.hpp"
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 namespace
 {
@@ -108,4 +108,4 @@ void Stm32Clock::delay_us(std::uint32_t microseconds) noexcept
         remaining_cycles -= chunk_cycles;
     }
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32

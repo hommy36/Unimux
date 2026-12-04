@@ -18,7 +18,7 @@ last update: 2026-11-28
 #include <cstddef>
 #include <cstdint>
 
-namespace unimux::csp
+namespace unimux::pal
 {
 /**
  * @brief CAN 标识符
@@ -98,7 +98,7 @@ public:
      */
     [[nodiscard]] virtual core::Status send(const CanFdFrame &, core::Duration) noexcept
     {
-        return {core::StatusCode::Unsupported, core::Source::Csp};
+        return {core::StatusCode::Unsupported, core::Source::Pal};
     }
 
     /**
@@ -144,4 +144,4 @@ public:
         return 0;
     }
 };
-}    // namespace unimux::csp
+}    // namespace unimux::pal

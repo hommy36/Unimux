@@ -17,7 +17,7 @@ last update: 2026-12-03
 #include "STM32/stm32_pin.hpp"
 
 // 经典 HAL 的引脚换算，Pin 编码 -> 端口寄存器基址
-namespace unimux::csp::stm32::detail
+namespace unimux::pal::stm32::detail
 {
 /**
  * @brief 将 Pin 编码转换为对应的端口寄存器基址
@@ -98,4 +98,4 @@ inline std::uint32_t to_hal_pull(PinPull pull) noexcept
     }
     return GPIO_NOPULL;
 }
-}    // namespace unimux::csp::stm32::detail
+}    // namespace unimux::pal::stm32::detail

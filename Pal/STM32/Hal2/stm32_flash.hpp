@@ -3,7 +3,7 @@
 #include "STM32/Hal2/stm32_hal.hpp"
 
 #if USE_HAL_FLASH_MODULE && USE_HAL_FLASH_PROGRAM_BY_ADDR && USE_HAL_FLASH_ERASE_BY_ADDR
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 // 在板级预留的数据区内按页擦除、按 16 字节编程。
 class Stm32Flash final : public FlashPort
@@ -33,5 +33,5 @@ private:
     std::uint32_t start_;
     std::size_t size_;
 };
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 #endif

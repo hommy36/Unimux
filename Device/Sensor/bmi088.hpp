@@ -52,8 +52,8 @@ enum class Bmi088GyroBandwidth : std::uint8_t
 
 struct Bmi088Config
 {
-    csp::Pin accel_cs{csp::NO_CS};
-    csp::Pin gyro_cs{csp::NO_CS};
+    pal::Pin accel_cs{pal::NO_CS};
+    pal::Pin gyro_cs{pal::NO_CS};
     Bmi088AccelRange accel_range{Bmi088AccelRange::Range12G};
     Bmi088GyroRange gyro_range{Bmi088GyroRange::Range2000};
     Bmi088AccelOdr accel_odr{Bmi088AccelOdr::Hz800};
@@ -69,7 +69,7 @@ public:
     static constexpr std::uint32_t TRANSFER_TIMEOUT_MS = 5U;
     static constexpr std::uint32_t TEMP_DIV = 100U;
 
-    Bmi088(csp::SpiBus &spi, csp::Gpio &gpio, csp::Clock &clock,
+    Bmi088(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
            const Bmi088Config &config) noexcept;
 
     Bmi088(const Bmi088 &) = delete;
@@ -99,9 +99,9 @@ private:
     bool init_accel() noexcept;
     bool init_gyro() noexcept;
 
-    csp::SpiBus &spi_;
-    csp::Gpio &gpio_;
-    csp::Clock &clock_;
+    pal::SpiBus &spi_;
+    pal::Gpio &gpio_;
+    pal::Clock &clock_;
     Bmi088Config config_;
 
     float accel_sensitivity_{0.0f};    // m/s² 每 LSB

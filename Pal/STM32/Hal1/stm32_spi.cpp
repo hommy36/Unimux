@@ -17,7 +17,7 @@ last update: 2026-12-04
 #include "STM32/Hal1/stm32_pin.hpp"
 #include <cstring>
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 namespace
 {
@@ -255,40 +255,40 @@ core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeou
 
     if (!is_ready() || handle_.Init.DataSize != SPI_DATASIZE_8BIT)
     {
-        return {StatusCode::NotInitialized, Source::Csp};
+        return {StatusCode::NotInitialized, Source::Pal};
     }
     if (request.segments.empty())
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     for (const SpiSegment &segment : request.segments)
     {
         if (segment.tx_size == 0U && segment.rx_size == 0U)
         {
-            return {StatusCode::InvalidArgument, Source::Csp};
+            return {StatusCode::InvalidArgument, Source::Pal};
         }
         // 长度非零却没给缓冲,后面会解引用空指针
         if ((segment.tx_size > 0U && segment.tx == nullptr) ||
             (segment.rx_size > 0U && segment.rx == nullptr))
         {
-            return {StatusCode::InvalidArgument, Source::Csp};
+            return {StatusCode::InvalidArgument, Source::Pal};
         }
     }
     // 阻塞传输不能在中断里做,也不适合在关中断状态下做。
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     GPIO_TypeDef *cs_port = nullptr;
     std::uint16_t cs_pin = 0U;
     if (!decode_cs(request.cs, cs_port, cs_pin))
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (!claim(State::Blocking))
     {
-        return {StatusCode::Busy, Source::Csp};
+        return {StatusCode::Busy, Source::Pal};
     }
 
     // 抢占成功后再写共享成员,否则失败的调用会覆盖在途异步事务的片选
@@ -361,7 +361,7 @@ core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeou
             if (status != HAL_OK)
             {
                 release_idle();
-                return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(status)};
+                return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
             }
             offset += chunk;
         }
@@ -383,45 +383,45 @@ core::Status Stm32Spi::submit(const SpiRequest &request, SpiCompletion callback)
 
     if (!is_ready() || handle_.Init.DataSize != SPI_DATASIZE_8BIT)
     {
-        return {StatusCode::NotInitialized, Source::Csp};
+        return {StatusCode::NotInitialized, Source::Pal};
     }
 
     // DMA 只能连续搬一段,多段事务请走 transfer
     if (request.segments.size() != 1U)
     {
-        return {StatusCode::Unsupported, Source::Csp};
+        return {StatusCode::Unsupported, Source::Pal};
     }
 
     const SpiSegment &segment = request.segments.front();
     const std::size_t clock = segment.tx_size > segment.rx_size ? segment.tx_size : segment.rx_size;
     if (clock == 0U || clock > DMA_STAGE_SIZE)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (segment.tx == nullptr && segment.rx == nullptr)
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (slot_ >= MAX_INSTANCES || handle_.hdmatx == nullptr || handle_.hdmarx == nullptr)
     {
-        return {StatusCode::Unsupported, Source::Csp};
+        return {StatusCode::Unsupported, Source::Pal};
     }
     // 提交只允许在任务上下文，回调里请改用信号量通知任务。
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     GPIO_TypeDef *cs_port = nullptr;
     std::uint16_t cs_pin = 0U;
     if (!decode_cs(request.cs, cs_port, cs_pin))
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
 
     if (!claim(State::Pending))
     {
-        return {StatusCode::Busy, Source::Csp};
+        return {StatusCode::Busy, Source::Pal};
     }
 
     std::uint8_t *tx_stage = dma_tx[slot_];
@@ -461,7 +461,7 @@ core::Status Stm32Spi::submit(const SpiRequest &request, SpiCompletion callback)
         const InterruptMask mask;
         done_callback_ = SpiCompletion{};
         state_ = State::Idle;
-        return {StatusCode::PlatformError, Source::Csp};
+        return {StatusCode::PlatformError, Source::Pal};
     }
     return core::Ok;
 }
@@ -473,7 +473,7 @@ core::Status Stm32Spi::abort() noexcept
 
     if (is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     {
@@ -485,7 +485,7 @@ core::Status Stm32Spi::abort() noexcept
         // 阻塞轮询没有可中止的 DMA，强行 Abort 会撕掉正在进行的传输
         if (state_ == State::Blocking)
         {
-            return {StatusCode::Busy, Source::Csp};
+            return {StatusCode::Busy, Source::Pal};
         }
         state_ = State::Aborting;
     }
@@ -512,11 +512,11 @@ core::Status Stm32Spi::abort() noexcept
 
     if (abort_status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(abort_status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(abort_status)};
     }
     if (dma_status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Csp, static_cast<std::uint8_t>(dma_status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(dma_status)};
     }
     return core::Ok;
 }
@@ -595,17 +595,17 @@ void Stm32Spi::dispatch_error(SPI_HandleTypeDef *handle) noexcept
     Stm32Spi *instance = find(handle);
     if (instance != nullptr)
     {
-        instance->finish_dma({core::StatusCode::PlatformError, core::Source::Csp});
+        instance->finish_dma({core::StatusCode::PlatformError, core::Source::Pal});
     }
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 
 extern "C" void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)    // NOLINT
 {
-    unimux::csp::stm32::Stm32Spi::dispatch_complete(hspi);
+    unimux::pal::stm32::Stm32Spi::dispatch_complete(hspi);
 }
 
 extern "C" void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi)    // NOLINT
 {
-    unimux::csp::stm32::Stm32Spi::dispatch_error(hspi);
+    unimux::pal::stm32::Stm32Spi::dispatch_error(hspi);
 }

@@ -16,7 +16,7 @@ class XdPowerMeter
 public:
     explicit XdPowerMeter(const XdPowerMeterConfig &config) noexcept;
 
-    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
     PowerMeterState state() const noexcept;
     bool is_online(core::TimePoint now) const noexcept;
     std::uint32_t frame_count() const noexcept;
@@ -38,7 +38,7 @@ public:
 
 ```cpp
 XdPowerMeter power{XdPowerMeterConfig{0x212U, 100U}};
-router.add(csp::CanId{0x212U, false}, {&on_power_frame, &power});
+router.add(pal::CanId{0x212U, false}, {&on_power_frame, &power});
 
 const PowerMeterState state = power.state();
 if (!power.is_online(now))

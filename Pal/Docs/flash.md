@@ -88,7 +88,7 @@ constexpr std::size_t UNIT_SIZE = FLASH_PAGE_SIZE;              // 均匀布局�
 constexpr std::uint32_t PARAM_ADDRESS = 0x08060000U;    // 链接脚本预留(示例取 H7 1 MB 的最后一个扇区)
 platform::Flash flash{PARAM_ADDRESS, 128U * 1024U};
 
-const csp::EraseUnit unit = flash.erase_unit_at(PARAM_ADDRESS);
+const pal::EraseUnit unit = flash.erase_unit_at(PARAM_ADDRESS);
 if (!unit.is_valid())
 {
     // 地址不在数据区内
@@ -115,7 +115,7 @@ flash.read(PARAM_ADDRESS, reinterpret_cast<std::uint8_t *>(&loaded), sizeof(load
 std::uint32_t address = PARAM_ADDRESS;
 while (true)
 {
-    const csp::EraseUnit unit = flash.erase_unit_at(address);
+    const pal::EraseUnit unit = flash.erase_unit_at(address);
     if (!unit.is_valid())
     {
         break;    // 走出数据区

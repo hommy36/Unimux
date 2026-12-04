@@ -21,7 +21,7 @@ last update: 2026-11-27
 
 namespace
 {
-using unimux::csp::stm32::InterruptMask;
+using unimux::pal::stm32::InterruptMask;
 
 // 根据被定义的 FDCAN 定义具体允许实例数量
 #if defined(FDCAN3)
@@ -32,16 +32,16 @@ constexpr std::size_t MAX_INSTANCES = 2U;
 constexpr std::size_t MAX_INSTANCES = 1U;
 #endif
 
-unimux::csp::stm32::Stm32Fdcan *g_instances[MAX_INSTANCES]{};    // 实例注册表
+unimux::pal::stm32::Stm32Fdcan *g_instances[MAX_INSTANCES]{};    // 实例注册表
 FDCAN_HandleTypeDef *g_handles[MAX_INSTANCES]{};                 // 句柄注册表
 
 /**
  * @brief 根据句柄查找实例
  * @param handle 要查找的句柄
- * @return unimux::csp::stm32::Stm32Fdcan* 实例指针
+ * @return unimux::pal::stm32::Stm32Fdcan* 实例指针
  * @return nullptr 未找到
  */
-unimux::csp::stm32::Stm32Fdcan *find_instance(FDCAN_HandleTypeDef *handle) noexcept
+unimux::pal::stm32::Stm32Fdcan *find_instance(FDCAN_HandleTypeDef *handle) noexcept
 {
     for (std::size_t i = 0U; i < MAX_INSTANCES; ++i)
     {
@@ -96,7 +96,7 @@ constexpr std::optional<std::uint32_t> size_to_dlc(std::size_t size) noexcept
 }
 }    // namespace
 
-namespace unimux::csp::stm32
+namespace unimux::pal::stm32
 {
 /**
  * @brief 构造函数
@@ -183,11 +183,11 @@ core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noe
 
     if (!frame.id.is_valid() || frame.size > 8U || timeout < core::Duration::zero())
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (!is_started_)
     {
-        return {StatusCode::NotReady, Source::Csp};
+        return {StatusCode::NotReady, Source::Pal};
     }
 
     FDCAN_TxHeaderTypeDef header{};
@@ -203,7 +203,7 @@ core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noe
 
     if (timeout > core::Duration::zero() && is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
 
     const std::uint32_t timeout_ms = core::to_ms(timeout);
@@ -217,13 +217,13 @@ core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noe
                 &handle_, &header, const_cast<std::uint8_t *>(frame.data));
 
             return status == HAL_OK ? core::Ok
-                                    : core::Status{StatusCode::PlatformError, Source::Csp,
+                                    : core::Status{StatusCode::PlatformError, Source::Pal,
                                                    static_cast<std::uint8_t>(status)};
         }
         // 发送超时时，非阻塞调用(timeout=0)时返回 Busy;阻塞等待模式耗尽预算后返回 Timeout
         if (HAL_GetTick() - start >= timeout_ms)
         {
-            return {timeout_ms == 0U ? StatusCode::Busy : StatusCode::Timeout, Source::Csp};
+            return {timeout_ms == 0U ? StatusCode::Busy : StatusCode::Timeout, Source::Pal};
         }
     }
 }
@@ -242,22 +242,22 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
     if (!frame.id.is_valid() || frame.size > CanFdFrame::MAX_DATA ||
         timeout < core::Duration::zero())
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     // 非规范长度无法用 DLC 表达，显式报错
     const auto data_length = size_to_dlc(frame.size);
     if (!data_length.has_value())
     {
-        return {StatusCode::InvalidArgument, Source::Csp};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     if (!is_started_)
     {
-        return {StatusCode::NotReady, Source::Csp};
+        return {StatusCode::NotReady, Source::Pal};
     }
     // CubeMX 未配置成 FD 模式时，硬件发不出 FD 帧，不做降级，直接报错
     if (handle_.Init.FrameFormat == FDCAN_FRAME_CLASSIC)
     {
-        return {StatusCode::Unsupported, Source::Csp};
+        return {StatusCode::Unsupported, Source::Pal};
     }
 
     FDCAN_TxHeaderTypeDef header{};
@@ -273,7 +273,7 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
 
     if (timeout > core::Duration::zero() && is_blocking_forbidden_context())
     {
-        return {StatusCode::InvalidContext, Source::Csp};
+        return {StatusCode::InvalidContext, Source::Pal};
     }
     const std::uint32_t timeout_ms = core::to_ms(timeout);
     const std::uint32_t start = HAL_GetTick();
@@ -285,13 +285,13 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
             const HAL_StatusTypeDef status = HAL_FDCAN_AddMessageToTxFifoQ(
                 &handle_, &header, const_cast<std::uint8_t *>(frame.data));
             return status == HAL_OK ? core::Ok
-                                    : core::Status{StatusCode::PlatformError, Source::Csp,
+                                    : core::Status{StatusCode::PlatformError, Source::Pal,
                                                    static_cast<std::uint8_t>(status)};
         }
         // 发送超时时，非阻塞调用(timeout=0)时返回 Busy;阻塞等待模式耗尽预算后返回 Timeout
         if (HAL_GetTick() - start >= timeout_ms)
         {
-            return {timeout_ms == 0U ? StatusCode::Busy : StatusCode::Timeout, Source::Csp};
+            return {timeout_ms == 0U ? StatusCode::Busy : StatusCode::Timeout, Source::Pal};
         }
     }
 }
@@ -452,7 +452,7 @@ std::uint32_t Stm32Fdcan::dropped() const noexcept
 {
     return dropped_;
 }
-}    // namespace unimux::csp::stm32
+}    // namespace unimux::pal::stm32
 
 /**
  * @brief 接收中断处理函数
@@ -462,7 +462,7 @@ std::uint32_t Stm32Fdcan::dropped() const noexcept
 extern "C" void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, std::uint32_t RxFifo0ITs)
 {
     (void)RxFifo0ITs;
-    unimux::csp::stm32::Stm32Fdcan::dispatch_rx(hfdcan);
+    unimux::pal::stm32::Stm32Fdcan::dispatch_rx(hfdcan);
 }
 
 /**
@@ -473,7 +473,7 @@ extern "C" void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, std::uint
 extern "C" void HAL_FDCAN_ErrorStatusCallback(FDCAN_HandleTypeDef *hfdcan, std::uint32_t ErrorStatusITs)
 {
     (void)ErrorStatusITs;
-    unimux::csp::stm32::Stm32Fdcan::dispatch_error(hfdcan);
+    unimux::pal::stm32::Stm32Fdcan::dispatch_error(hfdcan);
 }
 
 #endif    // FDCAN

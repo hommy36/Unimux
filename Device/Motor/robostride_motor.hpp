@@ -41,7 +41,7 @@ class RoboStrideMotor
 public:
     static constexpr float POSITION_MAX_RAD = 12.57f;    // 4π,全系一致
 
-    RoboStrideMotor(csp::CanPort &can, const RoboStrideMotorConfig &config) noexcept;
+    RoboStrideMotor(pal::CanPort &can, const RoboStrideMotorConfig &config) noexcept;
 
     RoboStrideMotor(const RoboStrideMotor &) = delete;
     RoboStrideMotor &operator=(const RoboStrideMotor &) = delete;
@@ -62,7 +62,7 @@ public:
 
     bool send() noexcept;
 
-    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
 
     [[nodiscard]] RoboStrideMotorFeedback feedback() const noexcept;
     [[nodiscard]] std::uint32_t feedback_version() const noexcept;
@@ -74,7 +74,7 @@ public:
 private:
     bool send_special(std::uint8_t type, const std::uint8_t *data) noexcept;
 
-    csp::CanPort &can_;
+    pal::CanPort &can_;
     RoboStrideMotorConfig config_;
 
     RoboStrideMotorFeedback state_{};

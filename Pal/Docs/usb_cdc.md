@@ -4,8 +4,8 @@ USB CDC 有两套后端，接口相同、按 HAL 后端选择：
 
 | 后端 | 位置 | 依赖 |
 |---|---|---|
-| ST USB Device | `Csp/STM32/Hal1/stm32_usb_cdc.*` | CubeMX + HAL1 |
-| Azure USBX | `Csp/STM32/Hal2/stm32_usb_cdc.*` | CubeMX2 + USBX Device Standalone |
+| ST USB Device | `Pal/STM32/Hal1/stm32_usb_cdc.*` | CubeMX + HAL1 |
+| Azure USBX | `Pal/STM32/Hal2/stm32_usb_cdc.*` | CubeMX2 + USBX Device Standalone |
 
 CubeMX 负责初始化 USB 设备。两个 H723 固件通过 CDC 接收回调里的 `ThmlibUsbCdc_Receive()` 把数据交给已注册的 `Stm32UsbCdc`。应用在板级装配中创建驱动，并保持 CubeMX USB 句柄在整个外设运行期内有效。
 

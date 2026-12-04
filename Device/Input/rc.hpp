@@ -41,7 +41,7 @@ class Rc
 public:
     static constexpr std::uint8_t LOST_FRAMES = 5U;
 
-    Rc(csp::UartPort &uart, const RcConfig &config) noexcept;
+    Rc(pal::UartPort &uart, const RcConfig &config) noexcept;
 
     Rc(const Rc &) = delete;
     Rc &operator=(const Rc &) = delete;
@@ -63,7 +63,7 @@ private:
     bool parse_dbus(const std::uint8_t *frame, core::TimePoint now) noexcept;
     bool parse_sbus(const std::uint8_t *frame, core::TimePoint now) noexcept;
 
-    csp::UartPort &uart_;
+    pal::UartPort &uart_;
     RcConfig config_;
 
     RcState state_{};

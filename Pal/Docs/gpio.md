@@ -31,7 +31,7 @@ using Pin = std::uint16_t;   // 编码由后端定义
 ```cpp
 #include "STM32/stm32_pin.hpp"
 
-gpio.write(unimux::csp::stm32::PC15, true);   // 使能 5V
+gpio.write(unimux::pal::stm32::PC15, true);   // 使能 5V
 ```
 
 - 不出现 `GPIO_TypeDef *` 和 HAL 宏，Ports 层可以在主机上用假实现替换。
@@ -53,7 +53,7 @@ gpio.write(unimux::csp::stm32::PC15, true);   // 使能 5V
 - `write` / `read` 是寄存器读写，可在中断中直接调用。
 - 同一引脚被多个任务读写时，调用方负责互斥；端口本身不加锁。
 
-## 6. 与旧 csp 的关系
+## 6. 与旧 pal 的关系
 
 旧代码的引脚初始化由 CubeMX 生成的 `MX_GPIO_Init()` 完成，业务直接调用 `HAL_GPIO_WritePin`。新端口不接管 CubeMX 的初始化，只提供：
 
@@ -70,24 +70,24 @@ gpio.write(unimux::csp::stm32::PC15, true);   // 使能 5V
 class StatusLed
 {
 public:
-    explicit StatusLed(unimux::csp::Gpio &gpio, unimux::csp::Pin pin) : gpio_{gpio}, pin_{pin}
+    explicit StatusLed(unimux::pal::Gpio &gpio, unimux::pal::Pin pin) : gpio_{gpio}, pin_{pin}
     {
-        gpio_.set_output(pin_, unimux::csp::PinOutputType::PushPull, false,
-                         unimux::csp::PinSpeed::Low);
+        gpio_.set_output(pin_, unimux::pal::PinOutputType::PushPull, false,
+                         unimux::pal::PinSpeed::Low);
     }
 
     void set_high(bool high) { gpio_.write(pin_, high); }
 
 private:
-    unimux::csp::Gpio &gpio_;
-    unimux::csp::Pin pin_;
+    unimux::pal::Gpio &gpio_;
+    unimux::pal::Pin pin_;
 };
 ```
 
 读输入：
 
 ```cpp
-const std::optional<bool> level = gpio.read(unimux::csp::stm32::PC13);
+const std::optional<bool> level = gpio.read(unimux::pal::stm32::PC13);
 if (!level.has_value())
 {
     // 引脚非法

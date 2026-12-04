@@ -16,7 +16,7 @@ struct RcConfig
 class Rc
 {
 public:
-    Rc(csp::UartPort &uart, const RcConfig &config) noexcept;
+    Rc(pal::UartPort &uart, const RcConfig &config) noexcept;
 
     bool poll(core::TimePoint now) noexcept;
     RcState state() const noexcept;

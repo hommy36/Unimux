@@ -65,13 +65,13 @@ void validate_config(const TofSenseConfig &config) noexcept
 }
 }    // namespace
 
-TofSense::TofSense(csp::UartPort &uart, const TofSenseConfig &config) noexcept
+TofSense::TofSense(pal::UartPort &uart, const TofSenseConfig &config) noexcept
     : uart_{&uart}, config_{config}
 {
     validate_config(config_);
 }
 
-TofSense::TofSense(csp::CanPort &can, const TofSenseConfig &config) noexcept
+TofSense::TofSense(pal::CanPort &can, const TofSenseConfig &config) noexcept
     : can_{&can}, config_{config}
 {
     validate_config(config_);
@@ -133,7 +133,7 @@ bool TofSense::poll(core::TimePoint now) noexcept
     return false;
 }
 
-bool TofSense::feed(const csp::CanFrame &frame, core::TimePoint now) noexcept
+bool TofSense::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
 {
     if (can_ == nullptr)
     {

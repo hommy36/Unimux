@@ -89,7 +89,7 @@ public:
     static constexpr std::uint8_t BITS_PER_LED = Ws2812Pattern::BITS_PER_LED;
     static constexpr std::uint16_t RESET_SLOTS = 160U;
 
-    Ws2812Spi(csp::SpiBus &spi, std::uint32_t spi_baud_hz, std::uint8_t led_count) noexcept
+    Ws2812Spi(pal::SpiBus &spi, std::uint32_t spi_baud_hz, std::uint8_t led_count) noexcept
         : spi_{spi}, spi_baud_hz_{spi_baud_hz}, pattern_{led_count}
     {
     }
@@ -149,7 +149,7 @@ public:
         }
 
         encode();
-        return spi_.write(csp::NO_CS, {buffer_, spi_length_}, core::ms{timeout_ms}).is_ok();
+        return spi_.write(pal::NO_CS, {buffer_, spi_length_}, core::ms{timeout_ms}).is_ok();
     }
 
     void set_pixel(std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept
@@ -194,7 +194,7 @@ private:
         }
     }
 
-    csp::SpiBus &spi_;
+    pal::SpiBus &spi_;
     std::uint32_t spi_baud_hz_;
     Ws2812Pattern pattern_;
     std::uint8_t zero_frame_{0U};
@@ -213,7 +213,7 @@ public:
     static constexpr std::uint8_t BITS_PER_LED = Ws2812Pattern::BITS_PER_LED;
     static constexpr std::uint16_t RESET_PULSES = 80U;
 
-    Ws2812Pwm(csp::PwmStream &pwm, std::uint8_t led_count) noexcept
+    Ws2812Pwm(pal::PwmStream &pwm, std::uint8_t led_count) noexcept
         : pwm_{pwm}, pattern_{led_count}
     {
     }
@@ -282,7 +282,7 @@ private:
         }
     }
 
-    csp::PwmStream &pwm_;
+    pal::PwmStream &pwm_;
     Ws2812Pattern pattern_;
     std::uint16_t sequence_length_{0U};
     float ratios_[LED_MAX * BITS_PER_LED + RESET_PULSES]{};

@@ -24,10 +24,10 @@
 
 // STM32 经典 HAL 后端:提供具体类型，由板级装配持有实例。
 // 与 Hal2 一致:模块没启用就不提供对应别名,应用据此判断能力。
-namespace unimux::csp::platform
+namespace unimux::pal::platform
 {
 using Clock = stm32::Stm32Clock;
-using UartRxMode = csp::UartRxMode;
+using UartRxMode = pal::UartRxMode;
 
 #if defined(HAL_ADC_MODULE_ENABLED)
 using Adc = stm32::Stm32Adc;
@@ -61,4 +61,4 @@ using Uart = stm32::Stm32Uart;
 #if defined(HAL_PCD_MODULE_ENABLED)
 using UsbCdc = stm32::Stm32UsbCdc;
 #endif
-}    // namespace unimux::csp::platform
+}    // namespace unimux::pal::platform

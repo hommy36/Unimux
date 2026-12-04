@@ -38,7 +38,7 @@ public:
     static constexpr std::size_t COMMAND_SIZE = 20U;
     static constexpr std::size_t FEEDBACK_SIZE = 26U;
 
-    UnitreeServo(csp::UartPort &uart, const UnitreeServoConfig &config) noexcept;
+    UnitreeServo(pal::UartPort &uart, const UnitreeServoConfig &config) noexcept;
 
     UnitreeServo(const UnitreeServo &) = delete;
     UnitreeServo &operator=(const UnitreeServo &) = delete;
@@ -69,7 +69,7 @@ public:
 private:
     bool write_command(std::uint8_t status) noexcept;
 
-    csp::UartPort &uart_;
+    pal::UartPort &uart_;
     UnitreeServoConfig config_;
 
     UnitreeServoFeedback state_{};

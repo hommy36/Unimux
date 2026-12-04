@@ -58,7 +58,7 @@ public:
 - `operator==` 逐字段比较，标准帧和扩展帧即使数值相同也不相等。
 - 8 字节，可平凡复制。
 
-`CanId` 与 `CanFrame` 放在同一层：两者都是总线载荷的表示，拆开会让"ID 属于 Core、帧属于 csp"这类边界反复讨论。协议解码接收 `CanId` 和 `core::ByteView` 即可。
+`CanId` 与 `CanFrame` 放在同一层：两者都是总线载荷的表示，拆开会让"ID 属于 Core、帧属于 pal"这类边界反复讨论。协议解码接收 `CanId` 和 `core::ByteView` 即可。
 
 ## 为什么 ID 用 CanId
 
@@ -159,7 +159,7 @@ while (can.receive(received))
 CubeMX 需要完成：
 
 - CAN 时钟、位时序、模式（Normal）。
-- 接收过滤器（csp 不配置过滤，收到的帧由软件分发）。
+- 接收过滤器（pal 不配置过滤，收到的帧由软件分发）。
 - NVIC 使能对应的中断：
   - FDCAN：`FDCANx_IT0_IRQn`
   - bxCAN：`CANx_RX0_IRQn`、`CANx_SCE_IRQn`

@@ -23,7 +23,7 @@ struct DjiMotorConfig
 class DjiMotor
 {
 public:
-    bool feed(const csp::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
     void enable() noexcept;
     void disable() noexcept;
     void set_current_a(float current_a) noexcept;
@@ -75,7 +75,7 @@ bus.send();
 反馈需要应用侧统一收帧后分发:
 
 ```cpp
-csp::CanFrame frame;
+pal::CanFrame frame;
 while (can1.receive(frame))
 {
     for (auto *motor : motors)

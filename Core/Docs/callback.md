@@ -13,7 +13,7 @@ class Callback;
 Callback<>                            // void()
 Callback<void(bool)>                  // void(bool)
 Callback<bool(core::TimePoint)>       // bool(core::TimePoint)
-Callback<void(const csp::CanFrame &)> // void(const csp::CanFrame &)
+Callback<void(const pal::CanFrame &)> // void(const pal::CanFrame &)
 ```
 
 目标函数的第一个参数固定是 `void *context`，其余参数与签名一致。
@@ -78,18 +78,18 @@ R operator()(Args... args) const;
 class DjiMotor
 {
 public:
-    bool subscribe(CanRouter &router, csp::CanId id)
+    bool subscribe(CanRouter &router, pal::CanId id)
     {
         return router.add(id, {&DjiMotor::on_frame, this});
     }
 
 private:
-    static void on_frame(void *context, const csp::CanFrame &frame)
+    static void on_frame(void *context, const pal::CanFrame &frame)
     {
         static_cast<DjiMotor *>(context)->handle(frame);
     }
 
-    void handle(const csp::CanFrame &frame);
+    void handle(const pal::CanFrame &frame);
 };
 ```
 
