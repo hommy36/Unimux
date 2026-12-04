@@ -297,7 +297,11 @@ bool Mcp25625::transfer(const std::uint8_t *tx, std::uint8_t *rx, std::uint16_t 
     {
         return false;
     }
-    return spi_.transfer(csp::SpiRequest{config_.cs, tx, rx, size}, SPI_TIMEOUT_MS);
+    if (rx == nullptr)
+    {
+        return spi_.write(config_.cs, {tx, size}, core::ms{SPI_TIMEOUT_MS}).is_ok();
+    }
+    return spi_.write_read(config_.cs, {tx, size}, {rx, size}, core::ms{SPI_TIMEOUT_MS}).is_ok();
 }
 
 bool Mcp25625::read_regs(std::uint8_t address, std::uint8_t *data, std::uint8_t size) const noexcept

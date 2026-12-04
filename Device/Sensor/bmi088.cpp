@@ -226,15 +226,13 @@ std::uint32_t Bmi088::error_count() const noexcept
 bool Bmi088::write_accel_reg(std::uint8_t reg, std::uint8_t value) noexcept
 {
     const std::uint8_t tx[2] = {static_cast<std::uint8_t>(reg & WRITE_MASK), value};
-    return spi_.transfer(csp::SpiRequest{config_.accel_cs, tx, nullptr, sizeof(tx)},
-                         TRANSFER_TIMEOUT_MS);
+    return spi_.write(config_.accel_cs, {tx, sizeof(tx)}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
 }
 
 bool Bmi088::write_gyro_reg(std::uint8_t reg, std::uint8_t value) noexcept
 {
     const std::uint8_t tx[2] = {static_cast<std::uint8_t>(reg & WRITE_MASK), value};
-    return spi_.transfer(csp::SpiRequest{config_.gyro_cs, tx, nullptr, sizeof(tx)},
-                         TRANSFER_TIMEOUT_MS);
+    return spi_.write(config_.gyro_cs, {tx, sizeof(tx)}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
 }
 
 bool Bmi088::read_accel_regs(std::uint8_t reg, std::uint8_t *data, std::size_t size) noexcept
@@ -250,8 +248,8 @@ bool Bmi088::read_accel_regs(std::uint8_t reg, std::uint8_t *data, std::size_t s
     std::uint8_t rx[MAX_SIZE + 2U]{};
     tx[0] = static_cast<std::uint8_t>(reg | READ_BIT);
 
-    if (!spi_.transfer(csp::SpiRequest{config_.accel_cs, tx, rx, size + 2U},
-                       TRANSFER_TIMEOUT_MS))
+    if (!spi_.write_read(config_.accel_cs, {tx, size + 2U}, {rx, size + 2U},
+                         core::ms{TRANSFER_TIMEOUT_MS}))
     {
         return false;
     }
@@ -276,8 +274,8 @@ bool Bmi088::read_gyro_regs(std::uint8_t reg, std::uint8_t *data, std::size_t si
     std::uint8_t rx[MAX_SIZE + 1U]{};
     tx[0] = static_cast<std::uint8_t>(reg | READ_BIT);
 
-    if (!spi_.transfer(csp::SpiRequest{config_.gyro_cs, tx, rx, size + 1U},
-                       TRANSFER_TIMEOUT_MS))
+    if (!spi_.write_read(config_.gyro_cs, {tx, size + 1U}, {rx, size + 1U},
+                         core::ms{TRANSFER_TIMEOUT_MS}))
     {
         return false;
     }

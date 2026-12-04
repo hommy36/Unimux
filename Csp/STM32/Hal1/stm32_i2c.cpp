@@ -630,6 +630,8 @@ core::Status Stm32I2c::abort() noexcept
  */
 [[nodiscard]] Stm32I2c *Stm32I2c::find(I2C_HandleTypeDef *handle) noexcept
 {
+    // 只保护查表,与析构的注销互斥,回调在临界区外执行
+    const InterruptMask mask;
     for (auto *instance : registry)
     {
         if (instance != nullptr && &instance->handle_ == handle)
@@ -665,19 +667,19 @@ void Stm32I2c::finish(core::Status status) noexcept
         std::memcpy(request.rx, dma_rx[slot_], request.rx_size);
     }
 
-    I2cCompletion done{};
+    I2cCompletion done_callback{};
     {
         const InterruptMask mask;
-        done = done_callback_;
+        done_callback = done_callback_;
         done_callback_ = I2cCompletion{};
         __DMB();
         state_ = State::Idle;
     }
 
     // 中止流程不通知调用方,与 SpiAsync::abort 一致。
-    if (state != State::Aborting && done.is_valid())
+    if (state != State::Aborting && done_callback.is_valid())
     {
-        done(status);
+        done_callback(status);
     }
 }
 

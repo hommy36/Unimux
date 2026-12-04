@@ -93,7 +93,7 @@ public:
      * @param done 完成回调
      * @return core::Status 状态
      */
-    core::Status submit(const I2cRequest &request, I2cCompletion done) noexcept override;
+    core::Status submit(const I2cRequest &request, I2cCompletion callback) noexcept override;
 
     /**
      * @brief 主机取消请求

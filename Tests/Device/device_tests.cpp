@@ -208,7 +208,7 @@ public:
     void write(csp::Pin, bool) noexcept override
     {
     }
-    std::optional<bool> read(csp::Pin) const noexcept override
+    bool read(csp::Pin) const noexcept override
     {
         return false;
     }
@@ -217,35 +217,48 @@ public:
 class McpRegisters final : public csp::SpiBus
 {
 public:
-    bool transfer(const csp::SpiRequest &request, std::uint32_t) noexcept override
+    core::Status transfer(const csp::SpiRequest &request, core::Duration) noexcept override
     {
-        if (fail || !request.tx || !request.size)
-            return false;
-        const auto *bytes = request.tx;
+        using core::Source;
+        using core::StatusCode;
+
+        if (fail || request.segments.empty())
+            return {StatusCode::InvalidArgument, Source::Csp};
+
+        const csp::SpiSegment &segment = request.segments.front();
+        if (segment.tx == nullptr || segment.tx_size == 0U)
+            return {StatusCode::InvalidArgument, Source::Csp};
+
+        const auto *bytes = segment.tx;
+        const std::size_t size = segment.tx_size;
         switch (bytes[0])
         {
             case 0xC0:    // RESET
                 regs.fill(0U);
-                return true;
+                return core::Ok;
             case 0xA0:    // READ STATUS
-                request.rx[1] = static_cast<std::uint8_t>((regs[0x2C] & 3U) | (tx_busy ? 4U : 0U));
-                return true;
+                if (segment.rx == nullptr)
+                    return {StatusCode::InvalidArgument, Source::Csp};
+                segment.rx[1] = static_cast<std::uint8_t>((regs[0x2C] & 3U) | (tx_busy ? 4U : 0U));
+                return core::Ok;
             case 0x81:    // RTS TXB0
                 tx_busy = true;
-                return true;
+                return core::Ok;
             case 0x03:    // READ
-                std::copy_n(regs.begin() + bytes[1], request.size - 2U, request.rx + 2);
-                return true;
+                if (segment.rx == nullptr)
+                    return {StatusCode::InvalidArgument, Source::Csp};
+                std::copy_n(regs.begin() + bytes[1], size - 2U, segment.rx + 2);
+                return core::Ok;
             case 0x02:    // WRITE
-                std::copy_n(bytes + 2, request.size - 2U, regs.begin() + bytes[1]);
-                return true;
+                std::copy_n(bytes + 2, size - 2U, regs.begin() + bytes[1]);
+                return core::Ok;
             case 0x05:    // BIT MODIFY
                 regs[bytes[1]] = static_cast<std::uint8_t>((regs[bytes[1]] & ~bytes[2]) | (bytes[3] & bytes[2]));
                 if (bytes[1] == 0x0FU)
                     regs[0x0E] = regs[0x0F] & 0xE0U;
-                return true;
+                return core::Ok;
             default:
-                return false;
+                return {StatusCode::PlatformError, Source::Csp};
         }
     }
     std::array<std::uint8_t, 256> regs{};
@@ -297,13 +310,18 @@ void test_mcp25625()
 class LedSpi final : public csp::SpiBus
 {
 public:
-    bool transfer(const csp::SpiRequest &request, std::uint32_t) noexcept override
+    core::Status transfer(const csp::SpiRequest &request, core::Duration) noexcept override
     {
-        if (request.size > bytes.size() || !request.tx)
-            return false;
-        length = request.size;
-        std::copy_n(request.tx, length, bytes.begin());
-        return true;
+        if (request.segments.empty())
+            return {core::StatusCode::InvalidArgument, core::Source::Csp};
+
+        const csp::SpiSegment &segment = request.segments.front();
+        if (segment.tx == nullptr || segment.tx_size > bytes.size())
+            return {core::StatusCode::InvalidArgument, core::Source::Csp};
+
+        length = segment.tx_size;
+        std::copy_n(segment.tx, length, bytes.begin());
+        return core::Ok;
     }
     std::array<std::uint8_t, 352> bytes{};
     std::size_t length{};
@@ -330,7 +348,7 @@ void test_ws2812_spi()
 class LedPwm final : public csp::PwmStream
 {
 public:
-    core::Status write_stream(std::span<const float> ratios, std::uint32_t) noexcept override
+    core::Status write_stream(std::span<const float> ratios, core::Duration) noexcept override
     {
         if (ratios.size() > values.size())
             return {core::StatusCode::InvalidArgument, core::Source::Csp};

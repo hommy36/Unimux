@@ -149,8 +149,7 @@ public:
         }
 
         encode();
-        return spi_.transfer(csp::SpiRequest{csp::NO_CS, buffer_, nullptr, spi_length_},
-                             timeout_ms);
+        return spi_.write(csp::NO_CS, {buffer_, spi_length_}, core::ms{timeout_ms}).is_ok();
     }
 
     void set_pixel(std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept
@@ -244,7 +243,8 @@ public:
         }
 
         encode();
-        return pwm_.write_stream(std::span<const float>{ratios_, sequence_length_}, timeout_ms).is_ok();
+        return pwm_.write_stream(std::span<const float>{ratios_, sequence_length_},
+                                 core::ms{timeout_ms}).is_ok();
     }
 
     void set_pixel(std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept

@@ -67,21 +67,19 @@ SpiRequest request{NO_CS, tx, rx, length};
 
 ## 4. 后端选择
 
-构造时选择搬运方式，两种都是阻塞语义，返回 `true` 时数据已经收完：
+同步接口只有一种搬运方式：HAL 轮询，返回 `core::Ok` 时数据已经收完。需要 DMA 就用异步接口：
 
 ```cpp
-using unimux::csp::SpiMode;
-
-platform::Spi spi_polling{hspi1};                        // 默认,CPU 搬运
-platform::Spi spi_dma{hspi1, SpiMode::Dma};              // DMA 搬运
+platform::Spi spi{hspi1};                                // 同步,CPU 搬运
+spi.write(cs, data, core::ms{5});                        // 阻塞到收完
+spi.submit({cs, {&segment, 1U}}, [](core::Status status) { /* DMA 完成 */ });   // 异步,DMA 搬运
 ```
 
-| 项 | `polling` | `dma` |
+| 项 | 同步接口 | 异步 `submit` |
 |---|---|---|
-| 单次长度 | 不限 | ≤ 352 字节 |
-| `timeout_ms == 0` | 不等待 | 返回 `false` |
+| 单次长度 | 不限（内部按 65535 分块） | ≤ 352 字节 |
 | 依赖 | 无 | `hdmatx`、`hdmarx` 已配置 |
-| 等待方式 | HAL 轮询 | `__WFI()` 等待完成中断 |
+| 等待方式 | HAL 轮询 | 完成回调或 `__WFI()` |
 
 DMA 模式的前提：
 
@@ -96,16 +94,16 @@ DMA 模式的前提：
 `Stm32Spi` 同时实现 `SpiAsync`，阻塞接口就是“提交 + 等待”的包装，底层只有一份 DMA 逻辑：
 
 ```cpp
-bool submit(const SpiRequest &request, SpiCompletion done) noexcept;   // SpiCompletion = core::Callback<void(bool)>
-bool abort() noexcept;
+core::Status submit(const SpiRequest &request, SpiCompletion done) noexcept;   // SpiCompletion = core::Callback<void(core::Status)>
+core::Status abort() noexcept;
 bool is_busy() const noexcept;
 ```
 
 ```cpp
-void on_done(void *context, bool is_ok)
+void on_done(void *context, core::Status status)
 {
     auto *task = static_cast<Task *>(context);
-    task->is_ok = is_ok;
+    task->status = status;
     osSemaphoreRelease(task->semaphore);    // 只做通知
 }
 

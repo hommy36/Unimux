@@ -1,3 +1,17 @@
+/**
+================================================================================
+
+          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+last update: 2026-12-04
+================================================================================
+ * @brief 提供 STM32 HAL1 SPI 传输的接口。
+================================================================================
+ */
 #pragma once
 #include "Ports/spi.hpp"
 #include "STM32/Hal1/stm32_hal.hpp"
@@ -6,27 +20,56 @@
 
 namespace unimux::csp::stm32
 {
-// 基于 HAL 的 SPI。
-// polling:调用任务逐字节搬运,阻塞返回。
-// dma:异步为内核,transfer 是 submit + 等待的包装。
-// MX_SPIx_Init 和片选引脚的输出配置都必须在调用前完成。
+/**
+ * @brief STM32 HAL 的 SPI 实现。
+ * @note MX_SPIx_Init 和片选引脚的输出配置都必须在调用前完成。
+ */
 class Stm32Spi final : public SpiBus, public SpiAsync
 {
 public:
-    // DMA 暂存缓冲大小。超过该长度的请求在 dma 模式下返回 false。
-    static constexpr std::size_t DMA_STAGE_SIZE = 352U;
+    // DMA 缓冲区大小
+    static constexpr std::size_t DMA_STAGE_SIZE = 256U;
 
-    explicit Stm32Spi(SPI_HandleTypeDef &handle,
-                      SpiMode mode = SpiMode::Polling) noexcept;
+    /**
+     * @brief 构造函数。
+     * @param handle HAL SPI 句柄。
+     */
+    explicit Stm32Spi(SPI_HandleTypeDef &handle) noexcept;
+
+    /**
+     * @brief 析构函数。
+     */
     ~Stm32Spi() noexcept override;
 
     Stm32Spi(const Stm32Spi &) = delete;
     Stm32Spi &operator=(const Stm32Spi &) = delete;
 
-    bool transfer(const SpiRequest &request, std::uint32_t timeout_ms) noexcept override;
+    /**
+     * @brief 同步传输。
+     * @param request 传输请求。
+     * @param timeout 超时时间,0 表示不等待,只尝试一次。
+     * @return core::Status 状态。
+     */
+    core::Status transfer(const SpiRequest &request, core::Duration timeout) noexcept override;
 
-    bool submit(const SpiRequest &request, SpiCompletion done) noexcept override;
-    bool abort() noexcept override;
+    /**
+     * @brief 异步传输。
+     * @param request 传输请求。
+     * @param done 传输完成回调。
+     * @return core::Status 状态。
+     */
+    core::Status submit(const SpiRequest &request, SpiCompletion callback) noexcept override;
+
+    /**
+     * @brief 取消异步传输。
+     * @return core::Status 状态。
+     */
+    core::Status abort() noexcept override;
+
+    /**
+     * @brief 检查是否正在传输。
+     * @return 是否正在传输。
+     */
     [[nodiscard]] bool is_busy() const noexcept override;
 
     // 供 HAL 回调入口使用,按句柄找到实例并收尾。
@@ -34,53 +77,59 @@ public:
     static void dispatch_error(SPI_HandleTypeDef *handle) noexcept;
 
 private:
+    /**
+     * @brief 根据句柄查找实例。
+     * @param handle SPI 句柄。
+     * @return Stm32Spi* 实例指针,找不到返回 nullptr。
+     * @note 查表在临界区内完成,与析构的注销互斥。
+     */
+    [[nodiscard]] static Stm32Spi *find(SPI_HandleTypeDef *handle) noexcept;
+
+    /**
+     * @brief SPI 状态机状态。
+     */
     enum class State : std::uint8_t
     {
         Idle,
-        Pending,
+        Pending,     // 正在异步 DMA 传输
+        Blocking,    // 正在阻塞轮询
         Aborting,
     };
 
-    // 轮询路径占用总线期间使用,离开作用域释放。
-    class StateRelease
-    {
-    public:
-        explicit StateRelease(Stm32Spi &owner) noexcept
-            : owner_{owner}
-        {
-        }
-        ~StateRelease()
-        {
-            owner_.release_idle();
-        }
-
-        StateRelease(const StateRelease &) = delete;
-        StateRelease &operator=(const StateRelease &) = delete;
-
-    private:
-        Stm32Spi &owner_;
-    };
-
+    /**
+     * @brief 检查是否可以占用总线。
+     * @return 是否可以占用总线。
+     */
     [[nodiscard]] bool is_ready() const noexcept;
-    [[nodiscard]] bool claim_idle() noexcept;
+
+    /**
+     * @brief 尝试占用总线。
+     * @param target 目标状态。
+     * @return 是否成功占用总线。
+     */
+    [[nodiscard]] bool claim(State target) noexcept;
+
+    /**
+     * @brief 释放空闲状态。
+     */
     void release_idle() noexcept;
 
-    bool transfer_polling(const SpiRequest &request, std::uint32_t timeout_ms) noexcept;
-    bool wait_dma(std::uint32_t timeout_ms) noexcept;
-
-    // 中断上下文,结束 DMA 事务、拉高片选并执行用户回调。
-    void finish_dma(bool is_ok) noexcept;
+    /**
+     * @brief 中断上下文,结束 DMA 事务、拉高片选并执行用户回调。
+     * @param status 本次传输的结果。
+     */
+    void finish_dma(core::Status status) noexcept;
 
     SPI_HandleTypeDef &handle_;
-    SpiMode mode_;
     std::uint8_t slot_{0xFFU};
 
     // 任务与中断共同访问,读写都在 PRIMASK 临界区或 volatile 下进行。
     volatile State state_{State::Idle};
-    volatile bool is_dma_ok_{false};
 
-    SpiRequest active_{};
-    SpiCompletion done_{};
+    // 异步只有单段,这里按值保存段信息,避免引用调用方的临时数据。
+    SpiSegment active_segment_{};
+    std::size_t active_size_{0};    // 本次事务的时钟字节数
+    SpiCompletion done_callback_{};
     GPIO_TypeDef *cs_port_{nullptr};
     std::uint16_t cs_pin_{0U};
 };
