@@ -10,13 +10,13 @@ namespace unimux::device
 {
 // WS2812 像素缓存与 GRB 位序,SPI 和 PWM 两个后端共用。
 // 只负责"存了什么颜色、按什么顺序展开",不涉及传输细节。
-class Ws2812Pattern
+class WS2812Pattern
 {
 public:
     static constexpr std::uint8_t LED_MAX = 8U;
     static constexpr std::uint8_t BITS_PER_LED = 24U;
 
-    explicit constexpr Ws2812Pattern(std::uint8_t led_count) noexcept
+    explicit constexpr WS2812Pattern(std::uint8_t led_count) noexcept
         : led_count_{led_count}
     {
     }
@@ -84,20 +84,20 @@ private:
 
 // WS2812/WS2812B,SPI 编码后端。每个 WS 位占一个 SPI 字节。
 // 要求 SPI 时钟 6 MHz、8 bit、MSB first,数据线接 MOSI,不使用片选。
-class Ws2812Spi
+class WS2812SPI
 {
 public:
-    static constexpr std::uint8_t LED_MAX = Ws2812Pattern::LED_MAX;
-    static constexpr std::uint8_t BITS_PER_LED = Ws2812Pattern::BITS_PER_LED;
+    static constexpr std::uint8_t LED_MAX = WS2812Pattern::LED_MAX;
+    static constexpr std::uint8_t BITS_PER_LED = WS2812Pattern::BITS_PER_LED;
     static constexpr std::uint16_t RESET_SLOTS = 160U;
 
-    Ws2812Spi(pal::SpiBus &spi, std::uint32_t spi_baud_hz, std::uint8_t led_count) noexcept
+    WS2812SPI(pal::SPIBus &spi, std::uint32_t spi_baud_hz, std::uint8_t led_count) noexcept
         : spi_{spi}, spi_baud_hz_{spi_baud_hz}, pattern_{led_count}
     {
     }
 
-    Ws2812Spi(const Ws2812Spi &) = delete;
-    Ws2812Spi &operator=(const Ws2812Spi &) = delete;
+    WS2812SPI(const WS2812SPI &) = delete;
+    WS2812SPI &operator=(const WS2812SPI &) = delete;
 
     // 按 SPI 波特率计算 0/1 码模板。
     // 灯数或波特率非法、波特率凑不出合规时序返回 InvalidArgument;
@@ -202,9 +202,9 @@ private:
         }
     }
 
-    pal::SpiBus &spi_;
+    pal::SPIBus &spi_;
     std::uint32_t spi_baud_hz_;
-    Ws2812Pattern pattern_;
+    WS2812Pattern pattern_;
     std::uint8_t zero_frame_{0U};
     std::uint8_t one_frame_{0U};
     std::uint16_t spi_length_{0U};
@@ -214,20 +214,20 @@ private:
 // WS2812/WS2812B,PWM + DMA 后端。
 // 定时器须配置为 800 kHz(周期 1.25 us),0 码占空比取 30%、1 码取 60%,
 // 每位对应一个 PWM 周期,帧尾补 80 个 0 码作为复位低电平。
-class Ws2812Pwm
+class WS2812PWM
 {
 public:
-    static constexpr std::uint8_t LED_MAX = Ws2812Pattern::LED_MAX;
-    static constexpr std::uint8_t BITS_PER_LED = Ws2812Pattern::BITS_PER_LED;
+    static constexpr std::uint8_t LED_MAX = WS2812Pattern::LED_MAX;
+    static constexpr std::uint8_t BITS_PER_LED = WS2812Pattern::BITS_PER_LED;
     static constexpr std::uint16_t RESET_PULSES = 80U;
 
-    Ws2812Pwm(pal::PwmStream &pwm, std::uint8_t led_count) noexcept
+    WS2812PWM(pal::PWMStream &pwm, std::uint8_t led_count) noexcept
         : pwm_{pwm}, pattern_{led_count}
     {
     }
 
-    Ws2812Pwm(const Ws2812Pwm &) = delete;
-    Ws2812Pwm &operator=(const Ws2812Pwm &) = delete;
+    WS2812PWM(const WS2812PWM &) = delete;
+    WS2812PWM &operator=(const WS2812PWM &) = delete;
 
     // 检查灯数并初始化序列长度。定时器的频率由板级决定,这里不探测。
     // 灯数非法返回 InvalidArgument。
@@ -291,8 +291,8 @@ private:
         }
     }
 
-    pal::PwmStream &pwm_;
-    Ws2812Pattern pattern_;
+    pal::PWMStream &pwm_;
+    WS2812Pattern pattern_;
     std::uint16_t sequence_length_{0U};
     float ratios_[LED_MAX * BITS_PER_LED + RESET_PULSES]{};
 };

@@ -20,15 +20,15 @@ namespace
 {
 constexpr std::size_t MAX_INSTANCES = 8U;
 constexpr std::size_t CACHE_LINE_SIZE = 32U;
-using unimux::pal::stm32::Stm32Uart;
+using unimux::pal::stm32::STM32UART;
 
 // DMA 缓冲区:有 D-Cache 的系列由链接脚本放进 .dma_buffer 段,并按缓存行对齐
 #if defined(UNIMUX_DMA_BUFFER_SECTION)
-alignas(CACHE_LINE_SIZE) std::uint8_t dma_rx[MAX_INSTANCES][Stm32Uart::DMA_RX_SIZE] UNIMUX_DMA_BUFFER_SECTION;
-alignas(CACHE_LINE_SIZE) std::uint8_t dma_tx[MAX_INSTANCES][Stm32Uart::TX_SLOTS][Stm32Uart::TX_SLOT_SIZE] UNIMUX_DMA_BUFFER_SECTION;
+alignas(CACHE_LINE_SIZE) std::uint8_t dma_rx[MAX_INSTANCES][STM32UART::DMA_RX_SIZE] UNIMUX_DMA_BUFFER_SECTION;
+alignas(CACHE_LINE_SIZE) std::uint8_t dma_tx[MAX_INSTANCES][STM32UART::TX_SLOTS][STM32UART::TX_SLOT_SIZE] UNIMUX_DMA_BUFFER_SECTION;
 #else
-alignas(CACHE_LINE_SIZE) std::uint8_t dma_rx[MAX_INSTANCES][Stm32Uart::DMA_RX_SIZE];
-alignas(CACHE_LINE_SIZE) std::uint8_t dma_tx[MAX_INSTANCES][Stm32Uart::TX_SLOTS][Stm32Uart::TX_SLOT_SIZE];
+alignas(CACHE_LINE_SIZE) std::uint8_t dma_rx[MAX_INSTANCES][STM32UART::DMA_RX_SIZE];
+alignas(CACHE_LINE_SIZE) std::uint8_t dma_tx[MAX_INSTANCES][STM32UART::TX_SLOTS][STM32UART::TX_SLOT_SIZE];
 #endif
 
 /**
@@ -41,7 +41,7 @@ void invalidate_dma_rx(std::uint8_t *buffer) noexcept
     if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U)
     {
         SCB_InvalidateDCache_by_Addr(reinterpret_cast<std::uint32_t *>(buffer),
-                                     Stm32Uart::DMA_RX_SIZE);
+                                     STM32UART::DMA_RX_SIZE);
     }
 #else
     (void)buffer;
@@ -69,7 +69,7 @@ void clean_dma_tx(std::uint8_t *buffer, std::size_t size) noexcept
 }
 
 // 全局实例数组
-unimux::pal::stm32::Stm32Uart *g_instances[MAX_INSTANCES]{};
+unimux::pal::stm32::STM32UART *g_instances[MAX_INSTANCES]{};
 }    // namespace
 
 namespace unimux::pal::stm32
@@ -77,9 +77,9 @@ namespace unimux::pal::stm32
 /**
  * @brief 查找指定句柄的串口实例。
  * @param handle UART 句柄指针。
- * @return Stm32Uart* 找到的串口实例指针，或 nullptr。
+ * @return STM32UART* 找到的串口实例指针，或 nullptr。
  */
-Stm32Uart *Stm32Uart::find(UART_HandleTypeDef *handle) noexcept
+STM32UART *STM32UART::find(UART_HandleTypeDef *handle) noexcept
 {
     for (std::size_t i = 0U; i < MAX_INSTANCES; ++i)
     {
@@ -96,7 +96,7 @@ Stm32Uart *Stm32Uart::find(UART_HandleTypeDef *handle) noexcept
  * @param handle UART 句柄。
  * @param mode 串口模式。
  */
-Stm32Uart::Stm32Uart(UART_HandleTypeDef &handle, UartMode mode) noexcept
+STM32UART::STM32UART(UART_HandleTypeDef &handle, UARTMode mode) noexcept
     : handle_{handle}, mode_{mode}, slot_{MAX_INSTANCES}
 {
     const InterruptMask mask;
@@ -118,7 +118,7 @@ Stm32Uart::Stm32Uart(UART_HandleTypeDef &handle, UartMode mode) noexcept
 /**
  * @brief 析构函数。
  */
-Stm32Uart::~Stm32Uart()
+STM32UART::~STM32UART()
 {
     stop_rx();
     // 在途发送不会再有完成回调,必须停掉,否则外设停在 BUSY_TX
@@ -140,7 +140,7 @@ Stm32Uart::~Stm32Uart()
  * @brief 启动接收。
  * @return bool 是否成功启动接收。
  */
-bool Stm32Uart::start_rx() noexcept
+bool STM32UART::start_rx() noexcept
 {
     const InterruptMask mask;
     if (is_started_)
@@ -162,7 +162,7 @@ bool Stm32Uart::start_rx() noexcept
     return true;
 }
 
-void Stm32Uart::stop_rx() noexcept
+void STM32UART::stop_rx() noexcept
 {
     {
         const InterruptMask mask;
@@ -179,12 +179,12 @@ void Stm32Uart::stop_rx() noexcept
  * @brief 重新启动接收。
  * @return core::Status 状态
  */
-core::Status Stm32Uart::rearm_rx() noexcept
+core::Status STM32UART::rearm_rx() noexcept
 {
     using core::Source;
     using core::StatusCode;
 
-    if (mode_ == UartMode::Interrupt)
+    if (mode_ == UARTMode::Interrupt)
     {
         auto status = HAL_UART_Receive_IT(&handle_, &rx_byte_, 1U);
         return status == HAL_OK ? core::Ok : core::Status{StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
@@ -235,7 +235,7 @@ core::Status Stm32Uart::rearm_rx() noexcept
  * @brief 记录接收重挂结果
  * @param status 重挂状态
  */
-void Stm32Uart::track_rearm(core::Status status) noexcept
+void STM32UART::track_rearm(core::Status status) noexcept
 {
     if (status.is_ok())
     {
@@ -247,21 +247,21 @@ void Stm32Uart::track_rearm(core::Status status) noexcept
     ++rx_restart_fail_count_;
 }
 
-bool Stm32Uart::rx_alive() const noexcept
+bool STM32UART::rx_alive() const noexcept
 {
     const InterruptMask mask;
     return is_started_;
 }
 
-std::uint32_t Stm32Uart::rx_restart_fail_count() const noexcept
+std::uint32_t STM32UART::rx_restart_fail_count() const noexcept
 {
     const InterruptMask mask;
     return rx_restart_fail_count_;
 }
 
-void Stm32Uart::on_rx() noexcept
+void STM32UART::on_rx() noexcept
 {
-    if (is_started_ && mode_ == UartMode::Interrupt)
+    if (is_started_ && mode_ == UARTMode::Interrupt)
     {
         (void)queue_.push(rx_byte_);
         track_rearm(rearm_rx());
@@ -270,13 +270,13 @@ void Stm32Uart::on_rx() noexcept
     }
 }
 
-void Stm32Uart::on_rx_event(std::uint16_t size) noexcept
+void STM32UART::on_rx_event(std::uint16_t size) noexcept
 {
 #if defined(HAL_UART_RECEPTION_TOIDLE)
     std::size_t received = 0U;
     {
         const InterruptMask mask;
-        if (!is_started_ || mode_ != UartMode::Dma ||
+        if (!is_started_ || mode_ != UARTMode::DMA ||
             HAL_UARTEx_GetRxEventType(&handle_) == HAL_UART_RXEVENT_HT)
         {
             return;
@@ -300,7 +300,7 @@ void Stm32Uart::on_rx_event(std::uint16_t size) noexcept
 #endif
 }
 
-void Stm32Uart::on_error() noexcept
+void STM32UART::on_error() noexcept
 {
     {
         const InterruptMask mask;
@@ -313,7 +313,7 @@ void Stm32Uart::on_error() noexcept
     event_hook_.fire(in_interrupt_context());
 }
 
-core::Status Stm32Uart::write(const std::uint8_t *data, std::size_t size) noexcept
+core::Status STM32UART::write(const std::uint8_t *data, std::size_t size) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -348,7 +348,7 @@ core::Status Stm32Uart::write(const std::uint8_t *data, std::size_t size) noexce
     return core::Ok;    // 已有帧在发,排到队尾即可
 }
 
-core::Status Stm32Uart::write_blocking(const std::uint8_t *data, std::size_t size,
+core::Status STM32UART::write_blocking(const std::uint8_t *data, std::size_t size,
                                        core::Duration timeout) noexcept
 {
     using core::Source;
@@ -392,7 +392,7 @@ core::Status Stm32Uart::write_blocking(const std::uint8_t *data, std::size_t siz
     return core::Ok;
 }
 
-std::size_t Stm32Uart::tx_pending() const noexcept
+std::size_t STM32UART::tx_pending() const noexcept
 {
     const InterruptMask mask;
     std::size_t pending = 0U;
@@ -403,7 +403,7 @@ std::size_t Stm32Uart::tx_pending() const noexcept
     return pending;
 }
 
-core::Status Stm32Uart::start_tx() noexcept
+core::Status STM32UART::start_tx() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -414,7 +414,7 @@ core::Status Stm32Uart::start_tx() noexcept
 
     const auto length = static_cast<std::uint16_t>(size);
     // 发送也按 mode_ 选通道,DMA 句柄没配时才退回中断
-    const bool use_dma = mode_ == UartMode::Dma && handle_.hdmatx != nullptr;
+    const bool use_dma = mode_ == UARTMode::DMA && handle_.hdmatx != nullptr;
     const HAL_StatusTypeDef status = use_dma
                                          ? HAL_UART_Transmit_DMA(&handle_, buffer, length)
                                          : HAL_UART_Transmit_IT(&handle_, buffer, length);
@@ -430,13 +430,13 @@ core::Status Stm32Uart::start_tx() noexcept
     return core::Ok;
 }
 
-std::uint32_t Stm32Uart::tx_drop_count() const noexcept
+std::uint32_t STM32UART::tx_drop_count() const noexcept
 {
     const InterruptMask mask;
     return tx_drop_count_;
 }
 
-void Stm32Uart::on_tx() noexcept
+void STM32UART::on_tx() noexcept
 {
     {
         const InterruptMask mask;
@@ -456,7 +456,7 @@ void Stm32Uart::on_tx() noexcept
     event_hook_.fire(in_interrupt_context());
 }
 
-core::Result<std::size_t> Stm32Uart::read(std::uint8_t *data, std::size_t capacity) noexcept
+core::Result<std::size_t> STM32UART::read(std::uint8_t *data, std::size_t capacity) noexcept
 {
     if (data == nullptr || capacity == 0U)
     {
@@ -474,55 +474,55 @@ core::Result<std::size_t> Stm32Uart::read(std::uint8_t *data, std::size_t capaci
     return view.size;
 }
 
-core::RingView Stm32Uart::peek(std::uint8_t *data, std::size_t capacity) const noexcept
+core::RingView STM32UART::peek(std::uint8_t *data, std::size_t capacity) const noexcept
 {
     const InterruptMask mask;
     return queue_.peek(data, capacity);
 }
 
-void Stm32Uart::consume_to(std::uint32_t position) noexcept
+void STM32UART::consume_to(std::uint32_t position) noexcept
 {
     const InterruptMask mask;
     queue_.consume_to(position);
 }
 
-void Stm32Uart::dispatch_rx(UART_HandleTypeDef *handle) noexcept
+void STM32UART::dispatch_rx(UART_HandleTypeDef *handle) noexcept
 {
-    Stm32Uart *uart = find(handle);
+    STM32UART *uart = find(handle);
     if (uart != nullptr)
     {
         uart->on_rx();
     }
 }
 
-void Stm32Uart::dispatch_rx_event(UART_HandleTypeDef *handle, std::uint16_t size) noexcept
+void STM32UART::dispatch_rx_event(UART_HandleTypeDef *handle, std::uint16_t size) noexcept
 {
-    Stm32Uart *uart = find(handle);
+    STM32UART *uart = find(handle);
     if (uart != nullptr)
     {
         uart->on_rx_event(size);
     }
 }
 
-void Stm32Uart::dispatch_tx(UART_HandleTypeDef *handle) noexcept
+void STM32UART::dispatch_tx(UART_HandleTypeDef *handle) noexcept
 {
-    Stm32Uart *uart = find(handle);
+    STM32UART *uart = find(handle);
     if (uart != nullptr)
     {
         uart->on_tx();
     }
 }
 
-void Stm32Uart::dispatch_error(UART_HandleTypeDef *handle) noexcept
+void STM32UART::dispatch_error(UART_HandleTypeDef *handle) noexcept
 {
-    Stm32Uart *uart = find(handle);
+    STM32UART *uart = find(handle);
     if (uart != nullptr)
     {
         uart->on_error();
     }
 }
 
-std::size_t Stm32Uart::read_available() const noexcept
+std::size_t STM32UART::read_available() const noexcept
 {
     // 写指针由接收中断推进,读长度也要和它取同一时刻的值
     const InterruptMask mask;
@@ -535,7 +535,7 @@ std::size_t Stm32Uart::read_available() const noexcept
  * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
  * @param hook 钩子,空钩子表示不通知
  */
-void Stm32Uart::set_event_hook(core::EventHook hook) noexcept
+void STM32UART::set_event_hook(core::EventHook hook) noexcept
 {
     event_hook_ = hook;
 }
@@ -543,22 +543,22 @@ void Stm32Uart::set_event_hook(core::EventHook hook) noexcept
 
 extern "C" void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
-    unimux::pal::stm32::Stm32Uart::dispatch_tx(huart);
+    unimux::pal::stm32::STM32UART::dispatch_tx(huart);
 }
 
 extern "C" void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
-    unimux::pal::stm32::Stm32Uart::dispatch_rx(huart);
+    unimux::pal::stm32::STM32UART::dispatch_rx(huart);
 }
 
 extern "C" void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
-    unimux::pal::stm32::Stm32Uart::dispatch_error(huart);
+    unimux::pal::stm32::STM32UART::dispatch_error(huart);
 }
 
 #if defined(HAL_UART_RECEPTION_TOIDLE)
 extern "C" void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, std::uint16_t size)
 {
-    unimux::pal::stm32::Stm32Uart::dispatch_rx_event(huart, size);
+    unimux::pal::stm32::STM32UART::dispatch_rx_event(huart, size);
 }
 #endif

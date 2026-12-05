@@ -57,10 +57,10 @@ enum class PinSpeed : std::uint8_t
 /**
  * @brief GPIO 端口接口
  */
-class Gpio
+class GPIO
 {
 public:
-    virtual ~Gpio() = default;
+    virtual ~GPIO() = default;
 
     /**
      * @brief 将引脚配置为输入

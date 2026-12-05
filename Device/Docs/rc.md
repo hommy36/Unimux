@@ -5,28 +5,28 @@
 ## 1. 接口
 
 ```cpp
-enum class RcProtocol : std::uint8_t { Dbus, Sbus };
+enum class RCProtocol : std::uint8_t { DBUS, SBUS };
 
-struct RcConfig
+struct RCConfig
 {
-    RcProtocol protocol{RcProtocol::Dbus};
+    RCProtocol protocol{RCProtocol::DBUS};
     core::Duration online_timeout{std::chrono::milliseconds{100}};
 };
 
-class Rc
+class RC
 {
 public:
-    Rc(pal::UartPort &uart, const RcConfig &config) noexcept;
+    RC(pal::UARTPort &uart, const RCConfig &config) noexcept;
 
     bool poll(core::TimePoint now) noexcept;
-    RcState state() const noexcept;
+    RCState state() const noexcept;
     bool is_key_pressed(std::uint8_t index) const noexcept;
     bool is_online(core::TimePoint now) const noexcept;
     std::uint32_t checksum_errors() const noexcept;
 };
 ```
 
-`RcState` 主要内容:
+`RCState` 主要内容:
 
 | 字段 | 说明 |
 |---|---|
@@ -55,10 +55,10 @@ public:
 ## 3. 典型用法
 
 ```cpp
-Rc rc{uart_remote, RcConfig{RcProtocol::Dbus, std::chrono::milliseconds{100}}};
+RC rc{uart_remote, RCConfig{RCProtocol::DBUS, std::chrono::milliseconds{100}}};
 rc.poll(clock.now());
 
-const RcState remote = rc.state();
+const RCState remote = rc.state();
 if (!rc.is_online(now) || remote.is_fail_safe)
 {
     // 进入失控保护

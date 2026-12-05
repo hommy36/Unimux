@@ -11,7 +11,7 @@ VQF 2.1.2 姿态滤波器。同时输出 6D（陀螺 + 加速度）和 9D（再�
 
 与上游的差异：
 
-- header-only，放在 `unimux::algorithm`，函数名改为蛇形；`VqfParams` 字段名保留官方驼峰命名。
+- header-only，放在 `unimux::algorithm`，函数名改为蛇形；`VQFParams` 字段名保留官方驼峰命名。
 - 固定采样率在构造时给出，`update_*` 不带 `dt`。
 - `vqf_real_t` 固定为 `float`；Butterworth 系数和滤波器状态仍用 `double`。
 - 去掉 `updateBatch`、`getState/setState`、`getCoeffs/getParams`、运行时改参和调试 getter，只保留在线滤波接口。
@@ -21,8 +21,8 @@ VQF 2.1.2 姿态滤波器。同时输出 6D（陀螺 + 加速度）和 9D（再�
 ## 接口
 
 ```cpp
-explicit Vqf(float sample_ts, const VqfParams &params = {});
-Vqf(float gyr_ts, float acc_ts, float mag_ts, const VqfParams &params = {});
+explicit VQF(float sample_ts, const VQFParams &params = {});
+VQF(float gyr_ts, float acc_ts, float mag_ts, const VQFParams &params = {});
 
 bool update_gyro(const Vec3 &gyr_rads);
 bool update_accel(const Vec3 &acc_mps2);
@@ -40,15 +40,15 @@ void set_bias_estimate(const Vec3 &bias, float sigma);
 
 ### 采样率约定
 
-- 单采样率构造：`Vqf(0.001f)`，所有更新都按 1 kHz 积分。
-- 多采样率构造：`Vqf(gyr_ts, acc_ts, mag_ts)`。三个采样时间都必须有限且 `> 0`。
+- 单采样率构造：`VQF(0.001f)`，所有更新都按 1 kHz 积分。
+- 多采样率构造：`VQF(gyr_ts, acc_ts, mag_ts)`。三个采样时间都必须有限且 `> 0`。
 - 采样率只影响积分步长和滤波器系数，构造后不再改变。`update_*` 不带 `dt`。
 - 调用顺序按上游约定：`update_gyro` → `update_accel` → `update_mag`。不同采样率时，每个传感器按自己的周期调用对应函数。
 
 ### 典型用法
 
 ```cpp
-Vqf vqf{0.001f};
+VQF vqf{0.001f};
 
 // 每个控制周期
 if (!vqf.update_gyro(gyro_rads)) { /* 本拍非法，状态未变 */ }
@@ -176,7 +176,7 @@ dip  = -asin(m_E.z / norm)
 
 ## 与 Mahony / ESKF 对比
 
-| | VQF | Mahony | AttitudeEskf |
+| | VQF | Mahony | AttitudeESKF |
 |---|---|---|---|
 | 结构 | 陀螺积分 + 倾角修正 + 航向差 | 非线性互补滤波 | 误差状态 Kalman |
 | 状态 | 两个四元数、δ、零偏、零偏协方差、静止/磁干扰状态 | `q_`、`b_` | `q_`、`b_`、6×6 `P_` |

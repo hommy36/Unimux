@@ -37,13 +37,13 @@ UNIMUX_TRY_ASSIGN(var, expr);      // 失败时返回 Status，成功时把值�
 ## 约束与坑
 
 - **失败构造有两个重载**：`return {StatusCode::X, Source::Y}` 走三元组那个，`return some_status` 走 `Status` 那个。两者不能合并：`Result` 不是聚合体，花括号初始化时元素是各自独立的构造函数实参，只带一个 `Status` 形参的构造函数接不住 `{code, source}` 两项。`Status` 自己能用这种写法，是因为它本身是聚合体。
-- **平铺存储**，尺寸为 `sizeof(T) + sizeof(Status)`，不用 union / variant。好处是 trivially copyable、零分支；代价是大结构体会变大，这类场景请直接用 `Status` + 调用方缓冲（`AdcPort::read`、`FlashPort::read` 就是这个形状）。
+- **平铺存储**，尺寸为 `sizeof(T) + sizeof(Status)`，不用 union / variant。好处是 trivially copyable、零分支；代价是大结构体会变大，这类场景请直接用 `Status` + 调用方缓冲（`ADCPort::read`、`FlashPort::read` 就是这个形状）。
 - **值类型必须可默认构造**（`static_assert`）。
 - **不支持 `Result<T&>`**：引用成员不可赋值。需要「取指针」语义时用 `Result<T*>`。
 - **失败时不要读 `value()`**：会触发断言。不关心失败原因时用 `value_or()`。
-- **轮询类接口约定**：「暂时没有数据」返回 `StatusCode::NotReady`，与真实错误（`Overflow`、`PlatformError`、`Timeout`）区分开。这样 `CanRouter::poll` 才能区分「队列空了」和「后端异常」。
+- **轮询类接口约定**：「暂时没有数据」返回 `StatusCode::NotReady`，与真实错误（`Overflow`、`PlatformError`、`Timeout`）区分开。这样 `CANRouter::poll` 才能区分「队列空了」和「后端异常」。
 - **不要把 `Status` 包成 `Result<Status>`**：只关心成败的接口直接返回 `Status`。
-- **业务语义的 bool 不改**：`CanRouter::dispatch`（有没有匹配路由）、`DjiMotor::feed`（这不是我的帧）、`SampleService::SampleFunction`（这一拍没有有效样本）都不是错误。
+- **业务语义的 bool 不改**：`CANRouter::dispatch`（有没有匹配路由）、`DJIMotor::feed`（这不是我的帧）、`SampleService::SampleFunction`（这一拍没有有效样本）都不是错误。
 
 ## 验证方法
 

@@ -96,7 +96,7 @@ P⁺ = G P⁺ Gᵀ,  G = [[I - ½[δθ]×, 0], [0, I]]
 
 ## 参数
 
-`AttitudeEskfParams`：
+`AttitudeESKFParams`：
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
@@ -117,7 +117,7 @@ P⁺ = G P⁺ Gᵀ,  G = [[I - ½[δθ]×, 0], [0, I]]
 ## 接口
 
 ```cpp
-AttitudeEskf(const AttitudeEskfParams &params, const Quaternion &initial_attitude,
+AttitudeESKF(const AttitudeESKFParams &params, const Quaternion &initial_attitude,
              Vec3 initial_gyro_bias = Vec3{});
 
 bool predict(const Vec3 &gyro_rads, float dt);

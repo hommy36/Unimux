@@ -11,7 +11,7 @@ enum class ActuatorMode : std::uint8_t
     Torque,     // 直出力矩
     Velocity,   // 速度环 → 力矩
     Position,   // 位置环 → 速度目标 → 速度环 → 力矩
-    Mit,        // 位置/速度/Kp/Kd 透传
+    MIT,        // 位置/速度/Kp/Kd 透传
 };
 
 struct ActuatorParams
@@ -126,7 +126,7 @@ const core::Status status = actuator.update(target, motor.feedback(), now, dt);
 if (status.is_ok())
 {
     const auto cmd = actuator.command();
-    motor.set_torque(cmd.torque_nm);    // 电流折算在 DjiMotor 内部完成
+    motor.set_torque(cmd.torque_nm);    // 电流折算在 DJIMotor 内部完成
 }
 ```
 

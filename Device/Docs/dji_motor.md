@@ -5,14 +5,14 @@
 ## 1. 型号与接口
 
 ```cpp
-inline constexpr DjiMotorType M3508{...};
-inline constexpr DjiMotorType M3508P19{...};
-inline constexpr DjiMotorType M2006{...};
-inline constexpr DjiMotorType GM6020{...};
+inline constexpr DJIMotorType M3508{...};
+inline constexpr DJIMotorType M3508P19{...};
+inline constexpr DJIMotorType M2006{...};
+inline constexpr DJIMotorType GM6020{...};
 
-struct DjiMotorConfig
+struct DJIMotorConfig
 {
-    DjiMotorType type;
+    DJIMotorType type;
     std::uint8_t id;                    // 1~8
     bool is_inverted;
     core::Duration online_timeout;    // 默认 100 ms
@@ -20,10 +20,10 @@ struct DjiMotorConfig
 ```
 
 ```cpp
-class DjiMotor
+class DJIMotor
 {
 public:
-    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CANFrame &frame, core::TimePoint now) noexcept;
     bool enable() noexcept;
     bool disable() noexcept;
     void set_current_a(float current_a) noexcept;
@@ -36,12 +36,12 @@ public:
     bool is_online(core::TimePoint now) const noexcept;
 };
 
-class DjiMotorBus
+class DJIMotorBus
 {
 public:
-    explicit DjiMotorBus(pal::CanPort &can) noexcept;
+    explicit DJIMotorBus(pal::CANPort &can) noexcept;
 
-    [[nodiscard]] core::Status add(DjiMotor &motor) noexcept;
+    [[nodiscard]] core::Status add(DJIMotor &motor) noexcept;
     [[nodiscard]] core::Status send() noexcept;
 
     std::size_t count() const noexcept;
@@ -74,8 +74,8 @@ public:
 ## 3. 典型用法
 
 ```cpp
-DjiMotor motor{{M3508, 1U, false, 100U}};
-DjiMotorBus bus{can1};
+DJIMotor motor{{M3508, 1U, false, 100U}};
+DJIMotorBus bus{can1};
 
 // ID 越界返回 InvalidArgument,组内槽位冲突返回 Busy,超过 8 台返回 Overflow
 if (!bus.add(motor).is_ok())
@@ -104,7 +104,7 @@ for (;;)
     {
         break;    // NotReady 表示暂时没有数据
     }
-    const pal::CanFrame &frame = result.value();
+    const pal::CANFrame &frame = result.value();
     for (auto *motor : motors)
     {
         motor->feed(frame, clock.now());

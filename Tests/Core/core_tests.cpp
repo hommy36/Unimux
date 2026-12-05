@@ -238,14 +238,14 @@ void test_callback()
 namespace
 {
 // 模拟一个可能在中断里跑的回调目标
-struct IsrCounter
+struct ISRCounter
 {
     unsigned total{0};
     unsigned isr_hits{0};
 
     static void add(void *context, bool in_isr, int value) noexcept
     {
-        auto *self = static_cast<IsrCounter *>(context);
+        auto *self = static_cast<ISRCounter *>(context);
         self->total += static_cast<unsigned>(value);
         if (in_isr)
         {
@@ -285,8 +285,8 @@ void test_callback_noexcept()
     CHECK(!empty);
     empty(true, 1);    // 空回调不得崩溃
 
-    IsrCounter counter;
-    const Callback<void(bool, int) noexcept> cb{&IsrCounter::add, &counter};
+    ISRCounter counter;
+    const Callback<void(bool, int) noexcept> cb{&ISRCounter::add, &counter};
     CHECK(cb.is_valid());
     CHECK(cb);
     cb(true, 5);
@@ -297,7 +297,7 @@ void test_callback_noexcept()
     // 带返回值的 noexcept 签名:空回调返回 R{}
     const Callback<bool(int) noexcept> missing;
     CHECK(!missing(5));
-    const Callback<bool(int) noexcept> is_positive{&IsrCounter::is_positive, nullptr};
+    const Callback<bool(int) noexcept> is_positive{&ISRCounter::is_positive, nullptr};
     CHECK(is_positive(1));
     CHECK(!is_positive(-1));
 

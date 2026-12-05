@@ -22,14 +22,14 @@ last update: 2026-12-04
 #if USE_HAL_ADC_MODULE
 namespace unimux::pal::stm32
 {
-std::size_t Stm32Adc::channel_count() const noexcept
+std::size_t STM32ADC::channel_count() const noexcept
 {
     hal_adc_reg_config_t config{};
     HAL_ADC_REG_GetConfig(&adc_, &config);
     return config.sequencer_length;
 }
 
-std::uint32_t Stm32Adc::resolution_bits() const noexcept
+std::uint32_t STM32ADC::resolution_bits() const noexcept
 {
     hal_adc_config_t config{};
     HAL_ADC_GetConfig(&adc_, &config);
@@ -47,14 +47,14 @@ std::uint32_t Stm32Adc::resolution_bits() const noexcept
     }
 }
 
-float Stm32Adc::to_voltage(std::uint16_t raw) const noexcept
+float STM32ADC::to_voltage(std::uint16_t raw) const noexcept
 {
     const std::uint32_t bits = resolution_bits();
     const std::uint32_t full_scale = (1UL << bits) - 1U;
     return static_cast<float>(raw) * vref_ / static_cast<float>(full_scale);
 }
 
-core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration timeout) noexcept
+core::Status STM32ADC::read(std::span<std::uint16_t> values, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;

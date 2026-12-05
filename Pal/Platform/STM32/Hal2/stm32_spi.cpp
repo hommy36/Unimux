@@ -28,15 +28,15 @@ constexpr std::size_t MAX_HAL_SIZE = 0xFFFFU;
 constexpr std::size_t READ_CHUNK = 32U;
 constexpr std::uint8_t READ_FILL = 0xFFU;
 
-alignas(32) std::uint8_t dma_tx[MAX_INSTANCES][Stm32Spi::DMA_STAGE_SIZE];
-alignas(32) std::uint8_t dma_rx[MAX_INSTANCES][Stm32Spi::DMA_STAGE_SIZE];
+alignas(32) std::uint8_t dma_tx[MAX_INSTANCES][STM32SPI::DMA_STAGE_SIZE];
+alignas(32) std::uint8_t dma_rx[MAX_INSTANCES][STM32SPI::DMA_STAGE_SIZE];
 
-Stm32Spi *registry[MAX_INSTANCES]{};
+STM32SPI *registry[MAX_INSTANCES]{};
 
 class ChipSelectGuard
 {
 public:
-    ChipSelectGuard(pal::Gpio &gpio, Pin cs) noexcept : gpio_{gpio}, cs_{cs}
+    ChipSelectGuard(pal::GPIO &gpio, Pin cs) noexcept : gpio_{gpio}, cs_{cs}
     {
         if (cs_ != NO_CS)
         {
@@ -56,12 +56,12 @@ public:
     ChipSelectGuard &operator=(const ChipSelectGuard &) = delete;
 
 private:
-    pal::Gpio &gpio_;
+    pal::GPIO &gpio_;
     Pin cs_;
 };
 }    // namespace
 
-Stm32Spi::Stm32Spi(hal_spi_handle_t &spi, pal::Gpio &gpio) noexcept : spi_{spi}, gpio_{gpio}
+STM32SPI::STM32SPI(hal_spi_handle_t &spi, pal::GPIO &gpio) noexcept : spi_{spi}, gpio_{gpio}
 {
     const InterruptMask lock;
     for (std::size_t index = 0U; index < MAX_INSTANCES; ++index)
@@ -75,7 +75,7 @@ Stm32Spi::Stm32Spi(hal_spi_handle_t &spi, pal::Gpio &gpio) noexcept : spi_{spi},
     }
 }
 
-Stm32Spi::~Stm32Spi()
+STM32SPI::~STM32SPI()
 {
     if (state_ != State::Idle)
     {
@@ -90,7 +90,7 @@ Stm32Spi::~Stm32Spi()
     }
 }
 
-Stm32Spi *Stm32Spi::find(hal_spi_handle_t *handle) noexcept
+STM32SPI *STM32SPI::find(hal_spi_handle_t *handle) noexcept
 {
     for (auto *instance : registry)
     {
@@ -102,13 +102,13 @@ Stm32Spi *Stm32Spi::find(hal_spi_handle_t *handle) noexcept
     return nullptr;
 }
 
-bool Stm32Spi::is_ready() const noexcept
+bool STM32SPI::is_ready() const noexcept
 {
     return HAL_SPI_GetState(&spi_) != HAL_SPI_STATE_RESET &&
            HAL_SPI_GetDataWidth(&spi_) == HAL_SPI_DATA_WIDTH_8_BIT;
 }
 
-bool Stm32Spi::claim(State target) noexcept
+bool STM32SPI::claim(State target) noexcept
 {
     const InterruptMask lock;
     if (state_ != State::Idle)
@@ -119,13 +119,13 @@ bool Stm32Spi::claim(State target) noexcept
     return true;
 }
 
-void Stm32Spi::release_idle() noexcept
+void STM32SPI::release_idle() noexcept
 {
     const InterruptMask lock;
     state_ = State::Idle;
 }
 
-void Stm32Spi::write_cs(bool high) noexcept
+void STM32SPI::write_cs(bool high) noexcept
 {
     if (cs_ != NO_CS)
     {
@@ -133,13 +133,13 @@ void Stm32Spi::write_cs(bool high) noexcept
     }
 }
 
-bool Stm32Spi::is_busy() const noexcept
+bool STM32SPI::is_busy() const noexcept
 {
     const InterruptMask lock;
     return state_ != State::Idle;
 }
 
-core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeout) noexcept
+core::Status STM32SPI::transfer(const SPIRequest &request, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -152,7 +152,7 @@ core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeou
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
-    for (const SpiSegment &segment : request.segments)
+    for (const SPISegment &segment : request.segments)
     {
         if (segment.tx_size == 0U && segment.rx_size == 0U)
         {
@@ -185,7 +185,7 @@ core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeou
     std::fill_n(fill, READ_CHUNK, READ_FILL);
     std::uint8_t discard[READ_CHUNK];
 
-    for (const SpiSegment &segment : request.segments)
+    for (const SPISegment &segment : request.segments)
     {
         const std::size_t clock =
             segment.tx_size > segment.rx_size ? segment.tx_size : segment.rx_size;
@@ -244,7 +244,7 @@ core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeou
     return core::Ok;
 }
 
-core::Status Stm32Spi::submit(const SpiRequest &request, SpiCompletion callback) noexcept
+core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -258,7 +258,7 @@ core::Status Stm32Spi::submit(const SpiRequest &request, SpiCompletion callback)
         return {StatusCode::Unsupported, Source::Pal};
     }
 
-    const SpiSegment &segment = request.segments.front();
+    const SPISegment &segment = request.segments.front();
     const std::size_t clock =
         segment.tx_size > segment.rx_size ? segment.tx_size : segment.rx_size;
     if (clock == 0U || clock > DMA_STAGE_SIZE)
@@ -332,14 +332,14 @@ core::Status Stm32Spi::submit(const SpiRequest &request, SpiCompletion callback)
     {
         write_cs(true);
         const InterruptMask lock;
-        done_callback_ = SpiCompletion{};
+        done_callback_ = SPICompletion{};
         state_ = State::Idle;
         return {StatusCode::PlatformError, Source::Pal};
     }
     return core::Ok;
 }
 
-core::Status Stm32Spi::abort() noexcept
+core::Status STM32SPI::abort() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -366,7 +366,7 @@ core::Status Stm32Spi::abort() noexcept
     write_cs(true);
     {
         const InterruptMask lock;
-        done_callback_ = SpiCompletion{};
+        done_callback_ = SPICompletion{};
         state_ = State::Idle;
     }
     return status == HAL_OK
@@ -375,7 +375,7 @@ core::Status Stm32Spi::abort() noexcept
                               static_cast<std::uint16_t>(status)};
 }
 
-void Stm32Spi::finish_dma(core::Status status) noexcept
+void STM32SPI::finish_dma(core::Status status) noexcept
 {
     {
         const InterruptMask lock;
@@ -393,11 +393,11 @@ void Stm32Spi::finish_dma(core::Status status) noexcept
     }
     write_cs(true);
 
-    SpiCompletion callback{};
+    SPICompletion callback{};
     {
         const InterruptMask lock;
         callback = done_callback_;
-        done_callback_ = SpiCompletion{};
+        done_callback_ = SPICompletion{};
         __DMB();
         state_ = State::Idle;
     }
@@ -408,7 +408,7 @@ void Stm32Spi::finish_dma(core::Status status) noexcept
     }
 }
 
-void Stm32Spi::dispatch_complete(hal_spi_handle_t *handle) noexcept
+void STM32SPI::dispatch_complete(hal_spi_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
@@ -416,7 +416,7 @@ void Stm32Spi::dispatch_complete(hal_spi_handle_t *handle) noexcept
     }
 }
 
-void Stm32Spi::dispatch_error(hal_spi_handle_t *handle) noexcept
+void STM32SPI::dispatch_error(hal_spi_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
@@ -428,12 +428,12 @@ void Stm32Spi::dispatch_error(hal_spi_handle_t *handle) noexcept
 #if !defined(USE_HAL_SPI_REGISTER_CALLBACKS) || (USE_HAL_SPI_REGISTER_CALLBACKS == 0)
 extern "C" void HAL_SPI_TxRxCpltCallback(hal_spi_handle_t *hspi)
 {
-    unimux::pal::stm32::Stm32Spi::dispatch_complete(hspi);
+    unimux::pal::stm32::STM32SPI::dispatch_complete(hspi);
 }
 
 extern "C" void HAL_SPI_ErrorCallback(hal_spi_handle_t *hspi)
 {
-    unimux::pal::stm32::Stm32Spi::dispatch_error(hspi);
+    unimux::pal::stm32::STM32SPI::dispatch_error(hspi);
 }
 #endif
 #endif

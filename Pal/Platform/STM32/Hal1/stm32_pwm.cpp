@@ -53,20 +53,20 @@ std::uint32_t dma_request_from_channel(std::uint32_t channel) noexcept
 
 // 比较值缓冲区 H7/F7 的 DMA 访问不到 DTCM,由链接脚本放进 .dma_buffer 段。
 #if defined(UNIMUX_DMA_BUFFER_SECTION)
-alignas(32) std::uint32_t Stm32Pwm::compares_[Stm32Pwm::MAX_STREAM] UNIMUX_DMA_BUFFER_SECTION;
+alignas(32) std::uint32_t STM32PWM::compares_[STM32PWM::MAX_STREAM] UNIMUX_DMA_BUFFER_SECTION;
 #else
-alignas(32) std::uint32_t Stm32Pwm::compares_[Stm32Pwm::MAX_STREAM];
+alignas(32) std::uint32_t STM32PWM::compares_[STM32PWM::MAX_STREAM];
 #endif
 
 // 共享暂存区占用标记,同一时刻只允许一路流式输出。
-bool Stm32Pwm::stream_busy_{false};
+bool STM32PWM::stream_busy_{false};
 
 /**
  * @brief 构造函数
  * @param handle TIM 句柄
  * @param channel PWM 通道
  */
-Stm32Pwm::Stm32Pwm(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept
+STM32PWM::STM32PWM(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept
     : handle_{handle}, channel_{channel}
 {
     // 上电默认不输出有效电平，避免比较值寄存器残留未知占空比。
@@ -82,7 +82,7 @@ Stm32Pwm::Stm32Pwm(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept
  * @param ratio 占空比
  * @return std::uint32_t 比较值
  */
-std::uint32_t Stm32Pwm::compare_from_ratio(float ratio) const noexcept
+std::uint32_t STM32PWM::compare_from_ratio(float ratio) const noexcept
 {
     // 比例 1.0 对应 ARR + 1,CCR 大于 ARR 时输出常有效。
     const std::uint32_t period = __HAL_TIM_GET_AUTORELOAD(&handle_);
@@ -94,7 +94,7 @@ std::uint32_t Stm32Pwm::compare_from_ratio(float ratio) const noexcept
  * @param ratio 占空比
  * @return core::Status 状态
  */
-core::Status Stm32Pwm::set_duty_ratio(float ratio) noexcept
+core::Status STM32PWM::set_duty_ratio(float ratio) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -113,7 +113,7 @@ core::Status Stm32Pwm::set_duty_ratio(float ratio) noexcept
  * @brief 获取占空比
  * @return float 占空比
  */
-float Stm32Pwm::duty_ratio() const noexcept
+float STM32PWM::duty_ratio() const noexcept
 {
     const std::uint32_t period_count = __HAL_TIM_GET_AUTORELOAD(&handle_) + 1U;
     if (period_count == 0U)
@@ -128,7 +128,7 @@ float Stm32Pwm::duty_ratio() const noexcept
  * @brief 启动 PWM 输出
  * @return core::Status 状态
  */
-core::Status Stm32Pwm::start() noexcept
+core::Status STM32PWM::start() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -150,7 +150,7 @@ core::Status Stm32Pwm::start() noexcept
  * @brief 停止 PWM 输出
  * @return core::Status 状态
  */
-core::Status Stm32Pwm::stop() noexcept
+core::Status STM32PWM::stop() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -172,7 +172,7 @@ core::Status Stm32Pwm::stop() noexcept
  * @brief 是否正在运行
  * @return bool 是否正在运行
  */
-bool Stm32Pwm::is_running() const noexcept
+bool STM32PWM::is_running() const noexcept
 {
     return is_running_;
 }
@@ -181,7 +181,7 @@ bool Stm32Pwm::is_running() const noexcept
  * @brief 获取比较值寄存器
  * @return volatile std::uint32_t* 比较值寄存器
  */
-volatile std::uint32_t *Stm32Pwm::compare_register() const noexcept
+volatile std::uint32_t *STM32PWM::compare_register() const noexcept
 {
     if (handle_.Instance == nullptr)
     {
@@ -209,7 +209,7 @@ volatile std::uint32_t *Stm32Pwm::compare_register() const noexcept
  * @param timeout 超时时间
  * @return core::Status 状态
  */
-core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duration timeout) noexcept
+core::Status STM32PWM::write_stream(std::span<const float> ratios, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;

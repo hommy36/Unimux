@@ -24,7 +24,7 @@ namespace unimux::pal::stm32
 namespace
 {
 constexpr std::size_t MAX_INSTANCES = 2U;
-Stm32Fdcan *registry[MAX_INSTANCES]{};
+STM32FDCAN *registry[MAX_INSTANCES]{};
 
 // FD 的 DLC 编码，0~8 与字节数一致，9~15 分别对应 12/16/20/24/32/48/64。
 constexpr std::uint8_t FD_DLC_BYTES[16] = {0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U,
@@ -94,7 +94,7 @@ core::Status transmit(hal_fdcan_handle_t &can, const hal_fdcan_tx_header_t &head
 }
 }    // namespace
 
-Stm32Fdcan::Stm32Fdcan(hal_fdcan_handle_t &can) noexcept : can_{can}
+STM32FDCAN::STM32FDCAN(hal_fdcan_handle_t &can) noexcept : can_{can}
 {
     const InterruptMask lock;
     if (find(&can_) != nullptr)
@@ -112,7 +112,7 @@ Stm32Fdcan::Stm32Fdcan(hal_fdcan_handle_t &can) noexcept : can_{can}
     }
 }
 
-Stm32Fdcan::~Stm32Fdcan() noexcept
+STM32FDCAN::~STM32FDCAN() noexcept
 {
     if (started_)
     {
@@ -130,7 +130,7 @@ Stm32Fdcan::~Stm32Fdcan() noexcept
     }
 }
 
-Stm32Fdcan *Stm32Fdcan::find(hal_fdcan_handle_t *handle) noexcept
+STM32FDCAN *STM32FDCAN::find(hal_fdcan_handle_t *handle) noexcept
 {
     for (auto *instance : registry)
     {
@@ -142,7 +142,7 @@ Stm32Fdcan *Stm32Fdcan::find(hal_fdcan_handle_t *handle) noexcept
     return nullptr;
 }
 
-bool Stm32Fdcan::start() noexcept
+bool STM32FDCAN::start() noexcept
 {
     if (started_)
     {
@@ -184,23 +184,23 @@ bool Stm32Fdcan::start() noexcept
     return true;
 }
 
-void Stm32Fdcan::set_rx_callback(RxCallback callback) noexcept
+void STM32FDCAN::set_rx_callback(RXCallback callback) noexcept
 {
     // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
     rx_callback_ = callback;
 }
 
-void Stm32Fdcan::set_fd_rx_callback(FdRxCallback callback) noexcept
+void STM32FDCAN::set_fd_rx_callback(FDRXCallback callback) noexcept
 {
     fd_rx_callback_ = callback;
 }
 
-void Stm32Fdcan::set_event_hook(core::EventHook hook) noexcept
+void STM32FDCAN::set_event_hook(core::EventHook hook) noexcept
 {
     event_hook_ = hook;
 }
 
-core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noexcept
+core::Status STM32FDCAN::send(const CANFrame &frame, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -230,12 +230,12 @@ core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noe
     return transmit(can_, header, frame.data, timeout);
 }
 
-core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) noexcept
+core::Status STM32FDCAN::send(const CANFDFrame &frame, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;
 
-    if (!frame.id.is_valid() || frame.size > CanFdFrame::MAX_DATA ||
+    if (!frame.id.is_valid() || frame.size > CANFDFrame::MAX_DATA ||
         timeout < core::Duration::zero())
     {
         return {StatusCode::InvalidArgument, Source::Pal};
@@ -270,10 +270,10 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
     return transmit(can_, header, frame.data, timeout);
 }
 
-core::Result<CanFrame> Stm32Fdcan::receive() noexcept
+core::Result<CANFrame> STM32FDCAN::receive() noexcept
 {
     const InterruptMask lock;
-    CanFrame frame{};
+    CANFrame frame{};
     if (queue_.pop(frame))
     {
         return frame;
@@ -293,10 +293,10 @@ core::Result<CanFrame> Stm32Fdcan::receive() noexcept
     return frame;
 }
 
-core::Result<CanFdFrame> Stm32Fdcan::receive_fd() noexcept
+core::Result<CANFDFrame> STM32FDCAN::receive_fd() noexcept
 {
     const InterruptMask lock;
-    CanFdFrame frame{};
+    CANFDFrame frame{};
     if (fd_queue_.pop(frame))
     {
         return frame;
@@ -314,7 +314,7 @@ core::Result<CanFdFrame> Stm32Fdcan::receive_fd() noexcept
     return frame;
 }
 
-bool Stm32Fdcan::is_bus_ok() const noexcept
+bool STM32FDCAN::is_bus_ok() const noexcept
 {
     if (!started_)
     {
@@ -326,17 +326,17 @@ bool Stm32Fdcan::is_bus_ok() const noexcept
            status.error_status == HAL_FDCAN_ERROR_ACTIVE;
 }
 
-std::uint32_t Stm32Fdcan::dropped() const noexcept
+std::uint32_t STM32FDCAN::dropped() const noexcept
 {
     return dropped_;
 }
 
-std::uint32_t Stm32Fdcan::error_events() const noexcept
+std::uint32_t STM32FDCAN::error_events() const noexcept
 {
     return error_events_;
 }
 
-void Stm32Fdcan::dispatch_rx0(hal_fdcan_handle_t *handle) noexcept
+void STM32FDCAN::dispatch_rx0(hal_fdcan_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
@@ -345,7 +345,7 @@ void Stm32Fdcan::dispatch_rx0(hal_fdcan_handle_t *handle) noexcept
     }
 }
 
-void Stm32Fdcan::dispatch_rx1(hal_fdcan_handle_t *handle) noexcept
+void STM32FDCAN::dispatch_rx1(hal_fdcan_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
@@ -354,7 +354,7 @@ void Stm32Fdcan::dispatch_rx1(hal_fdcan_handle_t *handle) noexcept
     }
 }
 
-void Stm32Fdcan::dispatch_error(hal_fdcan_handle_t *handle) noexcept
+void STM32FDCAN::dispatch_error(hal_fdcan_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
@@ -364,7 +364,7 @@ void Stm32Fdcan::dispatch_error(hal_fdcan_handle_t *handle) noexcept
     }
 }
 
-void Stm32Fdcan::push(const CanFrame &frame, bool notify) noexcept
+void STM32FDCAN::push(const CANFrame &frame, bool notify) noexcept
 {
     if (!queue_.push(frame))
     {
@@ -376,11 +376,11 @@ void Stm32Fdcan::push(const CanFrame &frame, bool notify) noexcept
     }
     // 先入队再通知：回调里调 receive() 能取到本帧；
     // 队列满时帧照旧丢弃并计入 dropped_，但回调仍然 fire，帧按引用传入不丢数据。
-    const RxCallback callback = rx_callback_;
+    const RXCallback callback = rx_callback_;
     callback(in_interrupt_context(), frame);
 }
 
-void Stm32Fdcan::push(const CanFdFrame &frame, bool notify) noexcept
+void STM32FDCAN::push(const CANFDFrame &frame, bool notify) noexcept
 {
     if (!fd_queue_.push(frame))
     {
@@ -390,11 +390,11 @@ void Stm32Fdcan::push(const CanFdFrame &frame, bool notify) noexcept
     {
         return;
     }
-    const FdRxCallback callback = fd_rx_callback_;
+    const FDRXCallback callback = fd_rx_callback_;
     callback(in_interrupt_context(), frame);
 }
 
-void Stm32Fdcan::drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept
+void STM32FDCAN::drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept
 {
     std::uint32_t pending{};
     HAL_FDCAN_GetRxFifoFillLevel(&can_, fifo, &pending);
@@ -418,7 +418,7 @@ void Stm32Fdcan::drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept
             {
                 continue;
             }
-            CanFrame frame{};
+            CANFrame frame{};
             frame.id = {header.b.identifier,
                         header.b.identifier_type == HAL_FDCAN_ID_EXTENDED};
             frame.size = static_cast<std::uint8_t>(dlc);
@@ -431,7 +431,7 @@ void Stm32Fdcan::drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept
         {
             continue;
         }
-        CanFdFrame frame{};
+        CANFDFrame frame{};
         frame.id = {header.b.identifier, header.b.identifier_type == HAL_FDCAN_ID_EXTENDED};
         frame.size = FD_DLC_BYTES[dlc];
         frame.brs = header.b.bit_rate_switch == HAL_FDCAN_BIT_RATE_SWITCH_ON;
@@ -444,17 +444,17 @@ void Stm32Fdcan::drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept
 #if !defined(USE_HAL_FDCAN_REGISTER_CALLBACKS) || (USE_HAL_FDCAN_REGISTER_CALLBACKS == 0)
 extern "C" void HAL_FDCAN_RxFifo0Callback(hal_fdcan_handle_t *hfdcan, std::uint32_t)
 {
-    unimux::pal::stm32::Stm32Fdcan::dispatch_rx0(hfdcan);
+    unimux::pal::stm32::STM32FDCAN::dispatch_rx0(hfdcan);
 }
 
 extern "C" void HAL_FDCAN_RxFifo1Callback(hal_fdcan_handle_t *hfdcan, std::uint32_t)
 {
-    unimux::pal::stm32::Stm32Fdcan::dispatch_rx1(hfdcan);
+    unimux::pal::stm32::STM32FDCAN::dispatch_rx1(hfdcan);
 }
 
 extern "C" void HAL_FDCAN_ErrorCallback(hal_fdcan_handle_t *hfdcan)
 {
-    unimux::pal::stm32::Stm32Fdcan::dispatch_error(hfdcan);
+    unimux::pal::stm32::STM32FDCAN::dispatch_error(hfdcan);
 }
 #endif
 #endif

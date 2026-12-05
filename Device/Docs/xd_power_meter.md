@@ -5,18 +5,18 @@
 ## 接口
 
 ```cpp
-struct XdPowerMeterConfig
+struct XDPowerMeterConfig
 {
     std::uint32_t rx_id{0x212U};
     core::Duration online_timeout{std::chrono::milliseconds{100}};
 };
 
-class XdPowerMeter
+class XDPowerMeter
 {
 public:
-    explicit XdPowerMeter(const XdPowerMeterConfig &config) noexcept;
+    explicit XDPowerMeter(const XDPowerMeterConfig &config) noexcept;
 
-    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CANFrame &frame, core::TimePoint now) noexcept;
     PowerMeterState state() const noexcept;
     bool is_online(core::TimePoint now) const noexcept;
     std::uint32_t frame_count() const noexcept;
@@ -37,8 +37,8 @@ public:
 ## 用法
 
 ```cpp
-XdPowerMeter power{XdPowerMeterConfig{0x212U, 100U}};
-router.add(pal::CanId{0x212U, false}, {&on_power_frame, &power});
+XDPowerMeter power{XDPowerMeterConfig{0x212U, 100U}};
+router.add(pal::CANId{0x212U, false}, {&on_power_frame, &power});
 
 const PowerMeterState state = power.state();
 if (!power.is_online(now))

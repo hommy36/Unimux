@@ -5,19 +5,19 @@
 
 namespace unimux::device
 {
-enum class RcProtocol : std::uint8_t
+enum class RCProtocol : std::uint8_t
 {
-    Dbus = 0,    // 大疆 DR16,18 字节
-    Sbus = 1,    // Futaba SBUS / 天地飞 WBUS,25 字节
+    DBUS = 0,    // 大疆 DR16,18 字节
+    SBUS = 1,    // Futaba SBUS / 天地飞 WBUS,25 字节
 };
 
-struct RcConfig
+struct RCConfig
 {
-    RcProtocol protocol{RcProtocol::Dbus};
+    RCProtocol protocol{RCProtocol::DBUS};
     core::Duration online_timeout{std::chrono::milliseconds{100}};
 };
 
-struct RcState
+struct RCState
 {
     float channel[16]{};    // 归一化 -1~1,DBUS 只填前 4 个
     float wheel{0.0f};      // DBUS 滚轮,归一化 -1~1
@@ -36,20 +36,20 @@ struct RcState
 };
 
 // 遥控器接收机。支持大疆 DBUS 和 SBUS,字节流由内部重同步。
-class Rc
+class RC
 {
 public:
     static constexpr std::uint8_t LOST_FRAMES = 5U;
 
-    Rc(pal::UartPort &uart, const RcConfig &config) noexcept;
+    RC(pal::UARTPort &uart, const RCConfig &config) noexcept;
 
-    Rc(const Rc &) = delete;
-    Rc &operator=(const Rc &) = delete;
+    RC(const RC &) = delete;
+    RC &operator=(const RC &) = delete;
 
     // 解析一帧。解析到新帧返回 true,数据不足或尚未同步返回 false。
     bool poll(core::TimePoint now) noexcept;
 
-    [[nodiscard]] RcState state() const noexcept;
+    [[nodiscard]] RCState state() const noexcept;
     [[nodiscard]] bool is_key_pressed(std::uint8_t index) const noexcept;
     [[nodiscard]] bool is_online(core::TimePoint now) const noexcept;
 
@@ -63,10 +63,10 @@ private:
     bool parse_dbus(const std::uint8_t *frame, core::TimePoint now) noexcept;
     bool parse_sbus(const std::uint8_t *frame, core::TimePoint now) noexcept;
 
-    pal::UartPort &uart_;
-    RcConfig config_;
+    pal::UARTPort &uart_;
+    RCConfig config_;
 
-    RcState state_{};
+    RCState state_{};
     std::uint8_t frame_lost_count_{0U};
     std::uint8_t fail_safe_count_{0U};
     std::uint32_t checksum_errors_{0U};

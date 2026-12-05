@@ -22,7 +22,7 @@ Attitude::Attitude(const AttitudeParams &params)
     UNIMUX_ASSERT(params_.online_timeout.count() > 0);
 }
 
-core::Status Attitude::update(const device::ImuSample &sample) noexcept
+core::Status Attitude::update(const device::IMUSample &sample) noexcept
 {
     if (!sample.is_valid)
     {

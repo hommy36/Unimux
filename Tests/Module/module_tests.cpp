@@ -15,11 +15,11 @@
 #include <vector>
 
 using namespace unimux;
-using algorithm::AttitudeEskf;
-using algorithm::AttitudeEskfParams;
+using algorithm::AttitudeESKF;
+using algorithm::AttitudeESKFParams;
 using algorithm::Mahony;
 using algorithm::Quaternion;
-using algorithm::Vqf;
+using algorithm::VQF;
 using algorithm::Vec3;
 using algorithm::quat_to_euler;
 
@@ -33,10 +33,10 @@ bool near(float a, float b, float tolerance = 1e-5f)
 }
 
 // 构造一帧有效样本,时间戳由调用方给。
-device::ImuSample make_sample(core::TimePoint now, float gyro_z = 0.0f,
+device::IMUSample make_sample(core::TimePoint now, float gyro_z = 0.0f,
                               float accel_z = 9.80665f)
 {
-    device::ImuSample sample;
+    device::IMUSample sample;
     sample.accel_mps2[2] = accel_z;
     sample.gyro_radps[2] = gyro_z;
     sample.timestamp = now;
@@ -92,8 +92,8 @@ VibrationResult run_dual_tone()
     const Vec3 axis2 = Vec3{0.0f, 1.0f, 0.3f}.normalized();
 
     Mahony mahony{};
-    AttitudeEskf eskf{AttitudeEskfParams{}, Quaternion{}};
-    Vqf vqf{DT};
+    AttitudeESKF eskf{AttitudeESKFParams{}, Quaternion{}};
+    VQF vqf{DT};
 
     const int total = int(TOTAL_S * FS);
     const int skip = int(SKIP_S * FS);
@@ -172,7 +172,7 @@ void test_step()
     CHECK(near(attitude.state().euler.yaw_rad, 1.0f, 1e-3f));
 
     // 无效样本不推进滤波器
-    device::ImuSample invalid{};
+    device::IMUSample invalid{};
     CHECK_EQ(attitude.update(invalid).code, core::StatusCode::InvalidArgument);
 
     // 复位:姿态与有效性一起清掉
@@ -198,7 +198,7 @@ void test_tilt()
     for (int i = 0; i < STEPS; ++i)
     {
         now += std::chrono::microseconds(1000);
-        device::ImuSample sample = make_sample(now);
+        device::IMUSample sample = make_sample(now);
         sample.accel_mps2[0] = -G * std::sin(PITCH);
         sample.accel_mps2[2] = G * std::cos(PITCH);
         CHECK(attitude.update(sample).is_ok());

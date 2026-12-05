@@ -31,7 +31,7 @@ enum class ActuatorMode : std::uint8_t
     Torque,       // 直出力矩
     Velocity,     // 速度环 → 力矩
     Position,     // 位置环 → 速度目标 → 速度环 → 力矩
-    Mit,          // 位置/速度/Kp/Kd 透传,力矩由电机内部 PD 计算
+    MIT,          // 位置/速度/Kp/Kd 透传,力矩由电机内部 PD 计算
 };
 
 struct ActuatorGains

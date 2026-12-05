@@ -7,12 +7,12 @@ namespace
 constexpr float RAW_TO_UNIT = 0.01f;    // 报文放大 100 倍
 }    // namespace
 
-XdPowerMeter::XdPowerMeter(const XdPowerMeterConfig &config) noexcept
+XDPowerMeter::XDPowerMeter(const XDPowerMeterConfig &config) noexcept
     : config_{config}
 {
 }
 
-bool XdPowerMeter::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
+bool XDPowerMeter::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
 {
     if (frame.id.is_extended || frame.id.value != config_.rx_id || frame.size < 8U)
     {
@@ -38,17 +38,17 @@ bool XdPowerMeter::feed(const pal::CanFrame &frame, core::TimePoint now) noexcep
     return true;
 }
 
-PowerMeterState XdPowerMeter::state() const noexcept
+PowerMeterState XDPowerMeter::state() const noexcept
 {
     return state_;
 }
 
-bool XdPowerMeter::is_online(core::TimePoint now) const noexcept
+bool XDPowerMeter::is_online(core::TimePoint now) const noexcept
 {
     return state_.is_valid && !core::is_stale(state_.timestamp, now, config_.online_timeout);
 }
 
-std::uint32_t XdPowerMeter::frame_count() const noexcept
+std::uint32_t XDPowerMeter::frame_count() const noexcept
 {
     return frame_count_;
 }

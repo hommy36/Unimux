@@ -27,17 +27,17 @@ namespace unimux::pal
  * @brief 串口工作方式。
  * @note 只表达字节由谁搬运,收发都按它选择;两个后端都使用 direct DMA + IDLE 重挂。
 */
-enum class UartMode : std::uint8_t
+enum class UARTMode : std::uint8_t
 {
     Interrupt,         // 中断收发
-    Dma                // DMA 收发
+    DMA                // DMA 收发
 };
 
 // 字节流串口:发送受理后由 IT/DMA 异步搬走,接收由中断填入环形缓冲,读取不阻塞。
-class UartPort
+class UARTPort
 {
 public:
-    virtual ~UartPort() = default;
+    virtual ~UARTPort() = default;
 
     /**
      * @brief 非阻塞发送

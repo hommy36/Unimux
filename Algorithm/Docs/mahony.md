@@ -107,7 +107,7 @@ ki = ωn²
 
 ## 与 ESKF 的区别
 
-| | Mahony | AttitudeEskf |
+| | Mahony | AttitudeESKF |
 |---|---|---|
 | 状态 | `q_`、`b_` | `q_`、`b_`、`P_` |
 | 更新 | 单次 `update` | `predict` + `correct_*` |

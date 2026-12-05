@@ -96,7 +96,7 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
             break;
         }
 
-        case ActuatorMode::Mit:
+        case ActuatorMode::MIT:
             command.torque_nm =
                 algorithm::clamp(target.torque_nm, -params_.torque_limit_nm, params_.torque_limit_nm);
             command.position_rad = target.position_rad;

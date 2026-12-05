@@ -26,7 +26,7 @@ SPI、CAN、UART、I2C、PWM、ADC、Flash 和 USB CDC 都已有端口与后端�
 - 芯片系列由 `Platform/STM32/stm32_series.hpp` 选择，构建系统根据 CubeMX 的设备宏自动定义 `UNIMUX_STM32_Hx`。
 - 不使用动态分配；回调在 ISR 上下文执行时必须短小。
 - 新代码直接依赖 Ports 接口，不提供旧 pal 的转发层。
-- `Ports/` 是 Device/Module 看到的接口；板级装配持有 `platform::Xxx` 对象。HAL1/HAL2 的构造签名不保证一致（`Spi`、`Exti`、`I2c`、`Flash`、`UsbCdc` 等），移植时改板级装配和构建宏即可，Device/Module 代码不变。
+- `Ports/` 是 Device/Module 看到的接口；板级装配持有 `platform::Xxx` 对象。HAL1/HAL2 的构造签名不保证一致（`SPI`、`EXTI`、`I2C`、`Flash`、`USBCDC` 等），移植时改板级装配和构建宏即可，Device/Module 代码不变。
 - 能力以编译期 `#if`/别名是否存在为准；配置相关的能力（CAN FD、PWM 流式 DMA）由调用方按板级配置直接使用，失败时以 `Status` 为准。不额外提供 `supports_*` 运行时查询接口。
 
 ## 构建目标

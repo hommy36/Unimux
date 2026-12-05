@@ -70,7 +70,7 @@ const pal::stm32::InterruptMask mask;
 queue_.pop(frame);
 ```
 
-本类不包含任何平台头,无法自己关中断,这一步由使用方负责。拷贝 `CanFrame` 这类小对象只需十几条指令,屏蔽时间可以忽略。
+本类不包含任何平台头,无法自己关中断,这一步由使用方负责。拷贝 `CANFrame` 这类小对象只需十几条指令,屏蔽时间可以忽略。
 
 `push` 在中断里执行时不能被打断,这一点硬件已经保证。
 
@@ -118,10 +118,10 @@ head_.store(head + 1, std::memory_order_release);
 ## 6. 典型用法
 
 ```cpp
-core::RingBuffer<CanFrame, 32> queue;
+core::RingBuffer<CANFrame, 32> queue;
 
 // 中断
-void on_frame(const CanFrame &frame)
+void on_frame(const CANFrame &frame)
 {
     if (!queue.push(frame))
     {
@@ -130,7 +130,7 @@ void on_frame(const CanFrame &frame)
 }
 
 // 任务
-CanFrame frame;
+CANFrame frame;
 bool received = false;
 {
     const pal::stm32::InterruptMask mask;

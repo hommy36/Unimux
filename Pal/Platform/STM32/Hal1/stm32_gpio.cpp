@@ -83,7 +83,7 @@ GPIO_PinState to_hal_level(bool high) noexcept
  * @param pull 上下拉
  * @return core::Status 状态,引脚非法返回 InvalidArgument
  */
-core::Status Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
+core::Status STM32GPIO::set_input(Pin pin, PinPull pull) noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)
@@ -107,7 +107,7 @@ core::Status Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
  * @param speed 输出速度
  * @return core::Status 状态,引脚非法返回 InvalidArgument
  */
-core::Status Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_high, PinSpeed speed) noexcept
+core::Status STM32GPIO::set_output(Pin pin, PinOutputType type, bool initial_high, PinSpeed speed) noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)
@@ -132,7 +132,7 @@ core::Status Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_hig
  * @param pin 引脚
  * @param high 高电平
  */
-void Stm32Gpio::write(Pin pin, bool high) noexcept
+void STM32GPIO::write(Pin pin, bool high) noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
     UNIMUX_ASSERT(port != nullptr);
@@ -143,7 +143,7 @@ void Stm32Gpio::write(Pin pin, bool high) noexcept
     HAL_GPIO_WritePin(port, detail::to_pin_mask(pin), to_hal_level(high));
 }
 
-core::Result<bool> Stm32Gpio::read(Pin pin) const noexcept
+core::Result<bool> STM32GPIO::read(Pin pin) const noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)

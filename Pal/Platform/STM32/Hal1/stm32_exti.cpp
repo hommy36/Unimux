@@ -27,7 +27,7 @@ namespace
  */
 struct Slot
 {
-    ExtiCallback callback{};
+    EXTICallback callback{};
     Pin pin{0};
     bool is_occupied{false};
 };
@@ -66,7 +66,7 @@ constexpr std::optional<std::uint32_t> to_hal_it_mode(Edge edge) noexcept
  * @return core::Status 状态,引脚非法返回 InvalidArgument,同一线已绑定返回 Busy
  * @note 回调在 attach 时绑定,绑定后不允许改绑;运行期改绑需要平台临界区保护,本轮不做。
  */
-core::Status Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept
+core::Status STM32EXTI::attach(Pin pin, Edge edge, PinPull pull, EXTICallback callback) noexcept
 {
     UNIMUX_ASSERT(__get_IPSR() == 0U);
     UNIMUX_ASSERT(callback.is_valid());
@@ -116,7 +116,7 @@ core::Status Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback ca
  * @param pin 引脚
  * @return core::Status 状态,引脚未绑定返回 InvalidArgument
  */
-core::Status Stm32Exti::detach(Pin pin) noexcept
+core::Status STM32EXTI::detach(Pin pin) noexcept
 {
     UNIMUX_ASSERT(__get_IPSR() == 0U);
 
@@ -162,7 +162,7 @@ void dispatch_exti(std::uint16_t pin_mask) noexcept
             continue;
         }
 
-        const ExtiCallback callback = slot.callback;    // 拷贝快照，防止中途被修改
+        const EXTICallback callback = slot.callback;    // 拷贝快照，防止中途被修改
         if (callback.is_valid())
         {
             callback(in_interrupt_context());    // 调用回调函数的副本,in_isr 现场判定

@@ -9,12 +9,12 @@ namespace
 constexpr std::uint8_t TAIL[4] = {0x00U, 0x00U, 0x80U, 0x7FU};
 }    // namespace
 
-Vofa::Vofa(pal::UartPort &uart) noexcept
+VOFA::VOFA(pal::UARTPort &uart) noexcept
     : uart_{uart}
 {
 }
 
-core::Status Vofa::send(const float *values, std::size_t count) noexcept
+core::Status VOFA::send(const float *values, std::size_t count) noexcept
 {
     if (values == nullptr || count == 0U || count > MAX_CHANNELS)
     {
@@ -28,7 +28,7 @@ core::Status Vofa::send(const float *values, std::size_t count) noexcept
     return uart_.write(buffer, count * sizeof(float) + sizeof(TAIL));
 }
 
-core::Status Vofa::send_text(const char *text, std::size_t size) noexcept
+core::Status VOFA::send_text(const char *text, std::size_t size) noexcept
 {
     if (text == nullptr || size == 0U)
     {

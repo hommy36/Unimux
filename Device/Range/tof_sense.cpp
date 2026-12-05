@@ -56,7 +56,7 @@ std::int32_t decode_int24(const std::uint8_t *data) noexcept
                                      (static_cast<std::uint32_t>(data[2]) << 16U));
 }
 
-void validate_config(const TofSenseConfig &config) noexcept
+void validate_config(const TOFSenseConfig &config) noexcept
 {
     UNIMUX_ASSERT(std::isfinite(config.min_distance_m) && config.min_distance_m >= 0.0f);
     UNIMUX_ASSERT(std::isfinite(config.max_distance_m) &&
@@ -65,13 +65,13 @@ void validate_config(const TofSenseConfig &config) noexcept
 }
 }    // namespace
 
-TofSense::TofSense(pal::UartPort &uart, const TofSenseConfig &config) noexcept
+TOFSense::TOFSense(pal::UARTPort &uart, const TOFSenseConfig &config) noexcept
     : uart_{&uart}, config_{config}
 {
     validate_config(config_);
 }
 
-TofSense::TofSense(pal::CanPort &can, const TofSenseConfig &config) noexcept
+TOFSense::TOFSense(pal::CANPort &can, const TOFSenseConfig &config) noexcept
     : can_{&can}, config_{config}
 {
     validate_config(config_);
@@ -79,7 +79,7 @@ TofSense::TofSense(pal::CanPort &can, const TofSenseConfig &config) noexcept
     UNIMUX_ASSERT(config_.device_id != ID_ANY);
 }
 
-bool TofSense::poll(core::TimePoint now) noexcept
+bool TOFSense::poll(core::TimePoint now) noexcept
 {
     if (uart_ == nullptr)
     {
@@ -133,7 +133,7 @@ bool TofSense::poll(core::TimePoint now) noexcept
     return false;
 }
 
-bool TofSense::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
+bool TOFSense::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
 {
     if (can_ == nullptr)
     {
@@ -156,13 +156,13 @@ bool TofSense::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
                    decode_u16(&frame.data[CAN_INDEX_SIGNAL]), now);
 }
 
-bool TofSense::is_online(core::TimePoint now) const noexcept
+bool TOFSense::is_online(core::TimePoint now) const noexcept
 {
     return sample_version_ != 0U &&
            !core::is_stale(sample_.timestamp, now, config_.online_timeout);
 }
 
-bool TofSense::publish(std::int32_t distance_mm, std::uint8_t status, std::uint16_t signal,
+bool TOFSense::publish(std::int32_t distance_mm, std::uint8_t status, std::uint16_t signal,
                        core::TimePoint now) noexcept
 {
     sample_.distance_m = distance_mm > 0 ? static_cast<float>(distance_mm) * 0.001f : 0.0f;

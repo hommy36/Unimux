@@ -21,7 +21,7 @@ last update: 2026-12-01
 namespace unimux::pal::stm32
 {
 // STM32 GPIO 端口。构造前由板级初始化开启对应端口时钟。
-class Stm32Gpio final : public pal::Gpio
+class STM32GPIO final : public pal::GPIO
 {
 public:
     [[nodiscard]] core::Status set_input(Pin pin, PinPull pull) noexcept override;

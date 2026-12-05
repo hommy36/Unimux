@@ -38,7 +38,7 @@ namespace unimux::algorithm
 using vqf_real_t = float;
 
 // 上游 VQFParams。字段名与官方保持一致,便于逐项对照。
-struct VqfParams
+struct VQFParams
 {
     float tauAcc{3.0f};    // 加速度低通时间常数,s
     float tauMag{9.0f};    // 磁航向修正时间常数,s
@@ -76,7 +76,7 @@ struct VqfParams
 };
 
 // 上游 VQFState。数组布局与含义保持原样。
-struct VqfState
+struct VQFState
 {
     float gyrQuat[4];    // 角速度捷联积分四元数
     float accQuat[4];    // 倾角修正四元数
@@ -123,7 +123,7 @@ struct VqfState
 };
 
 // 上游 VQFCoefficients。只依赖参数和采样率,构造时算一次。
-struct VqfCoefficients
+struct VQFCoefficients
 {
     float gyrTs;
     float accTs;
@@ -152,16 +152,16 @@ struct VqfCoefficients
     double magNormDipLpA[2];
 };
 
-struct Vqf
+struct VQF
 {
     // 所有传感器同一采样率
-    explicit Vqf(float sample_ts, const VqfParams &params = {})
-        : Vqf(sample_ts, sample_ts, sample_ts, params)
+    explicit VQF(float sample_ts, const VQFParams &params = {})
+        : VQF(sample_ts, sample_ts, sample_ts, params)
     {
     }
 
     // 陀螺、加速度、磁力计各自采样率。三者都必须有限且 > 0。
-    Vqf(float gyr_ts, float acc_ts, float mag_ts, const VqfParams &params = {})
+    VQF(float gyr_ts, float acc_ts, float mag_ts, const VQFParams &params = {})
         : params_{params}
     {
         UNIMUX_ASSERT(std::isfinite(gyr_ts) && gyr_ts > 0.0f);
@@ -566,8 +566,7 @@ struct Vqf
             }
             else
             {
-                state_.magRejectT = (std::max)(
-                    state_.magRejectT - params_.magRejectionFactor * coeffs_.magTs, 0.0f);
+                state_.magRejectT = (std::max)(state_.magRejectT - params_.magRejectionFactor * coeffs_.magTs, 0.0f);
             }
         }
 
@@ -670,7 +669,7 @@ private:
         return x * x;
     }
 
-    static void validate_params(const VqfParams &params)
+    static void validate_params(const VQFParams &params)
     {
         UNIMUX_ASSERT(std::isfinite(params.tauAcc) && params.tauAcc > 0.0f);
         UNIMUX_ASSERT(std::isfinite(params.tauMag) && params.tauMag > 0.0f);
@@ -1095,8 +1094,8 @@ private:
     }
 #endif
 
-    VqfParams params_;
-    VqfState state_;
-    VqfCoefficients coeffs_;
+    VQFParams params_;
+    VQFState state_;
+    VQFCoefficients coeffs_;
 };
 }    // namespace unimux::algorithm

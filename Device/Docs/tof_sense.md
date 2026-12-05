@@ -5,7 +5,7 @@
 ## 1. 接口
 
 ```cpp
-struct TofSenseConfig
+struct TOFSenseConfig
 {
     std::uint8_t device_id{0xFFU};          // UART 可通配,CAN 必须具体
     std::uint32_t can_base_id{0x200U};
@@ -14,7 +14,7 @@ struct TofSenseConfig
     core::Duration online_timeout{150 ms};
 };
 
-struct TofSenseSample
+struct TOFSenseSample
 {
     float distance_m;
     std::uint16_t signal_strength;
@@ -23,15 +23,15 @@ struct TofSenseSample
     bool is_valid;               // status 为 0 且落在量程内
 };
 
-class TofSense
+class TOFSense
 {
 public:
-    TofSense(pal::UartPort &uart, const TofSenseConfig &config);
-    TofSense(pal::CanPort &can, const TofSenseConfig &config);
+    TOFSense(pal::UARTPort &uart, const TOFSenseConfig &config);
+    TOFSense(pal::CANPort &can, const TOFSenseConfig &config);
 
     bool poll(core::TimePoint now);                        // UART
-    bool feed(const pal::CanFrame &frame, core::TimePoint now);  // CAN
-    TofSenseSample sample() const;
+    bool feed(const pal::CANFrame &frame, core::TimePoint now);  // CAN
+    TOFSenseSample sample() const;
     std::uint32_t sample_version() const;
     bool is_online(core::TimePoint now) const;
     std::uint32_t bad_frame_count() const;
@@ -41,7 +41,7 @@ public:
 | 成员 | 说明 |
 |---|---|
 | `poll` | 从串口环形缓冲找一帧,解析到返回 true。CAN 接口上恒 false |
-| `feed` | 由 `CanRouter` 分发的帧。ID 不匹配或帧长不足返回 false |
+| `feed` | 由 `CANRouter` 分发的帧。ID 不匹配或帧长不足返回 false |
 | `sample_version` | 每解析一帧加一,不管数据是否有效 |
 | `is_online` | 在 `online_timeout` 内收到过帧 |
 | `bad_frame_count` | 校验失败或帧长不足的帧数 |
@@ -73,9 +73,9 @@ CAN,8 字节标准帧,ID = `can_base_id + device_id`:
 ## 3. 使用
 
 ```cpp
-unimux::device::TofSense tof{can, {0x01U}};    // CAN,ID 0x201
+unimux::device::TOFSense tof{can, {0x01U}};    // CAN,ID 0x201
 
-// CAN:由 CanRouter 把 0x201 的帧转进来,now 由持有者提供
+// CAN:由 CANRouter 把 0x201 的帧转进来,now 由持有者提供
 tof.feed(frame, now);
 
 // UART:周期 poll

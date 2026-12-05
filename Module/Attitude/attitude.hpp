@@ -26,7 +26,7 @@ namespace unimux::module
 struct AttitudeParams
 {
     float sample_rate_hz{1000.0f};    // 必须与 IMU 实际输出频率一致
-    algorithm::VqfParams vqf{};       // 默认 tauAcc = 3 s
+    algorithm::VQFParams vqf{};       // 默认 tauAcc = 3 s
     core::Duration online_timeout{std::chrono::milliseconds{20}};    // 多久没有新样本判为失效
 };
 
@@ -34,7 +34,7 @@ struct AttitudeParams
 struct AttitudeState
 {
     algorithm::Quaternion quaternion{};        // 机体系到导航系
-    algorithm::EulerZyx euler{};               // 同一姿态的 ZYX 欧拉角
+    algorithm::EulerZYX euler{};               // 同一姿态的 ZYX 欧拉角
     algorithm::Vec3 gyro_bias_radps{};         // VQF 在线零偏估计
     core::TimePoint timestamp{};
     bool is_valid{false};
@@ -47,7 +47,7 @@ public:
 
     // 消费一帧样本。样本无效返回 InvalidArgument,滤波器拒绝输入返回 OutOfRange;
     // 两种情况都不推进滤波器。
-    [[nodiscard]] core::Status update(const device::ImuSample &sample) noexcept;
+    [[nodiscard]] core::Status update(const device::IMUSample &sample) noexcept;
 
     // 没有新样本时也要每拍调用:超过 online_timeout 未更新会把输出置为失效。
     // 姿态值保留,避免上层读到被清零的角度。
@@ -63,7 +63,7 @@ public:
 
 private:
     AttitudeParams params_;
-    algorithm::Vqf vqf_;
+    algorithm::VQF vqf_;
     AttitudeState state_;
 };
 }    // namespace unimux::module

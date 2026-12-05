@@ -8,7 +8,7 @@
 // 右手系四元数,旋转顺序 Rz(yaw) * Ry(pitch) * Rx(roll)。
 namespace unimux::algorithm
 {
-struct EulerZyx
+struct EulerZYX
 {
     float yaw_rad{0.0f};
     float pitch_rad{0.0f};
@@ -95,7 +95,7 @@ inline Quaternion exp_map(Vec3 phi)
 }
 
 // 欧拉角转四元数。输入含 NaN 时结果各分量为 NaN。
-inline Quaternion euler_to_quat(EulerZyx euler)
+inline Quaternion euler_to_quat(EulerZYX euler)
 {
     const float half_yaw = 0.5f * euler.yaw_rad;
     const float half_pitch = 0.5f * euler.pitch_rad;
@@ -119,10 +119,10 @@ inline Quaternion euler_to_quat(EulerZyx euler)
 // 四元数转欧拉角,内部先归一化。
 // pitch 接近 ±pi/2 时存在万向节锁:yaw 与 roll 只以差值出现,此时约定 roll = 0,
 // 用剩余的组合角表示 yaw,保证转换前后是同一个旋转。
-inline EulerZyx quat_to_euler(Quaternion quaternion)
+inline EulerZYX quat_to_euler(Quaternion quaternion)
 {
     const Quaternion unit = quaternion.normalized();
-    EulerZyx euler;
+    EulerZYX euler;
 
     const float sin_pitch = clamp(2.0f * (unit.w * unit.y - unit.z * unit.x), -1.0f, 1.0f);
     euler.pitch_rad = std::asin(sin_pitch);

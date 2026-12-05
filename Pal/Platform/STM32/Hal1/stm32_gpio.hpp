@@ -21,7 +21,7 @@ namespace unimux::pal::stm32
 /**
  * @brief STM32 HAL1 的 GPIO 的实现
  */
-class Stm32Gpio final : public Gpio
+class STM32GPIO final : public GPIO
 {
 public:
     /**

@@ -9,7 +9,7 @@
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 last update: 2026-11-28
 ================================================================================
- * @brief 提供 STM32 HAL1 的 AdcPort 端口实现。
+ * @brief 提供 STM32 HAL1 的 ADCPort 端口实现。
 ================================================================================
  */
 #include "Platform/STM32/Hal1/stm32_adc.hpp"
@@ -25,9 +25,9 @@ namespace unimux::pal::stm32
  * @brief 构造函数
  * @param handle STM32 HAL1 ADC 句柄
  * @param vref_v STM32 HAL1 参考电压,单位 V
- * @note STM32 HAL1 的 AdcPort 端口实现
+ * @note STM32 HAL1 的 ADCPort 端口实现
  */
-Stm32Adc::Stm32Adc(ADC_HandleTypeDef &handle, float vref_v) noexcept
+STM32ADC::STM32ADC(ADC_HandleTypeDef &handle, float vref_v) noexcept
     : handle_{handle}, vref_v_{vref_v}
 {
     UNIMUX_ASSERT(handle_.Instance != nullptr);    // 确保句柄有效
@@ -43,7 +43,7 @@ Stm32Adc::Stm32Adc(ADC_HandleTypeDef &handle, float vref_v) noexcept
  * @brief 获取已配置的通道数量
  * @return std::size_t 通道数量
  */
-std::size_t Stm32Adc::channel_count() const noexcept
+std::size_t STM32ADC::channel_count() const noexcept
 {
 #if defined(UNIMUX_STM32_F0) || defined(UNIMUX_STM32_L0)
     // F0/L0 没有序列长度寄存器，规则组的转换次数就是 CHSELR 里被选中的通道数，
@@ -64,7 +64,7 @@ std::size_t Stm32Adc::channel_count() const noexcept
  * @details 通过switch检查 ADC 初始化结构体的 Resolution 字段，获取配置的分辨率位数
  * @return std::uint32_t 分辨率位数
  */
-std::uint32_t Stm32Adc::resolution_bits() const noexcept
+std::uint32_t STM32ADC::resolution_bits() const noexcept
 {
 #if defined(ADC_RESOLUTION_12B)
     switch (handle_.Init.Resolution)
@@ -110,7 +110,7 @@ std::uint32_t Stm32Adc::resolution_bits() const noexcept
  * @param timeout 超时时间
  * @return core::Status 读取状态
  */
-core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration timeout) noexcept
+core::Status STM32ADC::read(std::span<std::uint16_t> values, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -199,7 +199,7 @@ core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration time
  * @param raw 原始 ADC 数据
  * @return float 电压,单位 V
  */
-float Stm32Adc::to_voltage(std::uint16_t raw) const noexcept
+float STM32ADC::to_voltage(std::uint16_t raw) const noexcept
 {
     const std::uint32_t bits = resolution_bits();
     const std::uint32_t full_scale = (1UL << bits) - 1U;

@@ -1,4 +1,4 @@
-#include "Motor/dm_motor.hpp"
+#include "Motor/damiao_motor.hpp"
 
 #include <cmath>
 #include <cstddef>
@@ -39,12 +39,12 @@ float uint_to_float(std::uint16_t value, float min_value, float max_value,
 }
 }    // namespace
 
-DmMotor::DmMotor(pal::CanPort &can, const DmMotorConfig &config) noexcept
+DaMiaoMotor::DaMiaoMotor(pal::CANPort &can, const DaMiaoMotorConfig &config) noexcept
     : can_{can}, config_{config}
 {
 }
 
-core::Status DmMotor::enable() noexcept
+core::Status DaMiaoMotor::enable() noexcept
 {
     const core::Status status = send_special(CMD_ENABLE);
     if (status.is_ok())
@@ -54,7 +54,7 @@ core::Status DmMotor::enable() noexcept
     return status;
 }
 
-core::Status DmMotor::disable() noexcept
+core::Status DaMiaoMotor::disable() noexcept
 {
     const core::Status status = send_special(CMD_DISABLE);
     if (status.is_ok())
@@ -69,12 +69,12 @@ core::Status DmMotor::disable() noexcept
     return status;
 }
 
-core::Status DmMotor::clear_fault() noexcept
+core::Status DaMiaoMotor::clear_fault() noexcept
 {
     return send_special(CMD_CLEAR_ERROR);
 }
 
-void DmMotor::set_mit(float position_rad, float velocity_radps, float torque_nm,
+void DaMiaoMotor::set_mit(float position_rad, float velocity_radps, float torque_nm,
                       float kp, float kd) noexcept
 {
     target_position_rad_ = position_rad;
@@ -84,13 +84,13 @@ void DmMotor::set_mit(float position_rad, float velocity_radps, float torque_nm,
     target_kd_ = kd;
 }
 
-bool DmMotor::set_torque(float torque_nm) noexcept
+bool DaMiaoMotor::set_torque(float torque_nm) noexcept
 {
     set_mit(0.0f, 0.0f, torque_nm, 0.0f, 0.0f);
     return true;
 }
 
-core::Status DmMotor::send(core::TimePoint now) noexcept
+core::Status DaMiaoMotor::send(core::TimePoint now) noexcept
 {
     if (!is_online(now))
     {
@@ -103,7 +103,7 @@ core::Status DmMotor::send(core::TimePoint now) noexcept
         return enable();
     }
 
-    pal::CanFrame frame{};
+    pal::CANFrame frame{};
     if (!pack_mit(frame))
     {
         return {core::StatusCode::InvalidArgument, core::Source::Device};
@@ -111,7 +111,7 @@ core::Status DmMotor::send(core::TimePoint now) noexcept
     return can_.send(frame, std::chrono::milliseconds{1});
 }
 
-bool DmMotor::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
+bool DaMiaoMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
 {
     if (config_.master_id == 0U || frame.id.is_extended ||
         frame.id.value != config_.master_id || frame.size < 8U)
@@ -129,7 +129,7 @@ bool DmMotor::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
 
     const float direction = config_.is_inverted ? -1.0f : 1.0f;
 
-    DmMotorFeedback sample{};
+    DaMiaoMotorFeedback sample{};
     sample.position_rad = uint_to_float(position_raw, -config_.type.position_max_rad,
                                         config_.type.position_max_rad, POSITION_BITS) *
                           direction;
@@ -151,40 +151,40 @@ bool DmMotor::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
     return true;
 }
 
-DmMotorFeedback DmMotor::feedback() const noexcept
+DaMiaoMotorFeedback DaMiaoMotor::feedback() const noexcept
 {
     return state_;
 }
 
-std::uint32_t DmMotor::feedback_version() const noexcept
+std::uint32_t DaMiaoMotor::feedback_version() const noexcept
 {
     return feedback_version_;
 }
 
-bool DmMotor::is_online(core::TimePoint now) const noexcept
+bool DaMiaoMotor::is_online(core::TimePoint now) const noexcept
 {
     return state_.is_valid && !core::is_stale(state_.timestamp, now, config_.online_timeout);
 }
 
-bool DmMotor::is_enabled() const noexcept
+bool DaMiaoMotor::is_enabled() const noexcept
 {
     return is_enabled_;
 }
 
-std::uint8_t DmMotor::device_id() const noexcept
+std::uint8_t DaMiaoMotor::device_id() const noexcept
 {
     return config_.device_id;
 }
 
-std::uint8_t DmMotor::master_id() const noexcept
+std::uint8_t DaMiaoMotor::master_id() const noexcept
 {
     return config_.master_id;
 }
 
-core::Status DmMotor::send_special(std::uint8_t command) noexcept
+core::Status DaMiaoMotor::send_special(std::uint8_t command) noexcept
 {
-    pal::CanFrame frame{};
-    frame.id = pal::CanId{config_.device_id, false};
+    pal::CANFrame frame{};
+    frame.id = pal::CANId{config_.device_id, false};
     frame.size = 8U;
     for (std::size_t index = 0U; index < 7U; ++index)
     {
@@ -194,7 +194,7 @@ core::Status DmMotor::send_special(std::uint8_t command) noexcept
     return can_.send(frame, std::chrono::milliseconds{1});
 }
 
-bool DmMotor::pack_mit(pal::CanFrame &frame) const noexcept
+bool DaMiaoMotor::pack_mit(pal::CANFrame &frame) const noexcept
 {
     if (config_.device_id == 0U || config_.type.position_max_rad <= 0.0f ||
         config_.type.velocity_max_radps <= 0.0f || config_.type.torque_max_nm <= 0.0f)
@@ -215,7 +215,7 @@ bool DmMotor::pack_mit(pal::CanFrame &frame) const noexcept
     const std::uint16_t kp = float_to_uint(target_kp_, 0.0f, MIT_KP_MAX, GAIN_BITS);
     const std::uint16_t kd = float_to_uint(target_kd_, 0.0f, MIT_KD_MAX, GAIN_BITS);
 
-    frame.id = pal::CanId{config_.device_id, false};
+    frame.id = pal::CANId{config_.device_id, false};
     frame.size = 8U;
     frame.data[0] = static_cast<std::uint8_t>(position >> 8U);
     frame.data[1] = static_cast<std::uint8_t>(position & 0xFFU);

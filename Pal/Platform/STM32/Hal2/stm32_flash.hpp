@@ -22,17 +22,17 @@ last update: 2026-12-04
 namespace unimux::pal::stm32
 {
 // 在板级预留的数据区内按页擦除、按 16 字节编程。
-class Stm32Flash final : public FlashPort
+class STM32Flash final : public FlashPort
 {
 public:
-    Stm32Flash(hal_flash_handle_t &flash, std::uint32_t region_start,
+    STM32Flash(hal_flash_handle_t &flash, std::uint32_t region_start,
                std::size_t region_size) noexcept
         : flash_(flash), start_(region_start), size_(region_size)
     {
     }
 
-    Stm32Flash(const Stm32Flash &) = delete;
-    Stm32Flash &operator=(const Stm32Flash &) = delete;
+    STM32Flash(const STM32Flash &) = delete;
+    STM32Flash &operator=(const STM32Flash &) = delete;
 
     core::Status erase(std::uint32_t address, std::size_t size) noexcept override;
     core::Status write(std::uint32_t address, const std::uint8_t *data,

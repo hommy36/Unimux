@@ -25,10 +25,10 @@ namespace unimux::pal
  * @brief 单路 PWM 输出
  * @note 频率和计数周期由外设初始化决定,本接口只改占空比
  */
-class PwmChannel
+class PWMChannel
 {
 public:
-    virtual ~PwmChannel() = default;
+    virtual ~PWMChannel() = default;
 
     /**
      * @brief 设置占空比
@@ -67,10 +67,10 @@ public:
  * @brief 流式 PWM DMA 输出
  * @note 用于 WS2812 这类把数据编码在占空比里的负载，发完即停，不会保存占空比状态
  */
-class PwmStream
+class PWMStream
 {
 public:
-    virtual ~PwmStream() = default;
+    virtual ~PWMStream() = default;
 
     /**
      * @brief 写入占空比流

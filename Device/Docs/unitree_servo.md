@@ -15,7 +15,7 @@ struct UnitreeServoConfig
 class UnitreeServo
 {
 public:
-    UnitreeServo(pal::UartPort &uart, const UnitreeServoConfig &config) noexcept;
+    UnitreeServo(pal::UARTPort &uart, const UnitreeServoConfig &config) noexcept;
 
     void set_mit(float position_rad, float velocity_radps, float torque_nm,
                  float kp, float kd) noexcept;
@@ -105,7 +105,7 @@ const UnitreeServoFeedback fb = servo.feedback();
 ## 5. CubeMX 前提
 
 1. UART 波特率 6 Mbps,8 数据位、无校验、1 停止位。
-2. 单总线需要半双工方向控制或外部收发器;`UartPort` 只负责字节收发,方向切换归板级。
+2. 单总线需要半双工方向控制或外部收发器;`UARTPort` 只负责字节收发,方向切换归板级。
 3. 同一总线最多 15 个舵机,ID 不能重复。
 4. 6 Mbps 对 MCU 时钟和 UART 分频有要求,确认 `UART_BRR` 误差在 3% 以内。
 

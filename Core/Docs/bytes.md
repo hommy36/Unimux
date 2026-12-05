@@ -22,5 +22,5 @@ Status spi_write(ByteView data);                   // 长度跟着指针走
 
 ## 边界
 
-- 只提供只读视图。需要写入时由调用方给出 `std::uint8_t*` + 长度，例如 `UartPort::read`、`RingBuffer::peek`，不额外包装可写视图。
+- 只提供只读视图。需要写入时由调用方给出 `std::uint8_t*` + 长度，例如 `UARTPort::read`、`RingBuffer::peek`，不额外包装可写视图。
 - 组帧不需要"追加型缓冲"：现有设备都是按协议长度一次 `memcpy` 到定长栈数组。真有可变长度拼接需求时，再按当时的调用点设计，不预先提供。

@@ -8,14 +8,14 @@
 struct AttitudeParams
 {
     float sample_rate_hz{1000.0f};
-    algorithm::VqfParams vqf{};
+    algorithm::VQFParams vqf{};
     core::Duration online_timeout{std::chrono::milliseconds{20}};
 };
 
 struct AttitudeState
 {
     algorithm::Quaternion quaternion;      // 机体系到导航系
-    algorithm::EulerZyx euler;             // 同一姿态的 ZYX 欧拉角
+    algorithm::EulerZYX euler;             // 同一姿态的 ZYX 欧拉角
     algorithm::Vec3 gyro_bias_radps;       // VQF 在线零偏估计
     core::TimePoint timestamp;             // 最后一次成功更新的样本时间
     bool is_valid;
@@ -26,7 +26,7 @@ class Attitude
 public:
     explicit Attitude(const AttitudeParams &params = {});
 
-    [[nodiscard]] core::Status update(const device::ImuSample &sample) noexcept;
+    [[nodiscard]] core::Status update(const device::IMUSample &sample) noexcept;
     void expire(core::TimePoint now) noexcept;
     const AttitudeState &state() const noexcept;
     void reset() noexcept;
@@ -80,7 +80,7 @@ VQF 的顺序相反:先把加速度转到惯性系做低通,再归一化。高�
 unimux::module::Attitude attitude{};
 
 // 控制任务里:先把本拍收到的样本按顺序喂完,再判超时
-unimux::device::ImuSample sample;
+unimux::device::IMUSample sample;
 while (samples.pop(sample))
 {
     if (!attitude.update(sample).is_ok())

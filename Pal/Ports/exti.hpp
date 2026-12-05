@@ -9,7 +9,7 @@
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 last update: 2026-11-28
 ================================================================================
- * @brief 提供公共 Exti 端口接口。
+ * @brief 提供公共 EXTI 端口接口。
 ================================================================================
  */
 #pragma once
@@ -34,15 +34,15 @@ enum class Edge : std::uint8_t
  * @brief 外部中断回调函数
  * @note in_isr 由后端现场判定;签名带 noexcept,异常穿过中断边界没有兜底。
  */
-using ExtiCallback = core::Callback<void(bool in_isr) noexcept>;
+using EXTICallback = core::Callback<void(bool in_isr) noexcept>;
 
 /**
  * @brief 外部中断接口
  */
-class Exti
+class EXTI
 {
 public:
-    virtual ~Exti() = default;
+    virtual ~EXTI() = default;
 
     /**
      * @brief 绑定引脚中断,并把引脚配置为带中断的输入
@@ -53,7 +53,7 @@ public:
      * @return core::Status 状态
      */
     [[nodiscard]] virtual core::Status attach(Pin pin, Edge edge, PinPull pull,
-                                              ExtiCallback callback) noexcept = 0;
+                                              EXTICallback callback) noexcept = 0;
 
     /**
      * @brief 解除绑定并恢复引脚状态

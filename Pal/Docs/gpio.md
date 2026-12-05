@@ -37,7 +37,7 @@ gpio.write(unimux::pal::stm32::PC15, true);   // 使能 5V
 - 不出现 `GPIO_TypeDef *` 和 HAL 宏，Ports 层可以在主机上用假实现替换。
 - STM32 的端口映射用 `switch`，没有用地址加法，避免不同系列端口不连续。
 - 端口不存在（例如小封装没有 GPIOK）时 `configure_*` 返回 `InvalidArgument`，`write` 触发断言。
-- ESP32 这类没有端口概念的芯片，直接把 GPIO 编号当 ID，不需要改 `Gpio` 接口。
+- ESP32 这类没有端口概念的芯片，直接把 GPIO 编号当 ID，不需要改 `GPIO` 接口。
 
 ## 4. 配置语义
 
@@ -70,7 +70,7 @@ gpio.write(unimux::pal::stm32::PC15, true);   // 使能 5V
 class StatusLed
 {
 public:
-    explicit StatusLed(unimux::pal::Gpio &gpio, unimux::pal::Pin pin) : gpio_{gpio}, pin_{pin}
+    explicit StatusLed(unimux::pal::GPIO &gpio, unimux::pal::Pin pin) : gpio_{gpio}, pin_{pin}
     {
         gpio_.set_output(pin_, unimux::pal::PinOutputType::PushPull, false,
                          unimux::pal::PinSpeed::Low);
@@ -79,7 +79,7 @@ public:
     void set_high(bool high) { gpio_.write(pin_, high); }
 
 private:
-    unimux::pal::Gpio &gpio_;
+    unimux::pal::GPIO &gpio_;
     unimux::pal::Pin pin_;
 };
 ```

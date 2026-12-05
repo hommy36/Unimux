@@ -23,15 +23,15 @@ last update: 2026-12-04
 namespace unimux::pal::stm32
 {
 // 绑定板级 EXTI 句柄。句柄和回调上下文需要覆盖绑定的生命周期。
-class Stm32Exti final : public pal::Exti
+class STM32EXTI final : public pal::EXTI
 {
 public:
-    explicit Stm32Exti(std::span<hal_exti_handle_t *const> handles) noexcept;
-    ~Stm32Exti() override;
-    Stm32Exti(const Stm32Exti &) = delete;
-    Stm32Exti &operator=(const Stm32Exti &) = delete;
+    explicit STM32EXTI(std::span<hal_exti_handle_t *const> handles) noexcept;
+    ~STM32EXTI() override;
+    STM32EXTI(const STM32EXTI &) = delete;
+    STM32EXTI &operator=(const STM32EXTI &) = delete;
     [[nodiscard]] core::Status attach(Pin pin, Edge edge, PinPull pull,
-                                      ExtiCallback callback) noexcept override;
+                                      EXTICallback callback) noexcept override;
     [[nodiscard]] core::Status detach(Pin pin) noexcept override;
 
 private:
@@ -39,7 +39,7 @@ private:
     {
         hal_exti_handle_t *handle{};
         Pin pin{};
-        ExtiCallback callback{};
+        EXTICallback callback{};
     };
     std::array<Line, 16> lines_{};
 };

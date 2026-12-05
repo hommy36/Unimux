@@ -26,7 +26,7 @@ namespace unimux::pal::stm32
  * @note 仅支持 7 位地址,不支持 10 位地址。
  * @note 阻塞模式无上限限制，会自动分块，每块独立 START/STOP，DMA 模式上限取决于 DMA 缓冲区大小。
  */
-class Stm32I2c final : public I2cBus, public I2cAsync
+class STM32I2C final : public I2CBus, public I2CAsync
 {
 public:
     static constexpr std::size_t DMA_STAGE_SIZE = 128U;
@@ -35,15 +35,15 @@ public:
      * @brief 构造函数
      * @param handle I2C 处柄
      */
-    explicit Stm32I2c(I2C_HandleTypeDef &handle) noexcept;
+    explicit STM32I2C(I2C_HandleTypeDef &handle) noexcept;
 
     /**
      * @brief 析构函数
      */
-    ~Stm32I2c() override;
+    ~STM32I2C() override;
 
-    Stm32I2c(const Stm32I2c &) = delete;
-    Stm32I2c &operator=(const Stm32I2c &) = delete;
+    STM32I2C(const STM32I2C &) = delete;
+    STM32I2C &operator=(const STM32I2C &) = delete;
 
     /**
      * @brief 主机发送
@@ -93,7 +93,7 @@ public:
      * @param done 完成回调
      * @return core::Status 状态
      */
-    core::Status submit(const I2cRequest &request, I2cCompletion callback) noexcept override;
+    core::Status submit(const I2CRequest &request, I2CCompletion callback) noexcept override;
 
     /**
      * @brief 主机取消请求
@@ -155,9 +155,9 @@ private:
     /**
      * @brief 根据句柄查找实例
      * @param handle I2C 处柄
-     * @return Stm32I2c* 实例指针
+     * @return STM32I2C* 实例指针
      */
-    [[nodiscard]] static Stm32I2c *find(I2C_HandleTypeDef *handle) noexcept;
+    [[nodiscard]] static STM32I2C *find(I2C_HandleTypeDef *handle) noexcept;
 
     /**
      * @brief 完成传输,拷回接收数据、释放状态、按需回调
@@ -173,7 +173,7 @@ private:
     volatile State state_{State::Idle};    // 传输状态
     std::uint16_t address_{0U};            // 当前地址
 
-    I2cRequest active_;                // 当前请求
-    I2cCompletion done_callback_{};    // 当前完成回调
+    I2CRequest active_;                // 当前请求
+    I2CCompletion done_callback_{};    // 当前完成回调
 };
 }    // namespace unimux::pal::stm32

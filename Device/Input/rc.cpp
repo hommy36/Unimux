@@ -76,46 +76,46 @@ bool is_valid_dbus_frame(const std::uint8_t *frame) noexcept
 }
 }    // namespace
 
-Rc::Rc(pal::UartPort &uart, const RcConfig &config) noexcept
+RC::RC(pal::UARTPort &uart, const RCConfig &config) noexcept
     : uart_{uart}, config_{config}
 {
 }
 
-bool Rc::poll(core::TimePoint now) noexcept
+bool RC::poll(core::TimePoint now) noexcept
 {
-    if (config_.protocol == RcProtocol::Dbus)
+    if (config_.protocol == RCProtocol::DBUS)
     {
         return poll_dbus(now);
     }
     return poll_sbus(now);
 }
 
-RcState Rc::state() const noexcept
+RCState RC::state() const noexcept
 {
     return state_;
 }
 
-bool Rc::is_key_pressed(std::uint8_t index) const noexcept
+bool RC::is_key_pressed(std::uint8_t index) const noexcept
 {
     if (index >= 16U)
     {
         return false;
     }
-    const RcState current = state_;
+    const RCState current = state_;
     return (current.keyboard & static_cast<std::uint16_t>(1U << index)) != 0U;
 }
 
-bool Rc::is_online(core::TimePoint now) const noexcept
+bool RC::is_online(core::TimePoint now) const noexcept
 {
     return state_.is_valid && !core::is_stale(state_.timestamp, now, config_.online_timeout);
 }
 
-std::uint32_t Rc::checksum_errors() const noexcept
+std::uint32_t RC::checksum_errors() const noexcept
 {
     return checksum_errors_;
 }
 
-bool Rc::poll_dbus(core::TimePoint now) noexcept
+bool RC::poll_dbus(core::TimePoint now) noexcept
 {
     constexpr std::size_t SYNC_SIZE = DBUS_LENGTH * 2U;
     constexpr std::size_t WINDOW = SYNC_SIZE + DBUS_LENGTH - 1U;
@@ -177,7 +177,7 @@ bool Rc::poll_dbus(core::TimePoint now) noexcept
     return true;
 }
 
-bool Rc::poll_sbus(core::TimePoint now) noexcept
+bool RC::poll_sbus(core::TimePoint now) noexcept
 {
     std::uint8_t buffer[2U * SBUS_LENGTH - 1U]{};
     const core::RingView view = uart_.peek(buffer, sizeof(buffer));
@@ -209,9 +209,9 @@ bool Rc::poll_sbus(core::TimePoint now) noexcept
     return false;
 }
 
-bool Rc::parse_dbus(const std::uint8_t *frame, core::TimePoint now) noexcept
+bool RC::parse_dbus(const std::uint8_t *frame, core::TimePoint now) noexcept
 {
-    RcState sample{};
+    RCState sample{};
     sample.channel[0] = normalize(decode_channel(frame[0], frame[1]) & 0x07FFU,
                                   DBUS_MIN, DBUS_MID, DBUS_MAX);
     sample.channel[1] = normalize(static_cast<std::uint16_t>(
@@ -254,9 +254,9 @@ bool Rc::parse_dbus(const std::uint8_t *frame, core::TimePoint now) noexcept
     return true;
 }
 
-bool Rc::parse_sbus(const std::uint8_t *frame, core::TimePoint now) noexcept
+bool RC::parse_sbus(const std::uint8_t *frame, core::TimePoint now) noexcept
 {
-    RcState sample{};
+    RCState sample{};
     sample.channel[0] = normalize(decode_channel(frame[1], frame[2]) & 0x07FFU,
                                   SBUS_MIN, SBUS_MID, SBUS_MAX);
     sample.channel[1] = normalize(static_cast<std::uint16_t>(

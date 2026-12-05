@@ -27,7 +27,7 @@ namespace unimux::pal
  * @brief CAN 标识符
  * 区分标准帧 11 位与扩展帧 29 位
  */
-struct CanId
+struct CANId
 {
     static constexpr std::uint32_t standard_max = 0x7FF;         // 标准帧最大 11 位
     static constexpr std::uint32_t extended_max = 0x1FFFFFFF;    // 扩展帧最大 29 位
@@ -46,19 +46,19 @@ struct CanId
     }
 
     /**
-     * @brief 允许 CanId 之间的比较操作
+     * @brief 允许 CANId 之间的比较操作
      * @return true id 值相同 且帧类型相同
      * @return false id 值或帧类型不同或为无效帧
      */
-    friend constexpr bool operator==(const CanId &, const CanId &) = default;
+    friend constexpr bool operator==(const CANId &, const CANId &) = default;
 };
 
 /**
  * @brief 经典 CAN 帧，数据长度 0~8
  */
-struct CanFrame
+struct CANFrame
 {
-    CanId id{};                // CAN id 值
+    CANId id{};                // CAN id 值
     std::uint8_t data[8]{};    // 数据段
     std::uint8_t size{0};      // 数据长度
 };
@@ -66,11 +66,11 @@ struct CanFrame
 /**
  * @brief CAN FD 帧，数据长度 0~64
  */
-struct CanFdFrame
+struct CANFDFrame
 {
     static constexpr std::size_t MAX_DATA = 64U;    // 单帧数据上限
 
-    CanId id{};                       // CAN id 值
+    CANId id{};                       // CAN id 值
     std::uint8_t data[MAX_DATA]{};    // 数据段
     std::uint8_t size{0};             // 数据长度
     bool brs{false};                  // 数据段是否变速
@@ -79,10 +79,10 @@ struct CanFdFrame
 /**
  * @brief 公用 CAN 端口接口
  */
-class CanPort
+class CANPort
 {
 public:
-    virtual ~CanPort() = default;
+    virtual ~CANPort() = default;
 
     /**
      * @brief 收到一帧时调用
@@ -93,8 +93,8 @@ public:
      *       后端先入队再 fire,保证回调里调 receive() 能取到本帧;
      *       队列满时帧照旧丢弃并计入 dropped(),但回调仍然 fire——帧按引用传入,不丢数据。
      */
-    using RxCallback = core::Callback<void(bool in_isr, const CanFrame &) noexcept>;
-    using FdRxCallback = core::Callback<void(bool in_isr, const CanFdFrame &) noexcept>;
+    using RXCallback = core::Callback<void(bool in_isr, const CANFrame &) noexcept>;
+    using FDRXCallback = core::Callback<void(bool in_isr, const CANFDFrame &) noexcept>;
 
     /**
      * @brief 绑定经典帧接收回调
@@ -102,13 +102,13 @@ public:
      *       没有异步数据源的后端不实现,回调不会被触发。
      * @param callback 回调,空回调表示不通知
      */
-    virtual void set_rx_callback(RxCallback callback) noexcept { (void)callback; }
+    virtual void set_rx_callback(RXCallback callback) noexcept { (void)callback; }
 
     /**
      * @brief 绑定 FD 帧接收回调,没有 FD 能力的后端不实现
      * @param callback 回调,空回调表示不通知
      */
-    virtual void set_fd_rx_callback(FdRxCallback callback) noexcept { (void)callback; }
+    virtual void set_fd_rx_callback(FDRXCallback callback) noexcept { (void)callback; }
 
     /**
      * @brief 绑定不带数据的事件钩子:错误、bus-off、error-passive 等错误事件
@@ -124,7 +124,7 @@ public:
      * @param timeout 超时时间
      * @return core::Status 发送状态
      */
-    [[nodiscard]] virtual core::Status send(const CanFrame &frame, core::Duration timeout) noexcept = 0;
+    [[nodiscard]] virtual core::Status send(const CANFrame &frame, core::Duration timeout) noexcept = 0;
 
     /**
      * @brief 发送 CAN FD 帧，等待邮箱为空直到超过规定时间
@@ -133,23 +133,23 @@ public:
      * @param timeout 超时时间
      * @return core::Status 发送状态
      */
-    [[nodiscard]] virtual core::Status send(const CanFdFrame &, core::Duration) noexcept
+    [[nodiscard]] virtual core::Status send(const CANFDFrame &, core::Duration) noexcept
     {
         return {core::StatusCode::Unsupported, core::Source::Pal};
     }
 
     /**
      * @brief 取出一帧经典 CAN 帧
-     * @return core::Result<CanFrame> 成功时带帧;暂时没有数据返回 NotReady
+     * @return core::Result<CANFrame> 成功时带帧;暂时没有数据返回 NotReady
      */
-    [[nodiscard]] virtual core::Result<CanFrame> receive() noexcept = 0;
+    [[nodiscard]] virtual core::Result<CANFrame> receive() noexcept = 0;
 
     /**
      * @brief 取出一帧 CAN FD 帧
      * @note 默认不支持 FD 帧，后端支持时覆写
-     * @return core::Result<CanFdFrame> 成功时带帧;不支持返回 Unsupported
+     * @return core::Result<CANFDFrame> 成功时带帧;不支持返回 Unsupported
      */
-    [[nodiscard]] virtual core::Result<CanFdFrame> receive_fd() noexcept
+    [[nodiscard]] virtual core::Result<CANFDFrame> receive_fd() noexcept
     {
         return {core::StatusCode::Unsupported, core::Source::Pal};
     }

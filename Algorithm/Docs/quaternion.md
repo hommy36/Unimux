@@ -77,10 +77,10 @@ Vec3 rotate(Vec3 v) const;
 
 四个分量都有限时为真。
 
-## EulerZyx
+## EulerZYX
 
 ```cpp
-struct EulerZyx {
+struct EulerZYX {
     float yaw_rad{0.0f};
     float pitch_rad{0.0f};
     float roll_rad{0.0f};
@@ -92,7 +92,7 @@ struct EulerZyx {
 ## euler_to_quat
 
 ```cpp
-inline Quaternion euler_to_quat(EulerZyx euler);
+inline Quaternion euler_to_quat(EulerZYX euler);
 ```
 
 用半角公式展开 `Rz * Ry * Rx`，最后归一化。输入含 NaN 时结果各分量也是 NaN，不做兜底。
@@ -100,7 +100,7 @@ inline Quaternion euler_to_quat(EulerZyx euler);
 ## quat_to_euler
 
 ```cpp
-inline EulerZyx quat_to_euler(Quaternion quaternion);
+inline EulerZYX quat_to_euler(Quaternion quaternion);
 ```
 
 内部先归一化，再分三种情况：
@@ -124,10 +124,10 @@ inline EulerZyx quat_to_euler(Quaternion quaternion);
 ## 示例
 
 ```cpp
-const Quaternion q = euler_to_quat(EulerZyx{0.3f, 0.1f, -0.05f});
+const Quaternion q = euler_to_quat(EulerZYX{0.3f, 0.1f, -0.05f});
 const Vec3 body_z = q.rotate(Vec3{0.0f, 0.0f, 1.0f});
 
-const EulerZyx shown = quat_to_euler(q);    // 仅用于显示
+const EulerZYX shown = quat_to_euler(q);    // 仅用于显示
 
 const Quaternion unit = q.normalized();
 if (!unit.is_finite()) {

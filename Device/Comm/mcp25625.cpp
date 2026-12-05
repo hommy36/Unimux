@@ -45,31 +45,31 @@ constexpr std::uint8_t STATUS_RX1IF = 0x02U;
 constexpr std::uint8_t REG_EFLG = 0x2DU;
 
 // PlatformError 的 detail:记录 SPI 操作失败在哪一步。
-constexpr std::uint8_t STEP_READ_STATUS = 0x01U;     // 读状态寄存器
-constexpr std::uint8_t STEP_LOAD_BUFFER = 0x02U;     // 写发送缓冲
-constexpr std::uint8_t STEP_WRITE_CONTROL = 0x03U;   // 写 TXB0CTRL
-constexpr std::uint8_t STEP_REQUEST_TX = 0x04U;      // 请求发送
-constexpr std::uint8_t STEP_READ_BUFFER = 0x05U;     // 读接收缓冲
-constexpr std::uint8_t STEP_CLEAR_FLAG = 0x06U;      // 清接收中断标志
-constexpr std::uint8_t STEP_INIT_RESET = 0x10U;      // 初始化:复位命令
-constexpr std::uint8_t STEP_INIT_MODE = 0x11U;       // 初始化:切模式
-constexpr std::uint8_t STEP_INIT_TIMING = 0x12U;     // 初始化:写位时序
-constexpr std::uint8_t STEP_INIT_FILTERS = 0x13U;    // 初始化:清滤波与屏蔽
-constexpr std::uint8_t STEP_INIT_CONTROL = 0x14U;    // 初始化:写接收与总线控制
-constexpr std::uint8_t EFLG_BUS_ERROR = 0x38U;    // RXEP、TXEP、TXBO
+constexpr std::uint8_t STEP_READ_STATUS = 0x01U;      // 读状态寄存器
+constexpr std::uint8_t STEP_LOAD_BUFFER = 0x02U;      // 写发送缓冲
+constexpr std::uint8_t STEP_WRITE_CONTROL = 0x03U;    // 写 TXB0CTRL
+constexpr std::uint8_t STEP_REQUEST_TX = 0x04U;       // 请求发送
+constexpr std::uint8_t STEP_READ_BUFFER = 0x05U;      // 读接收缓冲
+constexpr std::uint8_t STEP_CLEAR_FLAG = 0x06U;       // 清接收中断标志
+constexpr std::uint8_t STEP_INIT_RESET = 0x10U;       // 初始化:复位命令
+constexpr std::uint8_t STEP_INIT_MODE = 0x11U;        // 初始化:切模式
+constexpr std::uint8_t STEP_INIT_TIMING = 0x12U;      // 初始化:写位时序
+constexpr std::uint8_t STEP_INIT_FILTERS = 0x13U;     // 初始化:清滤波与屏蔽
+constexpr std::uint8_t STEP_INIT_CONTROL = 0x14U;     // 初始化:写接收与总线控制
+constexpr std::uint8_t EFLG_BUS_ERROR = 0x38U;        // RXEP、TXEP、TXBO
 constexpr std::uint8_t STATUS_TX0REQ = 0x04U;
 
 constexpr std::uint32_t SPI_TIMEOUT_MS = 5U;
 constexpr std::uint32_t SEND_POLL_US = 100U;
 }    // namespace
 
-Mcp25625::Mcp25625(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
-                   const Mcp25625Config &config) noexcept
+MCP25625::MCP25625(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+                   const MCP25625Config &config) noexcept
     : spi_{spi}, gpio_{gpio}, clock_{clock}, config_{config}
 {
 }
 
-core::Status Mcp25625::init() noexcept
+core::Status MCP25625::init() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -103,7 +103,7 @@ core::Status Mcp25625::init() noexcept
     }
     clock_.delay_us(10'000U);
 
-    if (!set_mode(Mcp25625Mode::Config))
+    if (!set_mode(MCP25625Mode::Config))
     {
         return {StatusCode::PlatformError, Source::Device, STEP_INIT_MODE};
     }
@@ -151,7 +151,7 @@ core::Status Mcp25625::init() noexcept
     return core::Ok;
 }
 
-core::Status Mcp25625::send(const pal::CanFrame &frame, core::Duration timeout) noexcept
+core::Status MCP25625::send(const pal::CANFrame &frame, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -230,7 +230,7 @@ core::Status Mcp25625::send(const pal::CanFrame &frame, core::Duration timeout) 
     return core::Ok;
 }
 
-core::Result<pal::CanFrame> Mcp25625::receive() noexcept
+core::Result<pal::CANFrame> MCP25625::receive() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -280,32 +280,32 @@ core::Result<pal::CanFrame> Mcp25625::receive() noexcept
         return {StatusCode::Unsupported, Source::Device};
     }
 
-    pal::CanFrame sample{};
-    sample.id = pal::CanId{id, is_extended};
+    pal::CANFrame sample{};
+    sample.id = pal::CANId{id, is_extended};
     const auto dlc = static_cast<std::uint8_t>(raw[4] & 0x0FU);
     sample.size = dlc < 8U ? dlc : 8U;
     std::memcpy(sample.data, &raw[5], sample.size);
     return sample;
 }
 
-bool Mcp25625::is_bus_ok() const noexcept
+bool MCP25625::is_bus_ok() const noexcept
 {
     std::uint8_t error_flags = 0U;
     return is_initialized_ && read_regs(REG_EFLG, &error_flags, 1U) &&
            (error_flags & EFLG_BUS_ERROR) == 0U;
 }
 
-bool Mcp25625::is_initialized() const noexcept
+bool MCP25625::is_initialized() const noexcept
 {
     return is_initialized_;
 }
 
-std::uint32_t Mcp25625::error_count() const noexcept
+std::uint32_t MCP25625::error_count() const noexcept
 {
     return error_count_;
 }
 
-bool Mcp25625::transfer(const std::uint8_t *tx, std::uint8_t *rx, std::uint16_t size) const noexcept
+bool MCP25625::transfer(const std::uint8_t *tx, std::uint8_t *rx, std::uint16_t size) const noexcept
 {
     if (tx == nullptr || size == 0U)
     {
@@ -318,7 +318,7 @@ bool Mcp25625::transfer(const std::uint8_t *tx, std::uint8_t *rx, std::uint16_t 
     return spi_.write_read(config_.cs, {tx, size}, {rx, size}, core::ms{SPI_TIMEOUT_MS}).is_ok();
 }
 
-bool Mcp25625::read_regs(std::uint8_t address, std::uint8_t *data, std::uint8_t size) const noexcept
+bool MCP25625::read_regs(std::uint8_t address, std::uint8_t *data, std::uint8_t size) const noexcept
 {
     if (data == nullptr || size == 0U || size > 14U)
     {
@@ -335,7 +335,7 @@ bool Mcp25625::read_regs(std::uint8_t address, std::uint8_t *data, std::uint8_t 
     return true;
 }
 
-bool Mcp25625::write_regs(std::uint8_t address, const std::uint8_t *data,
+bool MCP25625::write_regs(std::uint8_t address, const std::uint8_t *data,
                           std::uint8_t size) noexcept
 {
     if (data == nullptr || size == 0U || size > 14U)
@@ -348,13 +348,13 @@ bool Mcp25625::write_regs(std::uint8_t address, const std::uint8_t *data,
     return transfer(tx, nullptr, static_cast<std::uint16_t>(size + 2U));
 }
 
-bool Mcp25625::modify(std::uint8_t address, std::uint8_t mask, std::uint8_t value) noexcept
+bool MCP25625::modify(std::uint8_t address, std::uint8_t mask, std::uint8_t value) noexcept
 {
     const std::uint8_t tx[4] = {CMD_BIT_MODIFY, address, mask, value};
     return transfer(tx, nullptr, sizeof(tx));
 }
 
-bool Mcp25625::read_status(std::uint8_t &status) const noexcept
+bool MCP25625::read_status(std::uint8_t &status) const noexcept
 {
     const std::uint8_t tx[2] = {CMD_READ_STATUS, 0U};
     std::uint8_t rx[2] = {};
@@ -366,7 +366,7 @@ bool Mcp25625::read_status(std::uint8_t &status) const noexcept
     return true;
 }
 
-bool Mcp25625::set_mode(Mcp25625Mode mode) noexcept
+bool MCP25625::set_mode(MCP25625Mode mode) noexcept
 {
     if (!modify(REG_CANCTRL, 0xE0U, static_cast<std::uint8_t>(mode)))
     {
@@ -389,7 +389,7 @@ bool Mcp25625::set_mode(Mcp25625Mode mode) noexcept
     return false;
 }
 
-bool Mcp25625::load_timing() noexcept
+bool MCP25625::load_timing() noexcept
 {
     std::uint8_t timing[3] = {0x03U, 0xBEU, 0x00U};
     switch (config_.bitrate)

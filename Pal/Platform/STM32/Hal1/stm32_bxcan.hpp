@@ -32,7 +32,7 @@ namespace unimux::pal::stm32
  * @brief STM32 HAL1 的 bxCAN 的经典 CAN 端口实现
  * @note 构造后需要调用 start() 启动外设并打开接收
  */
-class Stm32BxCan final : public CanPort
+class STM32BxCAN final : public CANPort
 {
 public:
     // 接收环形缓冲容量
@@ -44,15 +44,15 @@ public:
      * @brief 构造函数
      * @param handle STM32 HAL1 CAN 句柄
      */
-    explicit Stm32BxCan(CAN_HandleTypeDef &handle) noexcept;
+    explicit STM32BxCAN(CAN_HandleTypeDef &handle) noexcept;
 
     /**
      * @brief 析构函数
      */
-    ~Stm32BxCan() noexcept override;
+    ~STM32BxCAN() noexcept override;
 
-    Stm32BxCan(const Stm32BxCan &) = delete;
-    Stm32BxCan &operator=(const Stm32BxCan &) = delete;
+    STM32BxCAN(const STM32BxCAN &) = delete;
+    STM32BxCAN &operator=(const STM32BxCAN &) = delete;
 
     /**
      * @brief 启动 CAN 端口
@@ -67,13 +67,13 @@ public:
      * @param timeout 超时时间
      * @return core::Status 发送状态
      */
-    core::Status send(const CanFrame &frame, core::Duration timeout) noexcept override;
+    core::Status send(const CANFrame &frame, core::Duration timeout) noexcept override;
 
     /**
      * @brief 接收经典 CAN 帧
-     * @return core::Result<CanFrame> 成功时带帧;暂时没有数据返回 NotReady
+     * @return core::Result<CANFrame> 成功时带帧;暂时没有数据返回 NotReady
      */
-    [[nodiscard]] core::Result<CanFrame> receive() noexcept override;
+    [[nodiscard]] core::Result<CANFrame> receive() noexcept override;
 
     /**
      * @brief 检查 CAN 端口是否正常
@@ -100,7 +100,7 @@ public:
      * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
      * @param callback 回调,空回调表示不通知
      */
-    void set_rx_callback(RxCallback callback) noexcept override;
+    void set_rx_callback(RXCallback callback) noexcept override;
 
     /**
      * @brief 绑定不带数据的事件钩子:错误、bus-off 等
@@ -118,14 +118,14 @@ private:
      * @brief 写入经典 CAN 帧到接收环形缓冲
      * @param frame 要写入的经典 CAN 帧
      */
-    void push(const CanFrame &frame) noexcept;
+    void push(const CANFrame &frame) noexcept;
 
     CAN_HandleTypeDef &handle_;    // STM32 HAL1 CAN 句柄
     bool is_started_{false};       // 是否已启动
 
-    core::RingBuffer<CanFrame, RX_CAPACITY> queue_{};    // 经典 CAN 帧接收环形缓冲
+    core::RingBuffer<CANFrame, RX_CAPACITY> queue_{};    // 经典 CAN 帧接收环形缓冲
     // 回调与钩子按值保存,只允许在启动外设之前绑定,运行期改绑没有临界区保护
-    RxCallback rx_callback_{};                   // 经典帧接收回调
+    RXCallback rx_callback_{};                   // 经典帧接收回调
     core::EventHook event_hook_{};               // 不带数据的事件钩子
     volatile std::uint32_t dropped_{0U};         // 丢弃的帧数
     volatile std::uint32_t error_events_{0U};    // 错误状态中断次数(bus-off / error passive)

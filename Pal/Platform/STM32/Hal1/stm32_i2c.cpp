@@ -35,15 +35,15 @@ constexpr std::size_t CACHE_LINE = 32U;
 
 // DMA 暂存缓冲，有 D-Cache 的系列由链接脚本放进 .dma_buffer 段，并按缓存行对齐。
 #if defined(UNIMUX_DMA_BUFFER_SECTION)
-alignas(CACHE_LINE) std::uint8_t dma_tx[MAX_INSTANCES][Stm32I2c::DMA_STAGE_SIZE] UNIMUX_DMA_BUFFER_SECTION;
-alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][Stm32I2c::DMA_STAGE_SIZE] UNIMUX_DMA_BUFFER_SECTION;
+alignas(CACHE_LINE) std::uint8_t dma_tx[MAX_INSTANCES][STM32I2C::DMA_STAGE_SIZE] UNIMUX_DMA_BUFFER_SECTION;
+alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][STM32I2C::DMA_STAGE_SIZE] UNIMUX_DMA_BUFFER_SECTION;
 #else
-alignas(CACHE_LINE) std::uint8_t dma_tx[MAX_INSTANCES][Stm32I2c::DMA_STAGE_SIZE];
-alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][Stm32I2c::DMA_STAGE_SIZE];
+alignas(CACHE_LINE) std::uint8_t dma_tx[MAX_INSTANCES][STM32I2C::DMA_STAGE_SIZE];
+alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][STM32I2C::DMA_STAGE_SIZE];
 #endif
 
 // 实例注册表
-Stm32I2c *registry[MAX_INSTANCES]{};
+STM32I2C *registry[MAX_INSTANCES]{};
 
 /**
  * @brief 计算缓存行对齐后的大小
@@ -127,7 +127,7 @@ core::Status error_from_hal(const I2C_HandleTypeDef &handle, HAL_StatusTypeDef s
  * @brief 构造函数，注册实例
  * @param handle I2C 句柄
  */
-Stm32I2c::Stm32I2c(I2C_HandleTypeDef &handle) noexcept
+STM32I2C::STM32I2C(I2C_HandleTypeDef &handle) noexcept
     : handle_{handle}
 {
     const InterruptMask mask;
@@ -145,7 +145,7 @@ Stm32I2c::Stm32I2c(I2C_HandleTypeDef &handle) noexcept
 /**
  * @brief 析构函数，注销实例
  */
-Stm32I2c::~Stm32I2c() noexcept
+STM32I2C::~STM32I2C() noexcept
 {
     // 先关中断再析构
     if (handle_.Instance != nullptr &&
@@ -166,7 +166,7 @@ Stm32I2c::~Stm32I2c() noexcept
  * @param address 右对齐 7 位地址
  * @return core::Status Ok 表示可以继续
  */
-core::Status Stm32I2c::check_request(std::uint8_t address) const noexcept
+core::Status STM32I2C::check_request(std::uint8_t address) const noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -187,7 +187,7 @@ core::Status Stm32I2c::check_request(std::uint8_t address) const noexcept
  * @return true 可以开始 
  * @return false 不能开始
  */
-bool Stm32I2c::can_start() const noexcept
+bool STM32I2C::can_start() const noexcept
 {
     return state_ == State::Idle && handle_.State == HAL_I2C_STATE_READY;
 }
@@ -198,7 +198,7 @@ bool Stm32I2c::can_start() const noexcept
  * @return true 抢占成功 
  * @return false 抢占失败
  */
-bool Stm32I2c::claim(State target) noexcept
+bool STM32I2C::claim(State target) noexcept
 {
     const InterruptMask mask;
     if (state_ != State::Idle)
@@ -212,7 +212,7 @@ bool Stm32I2c::claim(State target) noexcept
 /**
  * @brief 释放总线占用,置回空闲
  */
-void Stm32I2c::release_idle() noexcept
+void STM32I2C::release_idle() noexcept
 {
     const InterruptMask mask;
     // 只释放自己抢下的 Blocking;被 recover() 接管(Recovering)时不能覆盖
@@ -231,7 +231,7 @@ void Stm32I2c::release_idle() noexcept
  * @param timeout 超时时间 为 0 时表示只尝试一次，不等待
  * @return core::Status 状态
  */
-core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
+core::Status STM32I2C::write(std::uint8_t address, const std::uint8_t *data,
                              std::size_t size, core::Duration timeout) noexcept
 {
     using core::Source;
@@ -287,7 +287,7 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
  * @param timeout 超时时间 为 0 时表示只尝试一次，不等待
  * @return core::Status 状态
  */
-core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
+core::Status STM32I2C::read(std::uint8_t address, std::uint8_t *data,
                             std::size_t size, core::Duration timeout) noexcept
 {
     using core::Source;
@@ -342,7 +342,7 @@ core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
  * @param timeout 超时时间 为 0 时表示只尝试一次，不等待
  * @return core::Status 状态
  */
-core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
+core::Status STM32I2C::write_read(std::uint8_t address, const std::uint8_t *tx,
                                   std::size_t tx_size, std::uint8_t *rx,
                                   std::size_t rx_size, core::Duration timeout) noexcept
 {
@@ -406,7 +406,7 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
  * @note 仅覆盖 BERR/ARLO/OVR/NACK 这类可由 DeInit+Init 清掉的错误。
  * @return core::Status 状态
  */
-core::Status Stm32I2c::recover() noexcept
+core::Status STM32I2C::recover() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -457,8 +457,8 @@ core::Status Stm32I2c::recover() noexcept
     // 无论成功与否都要放开,否则总线永久停在 Recovering。
     {
         const InterruptMask mask;
-        active_ = I2cRequest{};
-        done_callback_ = I2cCompletion{};
+        active_ = I2CRequest{};
+        done_callback_ = I2CCompletion{};
         state_ = State::Idle;
     }
     return result;
@@ -471,7 +471,7 @@ core::Status Stm32I2c::recover() noexcept
  * @param done 完成回调
  * @return core::Status 状态
  */
-core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback) noexcept
+core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -566,7 +566,7 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
 
     if (status != HAL_OK)
     {
-        done_callback_ = I2cCompletion{};
+        done_callback_ = I2CCompletion{};
         state_ = State::Idle;
         return error_from_hal(handle_, status);
     }
@@ -577,7 +577,7 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
  * @brief 中止传输
  * @return core::Status 状态
  */
-core::Status Stm32I2c::abort() noexcept
+core::Status STM32I2C::abort() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -617,7 +617,7 @@ core::Status Stm32I2c::abort() noexcept
  * @brief 主机是否繁忙
  * @return true 是否繁忙
  */
-[[nodiscard]] bool Stm32I2c::is_busy() const noexcept
+[[nodiscard]] bool STM32I2C::is_busy() const noexcept
 {
     const InterruptMask mask;
     return state_ != State::Idle;
@@ -626,9 +626,9 @@ core::Status Stm32I2c::abort() noexcept
 /**
  * @brief 根据句柄查找实例
  * @param handle I2C 处柄
- * @return Stm32I2c* 实例指针
+ * @return STM32I2C* 实例指针
  */
-[[nodiscard]] Stm32I2c *Stm32I2c::find(I2C_HandleTypeDef *handle) noexcept
+[[nodiscard]] STM32I2C *STM32I2C::find(I2C_HandleTypeDef *handle) noexcept
 {
     // 只保护查表,与析构的注销互斥,回调在临界区外执行
     const InterruptMask mask;
@@ -646,7 +646,7 @@ core::Status Stm32I2c::abort() noexcept
  * @brief 完成传输,拷回接收数据、释放状态、按需回调
  * @param status 状态
  */
-void Stm32I2c::finish(core::Status status) noexcept
+void STM32I2C::finish(core::Status status) noexcept
 {
     State state = State::Idle;
     {
@@ -660,23 +660,23 @@ void Stm32I2c::finish(core::Status status) noexcept
         return;
     }
 
-    const I2cRequest request = active_;
+    const I2CRequest request = active_;
     if (status && request.rx != nullptr && request.rx_size > 0U && slot_ < MAX_INSTANCES)
     {
         cache_invalidate(dma_rx[slot_], request.rx_size);
         std::memcpy(request.rx, dma_rx[slot_], request.rx_size);
     }
 
-    I2cCompletion done_callback{};
+    I2CCompletion done_callback{};
     {
         const InterruptMask mask;
         done_callback = done_callback_;
-        done_callback_ = I2cCompletion{};
+        done_callback_ = I2CCompletion{};
         __DMB();
         state_ = State::Idle;
     }
 
-    // 中止流程不通知调用方,与 SpiAsync::abort 一致。
+    // 中止流程不通知调用方,与 SPIAsync::abort 一致。
     if (state != State::Aborting && done_callback.is_valid())
     {
         done_callback(in_interrupt_context(), status);
@@ -687,9 +687,9 @@ void Stm32I2c::finish(core::Status status) noexcept
  * @brief 处理发送完成回调
  * @param handle I2C 句柄
  */
-void Stm32I2c::dispatch_tx_complete(I2C_HandleTypeDef *handle) noexcept
+void STM32I2C::dispatch_tx_complete(I2C_HandleTypeDef *handle) noexcept
 {
-    Stm32I2c *instance = find(handle);
+    STM32I2C *instance = find(handle);
     if (instance != nullptr)
     {
         instance->finish(core::Ok);
@@ -700,9 +700,9 @@ void Stm32I2c::dispatch_tx_complete(I2C_HandleTypeDef *handle) noexcept
  * @brief 处理接收完成回调
  * @param handle I2C 句柄
  */
-void Stm32I2c::dispatch_rx_complete(I2C_HandleTypeDef *handle) noexcept
+void STM32I2C::dispatch_rx_complete(I2C_HandleTypeDef *handle) noexcept
 {
-    Stm32I2c *instance = find(handle);
+    STM32I2C *instance = find(handle);
     if (instance != nullptr)
     {
         instance->finish(core::Ok);
@@ -713,9 +713,9 @@ void Stm32I2c::dispatch_rx_complete(I2C_HandleTypeDef *handle) noexcept
  * @brief 处理内存接收完成回调
  * @param handle I2C 句柄
  */
-void Stm32I2c::dispatch_mem_rx_complete(I2C_HandleTypeDef *handle) noexcept
+void STM32I2C::dispatch_mem_rx_complete(I2C_HandleTypeDef *handle) noexcept
 {
-    Stm32I2c *instance = find(handle);
+    STM32I2C *instance = find(handle);
     if (instance != nullptr)
     {
         instance->finish(core::Ok);
@@ -726,9 +726,9 @@ void Stm32I2c::dispatch_mem_rx_complete(I2C_HandleTypeDef *handle) noexcept
  * @brief 处理错误回调
  * @param handle I2C 句柄
  */
-void Stm32I2c::dispatch_error(I2C_HandleTypeDef *handle) noexcept
+void STM32I2C::dispatch_error(I2C_HandleTypeDef *handle) noexcept
 {
-    Stm32I2c *instance = find(handle);
+    STM32I2C *instance = find(handle);
     if (instance != nullptr)
     {
         instance->finish(error_from_hal(*handle, HAL_ERROR));
@@ -739,9 +739,9 @@ void Stm32I2c::dispatch_error(I2C_HandleTypeDef *handle) noexcept
  * @brief 处理中止回调
  * @param handle I2C 句柄
  */
-void Stm32I2c::dispatch_abort(I2C_HandleTypeDef *handle) noexcept
+void STM32I2C::dispatch_abort(I2C_HandleTypeDef *handle) noexcept
 {
-    Stm32I2c *instance = find(handle);
+    STM32I2C *instance = find(handle);
     if (instance != nullptr)
     {
         instance->finish({core::StatusCode::NotReady, core::Source::Pal});
@@ -751,25 +751,25 @@ void Stm32I2c::dispatch_abort(I2C_HandleTypeDef *handle) noexcept
 
 extern "C" void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimux::pal::stm32::Stm32I2c::dispatch_tx_complete(hi2c);
+    unimux::pal::stm32::STM32I2C::dispatch_tx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimux::pal::stm32::Stm32I2c::dispatch_rx_complete(hi2c);
+    unimux::pal::stm32::STM32I2C::dispatch_rx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimux::pal::stm32::Stm32I2c::dispatch_mem_rx_complete(hi2c);
+    unimux::pal::stm32::STM32I2C::dispatch_mem_rx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimux::pal::stm32::Stm32I2c::dispatch_error(hi2c);
+    unimux::pal::stm32::STM32I2C::dispatch_error(hi2c);
 }
 
 extern "C" void HAL_I2C_AbortCpltCallback(I2C_HandleTypeDef *hi2c)    // NOLINT
 {
-    unimux::pal::stm32::Stm32I2c::dispatch_abort(hi2c);
+    unimux::pal::stm32::STM32I2C::dispatch_abort(hi2c);
 }

@@ -24,7 +24,7 @@ namespace unimux::pal::stm32
 /**
  * @brief STM32 HAL1 串口后端。
  */
-class Stm32Uart final : public UartPort
+class STM32UART final : public UARTPort
 {
 public:
     static constexpr std::size_t RX_CAPACITY = 256U;
@@ -41,12 +41,12 @@ public:
      * @param handle 串口外设句柄。
      * @param mode 工作方式,收发都按它选择中断或 DMA。
      */
-    explicit Stm32Uart(UART_HandleTypeDef &handle,
-                       UartMode mode = UartMode::Interrupt) noexcept;
-    ~Stm32Uart() override;
+    explicit STM32UART(UART_HandleTypeDef &handle,
+                       UARTMode mode = UARTMode::Interrupt) noexcept;
+    ~STM32UART() override;
 
-    Stm32Uart(const Stm32Uart &) = delete;
-    Stm32Uart &operator=(const Stm32Uart &) = delete;
+    STM32UART(const STM32UART &) = delete;
+    STM32UART &operator=(const STM32UART &) = delete;
 
     /**
      * @brief 启动串口接收。
@@ -149,9 +149,9 @@ private:
     /**
      * @brief 根据句柄查找实例。
      * @param handle 串口外设句柄
-     * @return Stm32Uart* 实例指针,找不到返回 nullptr
+     * @return STM32UART* 实例指针,找不到返回 nullptr
      */
-    [[nodiscard]] static Stm32Uart *find(UART_HandleTypeDef *handle) noexcept;
+    [[nodiscard]] static STM32UART *find(UART_HandleTypeDef *handle) noexcept;
 
     // HAL 回调收尾入口
     void on_rx() noexcept;
@@ -170,7 +170,7 @@ private:
     core::Status start_tx() noexcept;
 
     UART_HandleTypeDef &handle_;    // 串口外设句柄
-    const UartMode mode_;           // 中断或 DMA,收发共用
+    const UARTMode mode_;           // 中断或 DMA,收发共用
     std::size_t slot_;
     bool is_started_{false};
     std::uint32_t rx_restart_fail_count_{0U};    // 接收重挂失败次数

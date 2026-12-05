@@ -23,13 +23,13 @@ namespace
 {
 constexpr std::size_t MAX_INSTANCES = 2U;
 
-using unimux::pal::stm32::Stm32UsbCdc;
+using unimux::pal::stm32::STM32USBCDC;
 
-Stm32UsbCdc *registry[MAX_INSTANCES]{};
+STM32USBCDC *registry[MAX_INSTANCES]{};
 
 // 发送暂存区的生命周期独立于 C++ 包装对象:实例销毁时,在途传输仍需要一个有效缓冲。
 alignas(32) std::uint8_t
-    tx_stage[MAX_INSTANCES][Stm32UsbCdc::TX_SLOTS][Stm32UsbCdc::TX_SLOT_SIZE]{};
+    tx_stage[MAX_INSTANCES][STM32USBCDC::TX_SLOTS][STM32USBCDC::TX_SLOT_SIZE]{};
 
 USBD_CDC_HandleTypeDef *cdc_state(const USBD_HandleTypeDef &handle) noexcept
 {
@@ -37,7 +37,7 @@ USBD_CDC_HandleTypeDef *cdc_state(const USBD_HandleTypeDef &handle) noexcept
 }
 }    // namespace
 
-Stm32UsbCdc::Stm32UsbCdc(USBD_HandleTypeDef &handle) noexcept
+STM32USBCDC::STM32USBCDC(USBD_HandleTypeDef &handle) noexcept
     : handle_{handle}
 {
     const InterruptMask mask;
@@ -56,7 +56,7 @@ Stm32UsbCdc::Stm32UsbCdc(USBD_HandleTypeDef &handle) noexcept
     }
 }
 
-Stm32UsbCdc::~Stm32UsbCdc() noexcept
+STM32USBCDC::~STM32USBCDC() noexcept
 {
     const InterruptMask mask;
     tx_head_ = 0U;
@@ -69,7 +69,7 @@ Stm32UsbCdc::~Stm32UsbCdc() noexcept
     }
 }
 
-core::Status Stm32UsbCdc::write(const std::uint8_t *data, std::size_t size) noexcept
+core::Status STM32USBCDC::write(const std::uint8_t *data, std::size_t size) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -106,7 +106,7 @@ core::Status Stm32UsbCdc::write(const std::uint8_t *data, std::size_t size) noex
     return start_tx();
 }
 
-core::Status Stm32UsbCdc::write_blocking(const std::uint8_t *data, std::size_t size,
+core::Status STM32USBCDC::write_blocking(const std::uint8_t *data, std::size_t size,
                                          core::Duration timeout) noexcept
 {
     using core::Source;
@@ -148,7 +148,7 @@ core::Status Stm32UsbCdc::write_blocking(const std::uint8_t *data, std::size_t s
     return core::Ok;
 }
 
-std::size_t Stm32UsbCdc::tx_pending() const noexcept
+std::size_t STM32USBCDC::tx_pending() const noexcept
 {
     const InterruptMask mask;
     std::size_t pending = 0U;
@@ -159,7 +159,7 @@ std::size_t Stm32UsbCdc::tx_pending() const noexcept
     return pending;
 }
 
-core::Status Stm32UsbCdc::send_packet(std::uint8_t *buffer, std::size_t size) noexcept
+core::Status STM32USBCDC::send_packet(std::uint8_t *buffer, std::size_t size) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -176,7 +176,7 @@ core::Status Stm32UsbCdc::send_packet(std::uint8_t *buffer, std::size_t size) no
     return core::Ok;
 }
 
-core::Status Stm32UsbCdc::start_tx() noexcept
+core::Status STM32USBCDC::start_tx() noexcept
 {
     const core::Status status = send_packet(tx_stage[slot_][tx_head_], tx_size_[tx_head_]);
     if (!status.is_ok())
@@ -187,7 +187,7 @@ core::Status Stm32UsbCdc::start_tx() noexcept
     return status;
 }
 
-void Stm32UsbCdc::advance_head() noexcept
+void STM32USBCDC::advance_head() noexcept
 {
     if (tx_count_ == 0U)
     {
@@ -197,7 +197,7 @@ void Stm32UsbCdc::advance_head() noexcept
     --tx_count_;
 }
 
-void Stm32UsbCdc::on_transmit_cplt() noexcept
+void STM32USBCDC::on_transmit_cplt() noexcept
 {
     const InterruptMask mask;
     if (tx_count_ == 0U)
@@ -233,7 +233,7 @@ void Stm32UsbCdc::on_transmit_cplt() noexcept
     }
 }
 
-void Stm32UsbCdc::on_control_line_state(bool dtr) noexcept
+void STM32USBCDC::on_control_line_state(bool dtr) noexcept
 {
     const InterruptMask mask;
     dtr_ = dtr;
@@ -247,7 +247,7 @@ void Stm32UsbCdc::on_control_line_state(bool dtr) noexcept
     }
 }
 
-void Stm32UsbCdc::on_receive(const std::uint8_t *data, std::size_t size) noexcept
+void STM32USBCDC::on_receive(const std::uint8_t *data, std::size_t size) noexcept
 {
     if (data == nullptr || size == 0U)
     {
@@ -260,7 +260,7 @@ void Stm32UsbCdc::on_receive(const std::uint8_t *data, std::size_t size) noexcep
     }
 }
 
-core::Result<std::size_t> Stm32UsbCdc::read(std::uint8_t *data, std::size_t capacity) noexcept
+core::Result<std::size_t> STM32USBCDC::read(std::uint8_t *data, std::size_t capacity) noexcept
 {
     if (data == nullptr || capacity == 0U)
     {
@@ -276,7 +276,7 @@ core::Result<std::size_t> Stm32UsbCdc::read(std::uint8_t *data, std::size_t capa
     return view.size;
 }
 
-core::RingView Stm32UsbCdc::peek(std::uint8_t *data, std::size_t capacity) const noexcept
+core::RingView STM32USBCDC::peek(std::uint8_t *data, std::size_t capacity) const noexcept
 {
     if (data == nullptr || capacity == 0U)
     {
@@ -286,19 +286,19 @@ core::RingView Stm32UsbCdc::peek(std::uint8_t *data, std::size_t capacity) const
     return queue_.peek(data, capacity);
 }
 
-void Stm32UsbCdc::consume_to(std::uint32_t position) noexcept
+void STM32USBCDC::consume_to(std::uint32_t position) noexcept
 {
     const InterruptMask mask;
     queue_.consume_to(position);
 }
 
-std::size_t Stm32UsbCdc::read_available() const noexcept
+std::size_t STM32USBCDC::read_available() const noexcept
 {
     const InterruptMask mask;
     return queue_.size();
 }
 
-Stm32UsbCdc *Stm32UsbCdc::find(USBD_HandleTypeDef *handle) noexcept
+STM32USBCDC *STM32USBCDC::find(USBD_HandleTypeDef *handle) noexcept
 {
     for (auto *instance : registry)
     {
@@ -310,28 +310,28 @@ Stm32UsbCdc *Stm32UsbCdc::find(USBD_HandleTypeDef *handle) noexcept
     return nullptr;
 }
 
-void Stm32UsbCdc::dispatch_receive(USBD_HandleTypeDef *handle, const std::uint8_t *data,
+void STM32USBCDC::dispatch_receive(USBD_HandleTypeDef *handle, const std::uint8_t *data,
                                    std::size_t size) noexcept
 {
-    Stm32UsbCdc *instance = find(handle);
+    STM32USBCDC *instance = find(handle);
     if (instance != nullptr)
     {
         instance->on_receive(data, size);
     }
 }
 
-void Stm32UsbCdc::dispatch_transmit_cplt(USBD_HandleTypeDef *handle) noexcept
+void STM32USBCDC::dispatch_transmit_cplt(USBD_HandleTypeDef *handle) noexcept
 {
-    Stm32UsbCdc *instance = find(handle);
+    STM32USBCDC *instance = find(handle);
     if (instance != nullptr)
     {
         instance->on_transmit_cplt();
     }
 }
 
-void Stm32UsbCdc::dispatch_control_line_state(USBD_HandleTypeDef *handle, bool dtr) noexcept
+void STM32USBCDC::dispatch_control_line_state(USBD_HandleTypeDef *handle, bool dtr) noexcept
 {
-    Stm32UsbCdc *instance = find(handle);
+    STM32USBCDC *instance = find(handle);
     if (instance != nullptr)
     {
         instance->on_control_line_state(dtr);
@@ -339,19 +339,19 @@ void Stm32UsbCdc::dispatch_control_line_state(USBD_HandleTypeDef *handle, bool d
 }
 }    // namespace unimux::pal::stm32
 
-extern "C" void ThmlibUsbCdc_Receive(USBD_HandleTypeDef *handle, const uint8_t *data,
+extern "C" void ThmlibUSBCDC_Receive(USBD_HandleTypeDef *handle, const uint8_t *data,
                                      uint32_t size)
 {
-    unimux::pal::stm32::Stm32UsbCdc::dispatch_receive(
+    unimux::pal::stm32::STM32USBCDC::dispatch_receive(
         handle, data, static_cast<std::size_t>(size));
 }
 
-extern "C" void ThmlibUsbCdc_TransmitCplt(USBD_HandleTypeDef *handle)
+extern "C" void ThmlibUSBCDC_TransmitCplt(USBD_HandleTypeDef *handle)
 {
-    unimux::pal::stm32::Stm32UsbCdc::dispatch_transmit_cplt(handle);
+    unimux::pal::stm32::STM32USBCDC::dispatch_transmit_cplt(handle);
 }
 
-extern "C" void ThmlibUsbCdc_ControlLineState(USBD_HandleTypeDef *handle, uint8_t dtr)
+extern "C" void ThmlibUSBCDC_ControlLineState(USBD_HandleTypeDef *handle, uint8_t dtr)
 {
-    unimux::pal::stm32::Stm32UsbCdc::dispatch_control_line_state(handle, dtr != 0U);
+    unimux::pal::stm32::STM32USBCDC::dispatch_control_line_state(handle, dtr != 0U);
 }

@@ -22,7 +22,7 @@ last update: 2026-12-04
     USE_HAL_EXTI_USER_DATA
 namespace unimux::pal::stm32
 {
-Stm32Exti::Stm32Exti(std::span<hal_exti_handle_t *const> handles) noexcept
+STM32EXTI::STM32EXTI(std::span<hal_exti_handle_t *const> handles) noexcept
 {
     for (auto *handle : handles)
     {
@@ -44,7 +44,7 @@ Stm32Exti::Stm32Exti(std::span<hal_exti_handle_t *const> handles) noexcept
     }
 }
 
-Stm32Exti::~Stm32Exti()
+STM32EXTI::~STM32EXTI()
 {
     for (const auto &line : lines_)
     {
@@ -55,7 +55,7 @@ Stm32Exti::~Stm32Exti()
     }
 }
 
-core::Status Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept
+core::Status STM32EXTI::attach(Pin pin, Edge edge, PinPull pull, EXTICallback callback) noexcept
 {
     constexpr std::array edges{HAL_EXTI_TRIGGER_RISING, HAL_EXTI_TRIGGER_FALLING,
                                HAL_EXTI_TRIGGER_RISING_FALLING};
@@ -80,7 +80,7 @@ core::Status Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback ca
     {
         return {core::StatusCode::PlatformError, core::Source::Pal};
     }
-    Stm32Gpio gpio;
+    STM32GPIO gpio;
     const hal_exti_config_t config{edges[edge_index], static_cast<hal_exti_gpio_port_t>(pin >> 4U)};
     UNIMUX_TRY(gpio.set_input(pin, pull));
     if (HAL_EXTI_SetConfig(line.handle, &config) != HAL_OK ||
@@ -104,13 +104,13 @@ core::Status Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback ca
     if (HAL_EXTI_Enable(line.handle, HAL_EXTI_MODE_INTERRUPT) != HAL_OK)
     {
         HAL_EXTI_SetUserData(line.handle, nullptr);
-        line.callback = ExtiCallback{};
+        line.callback = EXTICallback{};
         return {core::StatusCode::PlatformError, core::Source::Pal};
     }
     return core::Ok;
 }
 
-core::Status Stm32Exti::detach(Pin pin) noexcept
+core::Status STM32EXTI::detach(Pin pin) noexcept
 {
     const InterruptMask lock;
     auto &line = lines_[pin_number(pin)];
@@ -125,7 +125,7 @@ core::Status Stm32Exti::detach(Pin pin) noexcept
 
     HAL_EXTI_ClearPending(line.handle, HAL_EXTI_TRIGGER_RISING_FALLING);
     HAL_EXTI_SetUserData(line.handle, nullptr);
-    line.callback = ExtiCallback{};
+    line.callback = EXTICallback{};
     hal_gpio_config_t analog{};
     analog.mode = HAL_GPIO_MODE_ANALOG;
     if (HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &analog) != HAL_OK)

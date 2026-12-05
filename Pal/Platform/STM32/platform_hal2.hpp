@@ -30,37 +30,37 @@ last update: 2026-12-04
 // STM32 HAL2 后端:与 Hal1 同名同命名空间,模块没启用就不提供对应别名。
 namespace unimux::pal::platform
 {
-using Clock = stm32::Stm32Clock;
-using UartMode = pal::UartMode;
+using Clock = stm32::STM32Clock;
+using UARTMode = pal::UARTMode;
 
 #if USE_HAL_ADC_MODULE
-using Adc = stm32::Stm32Adc;
+using ADC = stm32::STM32ADC;
 #endif
 #if USE_HAL_FDCAN_MODULE
-using Can = stm32::Stm32Fdcan;
+using CAN = stm32::STM32FDCAN;
 #endif
 #if USE_HAL_EXTI_MODULE && USE_HAL_GPIO_MODULE && USE_HAL_EXTI_REGISTER_CALLBACKS && USE_HAL_EXTI_USER_DATA
-using Exti = stm32::Stm32Exti;
+using EXTI = stm32::STM32EXTI;
 #endif
 #if USE_HAL_FLASH_MODULE && USE_HAL_FLASH_PROGRAM_BY_ADDR && USE_HAL_FLASH_ERASE_BY_ADDR
-using Flash = stm32::Stm32Flash;
+using Flash = stm32::STM32Flash;
 #endif
 #if USE_HAL_GPIO_MODULE
-using Gpio = stm32::Stm32Gpio;
+using GPIO = stm32::STM32GPIO;
 #endif
 #if USE_HAL_I2C_MODULE
-using I2c = stm32::Stm32I2c;
+using I2C = stm32::STM32I2C;
 #endif
 #if USE_HAL_TIM_MODULE
-using Pwm = stm32::Stm32Pwm;
+using PWM = stm32::STM32PWM;
 #endif
 #if USE_HAL_SPI_MODULE
-using Spi = stm32::Stm32Spi;
+using SPI = stm32::STM32SPI;
 #endif
 #if USE_HAL_UART_MODULE
-using Uart = stm32::Stm32Uart;
+using UART = stm32::STM32UART;
 #endif
 #if defined(UNIMUX_STM32_USBX_CDC)
-using UsbCdc = stm32::Stm32UsbCdc;
+using USBCDC = stm32::STM32USBCDC;
 #endif
 }    // namespace unimux::pal::platform

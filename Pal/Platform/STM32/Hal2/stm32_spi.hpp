@@ -21,20 +21,20 @@ last update: 2026-12-04
 #if USE_HAL_SPI_MODULE
 namespace unimux::pal::stm32
 {
-// 同步段式传输；启用 DMA 时通过 SpiAsync 提交单段异步请求。
-class Stm32Spi final : public SpiBus, public SpiAsync
+// 同步段式传输；启用 DMA 时通过 SPIAsync 提交单段异步请求。
+class STM32SPI final : public SPIBus, public SPIAsync
 {
 public:
     static constexpr std::size_t DMA_STAGE_SIZE = 352U;
 
-    Stm32Spi(hal_spi_handle_t &spi, pal::Gpio &gpio) noexcept;
-    ~Stm32Spi() override;
+    STM32SPI(hal_spi_handle_t &spi, pal::GPIO &gpio) noexcept;
+    ~STM32SPI() override;
 
-    Stm32Spi(const Stm32Spi &) = delete;
-    Stm32Spi &operator=(const Stm32Spi &) = delete;
+    STM32SPI(const STM32SPI &) = delete;
+    STM32SPI &operator=(const STM32SPI &) = delete;
 
-    core::Status transfer(const SpiRequest &request, core::Duration timeout) noexcept override;
-    core::Status submit(const SpiRequest &request, SpiCompletion callback) noexcept override;
+    core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept override;
+    core::Status submit(const SPIRequest &request, SPICompletion callback) noexcept override;
     core::Status abort() noexcept override;
     [[nodiscard]] bool is_busy() const noexcept override;
 
@@ -51,7 +51,7 @@ private:
         Aborting,
     };
 
-    [[nodiscard]] static Stm32Spi *find(hal_spi_handle_t *handle) noexcept;
+    [[nodiscard]] static STM32SPI *find(hal_spi_handle_t *handle) noexcept;
     [[nodiscard]] bool is_ready() const noexcept;
     [[nodiscard]] bool claim(State target) noexcept;
     void release_idle() noexcept;
@@ -59,15 +59,15 @@ private:
     void write_cs(bool high) noexcept;
 
     hal_spi_handle_t &spi_;
-    pal::Gpio &gpio_;
+    pal::GPIO &gpio_;
     std::uint8_t slot_{0xFFU};
 
     // 任务与中断共同访问，读写都在 PRIMASK 临界区或 volatile 下进行。
     volatile State state_{State::Idle};
 
-    SpiSegment active_segment_{};
+    SPISegment active_segment_{};
     std::size_t active_size_{0U};
-    SpiCompletion done_callback_{};
+    SPICompletion done_callback_{};
     Pin cs_{NO_CS};
 };
 }    // namespace unimux::pal::stm32

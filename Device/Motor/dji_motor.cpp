@@ -27,7 +27,7 @@ float wrap_pi(float angle) noexcept
 }
 }    // namespace
 
-DjiMotor::DjiMotor(const DjiMotorConfig &config) noexcept
+DJIMotor::DJIMotor(const DJIMotorConfig &config) noexcept
     : config_{config}
 {
     if (config_.device_id >= 1U && config_.device_id <= MAX_MOTORS)
@@ -39,7 +39,7 @@ DjiMotor::DjiMotor(const DjiMotorConfig &config) noexcept
     }
 }
 
-bool DjiMotor::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
+bool DJIMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
 {
     if (feedback_id_ == 0U || frame.id.is_extended || frame.id.value != feedback_id_ ||
         frame.size < 7U)
@@ -86,20 +86,20 @@ bool DjiMotor::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
     return true;
 }
 
-bool DjiMotor::enable() noexcept
+bool DJIMotor::enable() noexcept
 {
     is_enabled_ = true;
     return true;
 }
 
-bool DjiMotor::disable() noexcept
+bool DJIMotor::disable() noexcept
 {
     is_enabled_ = false;
     target_current_a_ = 0.0f;
     return true;
 }
 
-void DjiMotor::set_current_a(float current_a) noexcept
+void DJIMotor::set_current_a(float current_a) noexcept
 {
     if (!is_enabled_)
     {
@@ -119,7 +119,7 @@ void DjiMotor::set_current_a(float current_a) noexcept
     target_current_a_ = current_a;
 }
 
-bool DjiMotor::set_torque(float torque_nm) noexcept
+bool DJIMotor::set_torque(float torque_nm) noexcept
 {
     if (!(config_.type.torque_constant_nm_per_a > 0.0f))
     {
@@ -130,7 +130,7 @@ bool DjiMotor::set_torque(float torque_nm) noexcept
     return true;
 }
 
-void DjiMotor::set_mit(float position_rad, float velocity_radps, float torque_nm,
+void DJIMotor::set_mit(float position_rad, float velocity_radps, float torque_nm,
                        float kp, float kd) noexcept
 {
     if (!(config_.type.torque_constant_nm_per_a > 0.0f) ||
@@ -150,52 +150,52 @@ void DjiMotor::set_mit(float position_rad, float velocity_radps, float torque_nm
     set_current_a(torque_output_nm / config_.type.torque_constant_nm_per_a);
 }
 
-float DjiMotor::position_multi_turn_rad() const noexcept
+float DJIMotor::position_multi_turn_rad() const noexcept
 {
     return position_multi_turn_rad_;
 }
 
-MotorFeedback DjiMotor::feedback() const noexcept
+MotorFeedback DJIMotor::feedback() const noexcept
 {
     return state_;
 }
 
-std::uint32_t DjiMotor::feedback_version() const noexcept
+std::uint32_t DJIMotor::feedback_version() const noexcept
 {
     return feedback_version_;
 }
 
-bool DjiMotor::is_online(core::TimePoint now) const noexcept
+bool DJIMotor::is_online(core::TimePoint now) const noexcept
 {
     return state_.is_valid && !core::is_stale(state_.timestamp, now, config_.online_timeout);
 }
 
-bool DjiMotor::is_enabled() const noexcept
+bool DJIMotor::is_enabled() const noexcept
 {
     return is_enabled_;
 }
 
-std::uint8_t DjiMotor::device_id() const noexcept
+std::uint8_t DJIMotor::device_id() const noexcept
 {
     return config_.device_id;
 }
 
-std::uint16_t DjiMotor::feedback_id() const noexcept
+std::uint16_t DJIMotor::feedback_id() const noexcept
 {
     return feedback_id_;
 }
 
-std::uint16_t DjiMotor::command_id() const noexcept
+std::uint16_t DJIMotor::command_id() const noexcept
 {
     return command_id_;
 }
 
-std::uint8_t DjiMotor::slot() const noexcept
+std::uint8_t DJIMotor::slot() const noexcept
 {
     return slot_;
 }
 
-std::int16_t DjiMotor::command_raw() const noexcept
+std::int16_t DJIMotor::command_raw() const noexcept
 {
     if (!is_enabled_ || config_.type.current_max_a <= 0.0f)
     {
@@ -209,17 +209,17 @@ std::int16_t DjiMotor::command_raw() const noexcept
                                      config_.type.current_raw_max);
 }
 
-float DjiMotor::target_current_a() const noexcept
+float DJIMotor::target_current_a() const noexcept
 {
     return target_current_a_;
 }
 
-DjiMotorBus::DjiMotorBus(pal::CanPort &can) noexcept
+DJIMotorBus::DJIMotorBus(pal::CANPort &can) noexcept
     : can_{can}
 {
 }
 
-core::Status DjiMotorBus::add(DjiMotor &motor) noexcept
+core::Status DJIMotorBus::add(DJIMotor &motor) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -247,7 +247,7 @@ core::Status DjiMotorBus::add(DjiMotor &motor) noexcept
     return core::Ok;
 }
 
-core::Status DjiMotorBus::send() noexcept
+core::Status DJIMotorBus::send() noexcept
 {
     struct Group
     {
@@ -302,8 +302,8 @@ core::Status DjiMotorBus::send() noexcept
             continue;
         }
 
-        pal::CanFrame frame{};
-        frame.id = pal::CanId{groups[index].command_id, false};
+        pal::CANFrame frame{};
+        frame.id = pal::CANId{groups[index].command_id, false};
         frame.size = 8U;
         std::memcpy(frame.data, groups[index].data, sizeof(frame.data));
 
@@ -316,7 +316,7 @@ core::Status DjiMotorBus::send() noexcept
     return first_error;
 }
 
-std::size_t DjiMotorBus::count() const noexcept
+std::size_t DJIMotorBus::count() const noexcept
 {
     return count_;
 }

@@ -32,7 +32,7 @@ namespace unimux::pal::stm32
 {
 // 经典 CAN 与 CAN FD 共用接收队列，任务从软件队列取帧。
 // 硬件 FIFO0/FIFO1 由中断搬运；中断未使能时 receive() 会主动轮询作为兜底。
-class Stm32Fdcan final : public CanPort
+class STM32FDCAN final : public CANPort
 {
 public:
     static constexpr std::size_t RX_CAPACITY = UNIMUX_CAN_RX_CAPACITY;
@@ -43,26 +43,26 @@ public:
     static_assert(FD_RX_CAPACITY >= 2U && (FD_RX_CAPACITY & (FD_RX_CAPACITY - 1U)) == 0U,
                   "FD_RX_CAPACITY 必须是 2 的幂");
 
-    explicit Stm32Fdcan(hal_fdcan_handle_t &can) noexcept;
-    ~Stm32Fdcan() override;
+    explicit STM32FDCAN(hal_fdcan_handle_t &can) noexcept;
+    ~STM32FDCAN() override;
 
-    Stm32Fdcan(const Stm32Fdcan &) = delete;
-    Stm32Fdcan &operator=(const Stm32Fdcan &) = delete;
+    STM32FDCAN(const STM32FDCAN &) = delete;
+    STM32FDCAN &operator=(const STM32FDCAN &) = delete;
 
     bool start() noexcept;
-    [[nodiscard]] core::Status send(const CanFrame &frame, core::Duration timeout) noexcept override;
-    [[nodiscard]] core::Status send(const CanFdFrame &frame,
+    [[nodiscard]] core::Status send(const CANFrame &frame, core::Duration timeout) noexcept override;
+    [[nodiscard]] core::Status send(const CANFDFrame &frame,
                                     core::Duration timeout) noexcept override;
-    [[nodiscard]] core::Result<CanFrame> receive() noexcept override;
-    [[nodiscard]] core::Result<CanFdFrame> receive_fd() noexcept override;
+    [[nodiscard]] core::Result<CANFrame> receive() noexcept override;
+    [[nodiscard]] core::Result<CANFDFrame> receive_fd() noexcept override;
     [[nodiscard]] bool is_bus_ok() const noexcept override;
     [[nodiscard]] std::uint32_t dropped() const noexcept override;
     [[nodiscard]] std::uint32_t error_events() const noexcept override;
 
     // 端口事件模型：经典帧与 FD 帧各一条接收回调，外加一条不带数据的事件钩子。
     // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
-    void set_rx_callback(RxCallback callback) noexcept override;
-    void set_fd_rx_callback(FdRxCallback callback) noexcept override;
+    void set_rx_callback(RXCallback callback) noexcept override;
+    void set_fd_rx_callback(FDRXCallback callback) noexcept override;
     void set_event_hook(core::EventHook hook) noexcept override;
 
     // 供 HAL 回调入口使用。
@@ -71,24 +71,24 @@ public:
     static void dispatch_error(hal_fdcan_handle_t *handle) noexcept;
 
 private:
-    [[nodiscard]] static Stm32Fdcan *find(hal_fdcan_handle_t *handle) noexcept;
+    [[nodiscard]] static STM32FDCAN *find(hal_fdcan_handle_t *handle) noexcept;
 
     // notify 为 false 时只入队不通知:轮询 receive() 的兜底 drain 走这条路径,
     // 避免「回调里调 receive()」重入再 fire,也避免轮询与回调重复消费同一帧。
-    void push(const CanFrame &frame, bool notify) noexcept;
-    void push(const CanFdFrame &frame, bool notify) noexcept;
+    void push(const CANFrame &frame, bool notify) noexcept;
+    void push(const CANFDFrame &frame, bool notify) noexcept;
     void drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept;
 
     hal_fdcan_handle_t &can_;
     bool started_{false};
     std::uint8_t slot_{0xFFU};
-    core::RingBuffer<CanFrame, RX_CAPACITY> queue_{};
-    core::RingBuffer<CanFdFrame, FD_RX_CAPACITY> fd_queue_{};
+    core::RingBuffer<CANFrame, RX_CAPACITY> queue_{};
+    core::RingBuffer<CANFDFrame, FD_RX_CAPACITY> fd_queue_{};
 
     // 回调与 receive() 队列是两条独立消费路径，使用者选其一。
     // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
-    RxCallback rx_callback_{};
-    FdRxCallback fd_rx_callback_{};
+    RXCallback rx_callback_{};
+    FDRXCallback fd_rx_callback_{};
     core::EventHook event_hook_{};
 
     volatile std::uint32_t dropped_{0U};

@@ -33,7 +33,7 @@ inline constexpr Pin NO_CS = 0xFFFFU;
  * @brief SPI 传输段
  * @note 时钟数取 tx_size 与 rx_size 的较大值
  */
-struct SpiSegment
+struct SPISegment
 {
     const std::uint8_t *tx{nullptr};    // 发送缓冲区，为空表示只接收
     std::size_t tx_size{0};             // 发送字节数
@@ -45,10 +45,10 @@ struct SpiSegment
  * @brief SPI 传输请求
  * @note 多个段在同一个片选窗口内连续执行
  */
-struct SpiRequest
+struct SPIRequest
 {
     Pin cs{NO_CS};                           // 片选引脚，NO_CS 表示由调用方自己控制
-    std::span<const SpiSegment> segments;    // 传输段
+    std::span<const SPISegment> segments;    // 传输段
 };
 
 /**
@@ -56,12 +56,12 @@ struct SpiRequest
  * @note in_isr 由后端现场判定,不硬编码;第二个参数是本次传输的结果,core::Ok 表示成功。
  * @note 签名带 noexcept:完成回调通常在 DMA 中断里触发,异常穿过中断边界没有兜底。
  */
-using SpiCompletion = core::Callback<void(bool in_isr, core::Status) noexcept>;
+using SPICompletion = core::Callback<void(bool in_isr, core::Status) noexcept>;
 
-class SpiBus
+class SPIBus
 {
 public:
-    virtual ~SpiBus() = default;
+    virtual ~SPIBus() = default;
 
     /**
      * @brief 只发送,接收到的数据丢弃
@@ -73,8 +73,8 @@ public:
     [[nodiscard]] core::Status write(Pin cs, std::span<const std::uint8_t> data,
                                      core::Duration timeout) noexcept
     {
-        const SpiSegment segment{data.data(), data.size(), nullptr, 0U};
-        return transfer(SpiRequest{cs, {&segment, 1U}}, timeout);
+        const SPISegment segment{data.data(), data.size(), nullptr, 0U};
+        return transfer(SPIRequest{cs, {&segment, 1U}}, timeout);
     }
 
     /**
@@ -87,8 +87,8 @@ public:
     [[nodiscard]] core::Status read(Pin cs, std::span<std::uint8_t> out,
                                     core::Duration timeout) noexcept
     {
-        const SpiSegment segment{nullptr, 0U, out.data(), out.size()};
-        return transfer(SpiRequest{cs, {&segment, 1U}}, timeout);
+        const SPISegment segment{nullptr, 0U, out.data(), out.size()};
+        return transfer(SPIRequest{cs, {&segment, 1U}}, timeout);
     }
 
     /**
@@ -108,8 +108,8 @@ public:
         {
             return {core::StatusCode::InvalidArgument, core::Source::Pal};
         }
-        const SpiSegment segment{tx.data(), tx.size(), rx.data(), rx.size()};
-        return transfer(SpiRequest{cs, {&segment, 1U}}, timeout);
+        const SPISegment segment{tx.data(), tx.size(), rx.data(), rx.size()};
+        return transfer(SPIRequest{cs, {&segment, 1U}}, timeout);
     }
 
 protected:
@@ -119,16 +119,16 @@ protected:
      * @param timeout 超时时间,0 表示不等待,只尝试一次
      * @return core::Status 状态
      */
-    virtual core::Status transfer(const SpiRequest &request, core::Duration timeout) noexcept = 0;
+    virtual core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept = 0;
 };
 
 /**
  * @brief SPI 异步传输接口
  */
-class SpiAsync
+class SPIAsync
 {
 public:
-    virtual ~SpiAsync() = default;
+    virtual ~SPIAsync() = default;
 
     /**
      * @brief 提交异步 SPI 传输
@@ -136,7 +136,7 @@ public:
      * @param callback 传输完成回调
      * @return core::Status 状态,只表示是否受理,不代表传输结果
      */
-    virtual core::Status submit(const SpiRequest &request, SpiCompletion callback) noexcept = 0;
+    virtual core::Status submit(const SPIRequest &request, SPICompletion callback) noexcept = 0;
 
     /**
      * @brief 中止当前异步 SPI 传输

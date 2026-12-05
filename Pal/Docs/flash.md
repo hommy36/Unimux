@@ -36,10 +36,10 @@ public:
 ## 2. STM32 实现
 
 ```cpp
-class Stm32Flash final : public FlashPort
+class STM32Flash final : public FlashPort
 {
 public:
-    Stm32Flash(std::uint32_t region_start, std::size_t region_size) noexcept;
+    STM32Flash(std::uint32_t region_start, std::size_t region_size) noexcept;
 };
 ```
 

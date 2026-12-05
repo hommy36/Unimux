@@ -3,7 +3,7 @@
 CAN / CAN FD 的收发契约。只负责搬帧，不解析协议。
 
 ```cpp
-struct CanId
+struct CANId
 {
     static constexpr std::uint32_t standard_max = 0x7FF;
     static constexpr std::uint32_t extended_max = 0x1FFFFFFF;
@@ -14,41 +14,41 @@ struct CanId
     constexpr bool is_valid() const;
 };
 
-struct CanFrame
+struct CANFrame
 {
-    CanId id{};
+    CANId id{};
     std::uint8_t data[8]{};
     std::uint8_t size{0};
 };
 
-struct CanFdFrame
+struct CANFDFrame
 {
     static constexpr std::size_t MAX_DATA = 64;
 
-    CanId id{};
+    CANId id{};
     std::uint8_t data[MAX_DATA]{};
     std::uint8_t size{0};
     bool brs{false};
 };
 
-class CanPort
+class CANPort
 {
 public:
-    using RxCallback = core::Callback<void(bool in_isr, const CanFrame &) noexcept>;
-    using FdRxCallback = core::Callback<void(bool in_isr, const CanFdFrame &) noexcept>;
+    using RXCallback = core::Callback<void(bool in_isr, const CANFrame &) noexcept>;
+    using FDRXCallback = core::Callback<void(bool in_isr, const CANFDFrame &) noexcept>;
 
     // 默认空实现,不是纯虚:没有异步数据源的后端不实现,回调不会被触发
-    virtual void set_rx_callback(RxCallback callback) noexcept;
-    virtual void set_fd_rx_callback(FdRxCallback callback) noexcept;
+    virtual void set_rx_callback(RXCallback callback) noexcept;
+    virtual void set_fd_rx_callback(FDRXCallback callback) noexcept;
     virtual void set_event_hook(core::EventHook hook) noexcept;
 
-    [[nodiscard]] virtual core::Status send(const CanFrame &frame, core::Duration timeout) noexcept = 0;
-    [[nodiscard]] virtual core::Result<CanFrame> receive() noexcept = 0;
+    [[nodiscard]] virtual core::Status send(const CANFrame &frame, core::Duration timeout) noexcept = 0;
+    [[nodiscard]] virtual core::Result<CANFrame> receive() noexcept = 0;
     [[nodiscard]] virtual bool is_bus_ok() const noexcept = 0;
 
     // 默认返回 Unsupported,有 FD 能力的后端覆盖
-    [[nodiscard]] virtual core::Status send(const CanFdFrame &frame, core::Duration timeout) noexcept;
-    [[nodiscard]] virtual core::Result<CanFdFrame> receive_fd() noexcept;
+    [[nodiscard]] virtual core::Status send(const CANFDFrame &frame, core::Duration timeout) noexcept;
+    [[nodiscard]] virtual core::Result<CANFDFrame> receive_fd() noexcept;
 
     // 诊断计数,默认返回 0,后端可覆盖
     [[nodiscard]] virtual std::uint32_t dropped() const noexcept;
@@ -56,7 +56,7 @@ public:
 };
 ```
 
-## CanId
+## CANId
 
 只表达"这一帧属于哪个 ID"，不含发送、过滤、仲裁、邮箱。
 
@@ -66,16 +66,16 @@ public:
 - `operator==` 逐字段比较，标准帧和扩展帧即使数值相同也不相等。
 - 8 字节，可平凡复制。
 
-`CanId` 与 `CanFrame` 放在同一层：两者都是总线载荷的表示，拆开会让"ID 属于 Core、帧属于 pal"这类边界反复讨论。协议解码接收 `CanId` 和 `core::ByteView` 即可。
+`CANId` 与 `CANFrame` 放在同一层：两者都是总线载荷的表示，拆开会让"ID 属于 Core、帧属于 pal"这类边界反复讨论。协议解码接收 `CANId` 和 `core::ByteView` 即可。
 
-## 为什么 ID 用 CanId
+## 为什么 ID 用 CANId
 
-`CanId` 已经区分标准帧和扩展帧，`CanFrame` 直接复用，避免再出现 `id + bool extended` 的第二个版本。
+`CANId` 已经区分标准帧和扩展帧，`CANFrame` 直接复用，避免再出现 `id + bool extended` 的第二个版本。
 
 ## send
 
 ```cpp
-core::Status send(const CanFrame &frame, core::Duration timeout) noexcept;
+core::Status send(const CANFrame &frame, core::Duration timeout) noexcept;
 ```
 
 - `core::Ok` 表示控制器已接受发送请求。总线应答由协议层确认。
@@ -86,7 +86,7 @@ core::Status send(const CanFrame &frame, core::Duration timeout) noexcept;
 ## receive
 
 ```cpp
-[[nodiscard]] core::Result<CanFrame> receive() noexcept;
+[[nodiscard]] core::Result<CANFrame> receive() noexcept;
 ```
 
 - STM32 后端从软件环形缓冲取一帧，MCP25625 通过同步 SPI 查询接收寄存器。
@@ -97,14 +97,14 @@ STM32 软件缓冲满时覆盖最旧的一帧，并增加丢帧计数。
 
 ## 接收回调与事件钩子
 
-`CanPort` 提供三个绑定接口，都是**默认空实现**，不是纯虚：没有异步数据源的后端不实现，回调不会被触发。
+`CANPort` 提供三个绑定接口，都是**默认空实现**，不是纯虚：没有异步数据源的后端不实现，回调不会被触发。
 
 ```cpp
-using RxCallback = core::Callback<void(bool in_isr, const CanFrame &) noexcept>;
-using FdRxCallback = core::Callback<void(bool in_isr, const CanFdFrame &) noexcept>;
+using RXCallback = core::Callback<void(bool in_isr, const CANFrame &) noexcept>;
+using FDRXCallback = core::Callback<void(bool in_isr, const CANFDFrame &) noexcept>;
 
-virtual void set_rx_callback(RxCallback callback) noexcept;
-virtual void set_fd_rx_callback(FdRxCallback callback) noexcept;
+virtual void set_rx_callback(RXCallback callback) noexcept;
+virtual void set_fd_rx_callback(FDRXCallback callback) noexcept;
 virtual void set_event_hook(core::EventHook hook) noexcept;
 ```
 
@@ -136,7 +136,7 @@ virtual void set_event_hook(core::EventHook hook) noexcept;
 ### 最短示例
 
 ```cpp
-static void on_frame(void *context, bool in_isr, const pal::CanFrame &frame) noexcept
+static void on_frame(void *context, bool in_isr, const pal::CANFrame &frame) noexcept
 {
     auto *robot = static_cast<Robot *>(context);
     robot->on_motor_frame(frame);    // 解析必须极短且 ISR 安全
@@ -163,33 +163,33 @@ std::uint32_t error_events() const noexcept;
 ```
 
 - `dropped()` 是接收环形缓冲满时丢弃的帧数；`error_events()` 是错误状态中断的累计次数（bxCAN 含 bus-off 与 error passive，FDCAN 当前只使能 bus-off）。
-- 两个方法在 `CanPort` 里都有默认实现，返回 0。没有统计能力的后端不用覆盖，调用方把 0 理解为“没有观察到问题”。
+- 两个方法在 `CANPort` 里都有默认实现，返回 0。没有统计能力的后端不用覆盖，调用方把 0 理解为“没有观察到问题”。
 
 ## CAN FD
 
 经典帧和 FD 帧走两条独立路径，不做隐式转换。
 
-- `CanFdFrame` 数据上限 64 字节，`brs` 表示数据段是否变速。
-- `send(const CanFdFrame&)` / `receive_fd()` 在 `CanPort` 里有默认实现，返回 `Unsupported`。没有 FD 能力的后端不用写这两个函数。
-- 有 FD 能力的后端覆盖它们。`Stm32Fdcan` 在发送前检查 `FrameFormat`，CubeMX 配成经典模式时返回 `Unsupported`，不会把 FD 帧降级成经典帧。
+- `CANFDFrame` 数据上限 64 字节，`brs` 表示数据段是否变速。
+- `send(const CANFDFrame&)` / `receive_fd()` 在 `CANPort` 里有默认实现，返回 `Unsupported`。没有 FD 能力的后端不用写这两个函数。
+- 有 FD 能力的后端覆盖它们。`STM32FDCAN` 在发送前检查 `FrameFormat`，CubeMX 配成经典模式时返回 `Unsupported`，不会把 FD 帧降级成经典帧。
 - 两条路径互不混用：调用方用哪种类型，就代表当时的总线环境是哪种。经典路径不会收到 FD 帧，FD 路径也不会收到经典帧。
 
 当前 CubeMX 的 FDCAN 配置为经典模式，因此运行中 FD 路径不会激活。启用方式：把 `FrameFormat` 改成 `FDCAN_FRAME_FD_BRS` 并重新生成代码，驱动不用改。
 
 ## STM32 实现
 
-两套后端，平台层按芯片自动选择，应用代码只写 `platform::Can`：
+两套后端，平台层按芯片自动选择，应用代码只写 `platform::CAN`：
 
 | 后端 | 外设 | 系列 |
 |---|---|---|
-| `Stm32Fdcan` | FDCAN | H7、G4 |
-| `Stm32BxCan` | bxCAN | F1、F4、L4 |
+| `STM32FDCAN` | FDCAN | H7、G4 |
+| `STM32BxCAN` | bxCAN | F1、F4、L4 |
 
 ```cpp
-platform::Can can{hfdcan1};   // F4 上换成 hcan1
+platform::CAN can{hfdcan1};   // F4 上换成 hcan1
 can.start();
 
-CanFrame frame{{0x201, false}, {0}, 8};
+CANFrame frame{{0x201, false}, {0}, 8};
 const auto status = can.send(frame, std::chrono::milliseconds{1});
 
 for (;;)
@@ -209,7 +209,7 @@ for (;;)
 - `start()` 启动外设并打开接收 FIFO0、bus-off 通知，重复调用返回 `true`。
 - 接收环形缓冲 32 帧，中断写、任务读。
 - bxCAN 注册表有 2 个槽位。FDCAN 注册表在定义 `FDCAN3` 时有 3 个槽位，其余情况有 2 个。每个 HAL 句柄只绑定一个适配器。
-- R0/R1 扩充不支持。FD 帧由 `Stm32Fdcan` 覆盖实现；bxCAN 硬件没有 FD 能力，继承基类默认行为，返回 `Unsupported`。
+- R0/R1 扩充不支持。FD 帧由 `STM32FDCAN` 覆盖实现；bxCAN 硬件没有 FD 能力，继承基类默认行为，返回 `Unsupported`。
 
 差异：
 

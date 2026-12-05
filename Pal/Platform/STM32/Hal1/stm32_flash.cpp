@@ -186,7 +186,7 @@ constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_WORD;    // 32 位�
 constexpr std::size_t WRITE_UNIT_SIZE = 4U;
 constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
 #else
-#error "Stm32Flash 尚未适配该系列"
+#error "STM32Flash 尚未适配该系列"
 #endif
 
 /**
@@ -281,7 +281,7 @@ EraseUnitLocation locate_erase_unit(std::uint32_t address) noexcept
  * @param region_start 数据区起始地址
  * @param region_size 数据区长度
  */
-Stm32Flash::Stm32Flash(std::uint32_t region_start, std::size_t region_size) noexcept
+STM32Flash::STM32Flash(std::uint32_t region_start, std::size_t region_size) noexcept
     : start_{region_start},
       size_{region_size}
 {
@@ -294,7 +294,7 @@ Stm32Flash::Stm32Flash(std::uint32_t region_start, std::size_t region_size) noex
  * @return true 完全落在数据区内
  * @return false 越界或长度为 0
  */
-bool Stm32Flash::is_inside(std::uint32_t address, std::size_t size) const noexcept
+bool STM32Flash::is_inside(std::uint32_t address, std::size_t size) const noexcept
 {
     if (size == 0U || address < start_)
     {
@@ -311,7 +311,7 @@ bool Stm32Flash::is_inside(std::uint32_t address, std::size_t size) const noexce
  * @param size 大小
  * @return Status 状态码
  */
-core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
+core::Status STM32Flash::erase(std::uint32_t address, std::size_t size) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -406,7 +406,7 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
  * @param size 大小
  * @return Status 状态码
  */
-core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
+core::Status STM32Flash::write(std::uint32_t address, const std::uint8_t *data,
                                std::size_t size) noexcept
 {
     using core::Source;
@@ -489,7 +489,7 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
  * @param size 大小
  * @return Status 状态码
  */
-core::Status Stm32Flash::read(std::uint32_t address, std::uint8_t *data,
+core::Status STM32Flash::read(std::uint32_t address, std::uint8_t *data,
                               std::size_t size) const noexcept
 {
     using core::Source;
@@ -514,7 +514,7 @@ core::Status Stm32Flash::read(std::uint32_t address, std::uint8_t *data,
  * @param address 要查询的地址
  * @return core::Result<EraseUnit> 成功时带单元区间；地址不在可擦写范围内返回 OutOfRange
  */
-core::Result<EraseUnit> Stm32Flash::erase_unit_at(std::uint32_t address) const noexcept
+core::Result<EraseUnit> STM32Flash::erase_unit_at(std::uint32_t address) const noexcept
 {
     if (!is_inside(address, 1U))
     {
@@ -528,7 +528,7 @@ core::Result<EraseUnit> Stm32Flash::erase_unit_at(std::uint32_t address) const n
  * @brief 获取最小可写单位的大小
  * @return 最小可写单位的大小
  */
-std::size_t Stm32Flash::write_unit() const noexcept
+std::size_t STM32Flash::write_unit() const noexcept
 {
     return WRITE_UNIT_SIZE;
 }

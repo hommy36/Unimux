@@ -1,6 +1,6 @@
 # USB CDC
 
-USB CDC 有两套后端，接口相同、按 HAL 后端选择，并且都实现 `UartPort`——对 Device 层来说它就是一条字节流串口，和物理串口可以互换。
+USB CDC 有两套后端，接口相同、按 HAL 后端选择，并且都实现 `UARTPort`——对 Device 层来说它就是一条字节流串口，和物理串口可以互换。
 
 | 后端 | 位置 | 依赖 |
 |---|---|---|
@@ -8,7 +8,7 @@ USB CDC 有两套后端，接口相同、按 HAL 后端选择，并且都实现 
 | Azure USBX | `Pal/Platform/STM32/Hal2/stm32_usb_cdc.*` | CubeMX2 + USBX Device Standalone |
 
 ```cpp
-pal::UartPort &link = cdc;      // Vofa / 日志 / 上位机协议
+pal::UARTPort &link = cdc;      // VOFA / 日志 / 上位机协议
 link.write(frame, size);
 ```
 
@@ -44,13 +44,13 @@ CubeMX 负责初始化 USB 设备，应用在板级装配中创建驱动并保�
 
 ```c
 /* CDC_Receive_FS */
-ThmlibUsbCdc_Receive(&hUsbDeviceFS, Buf, *Len);
+ThmlibUSBCDC_Receive(&hUsbDeviceFS, Buf, *Len);
 
 /* CDC_TransmitCplt_FS */
-ThmlibUsbCdc_TransmitCplt(&hUsbDeviceFS);
+ThmlibUSBCDC_TransmitCplt(&hUsbDeviceFS);
 
 /* CDC_Control_FS, SET_CONTROL_LINE_STATE */
-ThmlibUsbCdc_ControlLineState(&hUsbDeviceFS,
+ThmlibUSBCDC_ControlLineState(&hUsbDeviceFS,
     (wLength >= 2U && (Buf[0] & 0x01U) != 0U) ? 1U : 0U);
 ```
 
@@ -58,10 +58,10 @@ ThmlibUsbCdc_ControlLineState(&hUsbDeviceFS,
 
 ### USBX（HAL2）
 
-由同一 USB 服务上下文持有一个长生命周期的 `Stm32UsbCdc`。在生成的 CDC ACM activate / deactivate 回调中，把收到的 `UX_SLAVE_CLASS_CDC_ACM` 实例分别传给 `activate()` 和 `deactivate()`：
+由同一 USB 服务上下文持有一个长生命周期的 `STM32USBCDC`。在生成的 CDC ACM activate / deactivate 回调中，把收到的 `UX_SLAVE_CLASS_CDC_ACM` 实例分别传给 `activate()` 和 `deactivate()`：
 
 ```cpp
-platform::UsbCdc cdc;
+platform::USBCDC cdc;
 
 void app_cdc_activate(UX_SLAVE_CLASS_CDC_ACM &instance)
 {

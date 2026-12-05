@@ -28,14 +28,14 @@ namespace
 {
 constexpr std::size_t MAX_INSTANCES = 2U;
 
-Stm32UsbCdc *registry[MAX_INSTANCES]{};
+STM32USBCDC *registry[MAX_INSTANCES]{};
 
 // 发送暂存区的生命周期独立于 C++ 包装对象:对象销毁时,在途传输仍需要有效缓冲。
-alignas(32) std::array<std::array<UCHAR, Stm32UsbCdc::TX_SLOT_SIZE>, Stm32UsbCdc::TX_SLOTS>
+alignas(32) std::array<std::array<UCHAR, STM32USBCDC::TX_SLOT_SIZE>, STM32USBCDC::TX_SLOTS>
     tx_stage[MAX_INSTANCES]{};
 }    // namespace
 
-void Stm32UsbCdc::activate(UX_SLAVE_CLASS_CDC_ACM &instance) noexcept
+void STM32USBCDC::activate(UX_SLAVE_CLASS_CDC_ACM &instance) noexcept
 {
     if (instance_ != nullptr && instance_ != &instance)
     {
@@ -60,7 +60,7 @@ void Stm32UsbCdc::activate(UX_SLAVE_CLASS_CDC_ACM &instance) noexcept
     rx_.clear();
 }
 
-void Stm32UsbCdc::deactivate(const UX_SLAVE_CLASS_CDC_ACM &instance) noexcept
+void STM32USBCDC::deactivate(const UX_SLAVE_CLASS_CDC_ACM &instance) noexcept
 {
     if (instance_ == &instance)
     {
@@ -77,7 +77,7 @@ void Stm32UsbCdc::deactivate(const UX_SLAVE_CLASS_CDC_ACM &instance) noexcept
     }
 }
 
-void Stm32UsbCdc::clear_tx() noexcept
+void STM32USBCDC::clear_tx() noexcept
 {
     tx_head_ = 0U;
     tx_tail_ = 0U;
@@ -86,7 +86,7 @@ void Stm32UsbCdc::clear_tx() noexcept
     zlp_pending_ = false;
 }
 
-void Stm32UsbCdc::advance_head() noexcept
+void STM32USBCDC::advance_head() noexcept
 {
     if (tx_count_ == 0U)
     {
@@ -101,7 +101,7 @@ void Stm32UsbCdc::advance_head() noexcept
     }
 }
 
-core::Status Stm32UsbCdc::advance_tx() noexcept
+core::Status STM32USBCDC::advance_tx() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -140,7 +140,7 @@ core::Status Stm32UsbCdc::advance_tx() noexcept
     return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(state)};
 }
 
-core::Status Stm32UsbCdc::start_tx() noexcept
+core::Status STM32USBCDC::start_tx() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -162,7 +162,7 @@ core::Status Stm32UsbCdc::start_tx() noexcept
     return status;
 }
 
-core::Status Stm32UsbCdc::send_zlp() noexcept
+core::Status STM32USBCDC::send_zlp() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -184,7 +184,7 @@ core::Status Stm32UsbCdc::send_zlp() noexcept
                               static_cast<std::uint16_t>(state)};
 }
 
-void Stm32UsbCdc::poll() noexcept
+void STM32USBCDC::poll() noexcept
 {
     if (instance_ == nullptr)
     {
@@ -228,7 +228,7 @@ void Stm32UsbCdc::poll() noexcept
     }
 }
 
-core::Status Stm32UsbCdc::write(const std::uint8_t *data, std::size_t size) noexcept
+core::Status STM32USBCDC::write(const std::uint8_t *data, std::size_t size) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -261,7 +261,7 @@ core::Status Stm32UsbCdc::write(const std::uint8_t *data, std::size_t size) noex
     return core::Ok;
 }
 
-core::Status Stm32UsbCdc::write_blocking(const std::uint8_t *data, std::size_t size,
+core::Status STM32USBCDC::write_blocking(const std::uint8_t *data, std::size_t size,
                                          core::Duration timeout) noexcept
 {
     using core::Source;
@@ -326,7 +326,7 @@ core::Status Stm32UsbCdc::write_blocking(const std::uint8_t *data, std::size_t s
     return core::Ok;
 }
 
-std::size_t Stm32UsbCdc::tx_pending() const noexcept
+std::size_t STM32USBCDC::tx_pending() const noexcept
 {
     const InterruptMask lock;
     std::size_t pending = 0U;
@@ -337,7 +337,7 @@ std::size_t Stm32UsbCdc::tx_pending() const noexcept
     return pending;
 }
 
-core::Result<std::size_t> Stm32UsbCdc::read(std::uint8_t *data, std::size_t capacity) noexcept
+core::Result<std::size_t> STM32USBCDC::read(std::uint8_t *data, std::size_t capacity) noexcept
 {
     if (data == nullptr || capacity == 0U)
     {
@@ -352,7 +352,7 @@ core::Result<std::size_t> Stm32UsbCdc::read(std::uint8_t *data, std::size_t capa
     return view.size;
 }
 
-core::RingView Stm32UsbCdc::peek(std::uint8_t *data, std::size_t capacity) const noexcept
+core::RingView STM32USBCDC::peek(std::uint8_t *data, std::size_t capacity) const noexcept
 {
     if (data == nullptr || capacity == 0U)
     {
@@ -362,13 +362,13 @@ core::RingView Stm32UsbCdc::peek(std::uint8_t *data, std::size_t capacity) const
     return rx_.peek(data, capacity);
 }
 
-void Stm32UsbCdc::consume_to(std::uint32_t position) noexcept
+void STM32USBCDC::consume_to(std::uint32_t position) noexcept
 {
     const InterruptMask lock;
     rx_.consume_to(position);
 }
 
-std::size_t Stm32UsbCdc::read_available() const noexcept
+std::size_t STM32USBCDC::read_available() const noexcept
 {
     const InterruptMask lock;
     return rx_.size();

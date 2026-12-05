@@ -25,14 +25,14 @@ namespace unimux::pal::stm32
  * @note now() 和 delay_us() 都会短暂关中断完成回绕扩展,不要在超高频循环里调用。
  * @note 每个内核只创建一个实例;DWT 是内核级外设,多个实例会各自维护回绕状态。
  */
-class Stm32Clock final : public Clock
+class STM32Clock final : public Clock
 {
 public:
-    Stm32Clock() noexcept;
-    ~Stm32Clock() override;
+    STM32Clock() noexcept;
+    ~STM32Clock() override;
 
-    Stm32Clock(const Stm32Clock &) = delete;
-    Stm32Clock &operator=(const Stm32Clock &) = delete;
+    STM32Clock(const STM32Clock &) = delete;
+    STM32Clock &operator=(const STM32Clock &) = delete;
 
     /**
      * @brief 初始化时钟。

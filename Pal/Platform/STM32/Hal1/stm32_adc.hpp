@@ -9,7 +9,7 @@
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 last update: 2026-11-28
 ================================================================================
- * @brief 提供 STM32 HAL1 的 AdcPort 端口实现。
+ * @brief 提供 STM32 HAL1 的 ADCPort 端口实现。
 ================================================================================
  */
 #pragma once
@@ -23,9 +23,9 @@ last update: 2026-11-28
 namespace unimux::pal::stm32
 {
 /**
- * @brief STM32 HAL1 的 AdcPort 端口实现
+ * @brief STM32 HAL1 的 ADCPort 端口实现
  */
-class Stm32Adc final : public AdcPort
+class STM32ADC final : public ADCPort
 {
 public:
     /**
@@ -33,10 +33,10 @@ public:
      * @param handle STM32 HAL1 ADC 句柄
      * @param vref_v 参考电压,单位 V，默认 3.3V
      */
-    explicit Stm32Adc(ADC_HandleTypeDef &handle, float vref_v = 3.3f) noexcept;
+    explicit STM32ADC(ADC_HandleTypeDef &handle, float vref_v = 3.3f) noexcept;
 
-    Stm32Adc(const Stm32Adc &) = delete;               // 禁用拷贝
-    Stm32Adc &operator=(const Stm32Adc &) = delete;    // 禁用赋值
+    STM32ADC(const STM32ADC &) = delete;               // 禁用拷贝
+    STM32ADC &operator=(const STM32ADC &) = delete;    // 禁用赋值
 
     /**
      * @brief 读取 ADC 值

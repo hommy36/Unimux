@@ -40,39 +40,39 @@ last update: 2026-12-04
 // 与 Hal2 一致:模块没启用就不提供对应别名,应用据此判断能力。
 namespace unimux::pal::platform
 {
-using Clock = stm32::Stm32Clock;
-using UartMode = pal::UartMode;
+using Clock = stm32::STM32Clock;
+using UARTMode = pal::UARTMode;
 
 #if defined(HAL_ADC_MODULE_ENABLED)
-using Adc = stm32::Stm32Adc;
+using ADC = stm32::STM32ADC;
 #endif
 #if defined(HAL_FDCAN_MODULE_ENABLED)
-using Can = stm32::Stm32Fdcan;
+using CAN = stm32::STM32FDCAN;
 #elif defined(HAL_CAN_MODULE_ENABLED)
-using Can = stm32::Stm32BxCan;
+using CAN = stm32::STM32BxCAN;
 #endif
 #if defined(HAL_EXTI_MODULE_ENABLED)
-using Exti = stm32::Stm32Exti;
+using EXTI = stm32::STM32EXTI;
 #endif
 #if defined(HAL_FLASH_MODULE_ENABLED)
-using Flash = stm32::Stm32Flash;
+using Flash = stm32::STM32Flash;
 #endif
 #if defined(HAL_GPIO_MODULE_ENABLED)
-using Gpio = stm32::Stm32Gpio;
+using GPIO = stm32::STM32GPIO;
 #endif
 #if defined(HAL_I2C_MODULE_ENABLED)
-using I2c = stm32::Stm32I2c;
+using I2C = stm32::STM32I2C;
 #endif
 #if defined(HAL_TIM_MODULE_ENABLED)
-using Pwm = stm32::Stm32Pwm;
+using PWM = stm32::STM32PWM;
 #endif
 #if defined(HAL_SPI_MODULE_ENABLED)
-using Spi = stm32::Stm32Spi;
+using SPI = stm32::STM32SPI;
 #endif
 #if defined(HAL_UART_MODULE_ENABLED)
-using Uart = stm32::Stm32Uart;
+using UART = stm32::STM32UART;
 #endif
 #if defined(HAL_PCD_MODULE_ENABLED)
-using UsbCdc = stm32::Stm32UsbCdc;
+using USBCDC = stm32::STM32USBCDC;
 #endif
 }    // namespace unimux::pal::platform

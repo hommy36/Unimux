@@ -11,7 +11,7 @@
 
 namespace unimux::device
 {
-enum class Bmi088AccelRange : std::uint8_t
+enum class BMI088AccelRange : std::uint8_t
 {
     Range3G = 0x00,
     Range6G = 0x01,
@@ -19,7 +19,7 @@ enum class Bmi088AccelRange : std::uint8_t
     Range24G = 0x03,
 };
 
-enum class Bmi088GyroRange : std::uint8_t
+enum class BMI088GyroRange : std::uint8_t
 {
     Range2000 = 0x00,
     Range1000 = 0x01,
@@ -28,7 +28,7 @@ enum class Bmi088GyroRange : std::uint8_t
     Range125 = 0x04,
 };
 
-enum class Bmi088AccelOdr : std::uint8_t
+enum class BMI088AccelODR : std::uint8_t
 {
     Hz12_5 = 0x05,
     Hz25 = 0x06,
@@ -40,42 +40,42 @@ enum class Bmi088AccelOdr : std::uint8_t
     Hz1600 = 0x0C,
 };
 
-enum class Bmi088GyroBandwidth : std::uint8_t
+enum class BMI088GyroBandwidth : std::uint8_t
 {
-    Bw532 = 0x00,
-    Bw230 = 0x01,
-    Bw116 = 0x02,
-    Bw47 = 0x03,
-    Bw23 = 0x04,
-    Bw12 = 0x05,
-    Bw64 = 0x06,
-    Bw32 = 0x07,
+    BW532 = 0x00,
+    BW230 = 0x01,
+    BW116 = 0x02,
+    BW47 = 0x03,
+    BW23 = 0x04,
+    BW12 = 0x05,
+    BW64 = 0x06,
+    BW32 = 0x07,
 };
 
-struct Bmi088Config
+struct BMI088Config
 {
     pal::Pin accel_cs{pal::NO_CS};
     pal::Pin gyro_cs{pal::NO_CS};
-    Bmi088AccelRange accel_range{Bmi088AccelRange::Range12G};
-    Bmi088GyroRange gyro_range{Bmi088GyroRange::Range2000};
-    Bmi088AccelOdr accel_odr{Bmi088AccelOdr::Hz800};
-    Bmi088GyroBandwidth gyro_bandwidth{Bmi088GyroBandwidth::Bw532};
+    BMI088AccelRange accel_range{BMI088AccelRange::Range12G};
+    BMI088GyroRange gyro_range{BMI088GyroRange::Range2000};
+    BMI088AccelODR accel_odr{BMI088AccelODR::Hz800};
+    BMI088GyroBandwidth gyro_bandwidth{BMI088GyroBandwidth::BW532};
     core::Duration online_timeout{std::chrono::milliseconds{20}};
 };
 
 // BMI088 阻塞驱动:加速度计和陀螺仪各占一个片选,共用一条 SPI。
 // 构造只保存引用和换算系数,不碰硬件;片选配置和总线事务都在 init 之后发生。
-class Bmi088 final : public ImuSource
+class BMI088 final : public IMUSource
 {
 public:
     static constexpr std::uint32_t TRANSFER_TIMEOUT_MS = 5U;
     static constexpr std::uint32_t TEMP_DIV = 100U;
 
-    Bmi088(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
-           const Bmi088Config &config) noexcept;
+    BMI088(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+           const BMI088Config &config) noexcept;
 
-    Bmi088(const Bmi088 &) = delete;
-    Bmi088 &operator=(const Bmi088 &) = delete;
+    BMI088(const BMI088 &) = delete;
+    BMI088 &operator=(const BMI088 &) = delete;
 
     // 完整初始化:软复位、校验 ID、配置量程与输出速率。阻塞约 100 ms。
     // 片选非法返回 InvalidArgument;片选配置或总线事务失败返回对应状态。
@@ -83,7 +83,7 @@ public:
 
     // 阻塞读取一帧加速度 + 陀螺仪,每 TEMP_DIV 帧附带一次温度。
     // 未初始化返回 NotInitialized,总线事务失败返回 PlatformError。
-    [[nodiscard]] core::Result<ImuSample> read(core::TimePoint now) noexcept override;
+    [[nodiscard]] core::Result<IMUSample> read(core::TimePoint now) noexcept override;
 
     [[nodiscard]] bool is_online(core::TimePoint now) const noexcept override;
     [[nodiscard]] bool is_initialized() const noexcept;
@@ -103,10 +103,10 @@ private:
     bool init_accel() noexcept;
     bool init_gyro() noexcept;
 
-    pal::SpiBus &spi_;
-    pal::Gpio &gpio_;
+    pal::SPIBus &spi_;
+    pal::GPIO &gpio_;
     pal::Clock &clock_;
-    Bmi088Config config_;
+    BMI088Config config_;
 
     float accel_sensitivity_{0.0f};    // m/s² 每 LSB
     float gyro_sensitivity_{0.0f};     // rad/s 每 LSB

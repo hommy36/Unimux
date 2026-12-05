@@ -22,9 +22,9 @@ last update: 2026-12-04
 
 namespace unimux::pal::stm32
 {
-// USB CDC 虚拟串口。作为 UartPort 的一个后端,上层和物理串口用同一套接口。
+// USB CDC 虚拟串口。作为 UARTPort 的一个后端,上层和物理串口用同一套接口。
 // USB 栈由 CubeMX 初始化,本类只负责收发。
-class Stm32UsbCdc final : public UartPort
+class STM32USBCDC final : public UARTPort
 {
 public:
     static constexpr std::size_t RX_CAPACITY = 512U;
@@ -37,11 +37,11 @@ public:
     static constexpr std::size_t PACKET_SIZE = 64U;
 
     // USB 句柄由板级持有，生命周期覆盖 USB 外设运行期。
-    explicit Stm32UsbCdc(USBD_HandleTypeDef &handle) noexcept;
-    ~Stm32UsbCdc() override;
+    explicit STM32USBCDC(USBD_HandleTypeDef &handle) noexcept;
+    ~STM32USBCDC() override;
 
-    Stm32UsbCdc(const Stm32UsbCdc &) = delete;
-    Stm32UsbCdc &operator=(const Stm32UsbCdc &) = delete;
+    STM32USBCDC(const STM32USBCDC &) = delete;
+    STM32USBCDC &operator=(const STM32USBCDC &) = delete;
 
     core::Status write(const std::uint8_t *data, std::size_t size) noexcept override;
     core::Status write_blocking(const std::uint8_t *data, std::size_t size,
@@ -70,7 +70,7 @@ public:
     static void dispatch_control_line_state(USBD_HandleTypeDef *handle, bool dtr) noexcept;
 
 private:
-    [[nodiscard]] static Stm32UsbCdc *find(USBD_HandleTypeDef *handle) noexcept;
+    [[nodiscard]] static STM32USBCDC *find(USBD_HandleTypeDef *handle) noexcept;
 
     // 把队头一帧交给 USB 栈。
     core::Status start_tx() noexcept;

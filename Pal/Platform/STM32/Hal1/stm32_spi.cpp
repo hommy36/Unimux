@@ -36,15 +36,15 @@ constexpr std::size_t CACHE_LINE = 32U;
 
 // DMA 缓冲区:有 D-Cache 的系列由链接脚本放进 .dma_buffer 段,并按缓存行对齐
 #if defined(UNIMUX_DMA_BUFFER_SECTION)
-alignas(CACHE_LINE) std::uint8_t dma_tx[MAX_INSTANCES][Stm32Spi::DMA_STAGE_SIZE] UNIMUX_DMA_BUFFER_SECTION;
-alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][Stm32Spi::DMA_STAGE_SIZE] UNIMUX_DMA_BUFFER_SECTION;
+alignas(CACHE_LINE) std::uint8_t dma_tx[MAX_INSTANCES][STM32SPI::DMA_STAGE_SIZE] UNIMUX_DMA_BUFFER_SECTION;
+alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][STM32SPI::DMA_STAGE_SIZE] UNIMUX_DMA_BUFFER_SECTION;
 #else
-alignas(CACHE_LINE) std::uint8_t dma_tx[MAX_INSTANCES][Stm32Spi::DMA_STAGE_SIZE];
-alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][Stm32Spi::DMA_STAGE_SIZE];
+alignas(CACHE_LINE) std::uint8_t dma_tx[MAX_INSTANCES][STM32SPI::DMA_STAGE_SIZE];
+alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][STM32SPI::DMA_STAGE_SIZE];
 #endif
 
 // HAL 回调只给句柄,靠这张表反查实例
-Stm32Spi *registry[MAX_INSTANCES]{};
+STM32SPI *registry[MAX_INSTANCES]{};
 
 /**
  * @brief 写入片选引脚状态
@@ -161,7 +161,7 @@ private:
  * @brief 构造函数
  * @param handle HAL 句柄
 */
-Stm32Spi::Stm32Spi(SPI_HandleTypeDef &handle) noexcept
+STM32SPI::STM32SPI(SPI_HandleTypeDef &handle) noexcept
     : handle_{handle}
 {
     const InterruptMask mask;
@@ -179,7 +179,7 @@ Stm32Spi::Stm32Spi(SPI_HandleTypeDef &handle) noexcept
 /**
  * @brief 析构函数
 */
-Stm32Spi::~Stm32Spi() noexcept
+STM32SPI::~STM32SPI() noexcept
 {
     // 在途事务先停掉,否则片选停在低电平、外设卡在 BUSY
     if (handle_.Instance != nullptr && state_ != State::Idle)
@@ -200,7 +200,7 @@ Stm32Spi::~Stm32Spi() noexcept
  * @return true 已初始化
  * @note false 未初始化
 */
-bool Stm32Spi::is_ready() const noexcept
+bool STM32SPI::is_ready() const noexcept
 {
     return handle_.Instance != nullptr;
 }
@@ -211,7 +211,7 @@ bool Stm32Spi::is_ready() const noexcept
  * @return true 成功
  * @note false 失败
 */
-bool Stm32Spi::claim(State target) noexcept
+bool STM32SPI::claim(State target) noexcept
 {
     const InterruptMask mask;
     if (state_ != State::Idle)
@@ -225,7 +225,7 @@ bool Stm32Spi::claim(State target) noexcept
 /**
  * @brief 释放空闲状态
 */
-void Stm32Spi::release_idle() noexcept
+void STM32SPI::release_idle() noexcept
 {
     const InterruptMask mask;
     state_ = State::Idle;
@@ -236,7 +236,7 @@ void Stm32Spi::release_idle() noexcept
  * @return true 正在传输
  * @note false 传输完成
 */
-bool Stm32Spi::is_busy() const noexcept
+bool STM32SPI::is_busy() const noexcept
 {
     const InterruptMask mask;
     return state_ != State::Idle;
@@ -248,7 +248,7 @@ bool Stm32Spi::is_busy() const noexcept
  * @param timeout 超时时间
  * @return 传输状态
 */
-core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeout) noexcept
+core::Status STM32SPI::transfer(const SPIRequest &request, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -261,7 +261,7 @@ core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeou
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
-    for (const SpiSegment &segment : request.segments)
+    for (const SPISegment &segment : request.segments)
     {
         if (segment.tx_size == 0U && segment.rx_size == 0U)
         {
@@ -306,7 +306,7 @@ core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeou
     // 接收缓冲不足时,多余的字节省进这里丢掉。
     std::uint8_t discard[READ_CHUNK];
 
-    for (const SpiSegment &segment : request.segments)    // 遍历发送每个段
+    for (const SPISegment &segment : request.segments)    // 遍历发送每个段
     {
         // 时钟数取两个方向的较大值,短的一方补齐或丢弃。
         const std::size_t clock =
@@ -376,7 +376,7 @@ core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeou
  * @param done 完成回调
  * @return core::Status 状态码
  */
-core::Status Stm32Spi::submit(const SpiRequest &request, SpiCompletion callback) noexcept
+core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -392,7 +392,7 @@ core::Status Stm32Spi::submit(const SpiRequest &request, SpiCompletion callback)
         return {StatusCode::Unsupported, Source::Pal};
     }
 
-    const SpiSegment &segment = request.segments.front();
+    const SPISegment &segment = request.segments.front();
     const std::size_t clock = segment.tx_size > segment.rx_size ? segment.tx_size : segment.rx_size;
     if (clock == 0U || clock > DMA_STAGE_SIZE)
     {
@@ -459,14 +459,14 @@ core::Status Stm32Spi::submit(const SpiRequest &request, SpiCompletion callback)
     {
         cs_write(cs_port_, cs_pin_, true);
         const InterruptMask mask;
-        done_callback_ = SpiCompletion{};
+        done_callback_ = SPICompletion{};
         state_ = State::Idle;
         return {StatusCode::PlatformError, Source::Pal};
     }
     return core::Ok;
 }
 
-core::Status Stm32Spi::abort() noexcept
+core::Status STM32SPI::abort() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -506,7 +506,7 @@ core::Status Stm32Spi::abort() noexcept
     {
         // 不管 HAL 成没成,本地状态都得回 Idle,否则这条总线再也用不了
         const InterruptMask mask;
-        done_callback_ = SpiCompletion{};
+        done_callback_ = SPICompletion{};
         state_ = State::Idle;
     }
 
@@ -525,7 +525,7 @@ core::Status Stm32Spi::abort() noexcept
  * @brief DMA 传输完成回调
  * @param status 本次传输的结果
  */
-void Stm32Spi::finish_dma(core::Status status) noexcept
+void STM32SPI::finish_dma(core::Status status) noexcept
 {
     {    // 限制作用范围
         const InterruptMask mask;
@@ -547,11 +547,11 @@ void Stm32Spi::finish_dma(core::Status status) noexcept
     cs_write(cs_port_, cs_pin_, true);
 
     // 调用用户回调
-    SpiCompletion done_callback{};
+    SPICompletion done_callback{};
     {
         const InterruptMask mask;
         done_callback = done_callback_;
-        done_callback_ = SpiCompletion{};
+        done_callback_ = SPICompletion{};
         __DMB();
         state_ = State::Idle;
     }
@@ -565,10 +565,10 @@ void Stm32Spi::finish_dma(core::Status status) noexcept
 /**
  * @brief 根据句柄查找实例
  * @param handle SPI 句柄
- * @return Stm32Spi* 实例指针,找不到返回 nullptr
+ * @return STM32SPI* 实例指针,找不到返回 nullptr
  * @note 只保护查表,回调在临界区外执行
  */
-Stm32Spi *Stm32Spi::find(SPI_HandleTypeDef *handle) noexcept
+STM32SPI *STM32SPI::find(SPI_HandleTypeDef *handle) noexcept
 {
     const InterruptMask mask;
     for (auto *instance : registry)
@@ -581,18 +581,18 @@ Stm32Spi *Stm32Spi::find(SPI_HandleTypeDef *handle) noexcept
     return nullptr;
 }
 
-void Stm32Spi::dispatch_complete(SPI_HandleTypeDef *handle) noexcept
+void STM32SPI::dispatch_complete(SPI_HandleTypeDef *handle) noexcept
 {
-    Stm32Spi *instance = find(handle);
+    STM32SPI *instance = find(handle);
     if (instance != nullptr)
     {
         instance->finish_dma(core::Ok);
     }
 }
 
-void Stm32Spi::dispatch_error(SPI_HandleTypeDef *handle) noexcept
+void STM32SPI::dispatch_error(SPI_HandleTypeDef *handle) noexcept
 {
-    Stm32Spi *instance = find(handle);
+    STM32SPI *instance = find(handle);
     if (instance != nullptr)
     {
         instance->finish_dma({core::StatusCode::PlatformError, core::Source::Pal});
@@ -602,10 +602,10 @@ void Stm32Spi::dispatch_error(SPI_HandleTypeDef *handle) noexcept
 
 extern "C" void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)    // NOLINT
 {
-    unimux::pal::stm32::Stm32Spi::dispatch_complete(hspi);
+    unimux::pal::stm32::STM32SPI::dispatch_complete(hspi);
 }
 
 extern "C" void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi)    // NOLINT
 {
-    unimux::pal::stm32::Stm32Spi::dispatch_error(hspi);
+    unimux::pal::stm32::STM32SPI::dispatch_error(hspi);
 }

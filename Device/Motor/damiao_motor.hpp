@@ -7,26 +7,26 @@
 namespace unimux::device
 {
 // 达妙电机型号参数。速度上限必须与上位机设置一致,否则反馈解析和控制都会算错。
-struct DmMotorType
+struct DaMiaoMotorType
 {
     float position_max_rad;
     float velocity_max_radps;
     float torque_max_nm;
 };
 
-inline constexpr DmMotorType DM4310{12.5f, 30.0f, 10.0f};    // 24 V 版本;48 V 改 velocity 为 50
-inline constexpr DmMotorType DM4340{12.5f, 10.0f, 28.0f};
+inline constexpr DaMiaoMotorType DM4310{12.5f, 30.0f, 10.0f};    // 24 V 版本;48 V 改 velocity 为 50
+inline constexpr DaMiaoMotorType DM4340{12.5f, 10.0f, 28.0f};
 
-struct DmMotorConfig
+struct DaMiaoMotorConfig
 {
-    DmMotorType type{DM4310};
+    DaMiaoMotorType type{DM4310};
     std::uint8_t device_id{1U};    // 命令帧 ID
     std::uint8_t master_id{0U};    // 反馈帧 ID
     bool is_inverted{false};
     core::Duration online_timeout{std::chrono::milliseconds{100}};
 };
 
-struct DmMotorFeedback
+struct DaMiaoMotorFeedback
 {
     float position_rad{};
     float velocity_radps{};
@@ -40,19 +40,19 @@ struct DmMotorFeedback
 
 // 达妙 MIT 协议电机。每台电机独占一个命令 ID,不需要总线打包。
 // 设备层只做协议编解码和使能管理,不做 PID。
-class DmMotor
+class DaMiaoMotor
 {
 public:
     static constexpr float MIT_KP_MAX = 500.0f;
     static constexpr float MIT_KD_MAX = 5.0f;
     static constexpr core::Duration ENABLE_RETRY_INTERVAL{std::chrono::milliseconds{100}};
 
-    explicit DmMotor(pal::CanPort &can, const DmMotorConfig &config) noexcept;
+    explicit DaMiaoMotor(pal::CANPort &can, const DaMiaoMotorConfig &config) noexcept;
 
-    DmMotor(const DmMotor &) = delete;
-    DmMotor &operator=(const DmMotor &) = delete;
-    DmMotor(DmMotor &&) = delete;
-    DmMotor &operator=(DmMotor &&) = delete;
+    DaMiaoMotor(const DaMiaoMotor &) = delete;
+    DaMiaoMotor &operator=(const DaMiaoMotor &) = delete;
+    DaMiaoMotor(DaMiaoMotor &&) = delete;
+    DaMiaoMotor &operator=(DaMiaoMotor &&) = delete;
 
     // 三者都只是发一帧特殊命令,状态原样来自 CAN 发送。
     [[nodiscard]] core::Status enable() noexcept;
@@ -71,9 +71,9 @@ public:
     [[nodiscard]] core::Status send(core::TimePoint now) noexcept;
 
     // 反馈帧 ID 匹配时解析并返回 true。
-    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CANFrame &frame, core::TimePoint now) noexcept;
 
-    [[nodiscard]] DmMotorFeedback feedback() const noexcept;
+    [[nodiscard]] DaMiaoMotorFeedback feedback() const noexcept;
     [[nodiscard]] std::uint32_t feedback_version() const noexcept;
     [[nodiscard]] bool is_online(core::TimePoint now) const noexcept;
     [[nodiscard]] bool is_enabled() const noexcept;
@@ -82,12 +82,12 @@ public:
 
 private:
     core::Status send_special(std::uint8_t command) noexcept;
-    bool pack_mit(pal::CanFrame &frame) const noexcept;
+    bool pack_mit(pal::CANFrame &frame) const noexcept;
 
-    pal::CanPort &can_;
-    DmMotorConfig config_;
+    pal::CANPort &can_;
+    DaMiaoMotorConfig config_;
 
-    DmMotorFeedback state_{};
+    DaMiaoMotorFeedback state_{};
     std::uint32_t feedback_version_{0U};
 
     float target_position_rad_{0.0f};

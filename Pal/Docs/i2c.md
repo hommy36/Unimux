@@ -5,7 +5,7 @@
 ## 1. 接口
 
 ```cpp
-class I2cBus
+class I2CBus
 {
 public:
     virtual core::Status write(std::uint8_t address, const std::uint8_t *data,
@@ -27,11 +27,11 @@ public:
 ## 2. STM32 实现
 
 ```cpp
-class Stm32I2c final : public I2cBus, public I2cAsync
+class STM32I2C final : public I2CBus, public I2CAsync
 {
 public:
-    explicit Stm32I2c(I2C_HandleTypeDef &handle) noexcept;                 // HAL1
-    Stm32I2c(hal_i2c_handle_t &bus, Reinitialize reinitialize) noexcept;    // HAL2
+    explicit STM32I2C(I2C_HandleTypeDef &handle) noexcept;                 // HAL1
+    STM32I2C(hal_i2c_handle_t &bus, Reinitialize reinitialize) noexcept;    // HAL2
 };
 ```
 
@@ -48,10 +48,10 @@ public:
 
 ### 2.1 异步提交（DMA）
 
-`Stm32I2c` 同时实现 `I2cAsync`，和 `SpiAsync` 同一套语义：提交后在回调里通知，不阻塞调用任务。
+`STM32I2C` 同时实现 `I2CAsync`，和 `SPIAsync` 同一套语义：提交后在回调里通知，不阻塞调用任务。
 
 ```cpp
-struct I2cRequest
+struct I2CRequest
 {
     std::uint8_t address{0U};
     const std::uint8_t *tx{nullptr};
@@ -60,9 +60,9 @@ struct I2cRequest
     std::size_t rx_size{0U};
 };
 
-using I2cCompletion = core::Callback<void(bool in_isr, core::Status status) noexcept>;
+using I2CCompletion = core::Callback<void(bool in_isr, core::Status status) noexcept>;
 
-core::Status submit(const I2cRequest &request, I2cCompletion done) noexcept;
+core::Status submit(const I2CRequest &request, I2CCompletion done) noexcept;
 core::Status abort() noexcept;
 bool is_busy() const noexcept;
 ```
@@ -109,7 +109,7 @@ i2c1.submit({0x68U, &reg, 1U, burst, sizeof(burst)}, {&on_done, &task});
 ## 4. 典型用法
 
 ```cpp
-platform::I2c i2c1{hi2c1};
+platform::I2C i2c1{hi2c1};
 
 // 读 WHO_AM_I（8 位寄存器地址）
 std::uint8_t who = 0U;

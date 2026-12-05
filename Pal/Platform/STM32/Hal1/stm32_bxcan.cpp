@@ -33,16 +33,16 @@ constexpr std::size_t MAX_INSTANCES = 2U;
 constexpr std::size_t MAX_INSTANCES = 1U;
 #endif
 
-unimux::pal::stm32::Stm32BxCan *g_instances[MAX_INSTANCES]{};    // 实例注册表
+unimux::pal::stm32::STM32BxCAN *g_instances[MAX_INSTANCES]{};    // 实例注册表
 CAN_HandleTypeDef *g_handles[MAX_INSTANCES]{};                  // 句柄注册表
 
 /**
  * @brief 根据句柄查找实例
  * @param handle 要查找的句柄
- * @return unimux::pal::stm32::Stm32BxCan* 实例指针
+ * @return unimux::pal::stm32::STM32BxCAN* 实例指针
  * @return nullptr 未找到
  */
-unimux::pal::stm32::Stm32BxCan *find_instance(CAN_HandleTypeDef *handle) noexcept
+unimux::pal::stm32::STM32BxCAN *find_instance(CAN_HandleTypeDef *handle) noexcept
 {
     for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
     {
@@ -61,7 +61,7 @@ namespace unimux::pal::stm32
  * @brief 构造函数
  * @param handle CAN 句柄
  */
-Stm32BxCan::Stm32BxCan(CAN_HandleTypeDef &handle) noexcept
+STM32BxCAN::STM32BxCAN(CAN_HandleTypeDef &handle) noexcept
     : handle_{handle}
 {
     const InterruptMask mask;
@@ -85,7 +85,7 @@ Stm32BxCan::Stm32BxCan(CAN_HandleTypeDef &handle) noexcept
 /**
  * @brief 析构函数
  */
-Stm32BxCan::~Stm32BxCan() noexcept
+STM32BxCAN::~STM32BxCAN() noexcept
 {
     const InterruptMask mask;
     for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
@@ -103,7 +103,7 @@ Stm32BxCan::~Stm32BxCan() noexcept
  * @return true 成功
  * @return false 失败
  */
-bool Stm32BxCan::start() noexcept
+bool STM32BxCAN::start() noexcept
 {
     if (is_started_)
     {
@@ -135,7 +135,7 @@ bool Stm32BxCan::start() noexcept
  * @param timeout 发送超时时间
  * @return core::Status 发送状态
  */
-core::Status Stm32BxCan::send(const CanFrame &frame, core::Duration timeout) noexcept
+core::Status STM32BxCAN::send(const CANFrame &frame, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -196,13 +196,13 @@ core::Status Stm32BxCan::send(const CanFrame &frame, core::Duration timeout) noe
 
 /**
  * @brief 接收经典 CAN 帧
- * @return core::Result<CanFrame> 成功时带帧;暂时没有数据返回 NotReady
+ * @return core::Result<CANFrame> 成功时带帧;暂时没有数据返回 NotReady
  */
-core::Result<CanFrame> Stm32BxCan::receive() noexcept
+core::Result<CANFrame> STM32BxCAN::receive() noexcept
 {
     // pop 期间屏蔽接收中断,避免槽位被覆盖。
     const InterruptMask mask;
-    CanFrame frame{};
+    CANFrame frame{};
     if (!queue_.pop(frame))
     {
         return {core::StatusCode::NotReady, core::Source::Pal};
@@ -214,7 +214,7 @@ core::Result<CanFrame> Stm32BxCan::receive() noexcept
  * @brief 检查总线是否正常
  * @return bool 是否正常
  */
-bool Stm32BxCan::is_bus_ok() const noexcept
+bool STM32BxCAN::is_bus_ok() const noexcept
 {
     if (!is_started_)
     {
@@ -229,7 +229,7 @@ bool Stm32BxCan::is_bus_ok() const noexcept
  * @brief 获取错误状态中断触发次数
  * @return std::uint32_t 自构造以来累计次数
  */
-std::uint32_t Stm32BxCan::error_events() const noexcept
+std::uint32_t STM32BxCAN::error_events() const noexcept
 {
     return error_events_;
 }
@@ -238,7 +238,7 @@ std::uint32_t Stm32BxCan::error_events() const noexcept
  * @brief 获取接收缓冲丢弃的帧数
  * @return std::uint32_t 自构造以来累计次数
  */
-std::uint32_t Stm32BxCan::dropped() const noexcept
+std::uint32_t STM32BxCAN::dropped() const noexcept
 {
     return dropped_;
 }
@@ -247,9 +247,9 @@ std::uint32_t Stm32BxCan::dropped() const noexcept
  * @brief 分发接收中断处理函数
  * @param handle CAN 句柄
  */
-void Stm32BxCan::dispatch_rx(CAN_HandleTypeDef *handle) noexcept
+void STM32BxCAN::dispatch_rx(CAN_HandleTypeDef *handle) noexcept
 {
-    Stm32BxCan *instance = find_instance(handle);
+    STM32BxCAN *instance = find_instance(handle);
     if (instance == nullptr)
     {
         return;
@@ -269,7 +269,7 @@ void Stm32BxCan::dispatch_rx(CAN_HandleTypeDef *handle) noexcept
         {
             continue;
         }
-        CanFrame frame{};
+        CANFrame frame{};
         frame.id.is_extended = header.IDE == CAN_ID_EXT;
         frame.id.value = frame.id.is_extended ? header.ExtId : header.StdId;
         frame.size = static_cast<std::uint8_t>(header.DLC);
@@ -284,10 +284,10 @@ void Stm32BxCan::dispatch_rx(CAN_HandleTypeDef *handle) noexcept
  * @brief 分发错误状态处理函数
  * @param handle CAN 句柄
  */
-void Stm32BxCan::dispatch_error(CAN_HandleTypeDef *handle) noexcept
+void STM32BxCAN::dispatch_error(CAN_HandleTypeDef *handle) noexcept
 {
     // 如果实例不存在，直接退出，该中断错误事件无意义。
-    Stm32BxCan *instance = find_instance(handle);
+    STM32BxCAN *instance = find_instance(handle);
     if (instance == nullptr)
     {
         return;
@@ -302,7 +302,7 @@ void Stm32BxCan::dispatch_error(CAN_HandleTypeDef *handle) noexcept
  * @brief 写入经典 CAN 帧到接收环形缓冲
  * @param frame 要写入的经典 CAN 帧
  */
-void Stm32BxCan::push(const CanFrame &frame) noexcept
+void STM32BxCAN::push(const CANFrame &frame) noexcept
 {
     if (!queue_.push(frame))    // 写入失败，丢帧计数加一
     {
@@ -315,7 +315,7 @@ void Stm32BxCan::push(const CanFrame &frame) noexcept
  * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
  * @param callback 回调,空回调表示不通知
  */
-void Stm32BxCan::set_rx_callback(RxCallback callback) noexcept
+void STM32BxCAN::set_rx_callback(RXCallback callback) noexcept
 {
     rx_callback_ = callback;
 }
@@ -325,7 +325,7 @@ void Stm32BxCan::set_rx_callback(RxCallback callback) noexcept
  * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
  * @param hook 钩子,空钩子表示不通知
  */
-void Stm32BxCan::set_event_hook(core::EventHook hook) noexcept
+void STM32BxCAN::set_event_hook(core::EventHook hook) noexcept
 {
     event_hook_ = hook;
 }
@@ -337,7 +337,7 @@ void Stm32BxCan::set_event_hook(core::EventHook hook) noexcept
  */
 extern "C" void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
-    unimux::pal::stm32::Stm32BxCan::dispatch_rx(hcan);
+    unimux::pal::stm32::STM32BxCAN::dispatch_rx(hcan);
 }
 
 /**
@@ -346,7 +346,7 @@ extern "C" void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
  */
 extern "C" void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
 {
-    unimux::pal::stm32::Stm32BxCan::dispatch_error(hcan);
+    unimux::pal::stm32::STM32BxCAN::dispatch_error(hcan);
 }
 
 #endif    // CAN1

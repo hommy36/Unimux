@@ -27,22 +27,22 @@ constexpr std::uint64_t MICROSECONDS_PER_SECOND = 1'000'000ULL;
 constexpr std::uint64_t MAX_DELAY_CHUNK_CYCLES = 0x7FFFFFFFULL;
 }    // namespace
 
-bool Stm32Clock::instance_created_{false};
+bool STM32Clock::instance_created_{false};
 
-Stm32Clock::Stm32Clock() noexcept
+STM32Clock::STM32Clock() noexcept
 {
     const InterruptMask mask;
     UNIMUX_ASSERT(!instance_created_);
     instance_created_ = true;
 }
 
-Stm32Clock::~Stm32Clock()
+STM32Clock::~STM32Clock()
 {
     const InterruptMask mask;
     instance_created_ = false;
 }
 
-core::Status Stm32Clock::init(std::uint32_t core_clock_hz) noexcept
+core::Status STM32Clock::init(std::uint32_t core_clock_hz) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -78,7 +78,7 @@ core::Status Stm32Clock::init(std::uint32_t core_clock_hz) noexcept
     return core::Ok;
 }
 
-bool Stm32Clock::is_ready() const noexcept
+bool STM32Clock::is_ready() const noexcept
 {
     return frequency_hz_ != 0U &&
            (CoreDebug->DEMCR & CoreDebug_DEMCR_TRCENA_Msk) != 0U &&
@@ -86,7 +86,7 @@ bool Stm32Clock::is_ready() const noexcept
            (DWT->CTRL & DWT_CTRL_NOCYCCNT_Msk) == 0U;
 }
 
-std::uint64_t Stm32Clock::sample_total_cycles() noexcept
+std::uint64_t STM32Clock::sample_total_cycles() noexcept
 {
     // 读取和回绕扩展必须互斥,否则中断里调用会漏计或多计一次回绕。
     const std::uint32_t primask = __get_PRIMASK();
@@ -103,7 +103,7 @@ std::uint64_t Stm32Clock::sample_total_cycles() noexcept
     return total_cycles;
 }
 
-core::TimePoint Stm32Clock::now() noexcept
+core::TimePoint STM32Clock::now() noexcept
 {
     const bool ready = is_ready();
     UNIMUX_ASSERT(ready);
@@ -123,7 +123,7 @@ core::TimePoint Stm32Clock::now() noexcept
     return core::TimePoint{core::Duration{static_cast<core::Duration::rep>(microseconds)}};
 }
 
-void Stm32Clock::delay_us(std::uint32_t microseconds) noexcept
+void STM32Clock::delay_us(std::uint32_t microseconds) noexcept
 {
     if (microseconds == 0U)
     {

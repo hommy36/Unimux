@@ -24,10 +24,10 @@ namespace unimux::pal
 /**
  * @brief 共用 ADC 端口接口。
  */
-class AdcPort
+class ADCPort
 {
 public:
-    virtual ~AdcPort() = default;
+    virtual ~ADCPort() = default;
 
     /**
      * @brief 启动一次转换,按顺序读原始值

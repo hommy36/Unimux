@@ -5,7 +5,7 @@
 ## 1. 接口
 
 ```cpp
-class UartPort
+class UARTPort
 {
 public:
     virtual core::Status write(const std::uint8_t *data, std::size_t size) noexcept = 0;
@@ -34,7 +34,7 @@ public:
 
 ## 1.1 事件钩子
 
-`UartPort` 只有一个通知入口：
+`UARTPort` 只有一个通知入口：
 
 ```cpp
 virtual void set_event_hook(core::EventHook hook) noexcept;
@@ -72,15 +72,15 @@ for (;;)
 ## 2. STM32 实现
 
 ```cpp
-class Stm32Uart final : public UartPort
+class STM32UART final : public UARTPort
 {
 public:
     static constexpr std::size_t RX_CAPACITY = 256U;
     static constexpr std::size_t TX_SLOTS = 3U;        // 发送队列槽位数
     static constexpr std::size_t TX_SLOT_SIZE = 128U;  // 单帧上限
 
-    explicit Stm32Uart(UART_HandleTypeDef &handle,
-                       UartMode mode = UartMode::Interrupt) noexcept;
+    explicit STM32UART(UART_HandleTypeDef &handle,
+                       UARTMode mode = UARTMode::Interrupt) noexcept;
 
     bool start_rx() noexcept;   // 使能接收中断
     void stop_rx() noexcept;    // 关闭接收
@@ -88,8 +88,8 @@ public:
 ```
 
 - 构造函数把实例登记到内部表,`HAL_UART_RxCpltCallback` / `HAL_UART_TxCpltCallback` / `HAL_UART_ErrorCallback` 按句柄分发,分发入口是 `dispatch_*` 静态函数。
-- `UartMode` 定义在 `Pal/Ports/uart.hpp`,只有 `Interrupt` 和 `Dma` 两个取值,表达"字节由谁搬运",收发都按它选择。两个后端的 `Dma` 都使用 **direct/normal** 模式：启动一次 `ReceiveToIdle_DMA`，在 IDLE/TC 中断里复制本次收到的字节并重新挂载。
-- 默认逐字节中断收发。`UartMode::Dma` 的接收使用 128 字节 DMA 缓冲区；HAL1 在 F4/H7 上使用经典 DMA Normal，在 H5/U5 上使用 GPDMA direct（外设固定、内存递增、字节宽度），HAL2 在 C5 上使用 GPDMA direct。发送用 `HAL_UART_Transmit_DMA`。两种模式都写同一个 256 字节软件环形缓冲区，满时覆盖最旧字节。
+- `UARTMode` 定义在 `Pal/Ports/uart.hpp`,只有 `Interrupt` 和 `DMA` 两个取值,表达"字节由谁搬运",收发都按它选择。两个后端的 `DMA` 都使用 **direct/normal** 模式：启动一次 `ReceiveToIdle_DMA`，在 IDLE/TC 中断里复制本次收到的字节并重新挂载。
+- 默认逐字节中断收发。`UARTMode::DMA` 的接收使用 128 字节 DMA 缓冲区；HAL1 在 F4/H7 上使用经典 DMA Normal，在 H5/U5 上使用 GPDMA direct（外设固定、内存递增、字节宽度），HAL2 在 C5 上使用 GPDMA direct。发送用 `HAL_UART_Transmit_DMA`。两种模式都写同一个 256 字节软件环形缓冲区，满时覆盖最旧字节。
 - `read` / `peek` / `consume_to` / `read_available` 期间短暂关闭中断,避免正在拷贝的字节被覆盖。
 - 发送是 3 槽环形队列,每槽 128 字节。`write` 在临界区内完成"查忙 + 入队 + 启动",所以任务和中断同时发送也不会抢 HAL 的锁;有 `hdmatx` 时用 DMA,否则用中断。每次发送完成中断出队并接着启动下一帧。单帧超过 128 字节返回 `OutOfRange`,由上层拆包。
 - `write_blocking` 先等在队帧发完再直接 `HAL_UART_Transmit`,不经过队列。`timeout` 为 0 表示不等待。
@@ -99,7 +99,7 @@ public:
 
 实例上限为 8 个。HAL 的接收完成、接收事件和错误回调由本模块分发。
 
-HAL2 后端使用同一套 `start_rx()` / 3 槽发送队列 / 诊断计数；`Dma` 接收同样要求 direct 模式，`Interrupt` 仍为逐字节中断。两代后端的差异只在 HAL 调用和 DMA 字段校验，端口语义一致。
+HAL2 后端使用同一套 `start_rx()` / 3 槽发送队列 / 诊断计数；`DMA` 接收同样要求 direct 模式，`Interrupt` 仍为逐字节中断。两代后端的差异只在 HAL 调用和 DMA 字段校验，端口语义一致。
 
 ## 3. CubeMX 前提
 
@@ -111,7 +111,7 @@ HAL2 后端使用同一套 `start_rx()` / 3 槽发送队列 / 诊断计数；`Dm
 ## 4. 典型用法
 
 ```cpp
-platform::Uart uart1{huart1};
+platform::UART uart1{huart1};
 uart1.start_rx();
 
 // 任务里轮询

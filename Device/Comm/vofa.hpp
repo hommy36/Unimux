@@ -7,15 +7,15 @@
 namespace unimux::device
 {
 // VOFA+ 上位机通信。提供 JustFloat 二进制帧和原始文本发送。
-class Vofa
+class VOFA
 {
 public:
     static constexpr std::size_t MAX_CHANNELS = 16U;
 
-    explicit Vofa(pal::UartPort &uart) noexcept;
+    explicit VOFA(pal::UARTPort &uart) noexcept;
 
-    Vofa(const Vofa &) = delete;
-    Vofa &operator=(const Vofa &) = delete;
+    VOFA(const VOFA &) = delete;
+    VOFA &operator=(const VOFA &) = delete;
 
     // JustFloat:n 个 float 加 4 字节帧尾 00 00 80 7F。
     // 非阻塞:入队即返回。参数非法返回 InvalidArgument,发送失败原样返回端口状态。
@@ -25,6 +25,6 @@ public:
     [[nodiscard]] core::Status send_text(const char *text, std::size_t size) noexcept;
 
 private:
-    pal::UartPort &uart_;
+    pal::UARTPort &uart_;
 };
 }    // namespace unimux::device

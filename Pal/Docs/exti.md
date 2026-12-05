@@ -19,7 +19,7 @@
 回调签名：
 
 ```cpp
-using ExtiCallback = core::Callback<void(bool in_isr) noexcept>;
+using EXTICallback = core::Callback<void(bool in_isr) noexcept>;
 ```
 
 上下文装在 `Callback` 内部，用来区分多个引脚。
@@ -76,7 +76,7 @@ HAL 的 `EXTIx_IRQHandler` 会调用 `HAL_GPIO_EXTI_IRQHandler`，后者清除�
 
 - `attach` 用 HAL 把引脚配置为 `GPIO_MODE_IT_RISING`、`IT_FALLING` 或 `IT_RISING_FALLING`，并按参数设置上下拉。
 - `detach` 调用 `HAL_GPIO_DeInit`，H7 上会恢复为模拟态，降低漏电。
-- 同一个引脚如果之前被 `Gpio` 配成输出，`attach` 会覆盖为输入，调用方要自行保证不冲突。
+- 同一个引脚如果之前被 `GPIO` 配成输出，`attach` 会覆盖为输入，调用方要自行保证不冲突。
 
 ## 8. 用法
 

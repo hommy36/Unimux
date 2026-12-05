@@ -5,7 +5,7 @@
 ## 1. 接口
 
 ```cpp
-class AdcPort
+class ADCPort
 {
 public:
     virtual core::Status read(std::span<std::uint16_t> values,
@@ -24,12 +24,12 @@ public:
 ## 2. STM32 实现
 
 ```cpp
-class Stm32Adc final : public AdcPort
+class STM32ADC final : public ADCPort
 {
 public:
     static constexpr std::size_t MAX_RANKS = 16U;
 
-    explicit Stm32Adc(ADC_HandleTypeDef &handle, float vref_v = 3.3f) noexcept;
+    explicit STM32ADC(ADC_HandleTypeDef &handle, float vref_v = 3.3f) noexcept;
 };
 ```
 
@@ -49,7 +49,7 @@ public:
 ## 4. 典型用法
 
 ```cpp
-platform::Adc battery_adc{hadc1, 3.3f};    // Vref 3.3 V
+platform::ADC battery_adc{hadc1, 3.3f};    // Vref 3.3 V
 
 std::uint16_t raw[2]{};
 if (battery_adc.read(raw, core::ms{5}))

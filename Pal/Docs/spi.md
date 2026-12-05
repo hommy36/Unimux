@@ -3,7 +3,7 @@
 一次调用完成一次 SPI 事务：按需拉低片选，按段收发字节，再拉高片选。
 
 - 每个段 `tx_size` 与 `rx_size` 可以不同，时钟数取较大值；短的一侧补 `0xFF` 或丢弃多余接收。
-- `cs` 为 `NO_CS`：不控制片选，由调用方自己用 `Gpio` 拉低和拉高。
+- `cs` 为 `NO_CS`：不控制片选，由调用方自己用 `GPIO` 拉低和拉高。
 - 多个段在同一个片选窗口内连续执行。
 
 不负责：多设备仲裁、寄存器语义、DMA 生命周期。
@@ -11,7 +11,7 @@
 ## 1. 契约
 
 ```cpp
-struct SpiSegment
+struct SPISegment
 {
     const std::uint8_t *tx{nullptr};
     std::size_t tx_size{0};
@@ -19,13 +19,13 @@ struct SpiSegment
     std::size_t rx_size{0};
 };
 
-struct SpiRequest
+struct SPIRequest
 {
     Pin cs{NO_CS};
-    std::span<const SpiSegment> segments;
+    std::span<const SPISegment> segments;
 };
 
-core::Status transfer(const SpiRequest &request, core::Duration timeout) noexcept;
+core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept;
 ```
 
 | 情况 | 结果 |
@@ -45,13 +45,13 @@ core::Status transfer(const SpiRequest &request, core::Duration timeout) noexcep
 ```cpp
 #include "Platform/platform.hpp"
 
-platform::Spi spi1{hspi1, gpio};
+platform::SPI spi1{hspi1, gpio};
 
 void read_imu(std::uint8_t *out, std::size_t size)
 {
     std::uint8_t command[2] = {0x80U | 0x3FU, 0x00U};
-    const SpiSegment segment{command, sizeof(command), out, size};
-    const SpiRequest request{pins::imu_cs, {&segment, 1U}};
+    const SPISegment segment{command, sizeof(command), out, size};
+    const SPIRequest request{pins::imu_cs, {&segment, 1U}};
     (void)spi1.transfer(request, core::ms{10});    // 片选自动拉低、收发、拉高
 }
 ```
@@ -59,28 +59,28 @@ void read_imu(std::uint8_t *out, std::size_t size)
 只发送：
 
 ```cpp
-const SpiSegment segment{tx, length, nullptr, 0U};
+const SPISegment segment{tx, length, nullptr, 0U};
 spi1.transfer({pins::imu_cs, {&segment, 1U}}, core::ms{10});
 ```
 
 不控制片选（多设备共用总线时由上层统一处理）：
 
 ```cpp
-const SpiSegment segment{tx, tx_size, rx, rx_size};
+const SPISegment segment{tx, tx_size, rx, rx_size};
 spi1.transfer({NO_CS, {&segment, 1U}}, core::ms{10});
 ```
 
 ## 3. 异步传输（DMA）
 
-`SpiAsync` 与同步接口分开：提交后立即返回，完成时回调。
+`SPIAsync` 与同步接口分开：提交后立即返回，完成时回调。
 
 ```cpp
-core::Status submit(const SpiRequest &request, SpiCompletion callback) noexcept;
+core::Status submit(const SPIRequest &request, SPICompletion callback) noexcept;
 core::Status abort() noexcept;
 bool is_busy() const noexcept;
 ```
 
-`SpiCompletion = core::Callback<void(bool in_isr, core::Status) noexcept>`。
+`SPICompletion = core::Callback<void(bool in_isr, core::Status) noexcept>`。
 
 - `in_isr` 由后端现场判定，不硬编码：完成回调通常在 DMA 中断里触发，但由后端自己判断当前上下文。
 - 签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../../Core/Docs/callback.md)。

@@ -21,7 +21,7 @@ last update: 2026-12-04
 #if USE_HAL_FLASH_MODULE && USE_HAL_FLASH_PROGRAM_BY_ADDR && USE_HAL_FLASH_ERASE_BY_ADDR
 namespace unimux::pal::stm32
 {
-bool Stm32Flash::contains(std::uint32_t address, std::size_t size) const noexcept
+bool STM32Flash::contains(std::uint32_t address, std::size_t size) const noexcept
 {
     if (size == 0U || address < start_)
     {
@@ -31,7 +31,7 @@ bool Stm32Flash::contains(std::uint32_t address, std::size_t size) const noexcep
     return offset + size <= size_;
 }
 
-core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
+core::Status STM32Flash::erase(std::uint32_t address, std::size_t size) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -70,7 +70,7 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
     return core::Ok;
 }
 
-core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
+core::Status STM32Flash::write(std::uint32_t address, const std::uint8_t *data,
                                std::size_t size) noexcept
 {
     using core::Source;
@@ -125,7 +125,7 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
     return core::Ok;
 }
 
-core::Status Stm32Flash::read(std::uint32_t address, std::uint8_t *data,
+core::Status STM32Flash::read(std::uint32_t address, std::uint8_t *data,
                               std::size_t size) const noexcept
 {
     using core::Source;
@@ -143,7 +143,7 @@ core::Status Stm32Flash::read(std::uint32_t address, std::uint8_t *data,
     return core::Ok;
 }
 
-core::Result<EraseUnit> Stm32Flash::erase_unit_at(std::uint32_t address) const noexcept
+core::Result<EraseUnit> STM32Flash::erase_unit_at(std::uint32_t address) const noexcept
 {
     if (!contains(address, 1U))
     {
@@ -154,7 +154,7 @@ core::Result<EraseUnit> Stm32Flash::erase_unit_at(std::uint32_t address) const n
     return EraseUnit{address - offset, FLASH_PAGE_SIZE};
 }
 
-std::size_t Stm32Flash::write_unit() const noexcept
+std::size_t STM32Flash::write_unit() const noexcept
 {
     return 16U;
 }

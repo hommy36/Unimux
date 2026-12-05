@@ -2,7 +2,7 @@
 
 应用的板级装配包含 `Platform/platform.hpp`，并链接 `unimux_pal_stm32`。CMake 将平台和芯片系列宏随目标传给使用方。公共端口由 `unimux_pal_ports` 提供。
 
-板级装配持有后端对象，通过构造函数把所需端口传给 Device。平台头提供 `Clock`、`Gpio`、`Exti`、`Can`、`Uart` 等后端类型别名，以及统一的 `UartMode`。
+板级装配持有后端对象，通过构造函数把所需端口传给 Device。平台头提供 `Clock`、`GPIO`、`EXTI`、`CAN`、`UART` 等后端类型别名，以及统一的 `UARTMode`。
 
 两代后端在**端口类型**上同构：驱动类型都在 `unimux::pal::stm32`，别名都在 `Platform/STM32/` 下，按 `UNIMUX_HAL1` / `UNIMUX_HAL2` 二选一。别名跟随 HAL 模块开关，**模块没启用就不提供对应别名**，应用可以用 `#if defined` 判断能力。
 
@@ -12,11 +12,11 @@
 
 | 类型 | HAL1 | HAL2 |
 |---|---|---|
-| `Spi` | `Stm32Spi{SPI_HandleTypeDef&}` | `Stm32Spi{hal_spi_handle_t&, Gpio&}` |
-| `Exti` | 默认构造 | `Stm32Exti{std::span<hal_exti_handle_t* const>}` |
-| `I2c` | `Stm32I2c{I2C_HandleTypeDef&}` | `Stm32I2c{hal_i2c_handle_t&, Reinitialize}` |
-| `Flash` | `Stm32Flash{region_start, region_size}` | `Stm32Flash{hal_flash_handle_t&, region_start, region_size}` |
-| `UsbCdc` | `Stm32UsbCdc{USBD_HandleTypeDef&}` | 默认构造 + `activate()` |
+| `SPI` | `STM32SPI{SPI_HandleTypeDef&}` | `STM32SPI{hal_spi_handle_t&, GPIO&}` |
+| `EXTI` | 默认构造 | `STM32EXTI{std::span<hal_exti_handle_t* const>}` |
+| `I2C` | `STM32I2C{I2C_HandleTypeDef&}` | `STM32I2C{hal_i2c_handle_t&, Reinitialize}` |
+| `Flash` | `STM32Flash{region_start, region_size}` | `STM32Flash{hal_flash_handle_t&, region_start, region_size}` |
+| `USBCDC` | `STM32USBCDC{USBD_HandleTypeDef&}` | 默认构造 + `activate()` |
 
 因此移植时只改**构建宏和板级装配**，Device/Module 代码不变。这和 LibXR 的做法一致：应用代码只持有抽象接口的引用，板级代码负责 `STM32UART{&huart1, ...}` 这类具体构造。
 
@@ -24,14 +24,14 @@
 
 配置相关的能力（CAN FD 是否启用、PWM 流式 DMA 是否配置）由板级代码按实际配置直接使用，失败时以 `send()` / `write_stream()` 返回的 `Status` 为准；模块级能力仍由 `#if` 别名判断。库不额外提供 `supports_*` 运行时查询接口。
 
-`UartMode` 定义在 `Pal/Ports/uart.hpp`，只有 `Interrupt` 和 `Dma` 两个取值，表达"字节由谁搬运"；两个后端的 `Dma` 都使用 direct/normal DMA + IDLE 重挂：Hal1 在 F4/H7 用经典 DMA Normal，在 H5/U5 用 GPDMA direct；Hal2 在 C5 用 GPDMA direct。
+`UARTMode` 定义在 `Pal/Ports/uart.hpp`，只有 `Interrupt` 和 `DMA` 两个取值，表达"字节由谁搬运"；两个后端的 `DMA` 都使用 direct/normal DMA + IDLE 重挂：Hal1 在 F4/H7 用经典 DMA Normal，在 H5/U5 用 GPDMA direct；Hal2 在 C5 用 GPDMA direct。
 
 ```cpp
 namespace platform = unimux::pal::platform;
 
 platform::Clock clock;
-platform::Gpio gpio;
-platform::Exti exti;
+platform::GPIO gpio;
+platform::EXTI exti;
 ```
 
 两个 H7 固件都可用 `-DUNIMUX_BOARD_LINK_CHECK=ON` 启用应用侧编译及链接检查。

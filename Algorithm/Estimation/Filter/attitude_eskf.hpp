@@ -17,7 +17,7 @@
 // 滤波器退化为 5 维 + 可选磁航向。
 namespace unimux::algorithm
 {
-struct AttitudeEskfParams
+struct AttitudeESKFParams
 {
     float gyro_noise_density{5.0e-4f};           // (rad/s)/sqrt(Hz)
     float gyro_bias_random_walk{1.0e-5f};        // rad/s^2/sqrt(Hz)
@@ -32,7 +32,7 @@ struct AttitudeEskfParams
     bool is_z_bias_estimated{false};             // 是否在线估计 Z 零偏
 };
 
-struct AttitudeEskf
+struct AttitudeESKF
 {
     static constexpr std::size_t ERROR_DIM = 6U;
     using ErrorVector = Matrix<ERROR_DIM, 1>;
@@ -42,7 +42,7 @@ struct AttitudeEskf
     using ObservationMatrix = Matrix<3, ERROR_DIM>;
 
     /// 初始姿态与初始零偏;is_z_bias_estimated = false 时 bz 由 set_z_gyro_bias 单独维护。
-    AttitudeEskf(const AttitudeEskfParams &params, const Quaternion &initial_attitude,
+    AttitudeESKF(const AttitudeESKFParams &params, const Quaternion &initial_attitude,
                  Vec3 initial_gyro_bias = Vec3{})
         : q_{initial_attitude.normalized()},
           b_{initial_gyro_bias},
@@ -422,6 +422,6 @@ private:
         return (matrix + matrix.transposed()) * 0.5f;
     }
 
-    AttitudeEskfParams params_;
+    AttitudeESKFParams params_;
 };
 }    // namespace unimux::algorithm

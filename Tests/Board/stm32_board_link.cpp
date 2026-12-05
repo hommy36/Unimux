@@ -11,10 +11,10 @@ extern "C" void unimux_board_link_check(FDCAN_HandleTypeDef &fdcan, UART_HandleT
     namespace thm = unimux;
     namespace platform = thm::bsp::platform;
     platform::Clock clock;
-    platform::Can bus{fdcan};
-    platform::Uart stream{uart, platform::UartMode::Dma};
-    thm::device::DjiMotor device{{}};
-    thm::device::DjiMotorBus group{bus};
+    platform::CAN bus{fdcan};
+    platform::UART stream{uart, platform::UARTMode::DMA};
+    thm::device::DJIMotor device{{}};
+    thm::device::DJIMotorBus group{bus};
     thm::system::Snapshot<thm::device::MotorFeedback, thm::bsp::stm32::InterruptMask> feedback;
     thm::system::Signal signal;
     thm::system::Mutex mutex;

@@ -32,16 +32,16 @@ constexpr std::size_t MAX_INSTANCES = 2U;
 constexpr std::size_t MAX_INSTANCES = 1U;
 #endif
 
-unimux::pal::stm32::Stm32Fdcan *g_instances[MAX_INSTANCES]{};    // 实例注册表
+unimux::pal::stm32::STM32FDCAN *g_instances[MAX_INSTANCES]{};    // 实例注册表
 FDCAN_HandleTypeDef *g_handles[MAX_INSTANCES]{};                 // 句柄注册表
 
 /**
  * @brief 根据句柄查找实例
  * @param handle 要查找的句柄
- * @return unimux::pal::stm32::Stm32Fdcan* 实例指针
+ * @return unimux::pal::stm32::STM32FDCAN* 实例指针
  * @return nullptr 未找到
  */
-unimux::pal::stm32::Stm32Fdcan *find_instance(FDCAN_HandleTypeDef *handle) noexcept
+unimux::pal::stm32::STM32FDCAN *find_instance(FDCAN_HandleTypeDef *handle) noexcept
 {
     for (std::size_t i = 0U; i < MAX_INSTANCES; ++i)
     {
@@ -102,7 +102,7 @@ namespace unimux::pal::stm32
  * @brief 构造函数
  * @param handle FDCAN 句柄
  */
-Stm32Fdcan::Stm32Fdcan(FDCAN_HandleTypeDef &handle) noexcept
+STM32FDCAN::STM32FDCAN(FDCAN_HandleTypeDef &handle) noexcept
     : handle_{handle}
 {
     const InterruptMask mask;
@@ -126,7 +126,7 @@ Stm32Fdcan::Stm32Fdcan(FDCAN_HandleTypeDef &handle) noexcept
 /**
  * @brief 析构函数
  */
-Stm32Fdcan::~Stm32Fdcan() noexcept
+STM32FDCAN::~STM32FDCAN() noexcept
 {
     const InterruptMask mask;
     for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
@@ -144,7 +144,7 @@ Stm32Fdcan::~Stm32Fdcan() noexcept
  * @return true 成功
  * @return false 失败
  */
-bool Stm32Fdcan::start() noexcept
+bool STM32FDCAN::start() noexcept
 {
     if (is_started_)
     {
@@ -176,7 +176,7 @@ bool Stm32Fdcan::start() noexcept
  * @param timeout 发送超时时间
  * @return core::Status 发送状态
  */
-core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noexcept
+core::Status STM32FDCAN::send(const CANFrame &frame, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -234,12 +234,12 @@ core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noe
  * @param timeout 发送超时时间
  * @return core::Status 发送状态
  */
-core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) noexcept
+core::Status STM32FDCAN::send(const CANFDFrame &frame, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;
 
-    if (!frame.id.is_valid() || frame.size > CanFdFrame::MAX_DATA ||
+    if (!frame.id.is_valid() || frame.size > CANFDFrame::MAX_DATA ||
         timeout < core::Duration::zero())
     {
         return {StatusCode::InvalidArgument, Source::Pal};
@@ -298,13 +298,13 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
 
 /**
  * @brief 接收经典 CAN 帧
- * @return core::Result<CanFrame> 成功时带帧;暂时没有数据返回 NotReady
+ * @return core::Result<CANFrame> 成功时带帧;暂时没有数据返回 NotReady
  */
-core::Result<CanFrame> Stm32Fdcan::receive() noexcept
+core::Result<CANFrame> STM32FDCAN::receive() noexcept
 {
     // pop 期间屏蔽接收中断,避免槽位被覆盖。
     const InterruptMask mask;
-    CanFrame frame{};
+    CANFrame frame{};
     if (!queue_.pop(frame))
     {
         return {core::StatusCode::NotReady, core::Source::Pal};
@@ -314,12 +314,12 @@ core::Result<CanFrame> Stm32Fdcan::receive() noexcept
 
 /**
  * @brief 接收 CAN FD 帧
- * @return core::Result<CanFdFrame> 成功时带帧;暂时没有数据返回 NotReady
+ * @return core::Result<CANFDFrame> 成功时带帧;暂时没有数据返回 NotReady
  */
-core::Result<CanFdFrame> Stm32Fdcan::receive_fd() noexcept
+core::Result<CANFDFrame> STM32FDCAN::receive_fd() noexcept
 {
     const InterruptMask mask;
-    CanFdFrame frame{};
+    CANFDFrame frame{};
     if (!fd_queue_.pop(frame))
     {
         return {core::StatusCode::NotReady, core::Source::Pal};
@@ -331,7 +331,7 @@ core::Result<CanFdFrame> Stm32Fdcan::receive_fd() noexcept
  * @brief 检查总线是否正常
  * @return bool 是否正常
  */
-bool Stm32Fdcan::is_bus_ok() const noexcept
+bool STM32FDCAN::is_bus_ok() const noexcept
 {
     if (!is_started_)
     {
@@ -350,7 +350,7 @@ bool Stm32Fdcan::is_bus_ok() const noexcept
  * @brief 获取错误状态中断触发次数
  * @return std::uint32_t 自构造以来累计次数
  */
-std::uint32_t Stm32Fdcan::error_events() const noexcept
+std::uint32_t STM32FDCAN::error_events() const noexcept
 {
     return error_events_;
 }
@@ -359,9 +359,9 @@ std::uint32_t Stm32Fdcan::error_events() const noexcept
  * @brief 分发接收中断处理函数
  * @param handle FDCAN 句柄
  */
-void Stm32Fdcan::dispatch_rx(FDCAN_HandleTypeDef *handle) noexcept
+void STM32FDCAN::dispatch_rx(FDCAN_HandleTypeDef *handle) noexcept
 {
-    Stm32Fdcan *instance = find_instance(handle);
+    STM32FDCAN *instance = find_instance(handle);
     if (instance == nullptr)
     {
         return;
@@ -389,7 +389,7 @@ void Stm32Fdcan::dispatch_rx(FDCAN_HandleTypeDef *handle) noexcept
             {
                 continue;
             }
-            CanFrame frame{};
+            CANFrame frame{};
             frame.id.value = header.Identifier;
             frame.id.is_extended = header.IdType == FDCAN_EXTENDED_ID;
             frame.size = static_cast<std::uint8_t>(dlc);
@@ -404,7 +404,7 @@ void Stm32Fdcan::dispatch_rx(FDCAN_HandleTypeDef *handle) noexcept
         {
             continue;
         }
-        CanFdFrame fd_frame{};
+        CANFDFrame fd_frame{};
         fd_frame.id.value = header.Identifier;
         fd_frame.id.is_extended = header.IdType == FDCAN_EXTENDED_ID;
         fd_frame.size = FD_DLC_BYTES[dlc];
@@ -420,10 +420,10 @@ void Stm32Fdcan::dispatch_rx(FDCAN_HandleTypeDef *handle) noexcept
  * @brief 分发错误状态处理函数
  * @param handle FDCAN 句柄
  */
-void Stm32Fdcan::dispatch_error(FDCAN_HandleTypeDef *handle) noexcept
+void STM32FDCAN::dispatch_error(FDCAN_HandleTypeDef *handle) noexcept
 {
     // 如果实例不存在，直接退出，该中断错误事件无意义。
-    Stm32Fdcan *instance = find_instance(handle);
+    STM32FDCAN *instance = find_instance(handle);
     if (instance == nullptr)
     {
         return;
@@ -438,7 +438,7 @@ void Stm32Fdcan::dispatch_error(FDCAN_HandleTypeDef *handle) noexcept
  * @brief 写入经典 CAN 帧到接收环形缓冲
  * @param frame 要写入的经典 CAN 帧
  */
-void Stm32Fdcan::push(const CanFrame &frame) noexcept
+void STM32FDCAN::push(const CANFrame &frame) noexcept
 {
     if (!queue_.push(frame))    // 写入失败，丢帧计数加一
     {
@@ -450,7 +450,7 @@ void Stm32Fdcan::push(const CanFrame &frame) noexcept
  * @brief 写入 FD CAN 帧到接收环形缓冲
  * @param frame 要写入的 FD CAN 帧
  */
-void Stm32Fdcan::push(const CanFdFrame &frame) noexcept
+void STM32FDCAN::push(const CANFDFrame &frame) noexcept
 {
     if (!fd_queue_.push(frame))    // 写入失败，丢帧计数加一
     {
@@ -462,7 +462,7 @@ void Stm32Fdcan::push(const CanFdFrame &frame) noexcept
  * @brief 获取丢弃的帧数
  * @return std::uint32_t 自构造以来累计次数
  */
-std::uint32_t Stm32Fdcan::dropped() const noexcept
+std::uint32_t STM32FDCAN::dropped() const noexcept
 {
     return dropped_;
 }
@@ -472,7 +472,7 @@ std::uint32_t Stm32Fdcan::dropped() const noexcept
  * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
  * @param callback 回调,空回调表示不通知
  */
-void Stm32Fdcan::set_rx_callback(RxCallback callback) noexcept
+void STM32FDCAN::set_rx_callback(RXCallback callback) noexcept
 {
     rx_callback_ = callback;
 }
@@ -482,7 +482,7 @@ void Stm32Fdcan::set_rx_callback(RxCallback callback) noexcept
  * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
  * @param callback 回调,空回调表示不通知
  */
-void Stm32Fdcan::set_fd_rx_callback(FdRxCallback callback) noexcept
+void STM32FDCAN::set_fd_rx_callback(FDRXCallback callback) noexcept
 {
     fd_rx_callback_ = callback;
 }
@@ -492,7 +492,7 @@ void Stm32Fdcan::set_fd_rx_callback(FdRxCallback callback) noexcept
  * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
  * @param hook 钩子,空钩子表示不通知
  */
-void Stm32Fdcan::set_event_hook(core::EventHook hook) noexcept
+void STM32FDCAN::set_event_hook(core::EventHook hook) noexcept
 {
     event_hook_ = hook;
 }
@@ -506,7 +506,7 @@ void Stm32Fdcan::set_event_hook(core::EventHook hook) noexcept
 extern "C" void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, std::uint32_t RxFifo0ITs)
 {
     (void)RxFifo0ITs;
-    unimux::pal::stm32::Stm32Fdcan::dispatch_rx(hfdcan);
+    unimux::pal::stm32::STM32FDCAN::dispatch_rx(hfdcan);
 }
 
 /**
@@ -517,7 +517,7 @@ extern "C" void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, std::uint
 extern "C" void HAL_FDCAN_ErrorStatusCallback(FDCAN_HandleTypeDef *hfdcan, std::uint32_t ErrorStatusITs)
 {
     (void)ErrorStatusITs;
-    unimux::pal::stm32::Stm32Fdcan::dispatch_error(hfdcan);
+    unimux::pal::stm32::STM32FDCAN::dispatch_error(hfdcan);
 }
 
 #endif    // FDCAN

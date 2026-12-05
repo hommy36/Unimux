@@ -25,10 +25,10 @@ namespace
 {
 constexpr std::size_t MAX_INSTANCES = 4U;
 
-alignas(32) std::uint8_t dma_tx[MAX_INSTANCES][Stm32I2c::DMA_STAGE_SIZE];
-alignas(32) std::uint8_t dma_rx[MAX_INSTANCES][Stm32I2c::DMA_STAGE_SIZE];
+alignas(32) std::uint8_t dma_tx[MAX_INSTANCES][STM32I2C::DMA_STAGE_SIZE];
+alignas(32) std::uint8_t dma_rx[MAX_INSTANCES][STM32I2C::DMA_STAGE_SIZE];
 
-Stm32I2c *registry[MAX_INSTANCES]{};
+STM32I2C *registry[MAX_INSTANCES]{};
 
 core::Status error_from_hal(const hal_i2c_handle_t &bus, hal_status_t status) noexcept
 {
@@ -54,7 +54,7 @@ core::Status error_from_hal(const hal_i2c_handle_t &bus, hal_status_t status) no
 }
 }    // namespace
 
-Stm32I2c::Stm32I2c(hal_i2c_handle_t &bus, Reinitialize reinitialize) noexcept
+STM32I2C::STM32I2C(hal_i2c_handle_t &bus, Reinitialize reinitialize) noexcept
     : bus_{bus}, reinitialize_{reinitialize}
 {
     const InterruptMask lock;
@@ -69,7 +69,7 @@ Stm32I2c::Stm32I2c(hal_i2c_handle_t &bus, Reinitialize reinitialize) noexcept
     }
 }
 
-Stm32I2c::~Stm32I2c()
+STM32I2C::~STM32I2C()
 {
     if (state_ == State::Pending || state_ == State::Aborting)
     {
@@ -82,7 +82,7 @@ Stm32I2c::~Stm32I2c()
     }
 }
 
-Stm32I2c *Stm32I2c::find(hal_i2c_handle_t *handle) noexcept
+STM32I2C *STM32I2C::find(hal_i2c_handle_t *handle) noexcept
 {
     for (auto *instance : registry)
     {
@@ -94,7 +94,7 @@ Stm32I2c *Stm32I2c::find(hal_i2c_handle_t *handle) noexcept
     return nullptr;
 }
 
-core::Status Stm32I2c::check_request(std::uint8_t address) const noexcept
+core::Status STM32I2C::check_request(std::uint8_t address) const noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -110,12 +110,12 @@ core::Status Stm32I2c::check_request(std::uint8_t address) const noexcept
     return core::Ok;
 }
 
-bool Stm32I2c::can_start() const noexcept
+bool STM32I2C::can_start() const noexcept
 {
     return state_ == State::Idle && HAL_I2C_GetState(&bus_) == HAL_I2C_STATE_IDLE;
 }
 
-bool Stm32I2c::claim(State target) noexcept
+bool STM32I2C::claim(State target) noexcept
 {
     const InterruptMask lock;
     if (state_ != State::Idle)
@@ -126,7 +126,7 @@ bool Stm32I2c::claim(State target) noexcept
     return true;
 }
 
-void Stm32I2c::release_idle() noexcept
+void STM32I2C::release_idle() noexcept
 {
     const InterruptMask lock;
     // 只释放自己抢下的 Blocking/Pending；被 recover() 接管(Recovering)时不能覆盖。
@@ -136,7 +136,7 @@ void Stm32I2c::release_idle() noexcept
     }
 }
 
-core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
+core::Status STM32I2C::write(std::uint8_t address, const std::uint8_t *data,
                              std::size_t size, core::Duration timeout) noexcept
 {
     using core::Source;
@@ -163,7 +163,7 @@ core::Status Stm32I2c::write(std::uint8_t address, const std::uint8_t *data,
     return status == HAL_OK ? core::Ok : error_from_hal(bus_, status);
 }
 
-core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
+core::Status STM32I2C::read(std::uint8_t address, std::uint8_t *data,
                             std::size_t size, core::Duration timeout) noexcept
 {
     using core::Source;
@@ -190,7 +190,7 @@ core::Status Stm32I2c::read(std::uint8_t address, std::uint8_t *data,
     return status == HAL_OK ? core::Ok : error_from_hal(bus_, status);
 }
 
-core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
+core::Status STM32I2C::write_read(std::uint8_t address, const std::uint8_t *tx,
                                   std::size_t tx_size, std::uint8_t *rx,
                                   std::size_t rx_size, core::Duration timeout) noexcept
 {
@@ -231,7 +231,7 @@ core::Status Stm32I2c::write_read(std::uint8_t address, const std::uint8_t *tx,
     return status == HAL_OK ? core::Ok : error_from_hal(bus_, status);
 }
 
-core::Status Stm32I2c::recover() noexcept
+core::Status STM32I2C::recover() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -259,7 +259,7 @@ core::Status Stm32I2c::recover() noexcept
     return ok ? core::Ok : core::Status{StatusCode::PlatformError, Source::Pal};
 }
 
-core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback) noexcept
+core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -343,7 +343,7 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
     if (status != HAL_OK)
     {
         const InterruptMask lock;
-        done_callback_ = I2cCompletion{};
+        done_callback_ = I2CCompletion{};
         active_.rx = nullptr;
         state_ = State::Idle;
         return error_from_hal(bus_, status);
@@ -356,7 +356,7 @@ core::Status Stm32I2c::submit(const I2cRequest &request, I2cCompletion callback)
 #endif
 }
 
-core::Status Stm32I2c::abort() noexcept
+core::Status STM32I2C::abort() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -393,15 +393,15 @@ core::Status Stm32I2c::abort() noexcept
     return {StatusCode::PlatformError, Source::Pal};
 }
 
-bool Stm32I2c::is_busy() const noexcept
+bool STM32I2C::is_busy() const noexcept
 {
     const InterruptMask lock;
     return state_ != State::Idle;
 }
 
-void Stm32I2c::finish(core::Status status, bool notify) noexcept
+void STM32I2C::finish(core::Status status, bool notify) noexcept
 {
-    I2cCompletion callback{};
+    I2CCompletion callback{};
     {
         const InterruptMask lock;
         if (state_ != State::Pending && state_ != State::Aborting)
@@ -416,7 +416,7 @@ void Stm32I2c::finish(core::Status status, bool notify) noexcept
         {
             callback = done_callback_;
         }
-        done_callback_ = I2cCompletion{};
+        done_callback_ = I2CCompletion{};
         active_.rx = nullptr;
         state_ = State::Idle;
     }
@@ -427,7 +427,7 @@ void Stm32I2c::finish(core::Status status, bool notify) noexcept
     }
 }
 
-void Stm32I2c::dispatch_tx_complete(hal_i2c_handle_t *handle) noexcept
+void STM32I2C::dispatch_tx_complete(hal_i2c_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
@@ -435,7 +435,7 @@ void Stm32I2c::dispatch_tx_complete(hal_i2c_handle_t *handle) noexcept
     }
 }
 
-void Stm32I2c::dispatch_rx_complete(hal_i2c_handle_t *handle) noexcept
+void STM32I2C::dispatch_rx_complete(hal_i2c_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
@@ -443,7 +443,7 @@ void Stm32I2c::dispatch_rx_complete(hal_i2c_handle_t *handle) noexcept
     }
 }
 
-void Stm32I2c::dispatch_mem_rx_complete(hal_i2c_handle_t *handle) noexcept
+void STM32I2C::dispatch_mem_rx_complete(hal_i2c_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
@@ -451,7 +451,7 @@ void Stm32I2c::dispatch_mem_rx_complete(hal_i2c_handle_t *handle) noexcept
     }
 }
 
-void Stm32I2c::dispatch_error(hal_i2c_handle_t *handle) noexcept
+void STM32I2C::dispatch_error(hal_i2c_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
@@ -459,7 +459,7 @@ void Stm32I2c::dispatch_error(hal_i2c_handle_t *handle) noexcept
     }
 }
 
-void Stm32I2c::dispatch_abort(hal_i2c_handle_t *handle) noexcept
+void STM32I2C::dispatch_abort(hal_i2c_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
@@ -472,27 +472,27 @@ void Stm32I2c::dispatch_abort(hal_i2c_handle_t *handle) noexcept
     (!defined(USE_HAL_I2C_REGISTER_CALLBACKS) || (USE_HAL_I2C_REGISTER_CALLBACKS == 0))
 extern "C" void HAL_I2C_MASTER_TxCpltCallback(hal_i2c_handle_t *hi2c)
 {
-    unimux::pal::stm32::Stm32I2c::dispatch_tx_complete(hi2c);
+    unimux::pal::stm32::STM32I2C::dispatch_tx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_MASTER_RxCpltCallback(hal_i2c_handle_t *hi2c)
 {
-    unimux::pal::stm32::Stm32I2c::dispatch_rx_complete(hi2c);
+    unimux::pal::stm32::STM32I2C::dispatch_rx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_MASTER_MemRxCpltCallback(hal_i2c_handle_t *hi2c)
 {
-    unimux::pal::stm32::Stm32I2c::dispatch_mem_rx_complete(hi2c);
+    unimux::pal::stm32::STM32I2C::dispatch_mem_rx_complete(hi2c);
 }
 
 extern "C" void HAL_I2C_ErrorCallback(hal_i2c_handle_t *hi2c)
 {
-    unimux::pal::stm32::Stm32I2c::dispatch_error(hi2c);
+    unimux::pal::stm32::STM32I2C::dispatch_error(hi2c);
 }
 
 extern "C" void HAL_I2C_AbortCpltCallback(hal_i2c_handle_t *hi2c)
 {
-    unimux::pal::stm32::Stm32I2c::dispatch_abort(hi2c);
+    unimux::pal::stm32::STM32I2C::dispatch_abort(hi2c);
 }
 #endif
 #endif

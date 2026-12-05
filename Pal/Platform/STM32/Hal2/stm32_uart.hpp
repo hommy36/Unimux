@@ -25,7 +25,7 @@ namespace unimux::pal::stm32
 {
 // 发送采用 3 槽非阻塞队列(中断或 DMA 搬运)。
 // 接收可选逐字节中断或 direct DMA + IDLE，两者都汇入同一个软件环形缓冲。
-class Stm32Uart final : public UartPort
+class STM32UART final : public UARTPort
 {
 public:
     static constexpr std::size_t RX_CAPACITY = 256U;
@@ -33,11 +33,11 @@ public:
     static constexpr std::size_t TX_SLOTS = 3U;
     static constexpr std::size_t TX_SLOT_SIZE = 128U;
 
-    explicit Stm32Uart(hal_uart_handle_t &uart, UartMode mode = UartMode::Interrupt) noexcept;
-    ~Stm32Uart() override;
+    explicit STM32UART(hal_uart_handle_t &uart, UARTMode mode = UARTMode::Interrupt) noexcept;
+    ~STM32UART() override;
 
-    Stm32Uart(const Stm32Uart &) = delete;
-    Stm32Uart &operator=(const Stm32Uart &) = delete;
+    STM32UART(const STM32UART &) = delete;
+    STM32UART &operator=(const STM32UART &) = delete;
 
     bool start_rx() noexcept;
     void stop_rx() noexcept;
@@ -70,13 +70,13 @@ public:
     static void tx_event(hal_uart_handle_t *uart) noexcept;
 
 private:
-    [[nodiscard]] static Stm32Uart *find(hal_uart_handle_t *uart) noexcept;
+    [[nodiscard]] static STM32UART *find(hal_uart_handle_t *uart) noexcept;
     core::Status rearm_rx() noexcept;
     void track_rearm(core::Status status) noexcept;
     core::Status start_tx() noexcept;
 
     hal_uart_handle_t &uart_;
-    UartMode mode_;
+    UARTMode mode_;
     std::uint8_t slot_{0xFFU};
     bool is_started_{false};
     bool callbacks_registered_{false};

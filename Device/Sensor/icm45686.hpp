@@ -11,7 +11,7 @@
 
 namespace unimux::device
 {
-enum class Icm45686AccelRange : std::uint8_t
+enum class ICM45686AccelRange : std::uint8_t
 {
     Range32G = 0x00,
     Range16G = 0x10,
@@ -20,7 +20,7 @@ enum class Icm45686AccelRange : std::uint8_t
     Range2G = 0x40,
 };
 
-enum class Icm45686GyroRange : std::uint8_t
+enum class ICM45686GyroRange : std::uint8_t
 {
     Range4000 = 0x00,
     Range2000 = 0x10,
@@ -33,7 +33,7 @@ enum class Icm45686GyroRange : std::uint8_t
     Range15_625 = 0x80,
 };
 
-enum class Icm45686Odr : std::uint8_t
+enum class ICM45686ODR : std::uint8_t
 {
     Hz6400 = 0x03,
     Hz3200 = 0x04,
@@ -47,35 +47,35 @@ enum class Icm45686Odr : std::uint8_t
     Hz12_5 = 0x0C,
 };
 
-struct Icm45686Config
+struct ICM45686Config
 {
     pal::Pin cs{pal::NO_CS};
-    Icm45686AccelRange accel_range{Icm45686AccelRange::Range16G};
-    Icm45686GyroRange gyro_range{Icm45686GyroRange::Range2000};
-    Icm45686Odr accel_odr{Icm45686Odr::Hz800};
-    Icm45686Odr gyro_odr{Icm45686Odr::Hz800};
+    ICM45686AccelRange accel_range{ICM45686AccelRange::Range16G};
+    ICM45686GyroRange gyro_range{ICM45686GyroRange::Range2000};
+    ICM45686ODR accel_odr{ICM45686ODR::Hz800};
+    ICM45686ODR gyro_odr{ICM45686ODR::Hz800};
     core::Duration online_timeout{std::chrono::milliseconds{20}};
 };
 
 // ICM45686 阻塞驱动。加速度计、陀螺仪、温度在同一次 14 字节突发读取中取回。
 // 低通与平均固定为 ODR/4、1 次平均,不开放配置。
-class Icm45686 final : public ImuSource
+class ICM45686 final : public IMUSource
 {
 public:
     static constexpr std::uint32_t TRANSFER_TIMEOUT_MS = 5U;
 
-    Icm45686(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
-             const Icm45686Config &config) noexcept;
+    ICM45686(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+             const ICM45686Config &config) noexcept;
 
-    Icm45686(const Icm45686 &) = delete;
-    Icm45686 &operator=(const Icm45686 &) = delete;
+    ICM45686(const ICM45686 &) = delete;
+    ICM45686 &operator=(const ICM45686 &) = delete;
 
     // 复位、校验 WHO_AM_I、写量程/速率/滤波,最后使能并等待稳定。阻塞约 100 ms。
     // 片选非法返回 InvalidArgument;总线事务失败返回 PlatformError,复位超时返回 Timeout。
     [[nodiscard]] core::Status init() noexcept;
 
     // 未初始化返回 NotInitialized,总线事务失败返回 PlatformError。
-    [[nodiscard]] core::Result<ImuSample> read(core::TimePoint now) noexcept override;
+    [[nodiscard]] core::Result<IMUSample> read(core::TimePoint now) noexcept override;
     [[nodiscard]] bool is_online(core::TimePoint now) const noexcept override;
 
     [[nodiscard]] bool is_initialized() const noexcept;
@@ -88,10 +88,10 @@ private:
     bool write_reg(std::uint8_t reg, std::uint8_t value) noexcept;
     bool write_indirect(std::uint16_t address, std::uint8_t mask, std::uint8_t value) noexcept;
 
-    pal::SpiBus &spi_;
-    pal::Gpio &gpio_;
+    pal::SPIBus &spi_;
+    pal::GPIO &gpio_;
     pal::Clock &clock_;
-    Icm45686Config config_;
+    ICM45686Config config_;
 
     float accel_sensitivity_{0.0f};    // m/s² 每 LSB
     float gyro_sensitivity_{0.0f};     // rad/s 每 LSB

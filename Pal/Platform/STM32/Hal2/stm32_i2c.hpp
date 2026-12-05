@@ -22,7 +22,7 @@ last update: 2026-12-04
 namespace unimux::pal::stm32
 {
 // 7 位地址主机。阻塞接口走 HAL 轮询，异步接口走 DMA；同一总线上的并发由状态机串行化。
-class Stm32I2c final : public I2cBus, public I2cAsync
+class STM32I2C final : public I2CBus, public I2CAsync
 {
 public:
     static constexpr std::size_t DMA_STAGE_SIZE = 256U;
@@ -30,11 +30,11 @@ public:
     // 板级提供的重初始化入口，用于 recover()。
     using Reinitialize = bool (*)(hal_i2c_handle_t &);
 
-    Stm32I2c(hal_i2c_handle_t &bus, Reinitialize reinitialize) noexcept;
-    ~Stm32I2c() override;
+    STM32I2C(hal_i2c_handle_t &bus, Reinitialize reinitialize) noexcept;
+    ~STM32I2C() override;
 
-    Stm32I2c(const Stm32I2c &) = delete;
-    Stm32I2c &operator=(const Stm32I2c &) = delete;
+    STM32I2C(const STM32I2C &) = delete;
+    STM32I2C &operator=(const STM32I2C &) = delete;
 
     core::Status write(std::uint8_t address, const std::uint8_t *data,
                        std::size_t size, core::Duration timeout) noexcept override;
@@ -45,7 +45,7 @@ public:
                             std::size_t rx_size, core::Duration timeout) noexcept override;
     core::Status recover() noexcept override;
 
-    core::Status submit(const I2cRequest &request, I2cCompletion callback) noexcept override;
+    core::Status submit(const I2CRequest &request, I2CCompletion callback) noexcept override;
     core::Status abort() noexcept override;
     [[nodiscard]] bool is_busy() const noexcept override;
 
@@ -70,7 +70,7 @@ private:
     [[nodiscard]] bool can_start() const noexcept;
     [[nodiscard]] bool claim(State target) noexcept;
     void release_idle() noexcept;
-    [[nodiscard]] static Stm32I2c *find(hal_i2c_handle_t *handle) noexcept;
+    [[nodiscard]] static STM32I2C *find(hal_i2c_handle_t *handle) noexcept;
     void finish(core::Status status, bool notify) noexcept;
 
     hal_i2c_handle_t &bus_;
@@ -79,8 +79,8 @@ private:
 
     volatile State state_{State::Idle};
     std::uint16_t address_{0U};
-    I2cRequest active_{};
-    I2cCompletion done_callback_{};
+    I2CRequest active_{};
+    I2CCompletion done_callback_{};
 };
 }    // namespace unimux::pal::stm32
 #endif

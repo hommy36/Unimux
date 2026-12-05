@@ -113,10 +113,10 @@ public:
 
 | 端口 | 接口 | 载荷 |
 |---|---|---|
-| `pal::CanPort` | `set_rx_callback(RxCallback)` | 经典帧 |
-| `pal::CanPort` | `set_fd_rx_callback(FdRxCallback)` | FD 帧 |
-| `pal::CanPort` | `set_event_hook(core::EventHook)` | 不带数据：错误、bus-off、error-passive；发送完成尚未接入 |
-| `pal::UartPort` | `set_event_hook(core::EventHook)` | 不带数据：接收缓冲有新字节、发送完成或出错 |
+| `pal::CANPort` | `set_rx_callback(RXCallback)` | 经典帧 |
+| `pal::CANPort` | `set_fd_rx_callback(FDRXCallback)` | FD 帧 |
+| `pal::CANPort` | `set_event_hook(core::EventHook)` | 不带数据：错误、bus-off、error-passive；发送完成尚未接入 |
+| `pal::UARTPort` | `set_event_hook(core::EventHook)` | 不带数据：接收缓冲有新字节、发送完成或出错 |
 
 这些接口在 Ports 里是**默认空实现**，不是纯虚：没有异步数据源的后端不实现，回调不会被触发。
 
@@ -131,8 +131,8 @@ CAN 的 RX 回调带帧数据，事件钩子不带数据；UART 只有事件钩�
 回调里直接处理数据。解析逻辑必须极短且 ISR 安全：不做阻塞等待、不动态分配、不调用非 `FromISR` 版本的 RTOS API。
 
 ```cpp
-// 签名与 pal::CanPort::RxCallback 对齐
-static void on_frame(void *context, bool in_isr, const pal::CanFrame &frame) noexcept
+// 签名与 pal::CANPort::RXCallback 对齐
+static void on_frame(void *context, bool in_isr, const pal::CANFrame &frame) noexcept
 {
     auto *robot = static_cast<Robot *>(context);
     robot->on_motor_frame(frame);    // 只做分发或置标志
@@ -150,18 +150,18 @@ can.set_rx_callback({&on_frame, &robot});
 回调只做两件事：把数据放进队列，唤醒等待方。解析放在任务里。
 
 ```cpp
-class CanLink
+class CANLink
 {
 public:
-    void start(pal::CanPort &can)
+    void start(pal::CANPort &can)
     {
         wakeup_ = signal_.hook();          // 只在启动时取一次
-        can.set_rx_callback({&CanLink::on_frame, this});
+        can.set_rx_callback({&CANLink::on_frame, this});
     }
 
     void run()
     {
-        pal::CanFrame frame{};
+        pal::CANFrame frame{};
         for (;;)
         {
             signal_.wait(core::ms{10});     // 没有事件就睡
@@ -173,14 +173,14 @@ public:
     }
 
 private:
-    static void on_frame(void *context, bool in_isr, const pal::CanFrame &frame) noexcept
+    static void on_frame(void *context, bool in_isr, const pal::CANFrame &frame) noexcept
     {
-        auto *self = static_cast<CanLink *>(context);
+        auto *self = static_cast<CANLink *>(context);
         self->queue_.push(frame);           // 数据在这里落地
         self->wakeup_.fire(in_isr);         // in_isr 由后端判定
     }
 
-    core::RingBuffer<pal::CanFrame, 32> queue_;
+    core::RingBuffer<pal::CANFrame, 32> queue_;
     system::Signal signal_;
     core::EventHook wakeup_{};
 };
@@ -222,18 +222,18 @@ for (;;)
 CAN 的 RX 数据不在事件钩子上，要用 RX 回调把帧推进自己的队列，同时置标志：
 
 ```cpp
-class CanLink
+class CANLink
 {
 public:
-    void start(pal::CanPort &can)
+    void start(pal::CANPort &can)
     {
         wakeup_ = flag_.hook();      // 只在启动时取一次
-        can.set_rx_callback({&CanLink::on_frame, this});
+        can.set_rx_callback({&CANLink::on_frame, this});
     }
 
     void poll()
     {
-        pal::CanFrame frame{};
+        pal::CANFrame frame{};
         while (queue_.pop(frame))
         {
             parse(frame);             // 解析在主循环上下文
@@ -246,14 +246,14 @@ public:
     }
 
 private:
-    static void on_frame(void *context, bool in_isr, const pal::CanFrame &frame) noexcept
+    static void on_frame(void *context, bool in_isr, const pal::CANFrame &frame) noexcept
     {
-        auto *self = static_cast<CanLink *>(context);
+        auto *self = static_cast<CANLink *>(context);
         self->queue_.push(frame);
         self->wakeup_.fire(in_isr);
     }
 
-    core::RingBuffer<pal::CanFrame, 32> queue_;
+    core::RingBuffer<pal::CANFrame, 32> queue_;
     core::EventFlag flag_;
     core::EventHook wakeup_{};
 };

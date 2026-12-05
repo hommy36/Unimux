@@ -54,7 +54,7 @@ if (is_stale(sample.stamp, now, std::chrono::milliseconds{20})) {
 要表达"还没收到过数据"，用 `std::optional<TimePoint>`，或者在观测结构里另设有效位：
 
 ```cpp
-struct ImuSample {
+struct IMUSample {
     std::optional<TimePoint> stamp;
     float gyro_z;
 };

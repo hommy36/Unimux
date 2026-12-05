@@ -71,7 +71,7 @@ std::int16_t decode_le(const std::uint8_t *data) noexcept
                                      (static_cast<std::uint16_t>(data[1]) << 8U));
 }
 
-float accel_sensitivity(Icm45686AccelRange range) noexcept
+float accel_sensitivity(ICM45686AccelRange range) noexcept
 {
     // 满量程从 32 g 开始,每档减半;寄存器高位就是档位序号
     const auto index = static_cast<std::uint8_t>(range) >> 4U;
@@ -79,7 +79,7 @@ float accel_sensitivity(Icm45686AccelRange range) noexcept
     return full_scale_g * 9.80665f / 32768.0f;
 }
 
-float gyro_sensitivity(Icm45686GyroRange range) noexcept
+float gyro_sensitivity(ICM45686GyroRange range) noexcept
 {
     const auto index = static_cast<std::uint8_t>(range) >> 4U;
     const float full_scale_dps = GYRO_FULL_SCALE_DPS / static_cast<float>(1UL << index);
@@ -87,8 +87,8 @@ float gyro_sensitivity(Icm45686GyroRange range) noexcept
 }
 }    // namespace
 
-Icm45686::Icm45686(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
-                   const Icm45686Config &config) noexcept
+ICM45686::ICM45686(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+                   const ICM45686Config &config) noexcept
     : spi_{spi},
       gpio_{gpio},
       clock_{clock},
@@ -98,7 +98,7 @@ Icm45686::Icm45686(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
 {
 }
 
-core::Status Icm45686::init() noexcept
+core::Status ICM45686::init() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -181,7 +181,7 @@ core::Status Icm45686::init() noexcept
     return core::Ok;
 }
 
-core::Result<ImuSample> Icm45686::read(core::TimePoint now) noexcept
+core::Result<IMUSample> ICM45686::read(core::TimePoint now) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -198,7 +198,7 @@ core::Result<ImuSample> Icm45686::read(core::TimePoint now) noexcept
         return {StatusCode::PlatformError, Source::Device, STEP_READ_DATA};
     }
 
-    ImuSample sample{};
+    IMUSample sample{};
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         sample.accel_mps2[axis] =
@@ -216,7 +216,7 @@ core::Result<ImuSample> Icm45686::read(core::TimePoint now) noexcept
     return sample;
 }
 
-bool Icm45686::is_online(core::TimePoint now) const noexcept
+bool ICM45686::is_online(core::TimePoint now) const noexcept
 {
     if (!is_initialized_ || !has_sample_)
     {
@@ -225,22 +225,22 @@ bool Icm45686::is_online(core::TimePoint now) const noexcept
     return !core::is_stale(last_sample_, now, config_.online_timeout);
 }
 
-bool Icm45686::is_initialized() const noexcept
+bool ICM45686::is_initialized() const noexcept
 {
     return is_initialized_;
 }
 
-std::uint32_t Icm45686::frame_count() const noexcept
+std::uint32_t ICM45686::frame_count() const noexcept
 {
     return frame_count_;
 }
 
-std::uint32_t Icm45686::error_count() const noexcept
+std::uint32_t ICM45686::error_count() const noexcept
 {
     return error_count_;
 }
 
-bool Icm45686::read_regs(std::uint8_t reg, std::uint8_t *data, std::size_t size) noexcept
+bool ICM45686::read_regs(std::uint8_t reg, std::uint8_t *data, std::size_t size) noexcept
 {
     constexpr std::size_t MAX_SIZE = 16U;
     if (data == nullptr || size == 0U || size > MAX_SIZE)
@@ -265,7 +265,7 @@ bool Icm45686::read_regs(std::uint8_t reg, std::uint8_t *data, std::size_t size)
     return true;
 }
 
-bool Icm45686::write_regs(std::uint8_t reg, const std::uint8_t *data, std::size_t size) noexcept
+bool ICM45686::write_regs(std::uint8_t reg, const std::uint8_t *data, std::size_t size) noexcept
 {
     constexpr std::size_t MAX_SIZE = 3U;
     if (data == nullptr || size == 0U || size > MAX_SIZE)
@@ -283,12 +283,12 @@ bool Icm45686::write_regs(std::uint8_t reg, const std::uint8_t *data, std::size_
     return spi_.write(config_.cs, {tx, size + 1U}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
 }
 
-bool Icm45686::write_reg(std::uint8_t reg, std::uint8_t value) noexcept
+bool ICM45686::write_reg(std::uint8_t reg, std::uint8_t value) noexcept
 {
     return write_regs(reg, &value, 1U);
 }
 
-bool Icm45686::write_indirect(std::uint16_t address, std::uint8_t mask, std::uint8_t value) noexcept
+bool ICM45686::write_indirect(std::uint16_t address, std::uint8_t mask, std::uint8_t value) noexcept
 {
     // 间接寄存器:先写 16 位地址,再读改写数据,最后回读校验。
     const std::uint8_t addr[2] = {static_cast<std::uint8_t>(address >> 8U),

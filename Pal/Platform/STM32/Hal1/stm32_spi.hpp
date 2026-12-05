@@ -24,7 +24,7 @@ namespace unimux::pal::stm32
  * @brief STM32 HAL 的 SPI 实现。
  * @note MX_SPIx_Init 和片选引脚的输出配置都必须在调用前完成。
  */
-class Stm32Spi final : public SpiBus, public SpiAsync
+class STM32SPI final : public SPIBus, public SPIAsync
 {
 public:
     // DMA 缓冲区大小
@@ -34,15 +34,15 @@ public:
      * @brief 构造函数。
      * @param handle HAL SPI 句柄。
      */
-    explicit Stm32Spi(SPI_HandleTypeDef &handle) noexcept;
+    explicit STM32SPI(SPI_HandleTypeDef &handle) noexcept;
 
     /**
      * @brief 析构函数。
      */
-    ~Stm32Spi() noexcept override;
+    ~STM32SPI() noexcept override;
 
-    Stm32Spi(const Stm32Spi &) = delete;
-    Stm32Spi &operator=(const Stm32Spi &) = delete;
+    STM32SPI(const STM32SPI &) = delete;
+    STM32SPI &operator=(const STM32SPI &) = delete;
 
     /**
      * @brief 同步传输。
@@ -50,7 +50,7 @@ public:
      * @param timeout 超时时间,0 表示不等待,只尝试一次。
      * @return core::Status 状态。
      */
-    core::Status transfer(const SpiRequest &request, core::Duration timeout) noexcept override;
+    core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept override;
 
     /**
      * @brief 异步传输。
@@ -58,7 +58,7 @@ public:
      * @param done 传输完成回调。
      * @return core::Status 状态。
      */
-    core::Status submit(const SpiRequest &request, SpiCompletion callback) noexcept override;
+    core::Status submit(const SPIRequest &request, SPICompletion callback) noexcept override;
 
     /**
      * @brief 取消异步传输。
@@ -80,10 +80,10 @@ private:
     /**
      * @brief 根据句柄查找实例。
      * @param handle SPI 句柄。
-     * @return Stm32Spi* 实例指针,找不到返回 nullptr。
+     * @return STM32SPI* 实例指针,找不到返回 nullptr。
      * @note 查表在临界区内完成,与析构的注销互斥。
      */
-    [[nodiscard]] static Stm32Spi *find(SPI_HandleTypeDef *handle) noexcept;
+    [[nodiscard]] static STM32SPI *find(SPI_HandleTypeDef *handle) noexcept;
 
     /**
      * @brief SPI 状态机状态。
@@ -127,9 +127,9 @@ private:
     volatile State state_{State::Idle};
 
     // 异步只有单段,这里按值保存段信息,避免引用调用方的临时数据。
-    SpiSegment active_segment_{};
+    SPISegment active_segment_{};
     std::size_t active_size_{0};    // 本次事务的时钟字节数
-    SpiCompletion done_callback_{};
+    SPICompletion done_callback_{};
     GPIO_TypeDef *cs_port_{nullptr};
     std::uint16_t cs_pin_{0U};
 };

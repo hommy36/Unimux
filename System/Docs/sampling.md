@@ -67,7 +67,7 @@ bool sample_imu(void *context, core::TimePoint now)
         // 未初始化或总线事务失败,这一拍没有有效样本
         return false;
     }
-    const device::ImuSample &sample = result.value();
+    const device::IMUSample &sample = result.value();
     if (!sample.is_valid)
     {
         return false;

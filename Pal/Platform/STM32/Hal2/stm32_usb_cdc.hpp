@@ -22,9 +22,9 @@ last update: 2026-12-04
 
 namespace unimux::pal::stm32
 {
-// USBX Device Standalone。作为 UartPort 的一个后端,收发和物理串口同一套接口。
+// USBX Device Standalone。作为 UARTPort 的一个后端,收发和物理串口同一套接口。
 // 驱动是轮询式的:activate/deactivate/poll 和所有收发调用必须在同一个 USB 服务上下文里执行。
-class Stm32UsbCdc final : public UartPort
+class STM32USBCDC final : public UARTPort
 {
 public:
     static constexpr std::size_t TX_SLOTS = 3U;
@@ -32,9 +32,9 @@ public:
     static constexpr std::size_t PACKET_SIZE = 64U;
     static constexpr std::size_t RX_CAPACITY = 512U;
 
-    Stm32UsbCdc() = default;
-    Stm32UsbCdc(const Stm32UsbCdc &) = delete;
-    Stm32UsbCdc &operator=(const Stm32UsbCdc &) = delete;
+    STM32USBCDC() = default;
+    STM32USBCDC(const STM32USBCDC &) = delete;
+    STM32USBCDC &operator=(const STM32USBCDC &) = delete;
 
     void activate(UX_SLAVE_CLASS_CDC_ACM &instance) noexcept;
     void deactivate(const UX_SLAVE_CLASS_CDC_ACM &instance) noexcept;

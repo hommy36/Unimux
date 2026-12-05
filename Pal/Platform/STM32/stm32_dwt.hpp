@@ -27,14 +27,14 @@ namespace unimux::pal::stm32::detail
 /**
  * @brief ARMv6-M 的 DWT 寄存器,这里只用到 CTRL 与 CYCCNT
  */
-struct DwtRegisters
+struct DWTRegisters
 {
     volatile std::uint32_t CTRL;
     volatile std::uint32_t CYCCNT;
 };
 }    // namespace unimux::pal::stm32::detail
 
-#define DWT (reinterpret_cast<unimux::pal::stm32::detail::DwtRegisters *>(0xE0001000UL))
+#define DWT (reinterpret_cast<unimux::pal::stm32::detail::DWTRegisters *>(0xE0001000UL))
 #endif
 
 #ifndef CoreDebug

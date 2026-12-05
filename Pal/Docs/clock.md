@@ -70,7 +70,7 @@ microseconds = seconds * 1e6 + remainder * 1e6 / f
 ## 6. 初始化
 
 ```cpp
-unimux::pal::stm32::Stm32Clock clock;
+unimux::pal::stm32::STM32Clock clock;
 const core::Status status = clock.init();                    // 使用 SystemCoreClock
 const core::Status status_explicit = clock.init(550'000'000); // 或显式给频率
 ```
@@ -78,7 +78,7 @@ const core::Status status_explicit = clock.init(550'000'000); // 或显式给频
 - 必须在系统时钟配置完成后调用，否则频率记录错误。
 - 不清零 `CYCCNT`，因为 TaskMonitor 等模块可能已把它用于运行时间统计；重复初始化只重置回绕计数。
 - 时钟树变化后需要重新 `init()`，否则频率变了而换算仍用旧值。
-- 每个内核只创建一个 `Stm32Clock` 实例；DWT 是内核级外设，构造函数用断言拦截第二个实例，析构时释放该约束。
+- 每个内核只创建一个 `STM32Clock` 实例；DWT 是内核级外设，构造函数用断言拦截第二个实例，析构时释放该约束。
 - 频率为 0（`SystemCoreClock` 未配置）时返回 `InvalidArgument`；内核没有周期计数器（`DWT_CTRL_NOCYCCNT`）或使能失败时返回 `Unsupported`。
 
 ## 7. 精度

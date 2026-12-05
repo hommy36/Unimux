@@ -5,7 +5,7 @@
 ## 1. 接口
 
 ```cpp
-class PwmChannel
+class PWMChannel
 {
 public:
     virtual core::Status set_duty_ratio(float ratio) noexcept = 0;
@@ -24,10 +24,10 @@ public:
 ## 2. STM32 实现
 
 ```cpp
-class Stm32Pwm final : public PwmChannel
+class STM32PWM final : public PWMChannel
 {
 public:
-    Stm32Pwm(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept;
+    STM32PWM(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept;
 };
 ```
 
@@ -38,7 +38,7 @@ public:
 
 ### 流式输出
 
-HAL1 的 `Stm32Pwm` 同时实现 `PwmStream`，用 DMA 逐拍写 CCR，供 WS2812 这类把数据编码在占空比里的负载使用。HAL2 在 `USE_HAL_TIM_DMA=1` 时提供同样的 `write_stream()`；未开启时该方法返回 `Unsupported`，但类型仍可交给 `Ws2812Pwm`。HAL2 的 DMA 缓冲按 32 位比较值配置，长度以字节传入。
+HAL1 的 `STM32PWM` 同时实现 `PWMStream`，用 DMA 逐拍写 CCR，供 WS2812 这类把数据编码在占空比里的负载使用。HAL2 在 `USE_HAL_TIM_DMA=1` 时提供同样的 `write_stream()`；未开启时该方法返回 `Unsupported`，但类型仍可交给 `WS2812PWM`。HAL2 的 DMA 缓冲按 32 位比较值配置，长度以字节传入。
 
 ## 3. CubeMX 前提
 
@@ -50,7 +50,7 @@ HAL1 的 `Stm32Pwm` 同时实现 `PwmStream`，用 DMA 逐拍写 CCR，供 WS281
 ## 4. 典型用法
 
 ```cpp
-platform::Pwm fan_pwm{htim1, TIM_CHANNEL_1};
+platform::PWM fan_pwm{htim1, TIM_CHANNEL_1};
 
 fan_pwm.set_duty_ratio(0.35f);
 fan_pwm.start();

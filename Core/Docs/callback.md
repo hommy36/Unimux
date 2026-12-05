@@ -13,7 +13,7 @@ class Callback;
 Callback<>                            // void()
 Callback<void(bool)>                  // void(bool)
 Callback<bool(core::TimePoint)>       // bool(core::TimePoint)
-Callback<void(const pal::CanFrame &)> // void(const pal::CanFrame &)
+Callback<void(const pal::CANFrame &)> // void(const pal::CANFrame &)
 ```
 
 目标函数的第一个参数固定是 `void *context`，其余参数与签名一致。
@@ -36,8 +36,8 @@ void *context_{nullptr};
 参数按值传递，大结构体应写成引用，否则每次调用都复制：
 
 ```cpp
-Callback<void(const CanFrame &)>    // 传引用
-Callback<void(CanFrame)>            // 每次调用复制整个帧
+Callback<void(const CANFrame &)>    // 传引用
+Callback<void(CANFrame)>            // 每次调用复制整个帧
 ```
 
 ## 构造函数
@@ -137,28 +137,28 @@ constexpr Callback(F function, void *context) noexcept
 
 异常穿过中断边界在裸机是 HardFault，没有兜底；RTOS 下也会绕过错误钩子。所以「可能从中断触发」这件事必须在类型上表达出来，让漏写 `noexcept` 在编译期就暴露，而不是等上板炸机。
 
-Pal 的 `RxCallback` / `FdRxCallback` / `SpiCompletion` / `I2cCompletion` / `ExtiCallback` 全部用这个特化，接线范式见 [event_hook.md](event_hook.md)。
+Pal 的 `RXCallback` / `FDRXCallback` / `SPICompletion` / `I2CCompletion` / `EXTICallback` 全部用这个特化，接线范式见 [event_hook.md](event_hook.md)。
 
 ## 绑定成员函数
 
 成员函数指针带隐含的 `this`，类型是 `void (T::*)(...)`，与 `void (*)(void *, ...)` 不兼容。用静态跳板转换：
 
 ```cpp
-class DjiMotor
+class DJIMotor
 {
 public:
-    bool subscribe(CanRouter &router, pal::CanId id)
+    bool subscribe(CANRouter &router, pal::CANId id)
     {
-        return router.add(id, {&DjiMotor::on_frame, this});
+        return router.add(id, {&DJIMotor::on_frame, this});
     }
 
 private:
-    static void on_frame(void *context, const pal::CanFrame &frame)
+    static void on_frame(void *context, const pal::CANFrame &frame)
     {
-        static_cast<DjiMotor *>(context)->handle(frame);
+        static_cast<DJIMotor *>(context)->handle(frame);
     }
 
-    void handle(const pal::CanFrame &frame);
+    void handle(const pal::CANFrame &frame);
 };
 ```
 

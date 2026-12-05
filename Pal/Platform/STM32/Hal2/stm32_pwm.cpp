@@ -21,8 +21,8 @@ last update: 2026-12-04
 #if USE_HAL_TIM_MODULE
 namespace unimux::pal::stm32
 {
-std::uint32_t Stm32Pwm::compares_[MAX_STREAM];
-bool Stm32Pwm::stream_busy_{false};
+std::uint32_t STM32PWM::compares_[MAX_STREAM];
+bool STM32PWM::stream_busy_{false};
 
 namespace
 {
@@ -34,14 +34,14 @@ std::size_t channel_index(hal_tim_channel_t channel) noexcept
 }
 }    // namespace
 
-Stm32Pwm::Stm32Pwm(hal_tim_handle_t &tim, hal_tim_channel_t channel) noexcept
+STM32PWM::STM32PWM(hal_tim_handle_t &tim, hal_tim_channel_t channel) noexcept
     : tim_(tim), channel_(channel)
 {
     // 上电默认不输出有效电平，避免比较值寄存器残留未知占空比。
     (void)set_duty_ratio(0.0f);
 }
 
-std::uint32_t Stm32Pwm::compare_from_ratio(float ratio) const noexcept
+std::uint32_t STM32PWM::compare_from_ratio(float ratio) const noexcept
 {
     const double period = static_cast<double>(HAL_TIM_GetPeriod(&tim_)) + 1.0;
     const double pulse = period * static_cast<double>(ratio);
@@ -49,7 +49,7 @@ std::uint32_t Stm32Pwm::compare_from_ratio(float ratio) const noexcept
         std::min(pulse, static_cast<double>(std::numeric_limits<std::uint32_t>::max())));
 }
 
-core::Status Stm32Pwm::set_duty_ratio(float ratio) noexcept
+core::Status STM32PWM::set_duty_ratio(float ratio) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -68,7 +68,7 @@ core::Status Stm32Pwm::set_duty_ratio(float ratio) noexcept
                               static_cast<std::uint16_t>(status)};
 }
 
-float Stm32Pwm::duty_ratio() const noexcept
+float STM32PWM::duty_ratio() const noexcept
 {
     if (channel_index(channel_) >= MAX_CHANNELS)
     {
@@ -84,7 +84,7 @@ float Stm32Pwm::duty_ratio() const noexcept
         period);
 }
 
-core::Status Stm32Pwm::start() noexcept
+core::Status STM32PWM::start() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -116,7 +116,7 @@ core::Status Stm32Pwm::start() noexcept
     return core::Ok;
 }
 
-core::Status Stm32Pwm::stop() noexcept
+core::Status STM32PWM::stop() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -137,13 +137,13 @@ core::Status Stm32Pwm::stop() noexcept
                               static_cast<std::uint16_t>(status)};
 }
 
-bool Stm32Pwm::is_running() const noexcept
+bool STM32PWM::is_running() const noexcept
 {
     return channel_index(channel_) < MAX_CHANNELS &&
            HAL_TIM_GetChannelState(&tim_, channel_) == HAL_TIM_OC_CHANNEL_STATE_ACTIVE;
 }
 
-core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duration timeout) noexcept
+core::Status STM32PWM::write_stream(std::span<const float> ratios, core::Duration timeout) noexcept
 {
     using core::Source;
     using core::StatusCode;

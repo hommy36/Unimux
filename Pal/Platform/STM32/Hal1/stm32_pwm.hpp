@@ -25,7 +25,7 @@ namespace unimux::pal::stm32
 /**
  * @brief STM32 PWM 输出的 HAL1 实现
  */
-class Stm32Pwm final : public PwmChannel, public PwmStream
+class STM32PWM final : public PWMChannel, public PWMStream
 {
 public:
     /**
@@ -33,10 +33,10 @@ public:
      * @param handle TIM 句柄
      * @param channel PWM 通道
      */
-    Stm32Pwm(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept;
+    STM32PWM(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept;
 
-    Stm32Pwm(const Stm32Pwm &) = delete;
-    Stm32Pwm &operator=(const Stm32Pwm &) = delete;
+    STM32PWM(const STM32PWM &) = delete;
+    STM32PWM &operator=(const STM32PWM &) = delete;
 
     /**
      * @brief 设置占空比

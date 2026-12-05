@@ -32,7 +32,7 @@ namespace
 {
 using namespace unimux;
 
-class TestUart final : public pal::UartPort
+class TestUART final : public pal::UARTPort
 {
 public:
     core::Status write(const std::uint8_t *bytes, std::size_t size) noexcept override
@@ -106,7 +106,7 @@ private:
 
 void test_dbus()
 {
-    TestUart uart;
+    TestUART uart;
     // 四个摇杆居中，S1/S2 有效。键盘、滚轮、鼠标均使用不同的字节序列。
     constexpr std::array<std::uint8_t, 18> frame{
         0x00, 0x04, 0x20, 0x00, 0x01, 0x58, 0x12, 0x00, 0xFE, 0xFF,
@@ -114,7 +114,7 @@ void test_dbus()
     std::copy(frame.begin(), frame.end(), uart.data.begin() + 7);
     std::copy(frame.begin(), frame.end(), uart.data.begin() + 25);
     uart.length = 36;
-    device::Rc rc{uart, {}};
+    device::RC rc{uart, {}};
     const core::TimePoint now{std::chrono::milliseconds{20}};
     CHECK(!rc.poll(now));
     uart.length = 43;
@@ -134,36 +134,36 @@ void test_dbus()
     CHECK_EQ(rc.checksum_errors(), 1U);
 
     // 结构校验失败:全零窗口凑不出两帧同步,计入错误计数
-    TestUart garbage;
+    TestUART garbage;
     garbage.length = 36;
-    device::Rc broken{garbage, {}};
+    device::RC broken{garbage, {}};
     CHECK(!broken.poll(now));
     CHECK(broken.checksum_errors() > 0U);
 }
 
 void test_can_router()
 {
-    // CanId 已并入 Ports/can.hpp,范围检查在这里验证
-    CHECK((pal::CanId{0x201, false}.is_valid()));
-    CHECK((pal::CanId{0x7FF, false}.is_valid()));
-    CHECK(!(pal::CanId{0x800, false}.is_valid()));
-    CHECK((pal::CanId{0x1FFFFFFF, true}.is_valid()));
-    CHECK((pal::CanId{0x800, true}.is_valid()));
-    CHECK(!(pal::CanId{0x20000000, true}.is_valid()));
-    CHECK((pal::CanId{0x201, false} == pal::CanId{0x201, false}));
-    CHECK((pal::CanId{0x201, false} != pal::CanId{0x201, true}));
+    // CANId 已并入 Ports/can.hpp,范围检查在这里验证
+    CHECK((pal::CANId{0x201, false}.is_valid()));
+    CHECK((pal::CANId{0x7FF, false}.is_valid()));
+    CHECK(!(pal::CANId{0x800, false}.is_valid()));
+    CHECK((pal::CANId{0x1FFFFFFF, true}.is_valid()));
+    CHECK((pal::CANId{0x800, true}.is_valid()));
+    CHECK(!(pal::CANId{0x20000000, true}.is_valid()));
+    CHECK((pal::CANId{0x201, false} == pal::CANId{0x201, false}));
+    CHECK((pal::CANId{0x201, false} != pal::CANId{0x201, true}));
 
-    device::CanRouter router;
+    device::CANRouter router;
     unsigned extended = 0U;
     unsigned standard = 0U;
-    const auto on_frame = [](void *context, const pal::CanFrame &)
+    const auto on_frame = [](void *context, const pal::CANFrame &)
     {
         ++*static_cast<unsigned *>(context);
     };
     CHECK(router.add_masked({0x02000000U, true}, 0x1F000000U, {on_frame, &extended}).is_ok());
     CHECK(router.add({0x15U, false}, {on_frame, &standard}).is_ok());
 
-    pal::CanFrame frame{};
+    pal::CANFrame frame{};
     frame.id = {0x02000115U, true};
     CHECK(router.dispatch(frame));
     frame.id = {0x15U, false};
@@ -176,14 +176,14 @@ void test_can_router()
 
     // FD 路由是独立的表,与经典路由互不影响
     unsigned fd_hits = 0U;
-    const auto on_fd_frame = [](void *context, const pal::CanFdFrame &)
+    const auto on_fd_frame = [](void *context, const pal::CANFDFrame &)
     {
         ++*static_cast<unsigned *>(context);
     };
     CHECK(router.add_fd({0x301U, false}, {on_fd_frame, &fd_hits}).is_ok());
     CHECK_EQ(router.fd_count(), 1U);
 
-    pal::CanFdFrame fd_frame{};
+    pal::CANFDFrame fd_frame{};
     fd_frame.id = {0x301U, false};
     fd_frame.size = 32U;
     fd_frame.brs = true;
@@ -210,7 +210,7 @@ public:
     core::TimePoint current{};
 };
 
-class TestGpio final : public pal::Gpio
+class TestGPIO final : public pal::GPIO
 {
 public:
     core::Status set_input(pal::Pin, pal::PinPull) noexcept override
@@ -230,10 +230,10 @@ public:
     }
 };
 
-class McpRegisters final : public pal::SpiBus
+class MCPRegisters final : public pal::SPIBus
 {
 public:
-    core::Status transfer(const pal::SpiRequest &request, core::Duration) noexcept override
+    core::Status transfer(const pal::SPIRequest &request, core::Duration) noexcept override
     {
         using core::Source;
         using core::StatusCode;
@@ -241,7 +241,7 @@ public:
         if (fail || request.segments.empty())
             return {StatusCode::InvalidArgument, Source::Pal};
 
-        const pal::SpiSegment &segment = request.segments.front();
+        const pal::SPISegment &segment = request.segments.front();
         if (segment.tx == nullptr || segment.tx_size == 0U)
             return {StatusCode::InvalidArgument, Source::Pal};
 
@@ -285,11 +285,11 @@ public:
 void test_mcp25625()
 {
     using enum core::StatusCode;
-    McpRegisters spi;
+    MCPRegisters spi;
     TestClock clock;
-    TestGpio gpio;
-    device::Mcp25625 can{spi, gpio, clock, {1U, 2U}};
-    pal::CanFrame frame{{0x1FFFABCDU, true}, {0xA5U}, 1U};
+    TestGPIO gpio;
+    device::MCP25625 can{spi, gpio, clock, {1U, 2U}};
+    pal::CANFrame frame{{0x1FFFABCDU, true}, {0xA5U}, 1U};
     CHECK_EQ(can.send(frame, core::Duration{0}).code, NotInitialized);
     CHECK(can.init().is_ok());
     CHECK_EQ(can.send(frame, core::Duration{-1}).code, InvalidArgument);
@@ -304,7 +304,7 @@ void test_mcp25625()
     spi.regs[0x2C] = 1U;
     const auto received_result = can.receive();
     CHECK(received_result.is_ok());
-    const pal::CanFrame received = received_result.value();
+    const pal::CANFrame received = received_result.value();
     CHECK_EQ(received.id, frame.id);
     CHECK_EQ(received.size, 1U);
     CHECK_EQ(received.data[0], 0xA5U);
@@ -326,15 +326,15 @@ void test_mcp25625()
     CHECK(!can.is_initialized());
 }
 
-class LedSpi final : public pal::SpiBus
+class LedSPI final : public pal::SPIBus
 {
 public:
-    core::Status transfer(const pal::SpiRequest &request, core::Duration) noexcept override
+    core::Status transfer(const pal::SPIRequest &request, core::Duration) noexcept override
     {
         if (request.segments.empty())
             return {core::StatusCode::InvalidArgument, core::Source::Pal};
 
-        const pal::SpiSegment &segment = request.segments.front();
+        const pal::SPISegment &segment = request.segments.front();
         if (segment.tx == nullptr || segment.tx_size > bytes.size())
             return {core::StatusCode::InvalidArgument, core::Source::Pal};
 
@@ -348,8 +348,8 @@ public:
 
 void test_ws2812_spi()
 {
-    LedSpi spi;
-    device::Ws2812Spi strip{spi, 6'000'000U, 8U};
+    LedSPI spi;
+    device::WS2812SPI strip{spi, 6'000'000U, 8U};
     CHECK_EQ(strip.init().code, core::StatusCode::Ok);
     strip.set_pixel(7U, 0U, 0x80U, 0U);
     CHECK_EQ(strip.show().code, core::StatusCode::Ok);
@@ -359,13 +359,13 @@ void test_ws2812_spi()
     CHECK(std::all_of(spi.bytes.begin() + 192, spi.bytes.begin() + spi.length,
                       [](auto byte)
                       { return byte == 0U; }));
-    device::Ws2812Spi invalid{spi, 1'000'000U, 8U};
+    device::WS2812SPI invalid{spi, 1'000'000U, 8U};
     // 1 MHz 凑不出合规时序
     CHECK_EQ(invalid.init().code, core::StatusCode::InvalidArgument);
     CHECK_EQ(invalid.show().code, core::StatusCode::NotInitialized);
 }
 
-class LedPwm final : public pal::PwmStream
+class LedPWM final : public pal::PWMStream
 {
 public:
     core::Status write_stream(std::span<const float> ratios, core::Duration) noexcept override
@@ -382,8 +382,8 @@ public:
 
 void test_ws2812_pwm()
 {
-    LedPwm pwm;
-    device::Ws2812Pwm strip{pwm, 8U};
+    LedPWM pwm;
+    device::WS2812PWM strip{pwm, 8U};
     CHECK_EQ(strip.init().code, core::StatusCode::Ok);
     strip.set_pixel(7U, 0U, 0x80U, 0U);
     CHECK_EQ(strip.show().code, core::StatusCode::Ok);
@@ -394,25 +394,25 @@ void test_ws2812_pwm()
                       [](auto ratio)
                       { return ratio == 0.0f; }));
 
-    device::Ws2812Pwm invalid{pwm, 0U};
+    device::WS2812PWM invalid{pwm, 0U};
     // 灯数为 0 非法
     CHECK_EQ(invalid.init().code, core::StatusCode::InvalidArgument);
     CHECK_EQ(invalid.show().code, core::StatusCode::NotInitialized);
 }
 
-class TestCan final : public pal::CanPort
+class TestCAN final : public pal::CANPort
 {
 public:
-    pal::CanFrame last{};
+    pal::CANFrame last{};
     bool has_last{false};
 
-    core::Status send(const pal::CanFrame &frame, core::Duration) noexcept override
+    core::Status send(const pal::CANFrame &frame, core::Duration) noexcept override
     {
         last = frame;
         has_last = true;
         return core::Status{};
     }
-    core::Result<pal::CanFrame> receive() noexcept override
+    core::Result<pal::CANFrame> receive() noexcept override
     {
         return core::Status{core::StatusCode::NotReady, core::Source::Pal};
     }
@@ -424,15 +424,15 @@ public:
 
 void test_tof_can()
 {
-    TestCan can;
-    device::TofSenseConfig config{};
+    TestCAN can;
+    device::TOFSenseConfig config{};
     config.device_id = 0x01U;
-    device::TofSense tof{can, config};
+    device::TOFSense tof{can, config};
 
     const std::chrono::milliseconds at{100};
     const core::TimePoint now{at};
 
-    pal::CanFrame frame{};
+    pal::CANFrame frame{};
     frame.id = {0x201U, false};
     frame.size = 8U;
     // 1500 mm,状态 0,信号 100
@@ -470,10 +470,10 @@ void test_tof_can()
 
 void test_tof_uart()
 {
-    TestUart uart;
-    device::TofSenseConfig config{};
+    TestUART uart;
+    device::TOFSenseConfig config{};
     config.device_id = 0x01U;
-    device::TofSense tof{uart, config};
+    device::TOFSense tof{uart, config};
 
     std::array<std::uint8_t, 16> frame{};
     frame[0] = 0x57U;
@@ -524,28 +524,28 @@ void test_tof_uart()
 // ---------- 端口事件模型接线 ----------
 
 // 假端口按后端语义工作:先入队再 fire 回调,in_isr 由调用方给定
-class EventCan final : public pal::CanPort
+class EventCAN final : public pal::CANPort
 {
 public:
     static constexpr std::size_t DEPTH = 4U;
 
-    pal::CanFrame queue[DEPTH]{};
+    pal::CANFrame queue[DEPTH]{};
     std::size_t queued{0};
     std::uint32_t dropped_frames{0};
-    pal::CanPort::RxCallback rx_callback{};
+    pal::CANPort::RXCallback rx_callback{};
     core::EventHook event_hook{};
 
-    core::Status send(const pal::CanFrame &, core::Duration) noexcept override
+    core::Status send(const pal::CANFrame &, core::Duration) noexcept override
     {
         return core::Status{};
     }
-    core::Result<pal::CanFrame> receive() noexcept override
+    core::Result<pal::CANFrame> receive() noexcept override
     {
         if (queued == 0U)
         {
             return core::Status{core::StatusCode::NotReady, core::Source::Pal};
         }
-        const pal::CanFrame frame = queue[0];
+        const pal::CANFrame frame = queue[0];
         for (std::size_t i = 1U; i < queued; ++i)
         {
             queue[i - 1U] = queue[i];
@@ -562,7 +562,7 @@ public:
         return dropped_frames;
     }
 
-    void set_rx_callback(pal::CanPort::RxCallback callback) noexcept override
+    void set_rx_callback(pal::CANPort::RXCallback callback) noexcept override
     {
         rx_callback = callback;
     }
@@ -572,7 +572,7 @@ public:
     }
 
     // 模拟一次收帧中断:队列满则丢弃并计数,回调仍然 fire
-    void on_rx(const pal::CanFrame &frame, bool in_isr) noexcept
+    void on_rx(const pal::CANFrame &frame, bool in_isr) noexcept
     {
         if (queued < DEPTH)
         {
@@ -592,16 +592,16 @@ public:
 };
 
 // 范式 A:回调直连,in_isr 由框架告知,应用不用自己判断
-struct CanService
+struct CANService
 {
-    device::CanRouter router;
+    device::CANRouter router;
     unsigned frames{0};
     unsigned isr_frames{0};
     bool last_in_isr{false};
 
-    static void on_frame(void *context, bool in_isr, const pal::CanFrame &frame) noexcept
+    static void on_frame(void *context, bool in_isr, const pal::CANFrame &frame) noexcept
     {
-        auto *self = static_cast<CanService *>(context);
+        auto *self = static_cast<CANService *>(context);
         ++self->frames;
         if (in_isr)
         {
@@ -614,18 +614,18 @@ struct CanService
 
 void test_can_event_model()
 {
-    pal::CanFrame frame{};
+    pal::CANFrame frame{};
     frame.id = {0x201U, false};
     frame.size = 8U;
 
     // 未绑定回调时后端照常入队,不得崩溃
-    EventCan idle;
+    EventCAN idle;
     idle.on_rx(frame, true);
     CHECK_EQ(idle.queued, 1U);
 
-    EventCan can;
-    CanService service;
-    can.set_rx_callback({&CanService::on_frame, &service});
+    EventCAN can;
+    CANService service;
+    can.set_rx_callback({&CANService::on_frame, &service});
 
     // 回调里能取到本帧:后端先入队再 fire
     can.on_rx(frame, true);
@@ -641,7 +641,7 @@ void test_can_event_model()
     CHECK(!service.last_in_isr);
 
     // 队列满:帧丢弃并计入 dropped(),回调仍然 fire——帧按引用传入,不丢数据
-    for (std::size_t i = 0U; i < EventCan::DEPTH + 2U; ++i)
+    for (std::size_t i = 0U; i < EventCAN::DEPTH + 2U; ++i)
     {
         can.on_rx(frame, true);
     }
@@ -658,16 +658,16 @@ void test_can_event_model()
     CHECK(!flag.take());
 
     // 不实现 set_fd_rx_callback 的后端走基类默认空实现,调用不崩
-    can.set_fd_rx_callback(pal::CanPort::FdRxCallback{});
+    can.set_fd_rx_callback(pal::CANPort::FDRXCallback{});
 }
 }    // namespace
 
 void test_dji_torque()
 {
-    device::DjiMotorConfig config{};
+    device::DJIMotorConfig config{};
     config.type = device::M3508P19;
     config.device_id = 1U;
-    device::DjiMotor motor{config};
+    device::DJIMotor motor{config};
     motor.enable();
 
     // 力矩常数 0.3 Nm/A
@@ -679,7 +679,7 @@ void test_dji_torque()
     CHECK(std::fabs(motor.target_current_a() - 20.0f) < 1e-5f);
 
     // 转子 1 rad 处。P19 减速比,输出轴约 0.0521 rad
-    pal::CanFrame frame{};
+    pal::CANFrame frame{};
     frame.id = {0x201U, false};
     frame.size = 7U;
     const auto raw = static_cast<std::uint16_t>(1.0f * 8192.0f / 6.2831853f);
@@ -696,14 +696,14 @@ void test_dji_torque()
     CHECK(motor.target_current_a() > 0.0f);
 
     // 灵足电机(EL05 与 RS 系列)力矩都在 ID 的 bit23~8,只是量程不同
-    TestCan can;
+    TestCAN can;
     device::RoboStrideMotor el05{can, {}};
     CHECK(el05.set_torque(1.0f));
 }
 
 void test_robostride_layout()
 {
-    TestCan can;
+    TestCAN can;
     device::RoboStrideMotor joint{can, device::RoboStrideMotorConfig{}};
 
     // EL05:力矩在 ID 的 bit23~8。2 Nm → (2+6)/12*65535 = 43690
@@ -732,7 +732,7 @@ void test_robostride_layout()
     CHECK_EQ((can.last.id.value >> 8U) & 0xFFFFU, 49151U);
 
     // 反馈:电机 ID 0x7F,主机 ID 0xFD,位置中点,力矩 0
-    pal::CanFrame feedback{};
+    pal::CANFrame feedback{};
     feedback.id = {0x02U << 24U | 0x7FU << 8U | 0xFDU, true};
     feedback.size = 8U;
     feedback.data[0] = 0x80U;
@@ -763,7 +763,7 @@ std::uint32_t unitree_crc32(const std::uint8_t *data, std::size_t length)
 
 void test_unitree_protection()
 {
-    TestUart uart;
+    TestUART uart;
     // 26 字节应答:帧头 FC EE,字节 2 的 bit7 置位表示 1 s 保护已触发,模式 0
     std::array<std::uint8_t, 26> frame{};
     frame[0] = 0xFCU;

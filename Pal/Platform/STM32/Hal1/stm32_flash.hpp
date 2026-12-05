@@ -23,7 +23,7 @@ namespace unimux::pal::stm32
 /**
  * @brief STM32 HAL1 的 Flash 擦写端口实现
  */
-class Stm32Flash final : public FlashPort
+class STM32Flash final : public FlashPort
 {
 public:
     /**
@@ -32,10 +32,10 @@ public:
      * @param region_start 数据区起始地址
      * @param region_size 数据区长度
      */
-    Stm32Flash(std::uint32_t region_start, std::size_t region_size) noexcept;
+    STM32Flash(std::uint32_t region_start, std::size_t region_size) noexcept;
 
-    Stm32Flash(const Stm32Flash &) = delete;
-    Stm32Flash &operator=(const Stm32Flash &) = delete;
+    STM32Flash(const STM32Flash &) = delete;
+    STM32Flash &operator=(const STM32Flash &) = delete;
 
     /**
      * @brief 擦除指定地址的区间

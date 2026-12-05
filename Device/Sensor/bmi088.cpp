@@ -67,45 +67,45 @@ std::int16_t decode_le(const std::uint8_t *data) noexcept
                                      (static_cast<std::uint16_t>(data[1]) << 8U));
 }
 
-float accel_sensitivity(Bmi088AccelRange range) noexcept
+float accel_sensitivity(BMI088AccelRange range) noexcept
 {
     // 数据手册灵敏度,m/s² 每 LSB
     switch (range)
     {
-        case Bmi088AccelRange::Range3G:
+        case BMI088AccelRange::Range3G:
             return 0.0008974358974f;
-        case Bmi088AccelRange::Range6G:
+        case BMI088AccelRange::Range6G:
             return 0.00179443359375f;
-        case Bmi088AccelRange::Range12G:
+        case BMI088AccelRange::Range12G:
             return 0.0035888671875f;
-        case Bmi088AccelRange::Range24G:
+        case BMI088AccelRange::Range24G:
             return 0.007177734375f;
     }
     return 0.0035888671875f;
 }
 
-float gyro_sensitivity(Bmi088GyroRange range) noexcept
+float gyro_sensitivity(BMI088GyroRange range) noexcept
 {
     // 满量程除以 32768,再换算为 rad/s
     switch (range)
     {
-        case Bmi088GyroRange::Range2000:
+        case BMI088GyroRange::Range2000:
             return 0.001065264436f;
-        case Bmi088GyroRange::Range1000:
+        case BMI088GyroRange::Range1000:
             return 0.000532632218f;
-        case Bmi088GyroRange::Range500:
+        case BMI088GyroRange::Range500:
             return 0.000266316109f;
-        case Bmi088GyroRange::Range250:
+        case BMI088GyroRange::Range250:
             return 0.000133158054f;
-        case Bmi088GyroRange::Range125:
+        case BMI088GyroRange::Range125:
             return 0.000066579027f;
     }
     return 0.001065264436f;
 }
 }    // namespace
 
-Bmi088::Bmi088(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
-               const Bmi088Config &config) noexcept
+BMI088::BMI088(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+               const BMI088Config &config) noexcept
     : spi_{spi},
       gpio_{gpio},
       clock_{clock},
@@ -115,7 +115,7 @@ Bmi088::Bmi088(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
 {
 }
 
-core::Status Bmi088::init() noexcept
+core::Status BMI088::init() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -150,7 +150,7 @@ core::Status Bmi088::init() noexcept
     return core::Ok;
 }
 
-core::Result<ImuSample> Bmi088::read(core::TimePoint now) noexcept
+core::Result<IMUSample> BMI088::read(core::TimePoint now) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -195,7 +195,7 @@ core::Result<ImuSample> Bmi088::read(core::TimePoint now) noexcept
         }
     }
 
-    ImuSample sample{};
+    IMUSample sample{};
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         sample.accel_mps2[axis] =
@@ -213,7 +213,7 @@ core::Result<ImuSample> Bmi088::read(core::TimePoint now) noexcept
     return sample;
 }
 
-bool Bmi088::is_online(core::TimePoint now) const noexcept
+bool BMI088::is_online(core::TimePoint now) const noexcept
 {
     if (!is_initialized_ || !has_sample_)
     {
@@ -222,34 +222,34 @@ bool Bmi088::is_online(core::TimePoint now) const noexcept
     return !core::is_stale(last_sample_, now, config_.online_timeout);
 }
 
-bool Bmi088::is_initialized() const noexcept
+bool BMI088::is_initialized() const noexcept
 {
     return is_initialized_;
 }
 
-std::uint32_t Bmi088::frame_count() const noexcept
+std::uint32_t BMI088::frame_count() const noexcept
 {
     return frame_count_;
 }
 
-std::uint32_t Bmi088::error_count() const noexcept
+std::uint32_t BMI088::error_count() const noexcept
 {
     return error_count_;
 }
 
-bool Bmi088::write_accel_reg(std::uint8_t reg, std::uint8_t value) noexcept
+bool BMI088::write_accel_reg(std::uint8_t reg, std::uint8_t value) noexcept
 {
     const std::uint8_t tx[2] = {static_cast<std::uint8_t>(reg & WRITE_MASK), value};
     return spi_.write(config_.accel_cs, {tx, sizeof(tx)}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
 }
 
-bool Bmi088::write_gyro_reg(std::uint8_t reg, std::uint8_t value) noexcept
+bool BMI088::write_gyro_reg(std::uint8_t reg, std::uint8_t value) noexcept
 {
     const std::uint8_t tx[2] = {static_cast<std::uint8_t>(reg & WRITE_MASK), value};
     return spi_.write(config_.gyro_cs, {tx, sizeof(tx)}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
 }
 
-bool Bmi088::read_accel_regs(std::uint8_t reg, std::uint8_t *data, std::size_t size) noexcept
+bool BMI088::read_accel_regs(std::uint8_t reg, std::uint8_t *data, std::size_t size) noexcept
 {
     // 加速度计读事务:1 字节命令 + 1 字节等待 + 数据
     constexpr std::size_t MAX_SIZE = 6U;
@@ -275,7 +275,7 @@ bool Bmi088::read_accel_regs(std::uint8_t reg, std::uint8_t *data, std::size_t s
     return true;
 }
 
-bool Bmi088::read_gyro_regs(std::uint8_t reg, std::uint8_t *data, std::size_t size) noexcept
+bool BMI088::read_gyro_regs(std::uint8_t reg, std::uint8_t *data, std::size_t size) noexcept
 {
     // 陀螺仪读事务:1 字节命令 + 数据,没有等待字节
     constexpr std::size_t MAX_SIZE = 6U;
@@ -301,7 +301,7 @@ bool Bmi088::read_gyro_regs(std::uint8_t reg, std::uint8_t *data, std::size_t si
     return true;
 }
 
-bool Bmi088::init_accel() noexcept
+bool BMI088::init_accel() noexcept
 {
     if (!write_accel_reg(ACC_SOFTRESET, SOFT_RESET_VALUE))
     {
@@ -328,7 +328,7 @@ bool Bmi088::init_accel() noexcept
            write_accel_reg(ACC_RANGE, static_cast<std::uint8_t>(config_.accel_range));
 }
 
-bool Bmi088::init_gyro() noexcept
+bool BMI088::init_gyro() noexcept
 {
     if (!write_gyro_reg(GYRO_SOFTRESET, SOFT_RESET_VALUE))
     {

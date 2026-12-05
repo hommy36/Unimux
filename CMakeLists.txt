@@ -59,7 +59,7 @@ add_library(unimux_device STATIC
         Device/Sensor/bmi088.cpp
         Device/Sensor/icm45686.cpp
         Device/Motor/dji_motor.cpp
-        Device/Motor/dm_motor.cpp
+        Device/Motor/damiao_motor.cpp
         Device/Motor/robostride_motor.cpp
         Device/Motor/unitree_servo.cpp
         Device/Input/rc.cpp

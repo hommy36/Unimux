@@ -10,25 +10,25 @@ extern "C" void unimux_stm32c5_board_link_check()
     namespace platform = unimux::pal::platform;
     namespace stm32 = unimux::pal::stm32;
     platform::Clock clock;
-    platform::Gpio gpio;
+    platform::GPIO gpio;
     const std::array exti_handles{mx_gpio_default_exti15_gethandle()};
-    platform::Exti exti{exti_handles};
-    platform::Uart uart{*mx_usart1_uart_gethandle(), platform::UartMode::Dma};
-    platform::Spi spi{*mx_spi1_gethandle(), gpio};
-    platform::Can can{*mx_fdcan1_gethandle()};
-    platform::Pwm pwm{*mx_tim8_gethandle(), HAL_TIM_CHANNEL_1};
-    platform::Adc adc{*mx_adc1_gethandle()};
-    unimux::device::Rc rc{uart, {}};
+    platform::EXTI exti{exti_handles};
+    platform::UART uart{*mx_usart1_uart_gethandle(), platform::UARTMode::DMA};
+    platform::SPI spi{*mx_spi1_gethandle(), gpio};
+    platform::CAN can{*mx_fdcan1_gethandle()};
+    platform::PWM pwm{*mx_tim8_gethandle(), HAL_TIM_CHANNEL_1};
+    platform::ADC adc{*mx_adc1_gethandle()};
+    unimux::device::RC rc{uart, {}};
     std::uint16_t sample{};
-    unimux::pal::CanFrame frame{};
-    unimux::pal::CanFdFrame fd_frame{};
+    unimux::pal::CANFrame frame{};
+    unimux::pal::CANFDFrame fd_frame{};
     std::uint8_t buffer[4]{};
     (void)clock.init();
     (void)exti.attach(stm32::PA15, unimux::pal::Edge::Both, unimux::pal::PinPull::None,
-                      unimux::pal::ExtiCallback{[](void *, bool) noexcept {}, nullptr});
+                      unimux::pal::EXTICallback{[](void *, bool) noexcept {}, nullptr});
     (void)uart.start_rx();
     (void)rc.poll(clock.now());
-    const unimux::pal::SpiSegment segment{buffer, sizeof(buffer), buffer, sizeof(buffer)};
+    const unimux::pal::SPISegment segment{buffer, sizeof(buffer), buffer, sizeof(buffer)};
     (void)spi.transfer({unimux::pal::NO_CS, {&segment, 1U}}, unimux::core::Duration::zero());
     (void)can.start();
     (void)can.send(frame, unimux::core::Duration::zero());
@@ -41,7 +41,7 @@ extern "C" void unimux_stm32c5_board_link_check()
     (void)adc.read({&sample, 1U}, unimux::core::Duration::zero());
 
 #if defined(UNIMUX_STM32_USBX_CDC)
-    platform::UsbCdc usb;
+    platform::USBCDC usb;
     UX_SLAVE_CLASS_CDC_ACM cdc{};
     usb.activate(cdc);
     usb.poll();
@@ -55,7 +55,7 @@ extern "C" void unimux_stm32c5_optional_link_check(hal_i2c_handle_t &bus, hal_fl
                                                   std::uint32_t region, std::size_t length)
 {
     namespace platform = unimux::pal::platform;
-    platform::I2c i2c{bus, nullptr};
+    platform::I2C i2c{bus, nullptr};
     platform::Flash flash{storage, region, length};
     std::uint8_t data[16]{};
     (void)i2c.write_read(0x50, data, 1U, data + 1, 1U, unimux::core::Duration::zero());

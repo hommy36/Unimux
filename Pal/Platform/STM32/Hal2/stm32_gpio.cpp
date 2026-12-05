@@ -54,7 +54,7 @@ hal_gpio_speed_freq_t speed_of(PinSpeed speed) noexcept
 }
 }    // namespace
 
-core::Status Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
+core::Status STM32GPIO::set_input(Pin pin, PinPull pull) noexcept
 {
     if (!detail::to_hal2_port(pin))
     {
@@ -70,7 +70,7 @@ core::Status Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
     return core::Ok;
 }
 
-core::Status Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_high, PinSpeed speed) noexcept
+core::Status STM32GPIO::set_output(Pin pin, PinOutputType type, bool initial_high, PinSpeed speed) noexcept
 {
     if (!detail::to_hal2_port(pin))
     {
@@ -91,7 +91,7 @@ core::Status Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_hig
     return core::Ok;
 }
 
-void Stm32Gpio::write(Pin pin, bool high) noexcept
+void STM32GPIO::write(Pin pin, bool high) noexcept
 {
     const auto port = detail::to_hal2_port(pin);
     UNIMUX_ASSERT(port != 0);
@@ -102,7 +102,7 @@ void Stm32Gpio::write(Pin pin, bool high) noexcept
     }
 }
 
-core::Result<bool> Stm32Gpio::read(Pin pin) const noexcept
+core::Result<bool> STM32GPIO::read(Pin pin) const noexcept
 {
     const auto port = detail::to_hal2_port(pin);
     if (!port)

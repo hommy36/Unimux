@@ -24,7 +24,7 @@ namespace unimux::pal
 /**
  * @brief I2C 请求
  */
-struct I2cRequest
+struct I2CRequest
 {
     std::uint8_t address{0U};           // 右对齐 7 位地址
     const std::uint8_t *tx{nullptr};    // 发送数据
@@ -37,15 +37,15 @@ struct I2cRequest
  * @brief I2C 完成回调,第二个参数为是否成功完成
  * @note in_isr 由后端现场判定,不硬编码;签名带 noexcept,回调通常在中断里触发。
  */
-using I2cCompletion = core::Callback<void(bool in_isr, core::Status status) noexcept>;
+using I2CCompletion = core::Callback<void(bool in_isr, core::Status status) noexcept>;
 
 /**
  * @brief I2C 总线接口
  */
-class I2cBus
+class I2CBus
 {
 public:
-    virtual ~I2cBus() = default;
+    virtual ~I2CBus() = default;
 
     /**
      * @brief 主机发送
@@ -90,11 +90,11 @@ public:
     virtual core::Status recover() noexcept = 0;
 };
 
-// 异步 I2C:提交后立即返回,完成时回调,语义与 SpiAsync 对齐。
-class I2cAsync
+// 异步 I2C:提交后立即返回,完成时回调,语义与 SPIAsync 对齐。
+class I2CAsync
 {
 public:
-    virtual ~I2cAsync() = default;
+    virtual ~I2CAsync() = default;
 
     /**
      * @brief 提交 I2C 请求
@@ -103,7 +103,7 @@ public:
      * @param callback 完成回调
      * @return core::Status 状态
      */
-    virtual core::Status submit(const I2cRequest &request, I2cCompletion callback) noexcept = 0;
+    virtual core::Status submit(const I2CRequest &request, I2CCompletion callback) noexcept = 0;
 
     /**
      * @brief 中止 I2C 请求

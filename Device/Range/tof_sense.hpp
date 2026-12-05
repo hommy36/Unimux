@@ -15,7 +15,7 @@
 // 只做接收。查询模式需要周期发帧,属于调度,不放进设备层。
 namespace unimux::device
 {
-struct TofSenseConfig
+struct TOFSenseConfig
 {
     std::uint8_t device_id{0xFFU};          // 0xFF 表示 UART 不校验;CAN 必须给具体 ID
     std::uint32_t can_base_id{0x200U};
@@ -24,7 +24,7 @@ struct TofSenseConfig
     core::Duration online_timeout{std::chrono::milliseconds{150}};
 };
 
-struct TofSenseSample
+struct TOFSenseSample
 {
     float distance_m{0.0f};
     std::uint16_t signal_strength{0U};
@@ -33,22 +33,22 @@ struct TofSenseSample
     bool is_valid{false};        // status 为 0 且落在量程内
 };
 
-class TofSense
+class TOFSense
 {
 public:
-    explicit TofSense(pal::UartPort &uart, const TofSenseConfig &config) noexcept;
-    explicit TofSense(pal::CanPort &can, const TofSenseConfig &config) noexcept;
+    explicit TOFSense(pal::UARTPort &uart, const TOFSenseConfig &config) noexcept;
+    explicit TOFSense(pal::CANPort &can, const TOFSenseConfig &config) noexcept;
 
-    TofSense(const TofSense &) = delete;
-    TofSense &operator=(const TofSense &) = delete;
+    TOFSense(const TOFSense &) = delete;
+    TOFSense &operator=(const TOFSense &) = delete;
 
     // 从串口环形缓冲解析一帧。解析到帧返回 true。CAN 接口上恒返回 false。
     bool poll(core::TimePoint now) noexcept;
 
     // 解析由路由器分发的 CAN 帧。ID 不匹配或帧长不足返回 false。UART 接口上恒返回 false。
-    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
+    bool feed(const pal::CANFrame &frame, core::TimePoint now) noexcept;
 
-    [[nodiscard]] TofSenseSample sample() const noexcept
+    [[nodiscard]] TOFSenseSample sample() const noexcept
     {
         return sample_;
     }
@@ -71,11 +71,11 @@ private:
     bool publish(std::int32_t distance_mm, std::uint8_t status, std::uint16_t signal,
                  core::TimePoint now) noexcept;
 
-    pal::UartPort *uart_{nullptr};
-    pal::CanPort *can_{nullptr};
-    TofSenseConfig config_;
+    pal::UARTPort *uart_{nullptr};
+    pal::CANPort *can_{nullptr};
+    TOFSenseConfig config_;
 
-    TofSenseSample sample_{};
+    TOFSenseSample sample_{};
     std::uint32_t sample_version_{0U};
     std::uint32_t bad_frame_count_{0U};
 };

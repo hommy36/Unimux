@@ -160,7 +160,7 @@ void test_quaternion()
     const Quaternion identity;
 
     // 单位元
-    const Quaternion yaw_90 = euler_to_quat(EulerZyx{0.5f * PI, 0.0f, 0.0f});
+    const Quaternion yaw_90 = euler_to_quat(EulerZYX{0.5f * PI, 0.0f, 0.0f});
     const Quaternion product = identity * yaw_90;
     CHECK(near(product.w, yaw_90.w));
     CHECK(near(product.z, yaw_90.z));
@@ -174,8 +174,8 @@ void test_quaternion()
     CHECK(near_vec(back, Vec3{1.0f, 0.0f, 0.0f}, 1e-4f));
 
     // 欧拉角往返
-    const EulerZyx source{0.3f, 0.2f, -0.1f};
-    const EulerZyx restored = quat_to_euler(euler_to_quat(source));
+    const EulerZYX source{0.3f, 0.2f, -0.1f};
+    const EulerZYX restored = quat_to_euler(euler_to_quat(source));
     CHECK(near(restored.yaw_rad, source.yaw_rad, 1e-4f));
     CHECK(near(restored.pitch_rad, source.pitch_rad, 1e-4f));
     CHECK(near(restored.roll_rad, source.roll_rad, 1e-4f));
@@ -198,16 +198,16 @@ void test_quaternion()
     CHECK(std::isnan(Quaternion{inf_q, 1.0f, 0.0f, 0.0f}.normalized().w));
 
     // 俯仰接近 90° 时结果仍然有限
-    const EulerZyx edge = quat_to_euler(euler_to_quat(EulerZyx{0.0f, 0.5f * PI, 0.0f}));
+    const EulerZYX edge = quat_to_euler(euler_to_quat(EulerZYX{0.0f, 0.5f * PI, 0.0f}));
     CHECK(std::isfinite(edge.yaw_rad));
     CHECK(std::isfinite(edge.pitch_rad));
     CHECK(std::isfinite(edge.roll_rad));
     CHECK(near(edge.pitch_rad, 0.5f * PI, 1e-3f));
 
     // 万向节锁:yaw 与 roll 不唯一,但重新组合后必须是同一个旋转
-    const EulerZyx lock_source{0.7f, 0.5f * PI, -0.2f};
+    const EulerZYX lock_source{0.7f, 0.5f * PI, -0.2f};
     const Quaternion lock_q = euler_to_quat(lock_source);
-    const EulerZyx lock_out = quat_to_euler(lock_q);
+    const EulerZYX lock_out = quat_to_euler(lock_q);
     CHECK(near(lock_out.pitch_rad, 0.5f * PI, 1e-3f));
     CHECK(near(lock_out.roll_rad, 0.0f));
     CHECK(near(lock_out.yaw_rad, 0.9f, 1e-2f));    // yaw - roll
@@ -218,9 +218,9 @@ void test_quaternion()
     CHECK(lock_dot > 0.9999f);
 
     // 负向锁点
-    const EulerZyx lock_neg{0.7f, -0.5f * PI, -0.2f};
+    const EulerZYX lock_neg{0.7f, -0.5f * PI, -0.2f};
     const Quaternion lock_neg_q = euler_to_quat(lock_neg);
-    const EulerZyx lock_neg_out = quat_to_euler(lock_neg_q);
+    const EulerZYX lock_neg_out = quat_to_euler(lock_neg_q);
     const Quaternion lock_neg_back = euler_to_quat(lock_neg_out);
     const float lock_neg_dot = std::fabs(lock_neg_q.w * lock_neg_back.w +
                                          lock_neg_q.x * lock_neg_back.x +
@@ -609,7 +609,7 @@ void test_matrix()
 void test_attitude_eskf()
 {
     // 静止:重力与预测一致,残差为零,姿态不变
-    AttitudeEskf still{AttitudeEskfParams{}, Quaternion{}};
+    AttitudeESKF still{AttitudeESKFParams{}, Quaternion{}};
     CHECK(still.predict(Vec3{}, 0.01f));
     CHECK(still.correct_accel(Vec3{0.0f, 0.0f, 9.80665f}));
     CHECK(near(still.q_.w, 1.0f, 1e-5f));
@@ -617,7 +617,7 @@ void test_attitude_eskf()
 
     // 绕 y 轴倾斜 10°,持续修正后俯仰角收敛
     // 机体绕 y 轴正转 θ 时,机体系重力方向是 {-sinθ, 0, cosθ}
-    AttitudeEskf tilted{AttitudeEskfParams{}, Quaternion{}};
+    AttitudeESKF tilted{AttitudeESKFParams{}, Quaternion{}};
     const float tilt = 10.0f * PI / 180.0f;
     const Vec3 accel{-std::sin(tilt) * 9.80665f, 0.0f, std::cos(tilt) * 9.80665f};
     for (int step = 0; step < 200; ++step)
@@ -625,16 +625,16 @@ void test_attitude_eskf()
         CHECK(tilted.predict(Vec3{}, 0.01f));
         CHECK(tilted.correct_accel(accel));
     }
-    const EulerZyx settled = quat_to_euler(tilted.q_);
+    const EulerZYX settled = quat_to_euler(tilted.q_);
     CHECK(near(settled.pitch_rad, tilt, 0.01f));
 
     // 陀螺积分:绕 z 轴 1 rad/s 积分 1 s
-    AttitudeEskf gyro_only{AttitudeEskfParams{}, Quaternion{}};
+    AttitudeESKF gyro_only{AttitudeESKFParams{}, Quaternion{}};
     for (int step = 0; step < 100; ++step)
     {
         CHECK(gyro_only.predict(Vec3{0.0f, 0.0f, 1.0f}, 0.01f));
     }
-    const EulerZyx integrated = quat_to_euler(gyro_only.q_);
+    const EulerZYX integrated = quat_to_euler(gyro_only.q_);
     CHECK(near(integrated.yaw_rad, 1.0f, 0.01f));
 
     // 非有限输入拒绝,状态不变
@@ -651,8 +651,8 @@ void test_attitude_eskf()
     CHECK(near(gyro_only.b_.x, 0.0f));
 
     // 磁航向修正:初始偏航 0.3 rad,磁场指向导航 x 轴
-    AttitudeEskf mag_off{AttitudeEskfParams{},
-                         euler_to_quat(EulerZyx{0.3f, 0.0f, 0.0f})};
+    AttitudeESKF mag_off{AttitudeESKFParams{},
+                         euler_to_quat(EulerZYX{0.3f, 0.0f, 0.0f})};
     for (int step = 0; step < 50; ++step)
     {
         CHECK(mag_off.predict(Vec3{}, 0.01f));
@@ -663,9 +663,9 @@ void test_attitude_eskf()
     CHECK(near(mag_off.b_.z, 0.0f));
 
     // 打开 Z 零偏估计:磁航向仍收敛,第 6 维获得方差
-    AttitudeEskfParams mag_params;
+    AttitudeESKFParams mag_params;
     mag_params.is_z_bias_estimated = true;
-    AttitudeEskf mag_on{mag_params, euler_to_quat(EulerZyx{0.3f, 0.0f, 0.0f})};
+    AttitudeESKF mag_on{mag_params, euler_to_quat(EulerZYX{0.3f, 0.0f, 0.0f})};
     for (int step = 0; step < 50; ++step)
     {
         CHECK(mag_on.predict(Vec3{}, 0.01f));
@@ -681,7 +681,7 @@ void test_mahony()
     const Vec3 gravity{0.0f, 0.0f, 9.80665f};
 
     // 六轴:从单位姿态收敛到 10° 倾斜
-    const Quaternion truth = euler_to_quat(EulerZyx{0.0f, 0.12f, 0.08f});
+    const Quaternion truth = euler_to_quat(EulerZYX{0.0f, 0.12f, 0.08f});
     const Vec3 tilted_accel =
         truth.conjugate().rotate(Vec3{0.0f, 0.0f, 1.0f}) * 9.80665f;
 
@@ -708,7 +708,7 @@ void test_mahony()
     CHECK(near(biased.b_.x, 0.02f, 0.004f));
 
     // 九轴:初始偏航 0.4 rad,磁向量指向导航 x 轴
-    const Quaternion yaw_truth = euler_to_quat(EulerZyx{0.4f, 0.0f, 0.0f});
+    const Quaternion yaw_truth = euler_to_quat(EulerZYX{0.4f, 0.0f, 0.0f});
     const Vec3 mag = yaw_truth.conjugate().rotate(Vec3{1.0f, 0.0f, 0.0f});
 
     Mahony nine_axis{};
@@ -757,7 +757,7 @@ void test_vqf()
 
     // 纯陀螺积分:1 rad/s 绕 z 轴 1 s
     {
-        Vqf filter{dt};
+        VQF filter{dt};
         bool ok = true;
         for (int step = 0; step < 1000; ++step)
         {
@@ -770,10 +770,10 @@ void test_vqf()
     // 六轴倾斜:真值绕 y 轴 10°,1 kHz 仿真 10 s
     {
         const float tilt = 10.0f * PI / 180.0f;
-        const Quaternion truth = euler_to_quat(EulerZyx{0.0f, tilt, 0.0f});
+        const Quaternion truth = euler_to_quat(EulerZYX{0.0f, tilt, 0.0f});
         const Vec3 accel = truth.conjugate().rotate(gravity);
 
-        Vqf filter{dt};
+        VQF filter{dt};
         bool ok = true;
         for (int step = 0; step < 10000; ++step)
         {
@@ -791,13 +791,13 @@ void test_vqf()
     // 九轴航向:初始偏航 0.3 rad,磁场指向导航 +y,200 Hz 仿真 40 s。
     // 关闭磁干扰拒绝:静止仿真没有角速度,新磁场参考不会建立,修正增益恒为 0。
     {
-        VqfParams params{};
+        VQFParams params{};
         params.magDistRejectionEnabled = false;
-        const Quaternion truth = euler_to_quat(EulerZyx{0.3f, 0.0f, 0.0f});
+        const Quaternion truth = euler_to_quat(EulerZYX{0.3f, 0.0f, 0.0f});
         const Vec3 accel = truth.conjugate().rotate(gravity);
         const Vec3 mag = truth.conjugate().rotate(Vec3{0.0f, 1.0f, 0.0f});
 
-        Vqf filter{0.005f, params};
+        VQF filter{0.005f, params};
         bool ok = true;
         for (int step = 0; step < 8000; ++step)
         {
@@ -815,7 +815,7 @@ void test_vqf()
 
     // 静止检测:静止数据持续 3 s 后置位
     {
-        Vqf filter{dt};
+        VQF filter{dt};
         bool ok = true;
         for (int step = 0; step < 3000; ++step)
         {
@@ -828,7 +828,7 @@ void test_vqf()
 
     // 非有限输入返回 false,姿态不变
     {
-        Vqf filter{dt};
+        VQF filter{dt};
         bool ok = filter.update_gyro(Vec3{0.0f, 0.0f, 1.0f});
         ok = filter.update_accel(gravity) && ok;
         CHECK(ok);
@@ -851,7 +851,7 @@ void test_vqf()
 
     // reset 后回到单位四元数、零偏清零、静止标志复位
     {
-        Vqf filter{dt};
+        VQF filter{dt};
         for (int step = 0; step < 1000; ++step)
         {
             filter.update_gyro(Vec3{0.0f, 0.0f, 1.0f});

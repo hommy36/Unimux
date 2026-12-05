@@ -22,7 +22,7 @@ namespace unimux::pal::stm32
  * @brief STM32 HAL1 的 EXTI 端口实现
  * @note 16 条 EXTI 线，同一条线只能绑定一个引脚
  */
-class Stm32Exti final : public Exti
+class STM32EXTI final : public EXTI
 {
 public:
     /**
@@ -35,7 +35,7 @@ public:
      * @note 回调在 attach 时绑定,绑定后不允许改绑;运行期改绑需要平台临界区保护,本轮不做。
      */
     [[nodiscard]] core::Status attach(Pin pin, Edge edge, PinPull pull,
-                                      ExtiCallback callback) noexcept override;
+                                      EXTICallback callback) noexcept override;
 
     /**
      * @brief 解除绑定并恢复引脚状态

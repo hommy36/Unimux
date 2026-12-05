@@ -1,26 +1,26 @@
-# dm_motor.hpp
+# damiao_motor.hpp
 
 达妙(Damiao)电机的 MIT 协议驱动。每台电机独占一个命令 ID,反馈帧用独立的主机 ID。
 
 ## 1. 接口
 
 ```cpp
-inline constexpr DmMotorType DM4310{12.5f, 30.0f, 10.0f};
-inline constexpr DmMotorType DM4340{12.5f, 10.0f, 28.0f};
+inline constexpr DaMiaoMotorType DM4310{12.5f, 30.0f, 10.0f};
+inline constexpr DaMiaoMotorType DM4340{12.5f, 10.0f, 28.0f};
 
-struct DmMotorConfig
+struct DaMiaoMotorConfig
 {
-    DmMotorType type;
+    DaMiaoMotorType type;
     std::uint8_t device_id;       // 命令帧 ID
     std::uint8_t master_id;       // 反馈帧 ID
     bool is_inverted;
     core::Duration online_timeout;   // 默认 100 ms
 };
 
-class DmMotor
+class DaMiaoMotor
 {
 public:
-    DmMotor(pal::CanPort &can, const DmMotorConfig &config) noexcept;
+    DaMiaoMotor(pal::CANPort &can, const DaMiaoMotorConfig &config) noexcept;
 
     [[nodiscard]] core::Status enable() noexcept;
     [[nodiscard]] core::Status disable() noexcept;
@@ -31,8 +31,8 @@ public:
     bool set_torque(float torque_nm) noexcept;
     [[nodiscard]] core::Status send(core::TimePoint now) noexcept;
 
-    bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
-    DmMotorFeedback feedback() const noexcept;
+    bool feed(const pal::CANFrame &frame, core::TimePoint now) noexcept;
+    DaMiaoMotorFeedback feedback() const noexcept;
     bool is_online(core::TimePoint now) const noexcept;
 };
 ```
@@ -62,12 +62,12 @@ MIT 帧固定 8 字节:
 | 6 | MOS 温度 |
 | 7 | 转子温度 |
 
-位置、速度、力矩都用与命令相同的满量程反算,所以 `DmMotorConfig::type` 必须和电机上位机参数一致,尤其是速度上限。
+位置、速度、力矩都用与命令相同的满量程反算,所以 `DaMiaoMotorConfig::type` 必须和电机上位机参数一致,尤其是速度上限。
 
 ## 4. 典型用法
 
 ```cpp
-DmMotor motor{can1, DmMotorConfig{DM4310, 1U, 0x11U, false, 100U}};
+DaMiaoMotor motor{can1, DaMiaoMotorConfig{DM4310, 1U, 0x11U, false, 100U}};
 
 // 三者都只是发一帧特殊命令,状态原样来自 CAN 发送
 core::Status status = motor.clear_fault();
