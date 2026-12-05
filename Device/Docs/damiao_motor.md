@@ -26,9 +26,9 @@ public:
     [[nodiscard]] core::Status disable() noexcept;
     [[nodiscard]] core::Status clear_fault() noexcept;
 
-    void set_mit(float position_rad, float velocity_radps, float torque_nm,
+    void set_mit(core::Rad position, core::Radps velocity, core::Nm torque,
                  float kp, float kd) noexcept;
-    bool set_torque(float torque_nm) noexcept;
+    bool set_torque(core::Nm torque) noexcept;
     [[nodiscard]] core::Status send(core::TimePoint now) noexcept;
 
     bool feed(const pal::CANFrame &frame, core::TimePoint now) noexcept;
@@ -82,7 +82,7 @@ if (!status.is_ok())
 }
 
 // 位置 + 速度 + 力矩 + 增益
-motor.set_mit(target_rad, 0.0f, 0.0f, 30.0f, 1.0f);
+motor.set_mit(core::Rad{target_rad}, core::Radps{0.0f}, core::Nm{0.0f}, 30.0f, 1.0f);
 status = motor.send(clock.now());
 if (!status.is_ok())
 {
@@ -90,7 +90,7 @@ if (!status.is_ok())
 }
 
 // 只出力矩
-motor.set_torque(2.0f);
+motor.set_torque(core::Nm{2.0f});
 status = motor.send(clock.now());
 ```
 
@@ -128,6 +128,6 @@ for (;;)
 
 - `enable()` 后电机上力,`is_online()` 为真。
 - 手动转动,`position_rad` 与上位机读数一致,正负方向相同。
-- `set_torque(1.0f)` 后 `feedback().torque_nm` 跟随。
+- `set_torque(core::Nm{1.0f})` 后 `feedback().torque_nm` 跟随。
 - `disable()` 后电机卸力。
 - 拔掉 CAN 线 100 ms 后 `is_online()` 变 `false`;插回后自动恢复。

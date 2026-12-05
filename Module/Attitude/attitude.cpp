@@ -29,10 +29,9 @@ core::Status Attitude::update(const device::IMUSample &sample) noexcept
         return {core::StatusCode::InvalidArgument, core::Source::Module};
     }
 
-    const algorithm::Vec3 gyro{sample.gyro_radps[0], sample.gyro_radps[1],
-                               sample.gyro_radps[2]};
-    const algorithm::Vec3 accel{sample.accel_mps2[0], sample.accel_mps2[1],
-                                sample.accel_mps2[2]};
+    const algorithm::Vec3 gyro{sample.gyro[0].radps, sample.gyro[1].radps, sample.gyro[2].radps};
+    const algorithm::Vec3 accel{sample.accel[0].mps2, sample.accel[1].mps2,
+                                sample.accel[2].mps2};
 
     if (!vqf_.update_gyro(gyro))
     {

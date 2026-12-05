@@ -27,10 +27,10 @@ public:
     bool enable() noexcept;
     bool disable() noexcept;
     void set_current_a(float current_a) noexcept;
-    bool set_torque(float torque_nm) noexcept;
-    void set_mit(float position_rad, float velocity_radps, float torque_nm,
+    bool set_torque(core::Nm torque) noexcept;
+    void set_mit(core::Rad position, core::Radps velocity, core::Nm torque,
                  float kp, float kd) noexcept;
-    float position_multi_turn_rad() const noexcept;
+    core::Rad position_multi_turn() const noexcept;
 
     MotorFeedback feedback() const noexcept;
     bool is_online(core::TimePoint now) const noexcept;
@@ -57,12 +57,12 @@ public:
 
 `MotorFeedback` 的字段语义:
 
-| 字段 | 单位 | 说明 |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `position_rad` | rad | 电机轴单圈角,0~2π |
-| `velocity_radps` | rad/s | 已除以减速比,输出轴 |
-| `current_a` | A | 电机电流 |
-| `temperature_c` | °C | 电调温度 |
+| `position` | `core::Rad` | 电机轴单圈角,0~2π |
+| `velocity` | `core::Radps` | 已除以减速比,输出轴 |
+| `current` | `core::Ampere` | 电机电流 |
+| `temperature` | `core::Cel` | 电调温度 |
 
 ## 2. 反馈与命令
 

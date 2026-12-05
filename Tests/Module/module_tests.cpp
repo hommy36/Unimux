@@ -37,8 +37,8 @@ device::IMUSample make_sample(core::TimePoint now, float gyro_z = 0.0f,
                               float accel_z = 9.80665f)
 {
     device::IMUSample sample;
-    sample.accel_mps2[2] = accel_z;
-    sample.gyro_radps[2] = gyro_z;
+    sample.accel[2] = core::Mps2{accel_z};
+    sample.gyro[2] = core::Radps{gyro_z};
     sample.timestamp = now;
     sample.is_valid = true;
     return sample;
@@ -199,8 +199,8 @@ void test_tilt()
     {
         now += std::chrono::microseconds(1000);
         device::IMUSample sample = make_sample(now);
-        sample.accel_mps2[0] = -G * std::sin(PITCH);
-        sample.accel_mps2[2] = G * std::cos(PITCH);
+        sample.accel[0] = core::Mps2{-G * std::sin(PITCH)};
+        sample.accel[2] = core::Mps2{G * std::cos(PITCH)};
         CHECK(attitude.update(sample).is_ok());
     }
 
@@ -236,8 +236,8 @@ device::MotorFeedback make_feedback(float position_rad, float velocity_radps,
                                     core::TimePoint now)
 {
     device::MotorFeedback feedback;
-    feedback.position_rad = position_rad;
-    feedback.velocity_radps = velocity_radps;
+    feedback.position = core::Rad{position_rad};
+    feedback.velocity = core::Radps{velocity_radps};
     feedback.timestamp = now;
     feedback.is_valid = true;
     return feedback;
@@ -251,14 +251,15 @@ void test_actuator_velocity()
     module::ActuatorParams params;
     params.mode = module::ActuatorMode::Velocity;
     params.velocity_gains = {4.0f, 10.0f, 0.0f};
-    params.torque_limit_nm = 5.0f;
-    params.velocity_limit_radps = 50.0f;
+    params.torque_limit = core::Nm{5.0f};
+    params.velocity_limit = core::Radps{50.0f};
 
     module::Actuator actuator{params};
     module::ActuatorTarget target{};
-    target.velocity_radps = 10.0f;
+    target.velocity = core::Radps{10.0f};
 
     constexpr float DT = 0.001f;
+    constexpr core::Duration STEP = core::ms{1};
     float velocity = 0.0f;
     float max_torque = 0.0f;
     bool all_ok = true;
@@ -267,9 +268,9 @@ void test_actuator_velocity()
     for (int i = 0; i < 5000; ++i)
     {
         now += std::chrono::microseconds(1000);
-        all_ok =
-            actuator.update(target, make_feedback(0.0f, velocity, now), now, DT).is_ok() && all_ok;
-        const float torque = actuator.command().torque_nm;
+        all_ok = actuator.update(target, make_feedback(0.0f, velocity, now), now, STEP).is_ok() &&
+                 all_ok;
+        const float torque = actuator.command().torque.nm;
         max_torque = std::fmax(max_torque, std::fabs(torque));
         velocity += torque * DT;
     }
@@ -289,14 +290,15 @@ void test_actuator_position()
     params.mode = module::ActuatorMode::Position;
     params.position_gains = {1.0f, 0.0f, 0.0f};
     params.velocity_gains = {8.0f, 20.0f, 0.0f};
-    params.torque_limit_nm = 10.0f;
-    params.velocity_limit_radps = 10.0f;
+    params.torque_limit = core::Nm{10.0f};
+    params.velocity_limit = core::Radps{10.0f};
 
     module::Actuator actuator{params};
     module::ActuatorTarget target{};
-    target.position_rad = 8.0f;
+    target.position = core::Rad{8.0f};
 
     constexpr float DT = 0.001f;
+    constexpr core::Duration STEP = core::ms{1};
     float position = 0.0f;
     float velocity = 0.0f;
     core::TimePoint now{};
@@ -305,14 +307,69 @@ void test_actuator_position()
     {
         now += std::chrono::microseconds(1000);
         const float single_turn = algorithm::wrap_pi(position);
-        CHECK(actuator.update(target, make_feedback(single_turn, velocity, now), now, DT).is_ok());
-        velocity += actuator.command().torque_nm * DT;
+        CHECK(actuator.update(target, make_feedback(single_turn, velocity, now), now, STEP).is_ok());
+        velocity += actuator.command().torque.nm * DT;
         position += velocity * DT;
     }
 
     CHECK(actuator.command().is_active);
-    CHECK(near(actuator.position_multi_turn_rad(), 8.0f, 0.1f));
+    CHECK(near(actuator.position_multi_turn().rad, 8.0f, 0.1f));
     CHECK(near(position, 8.0f, 0.1f));
+}
+
+// Torque 与 MIT:只校验 output 语义,不闭环。这两个模式原先零覆盖,
+// 而 MIT 是唯一把五个字段全部填满的路径,也是 set_mit 的入参来源。
+void test_actuator_torque_and_mit()
+{
+    TEST_SECTION("actuator/torque+mit");
+
+    const core::TimePoint now{std::chrono::milliseconds{100}};
+
+    // Torque:只填 torque,超出上限被夹住
+    {
+        module::ActuatorParams params;
+        params.mode = module::ActuatorMode::Torque;
+        params.torque_limit = core::Nm{5.0f};
+        module::Actuator actuator{params};
+
+        module::ActuatorTarget target;
+        target.torque = core::Nm{3.0f};
+        CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).is_ok());
+        CHECK(actuator.command().is_active);
+        CHECK(near(actuator.command().torque.nm, 3.0f));
+        // 其余字段不参与该模式,保持默认
+        CHECK(near(actuator.command().position.rad, 0.0f));
+        CHECK(near(actuator.command().velocity.radps, 0.0f));
+
+        // 超限:力矩被夹到上限,位置/速度仍不填
+        target.torque = core::Nm{-40.0f};
+        CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).is_ok());
+        CHECK(near(actuator.command().torque.nm, -5.0f));
+    }
+
+    // MIT:五个字段全部透传,torque 同样受 torque_limit 夹持
+    {
+        module::ActuatorParams params;
+        params.mode = module::ActuatorMode::MIT;
+        params.torque_limit = core::Nm{5.0f};
+        module::Actuator actuator{params};
+
+        module::ActuatorTarget target;
+        target.position = core::Rad{0.4f};
+        target.velocity = core::Radps{1.5f};
+        target.torque = core::Nm{-40.0f};    // 超限,应被夹到 -5
+        target.kp = 30.0f;
+        target.kd = 1.0f;
+        CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).is_ok());
+
+        const auto &cmd = actuator.command();
+        CHECK(cmd.is_active);
+        CHECK(near(cmd.position.rad, 0.4f));
+        CHECK(near(cmd.velocity.radps, 1.5f));
+        CHECK(near(cmd.torque.nm, -5.0f));
+        CHECK(near(cmd.kp, 30.0f));
+        CHECK(near(cmd.kd, 1.0f));
+    }
 }
 
 // 单圈展开与失效路径。
@@ -328,32 +385,32 @@ void test_actuator_guards()
     core::TimePoint now{std::chrono::milliseconds{100}};
 
     // 6.0 → 6.28 → 0.2,最后一步跨零点,多圈应继续增加
-    CHECK(actuator.update(target, make_feedback(6.0f, 0.0f, now), now, 0.001f).is_ok());
-    CHECK(near(actuator.position_multi_turn_rad(), 6.0f));
+    CHECK(actuator.update(target, make_feedback(6.0f, 0.0f, now), now, core::ms{1}).is_ok());
+    CHECK(near(actuator.position_multi_turn().rad, 6.0f));
     CHECK(!actuator.command().is_active);
 
     now += std::chrono::milliseconds{1};
-    CHECK(actuator.update(target, make_feedback(6.28f, 0.0f, now), now, 0.001f).is_ok());
+    CHECK(actuator.update(target, make_feedback(6.28f, 0.0f, now), now, core::ms{1}).is_ok());
     now += std::chrono::milliseconds{1};
-    CHECK(actuator.update(target, make_feedback(0.2f, 0.0f, now), now, 0.001f).is_ok());
-    CHECK(near(actuator.position_multi_turn_rad(), 6.4832f, 1e-3f));
+    CHECK(actuator.update(target, make_feedback(0.2f, 0.0f, now), now, core::ms{1}).is_ok());
+    CHECK(near(actuator.position_multi_turn().rad, 6.4832f, 1e-3f));
 
     // 反馈超时:不输出
     const core::TimePoint stale_now = now + std::chrono::milliseconds{200};
-    CHECK_EQ(actuator.update(target, make_feedback(0.2f, 0.0f, now), stale_now, 0.001f).code,
+    CHECK_EQ(actuator.update(target, make_feedback(0.2f, 0.0f, now), stale_now, core::ms{1}).code,
              core::StatusCode::Timeout);
     CHECK(!actuator.command().is_active);
 
     // 无效反馈、非法 dt 同样不输出
     device::MotorFeedback invalid{};
-    CHECK_EQ(actuator.update(target, invalid, now, 0.001f).code,
+    CHECK_EQ(actuator.update(target, invalid, now, core::ms{1}).code,
              core::StatusCode::NotReady);
-    CHECK_EQ(actuator.update(target, make_feedback(0.2f, 0.0f, now), now, 0.0f).code,
+    CHECK_EQ(actuator.update(target, make_feedback(0.2f, 0.0f, now), now, core::Duration::zero()).code,
              core::StatusCode::InvalidArgument);
 
     // 复位后多圈位置重新从上电位置开始
     actuator.reset();
-    CHECK(near(actuator.position_multi_turn_rad(), 0.0f));
+    CHECK(near(actuator.position_multi_turn().rad, 0.0f));
 }
 
 int main()
@@ -363,6 +420,7 @@ int main()
     test_vibration();
     test_actuator_velocity();
     test_actuator_position();
+    test_actuator_torque_and_mit();
     test_actuator_guards();
     return thmtest::summary();
 }

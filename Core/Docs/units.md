@@ -25,14 +25,22 @@
 | `Nm` | `nm` | 牛米 |
 | `Kgfcm` | `kgfcm` | 千克力厘米 |
 | `Cel` | `cel` | 摄氏度 |
+| `Mps2` | `mps2` | 米每二次方秒 |
+| `Gravity` | `gravity` | 以标准重力为单位(1 = 9.80665 m/s²) |
 
-只能显式构造：
+`Mps2` 与 `Gravity` 是同一个量纲的两个单位，不是重复：加速度计量程（±12 g / ±16 g）、
+遥测和上位机配置习惯用 g，动力学计算用 m/s²，边界上必须能显式区分——和 `Deg`/`Rad`、
+`Rpm`/`Radps`、`Kgfcm`/`Nm` 是同一类关系。
+
+只能显式构造（都是聚合体，没有转换构造）：
 
 ```cpp
 Rpm target{3000.0f};      // 可以
-Rpm wrong = 3000.0f;      // 编译错误
+Rpm wrong = 3000.0f;      // 编译错误：聚合体不接受隐式转换
 float raw = target.rpm;   // 取值需要写字段
 ```
+
+正因为聚合体天然拒绝隐式转换，**不需要额外加 `explicit` 构造**；加了反而要连带补默认构造，没有收益。
 
 ## 换算
 
@@ -44,6 +52,8 @@ float raw = target.rpm;   // 取值需要写字段
 | `to_radps` | `Rpm → Radps` | 转速转角速度 |
 | `to_nm` | `Kgfcm → Nm` | 力矩换算，1 kgf·cm = 0.0980665 N·m |
 | `to_kgfcm` | `Nm → Kgfcm` | 反向 |
+| `to_mps2` | `Gravity → Mps2` | g 米每秒平方 |
+| `to_gravity` | `Mps2 → Gravity` | 反向 |
 
 全部是 `constexpr`，编译期可算，运行时是一次乘法。
 
@@ -60,14 +70,8 @@ inline constexpr float PI = 3.14159265358979323846f;
 设备给的是转速，控制器要角速度：
 
 ```cpp
-struct MotorFeedback {
-    Rpm speed;
-    Ampere current;
-    Cel temperature;
-};
-
-const float w = to_radps(feedback.speed).radps;   // 边界转换一次
-pid_.update(target_radps - w, dt);                // 算法内部用 float
+const float w = to_radps(feedback.velocity_rpm).radps;   // 边界转换一次
+pid_.update(target_radps - w, dt);                       // 算法内部用 float
 ```
 
 下发命令时再转回设备单位：
@@ -75,6 +79,21 @@ pid_.update(target_radps - w, dt);                // 算法内部用 float
 ```cpp
 motor_.set_speed(to_rpm(Radps{output}));
 ```
+
+现在的边界实际长这样（`Device/Motor/motor.hpp`）：
+
+```cpp
+struct MotorFeedback {
+    core::Rad position;
+    core::Radps velocity;
+    core::Ampere current;
+    core::Cel temperature;
+    core::TimePoint timestamp;
+    bool is_valid;
+};
+```
+
+`Module` 与 `Device` 之间用它，`Module` 内部把它转成裸 `float` / `Vec3` 再交给 `Algorithm`——**转换点只有一处**，所以强类型不会向下传染。
 
 ## 什么时候不加类型
 

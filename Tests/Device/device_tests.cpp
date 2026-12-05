@@ -786,11 +786,11 @@ void test_dji_torque()
     motor.enable();
 
     // 力矩常数 0.3 Nm/A
-    CHECK(motor.set_torque(0.3f));
+    CHECK(motor.set_torque(core::Nm{0.3f}));
     CHECK(std::fabs(motor.target_current_a() - 1.0f) < 1e-5f);
 
     // 超过电流上限时钳位
-    CHECK(motor.set_torque(30.0f));
+    CHECK(motor.set_torque(core::Nm{30.0f}));
     CHECK(std::fabs(motor.target_current_a() - 20.0f) < 1e-5f);
 
     // 转子 1 rad 处。P19 减速比,输出轴约 0.0521 rad
@@ -802,18 +802,18 @@ void test_dji_torque()
     frame.data[1] = static_cast<std::uint8_t>(raw & 0xFFU);
     frame.data[6] = 40U;
     CHECK(motor.feed(frame, core::TimePoint{}));
-    CHECK(std::fabs(motor.position_multi_turn_rad() - 1.0f) < 5e-3f);
+    CHECK(std::fabs(motor.position_multi_turn().rad - 1.0f) < 5e-3f);
 
     // 软件 PD:Kp 为正,目标在当前位置之前 → 反向力矩,之后 → 正向力矩
-    motor.set_mit(0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    motor.set_mit(core::Rad{0.0f}, core::Radps{0.0f}, core::Nm{0.0f}, 1.0f, 0.0f);
     CHECK(motor.target_current_a() < 0.0f);
-    motor.set_mit(2.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    motor.set_mit(core::Rad{2.0f}, core::Radps{0.0f}, core::Nm{0.0f}, 1.0f, 0.0f);
     CHECK(motor.target_current_a() > 0.0f);
 
     // 灵足电机(EL05 与 RS 系列)力矩都在 ID 的 bit23~8,只是量程不同
     TestCAN can;
     device::RoboStrideMotor el05{can, {}};
-    CHECK(el05.set_torque(1.0f));
+    CHECK(el05.set_torque(core::Nm{1.0f}));
 }
 
 void test_robostride_layout()
@@ -822,7 +822,7 @@ void test_robostride_layout()
     device::RoboStrideMotor joint{can, device::RoboStrideMotorConfig{}};
 
     // EL05:力矩在 ID 的 bit23~8。2 Nm → (2+6)/12*65535 = 43690
-    CHECK(joint.set_torque(2.0f));
+    CHECK(joint.set_torque(core::Nm{2.0f}));
     CHECK(joint.send().is_ok());
     CHECK(can.has_last);
     CHECK(can.last.id.is_extended);
@@ -842,7 +842,7 @@ void test_robostride_layout()
     rs04.kp_max = 5000.0f;
     rs04.kd_max = 100.0f;
     device::RoboStrideMotor rs{can, rs04};
-    CHECK(rs.set_torque(60.0f));
+    CHECK(rs.set_torque(core::Nm{60.0f}));
     CHECK(rs.send().is_ok());
     CHECK_EQ((can.last.id.value >> 8U) & 0xFFFFU, 49151U);
 
@@ -899,7 +899,7 @@ void test_unitree_protection()
 
     // 使能后第一次发送:先 status = 0 解锁,再发正常帧
     servo.enable();
-    servo.set_mit(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    servo.set_mit(core::Rad{0.0f}, core::Radps{0.0f}, core::Nm{0.0f}, 0.0f, 0.0f);
     CHECK(servo.send().is_ok());
     CHECK_EQ(static_cast<unsigned>(uart.tx_count), 2U);
     CHECK_EQ(static_cast<unsigned>(uart.tx_size[0]), 20U);

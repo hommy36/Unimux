@@ -38,9 +38,9 @@ public:
     [[nodiscard]] core::Status clear_fault() noexcept;
     [[nodiscard]] core::Status set_zero() noexcept;
 
-    void set_mit(float position_rad, float velocity_radps, float torque_nm,
+    void set_mit(core::Rad position, core::Radps velocity, core::Nm torque,
                  float kp, float kd) noexcept;
-    bool set_torque(float torque_nm) noexcept;    // 恒为 true
+    bool set_torque(core::Nm torque) noexcept;    // 恒为 true
     [[nodiscard]] core::Status send() noexcept;
 
     bool feed(const pal::CANFrame &frame, core::TimePoint now) noexcept;
@@ -122,7 +122,7 @@ if (!status.is_ok())
 }
 
 // 纯力矩
-joint.set_torque(1.5f);
+joint.set_torque(core::Nm{1.5f});
 status = joint.send();
 if (!status.is_ok())
 {
@@ -130,7 +130,7 @@ if (!status.is_ok())
 }
 
 // 或 MIT
-joint.set_mit(0.5f, 0.0f, 0.0f, 30.0f, 1.0f);
+joint.set_mit(core::Rad{0.5f}, core::Radps{0.0f}, core::Nm{0.0f}, 30.0f, 1.0f);
 joint.send();
 
 // RS04 要先改量程
@@ -160,7 +160,7 @@ rs04.kd_max = 100.0f;
 
 - `enable()` 后 `feedback().mode` 变为 2。
 - 手转输出轴,`position_rad` 与上位机一致。
-- `set_torque(1.0f)` 后电机输出约 1 Nm,正负与 `is_inverted` 一致。
+- `set_torque(core::Nm{1.0f})` 后电机输出约 1 Nm,正负与 `is_inverted` 一致。
 - `set_mit` 给位置和刚度后,电机跟随。
 - 拔 CAN 100 ms 后 `is_online()` 为 `false`。
 - 触发堵转后 `fault` 对应位置位,`clear_fault()` 能清除。

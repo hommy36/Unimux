@@ -55,15 +55,17 @@ public:
     void set_current_a(float current_a) noexcept;
 
     // 力矩直通:按型号力矩常数折算成电流。型号常数未配置时返回 false。
-    bool set_torque(float torque_nm) noexcept;
+    bool set_torque(core::Nm torque) noexcept;
 
     // 软件 MIT:力矩 = Kp·位置误差 + Kd·速度误差 + 力矩前馈,再折算成电流。
     // 位置、速度、力矩都是输出轴量;大疆没有板载 PD,所以必须用反馈现算。
-    void set_mit(float position_rad, float velocity_radps, float torque_nm,
+    // 参数用强类型:这个接口允许被越过 Actuator 直接调用,位置/速度顺序传反
+    // 是这里最容易犯的错,靠类型在编译期挡住。
+    void set_mit(core::Rad position, core::Radps velocity, core::Nm torque,
                  float kp, float kd) noexcept;
 
     // 转子侧多圈角,由反馈逐帧累加,上电位置为 0。
-    [[nodiscard]] float position_multi_turn_rad() const noexcept;
+    [[nodiscard]] core::Rad position_multi_turn() const noexcept;
 
     [[nodiscard]] MotorFeedback feedback() const noexcept;
     [[nodiscard]] std::uint32_t feedback_version() const noexcept;

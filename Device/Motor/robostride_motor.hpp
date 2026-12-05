@@ -1,6 +1,7 @@
 #pragma once
 #include "status.hpp"
 #include "time.hpp"
+#include "units.hpp"
 #include "Ports/can.hpp"
 #include <cstdint>
 
@@ -56,11 +57,13 @@ public:
     [[nodiscard]] core::Status set_zero() noexcept;
 
     // 位置/速度/Kp/Kd 在数据区,力矩在 ID 的 bit23~8。
-    void set_mit(float position_rad, float velocity_radps, float torque_nm,
+    // 参数用强类型:这个接口允许被越过 Actuator 直接调用,位置/速度顺序传反
+    // 是这里最容易犯的错,靠类型在编译期挡住。
+    void set_mit(core::Rad position, core::Radps velocity, core::Nm torque,
                  float kp, float kd) noexcept;
 
     // 力矩直通:等价于 Kp = Kd = 0 的 MIT。恒返回 true。
-    bool set_torque(float torque_nm) noexcept;
+    bool set_torque(core::Nm torque) noexcept;
 
     // 状态原样来自 CAN 发送。
     [[nodiscard]] core::Status send() noexcept;

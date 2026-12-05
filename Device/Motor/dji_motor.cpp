@@ -60,11 +60,11 @@ bool DJIMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
     const core::Deg position_deg{static_cast<float>(position_raw) * (360.0f / ENCODER_SPAN)};
     const core::Rpm velocity_rpm{static_cast<float>(velocity_raw) / config_.type.reduction_ratio};
 
-    sample.position_rad = core::to_rad(position_deg).rad * direction;
-    sample.velocity_radps = core::to_radps(velocity_rpm).radps * direction;
-    sample.current_a = static_cast<float>(current_raw) * config_.type.current_max_a /
-                       config_.type.current_raw_max * direction;
-    sample.temperature_c = static_cast<float>(frame.data[6]);
+    sample.position = core::Rad{core::to_rad(position_deg).rad * direction};
+    sample.velocity = core::Radps{core::to_radps(velocity_rpm).radps * direction};
+    sample.current = core::Ampere{static_cast<float>(current_raw) * config_.type.current_max_a /
+                                  config_.type.current_raw_max * direction};
+    sample.temperature = core::Cel{static_cast<float>(frame.data[6])};
     sample.timestamp = now;
     sample.is_valid = true;
 
@@ -73,14 +73,14 @@ bool DJIMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
     // 单圈编码器不会自己跨圈,这里按最短角差累加成多圈
     if (!has_position_)
     {
-        position_multi_turn_rad_ = sample.position_rad;
+        position_multi_turn_rad_ = sample.position.rad;
         has_position_ = true;
     }
     else
     {
-        position_multi_turn_rad_ += wrap_pi(sample.position_rad - last_position_rad_);
+        position_multi_turn_rad_ += wrap_pi(sample.position.rad - last_position_rad_);
     }
-    last_position_rad_ = sample.position_rad;
+    last_position_rad_ = sample.position.rad;
 
     ++feedback_version_;
     return true;
@@ -119,18 +119,18 @@ void DJIMotor::set_current_a(float current_a) noexcept
     target_current_a_ = current_a;
 }
 
-bool DJIMotor::set_torque(float torque_nm) noexcept
+bool DJIMotor::set_torque(core::Nm torque) noexcept
 {
     if (!(config_.type.torque_constant_nm_per_a > 0.0f))
     {
         return false;
     }
 
-    set_current_a(torque_nm / config_.type.torque_constant_nm_per_a);
+    set_current_a(torque.nm / config_.type.torque_constant_nm_per_a);
     return true;
 }
 
-void DJIMotor::set_mit(float position_rad, float velocity_radps, float torque_nm,
+void DJIMotor::set_mit(core::Rad position, core::Radps velocity, core::Nm torque,
                        float kp, float kd) noexcept
 {
     if (!(config_.type.torque_constant_nm_per_a > 0.0f) ||
@@ -143,16 +143,17 @@ void DJIMotor::set_mit(float position_rad, float velocity_radps, float torque_nm
     // 转子多圈角换算到输出轴,与速度和力矩同一坐标系
     const float position_output_rad =
         position_multi_turn_rad_ / config_.type.reduction_ratio;
-    const float position_error_rad = position_rad - position_output_rad;
-    const float velocity_error_radps = velocity_radps - state_.velocity_radps;
-    const float torque_output_nm = kp * position_error_rad + kd * velocity_error_radps + torque_nm;
+    const float position_error_rad = position.rad - position_output_rad;
+    const float velocity_error_radps = velocity.radps - state_.velocity.radps;
+    const float torque_output_nm =
+        kp * position_error_rad + kd * velocity_error_radps + torque.nm;
 
     set_current_a(torque_output_nm / config_.type.torque_constant_nm_per_a);
 }
 
-float DJIMotor::position_multi_turn_rad() const noexcept
+core::Rad DJIMotor::position_multi_turn() const noexcept
 {
-    return position_multi_turn_rad_;
+    return core::Rad{position_multi_turn_rad_};
 }
 
 MotorFeedback DJIMotor::feedback() const noexcept

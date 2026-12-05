@@ -1,6 +1,7 @@
 #pragma once
 #include "status.hpp"
 #include "time.hpp"
+#include "units.hpp"
 #include "Ports/uart.hpp"
 #include <cstdint>
 
@@ -45,11 +46,13 @@ public:
     UnitreeServo &operator=(const UnitreeServo &) = delete;
 
     // 转子端目标值,角度为转子累计角。参数顺序与 MIT 报文一致。
-    void set_mit(float position_rad, float velocity_radps, float torque_nm,
+    // 参数用强类型:这个接口允许被越过 Actuator 直接调用,位置/速度顺序传反
+    // 是这里最容易犯的错,靠类型在编译期挡住。
+    void set_mit(core::Rad position, core::Radps velocity, core::Nm torque,
                  float kp, float kd) noexcept;
 
     // 只给力矩:等价于 kp = kd = 0 的 MIT。舵机支持力矩直通,恒返回 true。
-    bool set_torque(float torque_nm) noexcept;
+    bool set_torque(core::Nm torque) noexcept;
 
     // 进入 FOC 闭环,恒返回 true。
     bool enable() noexcept;

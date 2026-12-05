@@ -1,16 +1,20 @@
 #pragma once
 #include "result.hpp"
 #include "time.hpp"
+#include "units.hpp"
+#include <array>
 #include <cstdint>
 
 namespace unimux::device
 {
-// 一次 IMU 采样。单位固定,换算在驱动内完成。
+// 一次 IMU 采样。单位由字段类型携带,换算在驱动内完成。
+// 三轴用 std::array<强类型,3> 而不是 float[3]:加速度和陀螺仪形状相同,
+// 裸数组最容易在调用点传反,强类型能把这类错误挡在编译期。
 struct IMUSample
 {
-    float accel_mps2[3]{};
-    float gyro_radps[3]{};
-    float temperature_c{0.0f};
+    std::array<core::Mps2, 3> accel{};
+    std::array<core::Radps, 3> gyro{};
+    core::Cel temperature{};
     core::TimePoint timestamp{};
     bool is_valid{false};
 };

@@ -191,6 +191,12 @@ void test_units()
 
     CHECK(std::fabs(to_nm(Kgfcm{1.0f}).nm - 0.0980665f) < 1e-6f);
     CHECK(std::fabs(to_kgfcm(Nm{9.80665f}).kgfcm - 100.0f) < 1e-2f);
+
+    // g 与 m/s^2:量程按 g 标,动力学按 m/s^2 算,往返必须闭合
+    CHECK(std::fabs(to_mps2(Gravity{1.0f}).mps2 - GRAVITY) < 1e-6f);
+    CHECK(std::fabs(to_gravity(Mps2{GRAVITY}).gravity - 1.0f) < 1e-6f);
+    CHECK(std::fabs(to_gravity(to_mps2(Gravity{16.0f})).gravity - 16.0f) < 1e-4f);
+    CHECK(std::fabs(to_mps2(Gravity{0.0f}).mps2) < 1e-9f);
 }
 
 // ---------- 回调 ----------

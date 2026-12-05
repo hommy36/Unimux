@@ -17,9 +17,9 @@ class UnitreeServo
 public:
     UnitreeServo(pal::UARTPort &uart, const UnitreeServoConfig &config) noexcept;
 
-    void set_mit(float position_rad, float velocity_radps, float torque_nm,
+    void set_mit(core::Rad position, core::Radps velocity, core::Nm torque,
                  float kp, float kd) noexcept;
-    bool set_torque(float torque_nm) noexcept;
+    bool set_torque(core::Nm torque) noexcept;
     bool enable() noexcept;
     bool disable() noexcept;
     [[nodiscard]] core::Status send() noexcept;
@@ -86,7 +86,8 @@ public:
 ```cpp
 UnitreeServo servo{uart_servo, {}};    // device_id 默认 0
 
-servo.set_mit(1.0f, 0.0f, 0.02f, 0.01f, 0.0001f);    // 位置, 速度, 力矩, Kp, Kd
+servo.set_mit(core::Rad{1.0f}, core::Radps{0.0f}, core::Nm{0.02f}, 0.01f,
+              0.0001f);    // 位置, 速度, 力矩, Kp, Kd
 
 // 两帧都尝试发出,返回第一个失败状态
 const core::Status status = servo.send();

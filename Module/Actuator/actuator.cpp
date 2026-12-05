@@ -11,8 +11,8 @@ namespace
 {
 void validate(const ActuatorParams &params)
 {
-    UNIMUX_ASSERT(std::isfinite(params.torque_limit_nm) && params.torque_limit_nm > 0.0f);
-    UNIMUX_ASSERT(std::isfinite(params.velocity_limit_radps) && params.velocity_limit_radps > 0.0f);
+    UNIMUX_ASSERT(std::isfinite(params.torque_limit.nm) && params.torque_limit.nm > 0.0f);
+    UNIMUX_ASSERT(std::isfinite(params.velocity_limit.radps) && params.velocity_limit.radps > 0.0f);
     UNIMUX_ASSERT(std::isfinite(params.velocity_gains.kp) &&
                   std::isfinite(params.velocity_gains.ki) &&
                   std::isfinite(params.velocity_gains.kd));
@@ -26,17 +26,17 @@ void validate(const ActuatorParams &params)
 Actuator::Actuator(const ActuatorParams &params)
     : params_{params},
       velocity_pid_{params.velocity_gains.kp, params.velocity_gains.ki,
-                    params.velocity_gains.kd, -params.torque_limit_nm,
-                    params.torque_limit_nm},
+                    params.velocity_gains.kd, -params.torque_limit.nm,
+                    params.torque_limit.nm},
       position_pid_{params.position_gains.kp, params.position_gains.ki,
-                    params.position_gains.kd, -params.velocity_limit_radps,
-                    params.velocity_limit_radps}
+                    params.position_gains.kd, -params.velocity_limit.radps,
+                    params.velocity_limit.radps}
 {
     validate(params_);
 }
 
 core::Status Actuator::update(const ActuatorTarget &target, const device::MotorFeedback &feedback,
-                              core::TimePoint now, float dt) noexcept
+                              core::TimePoint now, core::Duration dt) noexcept
 {
     if (!feedback.is_valid)
     {
@@ -48,7 +48,9 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
         command_ = ActuatorCommand{};
         return {core::StatusCode::Timeout, core::Source::Module};
     }
-    if (!std::isfinite(dt) || dt <= 0.0f)
+    // 控制律按秒工作,边界上换算一次;Duration 是整数微秒,不会有累加漂移。
+    const float dt_s = std::chrono::duration<float>{dt}.count();
+    if (!std::isfinite(dt_s) || dt_s <= 0.0f)
     {
         command_ = ActuatorCommand{};
         return {core::StatusCode::InvalidArgument, core::Source::Module};
@@ -58,15 +60,15 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
     // 一律按最短角差累加,跨零点时不会跳一圈。
     if (!has_feedback_)
     {
-        position_multi_turn_rad_ = feedback.position_rad;
+        position_multi_turn_rad_ = feedback.position.rad;
         has_feedback_ = true;
     }
     else
     {
         position_multi_turn_rad_ +=
-            algorithm::wrap_pi(feedback.position_rad - last_single_turn_rad_);
+            algorithm::wrap_pi(feedback.position.rad - last_single_turn_rad_);
     }
-    last_single_turn_rad_ = feedback.position_rad;
+    last_single_turn_rad_ = feedback.position.rad;
 
     ActuatorCommand command{};
 
@@ -77,36 +79,36 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
             return core::Ok;
 
         case ActuatorMode::Torque:
-            command.torque_nm =
-                algorithm::clamp(target.torque_nm, -params_.torque_limit_nm, params_.torque_limit_nm);
+            command.torque = core::Nm{algorithm::clamp(target.torque.nm, -params_.torque_limit.nm,
+                                                       params_.torque_limit.nm)};
             break;
 
         case ActuatorMode::Velocity:
-            command.torque_nm =
-                velocity_pid_.update(target.velocity_radps, feedback.velocity_radps, dt);
+            command.torque =
+                core::Nm{velocity_pid_.update(target.velocity.radps, feedback.velocity.radps, dt_s)};
             break;
 
         case ActuatorMode::Position:
         {
             const float velocity_target =
-                position_pid_.update(target.position_rad, position_multi_turn_rad_, dt);
-            command.velocity_radps = velocity_target;
-            command.torque_nm =
-                velocity_pid_.update(velocity_target, feedback.velocity_radps, dt);
+                position_pid_.update(target.position.rad, position_multi_turn_rad_, dt_s);
+            command.velocity = core::Radps{velocity_target};
+            command.torque =
+                core::Nm{velocity_pid_.update(velocity_target, feedback.velocity.radps, dt_s)};
             break;
         }
 
         case ActuatorMode::MIT:
-            command.torque_nm =
-                algorithm::clamp(target.torque_nm, -params_.torque_limit_nm, params_.torque_limit_nm);
-            command.position_rad = target.position_rad;
-            command.velocity_radps = target.velocity_radps;
+            command.torque = core::Nm{algorithm::clamp(target.torque.nm, -params_.torque_limit.nm,
+                                                       params_.torque_limit.nm)};
+            command.position = target.position;
+            command.velocity = target.velocity;
             command.kp = target.kp;
             command.kd = target.kd;
             break;
     }
 
-    if (!std::isfinite(command.torque_nm))
+    if (!std::isfinite(command.torque.nm))
     {
         command_ = ActuatorCommand{};
         return {core::StatusCode::OutOfRange, core::Source::Module};

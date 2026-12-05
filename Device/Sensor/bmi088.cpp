@@ -200,12 +200,12 @@ core::Result<IMUSample> BMI088::read(core::TimePoint now) noexcept
     IMUSample sample{};
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
-        sample.accel_mps2[axis] =
-            static_cast<float>(decode_le(&accel_raw[axis * 2U])) * accel_sensitivity_;
-        sample.gyro_radps[axis] =
-            static_cast<float>(decode_le(&gyro_raw[axis * 2U])) * gyro_sensitivity_;
+        sample.accel[axis] =
+            core::Mps2{static_cast<float>(decode_le(&accel_raw[axis * 2U])) * accel_sensitivity_};
+        sample.gyro[axis] =
+            core::Radps{static_cast<float>(decode_le(&gyro_raw[axis * 2U])) * gyro_sensitivity_};
     }
-    sample.temperature_c = last_temperature_c_;
+    sample.temperature = core::Cel{last_temperature_c_};
     sample.timestamp = now;
     sample.is_valid = true;
 

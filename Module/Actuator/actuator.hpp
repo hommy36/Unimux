@@ -11,9 +11,10 @@
 // 执行器模块:目标 + 反馈 + dt → 电机命令。
 //
 // 分层原则是控制律放这里、协议放 Device:
-//   大疆、达妙、灵足、宇树舵机的反馈已经是统一的 MotorFeedback
-//   (单圈位置、输出端速度、电流),命令也归一到同一个五元组:
-//   力矩 / 位置 / 速度 / Kp / Kd。
+//   只有大疆的反馈是统一的 MotorFeedback(单圈位置、输出端速度、电流)。
+//   达妙、灵足、宇树舵机各自有反馈结构体(多出故障字、模式、母线电压等型号专属字段),
+//   装配层要把它们转成 MotorFeedback 再喂给 Actuator。
+//   命令侧四个驱动归一到同一个五元组:力矩 / 位置 / 速度 / Kp / Kd。
 //   驱动侧统一提供 set_torque 与 set_mit:
 //     - 大疆没有板载 PD,set_mit 用反馈做软件 PD,set_torque 按力矩常数折算电流
 //     - 达妙、宇树舵机原生命中 MIT
@@ -46,18 +47,19 @@ struct ActuatorParams
     ActuatorMode mode{ActuatorMode::Coast};
     ActuatorGains velocity_gains{};
     ActuatorGains position_gains{};
-    float torque_limit_nm{10.0f};         // 速度环输出限幅,也是力矩模式的手动限幅
-    float velocity_limit_radps{30.0f};    // 位置环输出限幅
+    core::Nm torque_limit{10.0f};         // 速度环输出限幅,也是力矩模式的手动限幅
+    core::Radps velocity_limit{30.0f};    // 位置环输出限幅
     core::Duration online_timeout{std::chrono::milliseconds{100}};
 };
 
 // 目标。只用当前模式需要的字段,其余忽略。
-// position_rad 是多圈位置:0 为上电位置,可正可负。
+// position 是多圈位置:0 为上电位置,可正可负。
+// kp / kd 保持裸 float:MIT 增益没有干净的单位(取决于电机内部 PD 的标度)。
 struct ActuatorTarget
 {
-    float torque_nm{0.0f};
-    float velocity_radps{0.0f};
-    float position_rad{0.0f};
+    core::Nm torque{};
+    core::Radps velocity{};
+    core::Rad position{};
     float kp{0.0f};
     float kd{0.0f};
 };
@@ -65,9 +67,9 @@ struct ActuatorTarget
 // 命令。is_active 为 false 时其余字段无意义,上层应视为不输出。
 struct ActuatorCommand
 {
-    float torque_nm{0.0f};
-    float position_rad{0.0f};
-    float velocity_radps{0.0f};
+    core::Nm torque{};
+    core::Rad position{};
+    core::Radps velocity{};
     float kp{0.0f};
     float kd{0.0f};
     bool is_active{false};
@@ -81,9 +83,11 @@ public:
     // 推进一拍。反馈无效返回 NotReady,超过 online_timeout 返回 Timeout,
     // dt 非法返回 InvalidArgument,计算结果非有限返回 OutOfRange;
     // 这些情况下命令置为不输出。Coast 模式返回 Ok 但 is_active 为 false。
+    // dt 用 core::Duration 而不是 float:它和 target 里的量并排出现,
+    // 裸 float 会让「1 ms 当 1 s 传」这类错误编译器一声不响。
     [[nodiscard]] core::Status update(const ActuatorTarget &target,
                                       const device::MotorFeedback &feedback,
-                                      core::TimePoint now, float dt) noexcept;
+                                      core::TimePoint now, core::Duration dt) noexcept;
 
     // 切换模式会清积分,避免上一模式积累的积分带进新环路。
     void set_mode(ActuatorMode mode) noexcept;
@@ -98,10 +102,10 @@ public:
         return command_;
     }
 
-    // 展开后的多圈位置,单位 rad。
-    [[nodiscard]] float position_multi_turn_rad() const noexcept
+    // 展开后的多圈位置。
+    [[nodiscard]] core::Rad position_multi_turn() const noexcept
     {
-        return position_multi_turn_rad_;
+        return core::Rad{position_multi_turn_rad_};
     }
 
     void reset() noexcept;

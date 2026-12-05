@@ -202,12 +202,12 @@ core::Result<IMUSample> ICM45686::read(core::TimePoint now) noexcept
     IMUSample sample{};
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
-        sample.accel_mps2[axis] =
-            static_cast<float>(decode_le(&raw[axis * 2U])) * accel_sensitivity_;
-        sample.gyro_radps[axis] =
-            static_cast<float>(decode_le(&raw[6U + axis * 2U])) * gyro_sensitivity_;
+        sample.accel[axis] =
+            core::Mps2{static_cast<float>(decode_le(&raw[axis * 2U])) * accel_sensitivity_};
+        sample.gyro[axis] =
+            core::Radps{static_cast<float>(decode_le(&raw[6U + axis * 2U])) * gyro_sensitivity_};
     }
-    sample.temperature_c = 25.0f + static_cast<float>(decode_le(&raw[12U])) / 128.0f;
+    sample.temperature = core::Cel{25.0f + static_cast<float>(decode_le(&raw[12U])) / 128.0f};
     sample.timestamp = now;
     sample.is_valid = true;
 

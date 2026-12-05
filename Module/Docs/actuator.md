@@ -19,8 +19,8 @@ struct ActuatorParams
     ActuatorMode mode{ActuatorMode::Coast};
     ActuatorGains velocity_gains{};
     ActuatorGains position_gains{};
-    float torque_limit_nm{10.0f};         // 速度环输出限幅
-    float velocity_limit_radps{30.0f};    // 位置环输出限幅
+    core::Nm torque_limit{10.0f};         // 速度环输出限幅
+    core::Radps velocity_limit{30.0f};    // 位置环输出限幅
     core::Duration online_timeout{100 ms};
 };
 
@@ -31,12 +31,12 @@ public:
 
     [[nodiscard]] core::Status update(const ActuatorTarget &target,
                                       const device::MotorFeedback &feedback,
-                                      core::TimePoint now, float dt) noexcept;
+                                      core::TimePoint now, core::Duration dt) noexcept;
 
     void set_mode(ActuatorMode mode) noexcept;
     ActuatorMode mode() const noexcept;
     const ActuatorCommand &command() const noexcept;
-    float position_multi_turn_rad() const noexcept;
+    core::Rad position_multi_turn() const noexcept;
     void reset() noexcept;
 };
 ```
@@ -46,22 +46,26 @@ public:
 | `update` | 推进一拍。反馈无效返回 `NotReady`，超过 `online_timeout` 返回 `Timeout`，`dt` 非法返回 `InvalidArgument`，计算结果非有限返回 `OutOfRange`；这些情况下命令为不输出 |
 | `set_mode` | 切换模式,同时清积分,避免上一模式的积分带进新环路 |
 | `command` | 最近一次输出。`is_active == false` 时其余字段无意义 |
-| `position_multi_turn_rad` | 从单圈反馈展开的多圈位置,0 为上电位置 |
+| `position_multi_turn` | 从单圈反馈展开的多圈位置,0 为上电位置 |
 | `reset` | 积分与多圈位置一起清零 |
+
+`dt` 是 `core::Duration` 而不是 `float`：它和 `target` 里的量并排出现，裸 `float` 会让「1 ms 当 1 s 传」这类错误编译器一声不响。控制律内部按秒工作，换算只发生一次。
 
 ## 2. 单位约定
 
-全部是电机侧(反馈侧)的量:
+`ActuatorTarget` / `ActuatorCommand` 的字段用强类型，单位由类型携带：
 
-| 字段 | 单位 |
-|---|---|
-| `torque_nm` | N·m |
-| `position_rad` | rad,多圈 |
-| `velocity_radps` | rad/s |
-| `kp` / `kd` | 设备 MIT 协议的原始增益,不换算 |
+| 字段 | 类型 | 单位 |
+|---|---|---|
+| `torque` | `core::Nm` | N·m |
+| `position` | `core::Rad` | rad,多圈 |
+| `velocity` | `core::Radps` | rad/s |
+| `kp` / `kd` | `float` | 设备 MIT 协议的原始增益,不换算 |
+
+`kp` / `kd` 不加类型：MIT 增益没有干净的单位（取决于电机内部 PD 的标度）。
 
 减速比、力矩常数不在这里。装配层按设备换算:大疆只有电流,
-用 `torque_nm / kt` 得到电流;需要输出端量时先在装配层除减速比。
+用 `torque.nm / kt` 得到电流;需要输出端量时先在装配层除减速比。
 
 ## 3. 命令怎么落到设备
 
@@ -89,11 +93,11 @@ if (status.is_ok())
     }
     else if (motors_support_mit)
     {
-        motor.set_mit(cmd.position_rad, cmd.velocity_radps, cmd.torque_nm, cmd.kp, cmd.kd);
+        motor.set_mit(cmd.position, cmd.velocity, cmd.torque, cmd.kp, cmd.kd);
     }
     else
     {
-        motor.set_torque(cmd.torque_nm);
+        motor.set_torque(cmd.torque);
     }
 }
 else
@@ -106,7 +110,7 @@ else
 
 Device 层只报单圈角(DJI 是 0~2π,其余多为 -π~π)。多圈是控制语义,
 放在这里统一做:相邻两帧取最短角差累加,跨零点不会跳一圈。
-`MotorFeedback.position_rad` 因此不需要每个驱动各自维护多圈计数。
+`MotorFeedback.position` 因此不需要每个驱动各自维护多圈计数。
 
 ## 5. 示例
 
@@ -114,19 +118,19 @@ Device 层只报单圈角(DJI 是 0~2π,其余多为 -π~π)。多圈是控制�
 unimux::module::ActuatorParams params;
 params.mode = unimux::module::ActuatorMode::Velocity;
 params.velocity_gains = {4.0f, 10.0f, 0.0f};
-params.torque_limit_nm = 20.0f;
+params.torque_limit = core::Nm{20.0f};
 
 unimux::module::Actuator actuator{params};
 
 // 控制任务里
 unimux::module::ActuatorTarget target;
-target.velocity_radps = 100.0f;
+target.velocity = core::Radps{100.0f};
 
-const core::Status status = actuator.update(target, motor.feedback(), now, dt);
+const core::Status status = actuator.update(target, motor.feedback(), now, core::ms{1});
 if (status.is_ok())
 {
     const auto cmd = actuator.command();
-    motor.set_torque(cmd.torque_nm);    // 电流折算在 DJIMotor 内部完成
+    motor.set_torque(cmd.torque);    // 电流折算在 DJIMotor 内部完成
 }
 ```
 

@@ -1,6 +1,7 @@
 #pragma once
 #include "status.hpp"
 #include "time.hpp"
+#include "units.hpp"
 #include "Ports/can.hpp"
 #include <cstdint>
 
@@ -60,11 +61,13 @@ public:
     [[nodiscard]] core::Status clear_fault() noexcept;
 
     // 缓存 MIT 目标,不发送。未设置的字段保持 0,即零力矩。
-    void set_mit(float position_rad, float velocity_radps, float torque_nm,
+    // 参数用强类型:这个接口允许被越过 Actuator 直接调用,位置/速度顺序传反
+    // 是这里最容易犯的错,靠类型在编译期挡住。
+    void set_mit(core::Rad position, core::Radps velocity, core::Nm torque,
                  float kp, float kd) noexcept;
 
     // 只给力矩:等价于 kp = kd = 0 的 MIT。达妙支持力矩直通,恒返回 true。
-    bool set_torque(float torque_nm) noexcept;
+    bool set_torque(core::Nm torque) noexcept;
 
     // 打包并发送缓存的 MIT。离线时不发 MIT,按 ENABLE_RETRY_INTERVAL 间隔补发使能。
     // 还没到补发时机返回 NotReady;型号量程非法返回 InvalidArgument;其余原样返回 CAN 发送状态。

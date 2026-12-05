@@ -87,19 +87,19 @@ core::Status RoboStrideMotor::set_zero() noexcept
     return send_special(TYPE_SET_ZERO, data);
 }
 
-void RoboStrideMotor::set_mit(float position_rad, float velocity_radps,
-                             float torque_nm, float kp, float kd) noexcept
+void RoboStrideMotor::set_mit(core::Rad position, core::Radps velocity,
+                              core::Nm torque, float kp, float kd) noexcept
 {
-    target_position_rad_ = position_rad;
-    target_velocity_radps_ = velocity_radps;
-    target_torque_nm_ = torque_nm;
+    target_position_rad_ = position.rad;
+    target_velocity_radps_ = velocity.radps;
+    target_torque_nm_ = torque.nm;
     target_kp_ = kp;
     target_kd_ = kd;
 }
 
-bool RoboStrideMotor::set_torque(float torque_nm) noexcept
+bool RoboStrideMotor::set_torque(core::Nm torque) noexcept
 {
-    set_mit(0.0f, 0.0f, torque_nm, 0.0f, 0.0f);
+    set_mit(core::Rad{}, core::Radps{}, torque, 0.0f, 0.0f);
     return true;
 }
 
