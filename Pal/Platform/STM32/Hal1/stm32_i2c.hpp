@@ -26,7 +26,7 @@ namespace unimux::pal::stm32
  * @note 仅支持 7 位地址,不支持 10 位地址。
  * @note 阻塞模式无上限限制，会自动分块，每块独立 START/STOP，DMA 模式上限取决于 DMA 缓冲区大小。
  */
-class STM32I2C final : public I2CBus, public I2CAsync
+class STM32I2C final : public I2CPort
 {
 public:
     static constexpr std::size_t DMA_STAGE_SIZE = 128U;

@@ -23,7 +23,7 @@ last update: 2026-12-04
 namespace unimux::pal::stm32
 {
 // 单通道 PWM 输出，多路通道共用一个定时器计数器。
-class STM32PWM final : public PWMChannel, public PWMStream
+class STM32PWM final : public PWMPort, public PWMStream
 {
 public:
     STM32PWM(hal_tim_handle_t &tim, hal_tim_channel_t channel) noexcept;

@@ -63,7 +63,7 @@ constexpr std::uint32_t SPI_TIMEOUT_MS = 5U;
 constexpr std::uint32_t SEND_POLL_US = 100U;
 }    // namespace
 
-MCP25625::MCP25625(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+MCP25625::MCP25625(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
                    const MCP25625Config &config) noexcept
     : spi_{spi}, gpio_{gpio}, clock_{clock}, config_{config}, cs_{gpio, config.cs}
 {

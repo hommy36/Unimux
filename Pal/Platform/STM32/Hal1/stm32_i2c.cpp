@@ -676,7 +676,7 @@ void STM32I2C::finish(core::Status status) noexcept
         state_ = State::Idle;
     }
 
-    // 中止流程不通知调用方,与 SPIAsync::abort 一致。
+    // 中止流程不通知调用方,与 SPIPort::abort 一致。
     if (state != State::Aborting && done_callback.is_valid())
     {
         done_callback(in_interrupt_context(), status);

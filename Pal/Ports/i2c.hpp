@@ -40,12 +40,24 @@ struct I2CRequest
 using I2CCompletion = core::Callback<void(bool in_isr, core::Status status) noexcept>;
 
 /**
- * @brief I2C 总线接口
+ * @brief I2C 端口:同步阻塞收发 + 可选的异步提交
+ * @note 与 SPIPort 同构:同步与异步是同一台状态机的两个入口,同一条总线上二者互斥,
+ *       所以「总线忙不忙」属于这个契约,不属于异步那一半。
  */
-class I2CBus
+class I2CPort
 {
 public:
-    virtual ~I2CBus() = default;
+    virtual ~I2CPort() = default;
+
+    /**
+     * @brief 总线是否正被占用(阻塞传输与异步传输都算)
+     * @return true 忙
+     * @return false 空闲
+     */
+    [[nodiscard]] virtual bool is_busy() const noexcept
+    {
+        return false;
+    }
 
     // 总线契约:一次传输在总线层面是原子的,不会与同总线的其它传输交错。
     // 同一总线的并发调用由调用方串行化——框架不隐式加锁:隐式加锁会让中断里的
@@ -92,13 +104,8 @@ public:
      * @return core::Status 状态
      */
     virtual core::Status recover() noexcept = 0;
-};
 
-// 异步 I2C:提交后立即返回,完成时回调,语义与 SPIAsync 对齐。
-class I2CAsync
-{
-public:
-    virtual ~I2CAsync() = default;
+    // ---- 异步:默认不支持,后端按需覆写 ----
 
     /**
      * @brief 提交 I2C 请求
@@ -107,19 +114,20 @@ public:
      * @param callback 完成回调
      * @return core::Status 状态
      */
-    virtual core::Status submit(const I2CRequest &request, I2CCompletion callback) noexcept = 0;
+    virtual core::Status submit(const I2CRequest &request, I2CCompletion callback) noexcept
+    {
+        (void)request;
+        (void)callback;
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
 
     /**
      * @brief 中止 I2C 请求
      * @return core::Status 状态
      */
-    virtual core::Status abort() noexcept = 0;
-
-    /**
-     * @brief 查询是否正在执行 I2C 请求
-     * @return true 正在执行
-     * @return false 未执行
-     */
-    [[nodiscard]] virtual bool is_busy() const noexcept = 0;
+    virtual core::Status abort() noexcept
+    {
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
 };
 }    // namespace unimux::pal

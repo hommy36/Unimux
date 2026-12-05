@@ -5,7 +5,7 @@
 ## 1. 接口
 
 ```cpp
-class PWMChannel
+class PWMPort
 {
 public:
     virtual core::Status set_duty_ratio(float ratio) noexcept = 0;
@@ -16,6 +16,8 @@ public:
 };
 ```
 
+> 名字是 `PWMPort` 而不是 `PWMChannel`：`Channel` 在嵌入式语境里指「定时器的一个从属通道句柄」，而这里是一个完整可独立控制的 PWM 输出。
+
 - `set_duty_ratio`:0.0~1.0,超出范围钳到边界,非有限值返回 `InvalidArgument` 且不改占空比。
 - `duty_ratio`:读回当前比例,按 `CCR / (ARR + 1)` 换算。
 - `start` / `stop`:启停输出;`stop` 后引脚回到无效电平,占空比设置保留。
@@ -24,7 +26,7 @@ public:
 ## 2. STM32 实现
 
 ```cpp
-class STM32PWM final : public PWMChannel
+class STM32PWM final : public PWMPort, public PWMStream
 {
 public:
     STM32PWM(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept;
@@ -39,6 +41,8 @@ public:
 ### 流式输出
 
 HAL1 的 `STM32PWM` 同时实现 `PWMStream`，用 DMA 逐拍写 CCR，供 WS2812 这类把数据编码在占空比里的负载使用。HAL2 在 `USE_HAL_TIM_DMA=1` 时提供同样的 `write_stream()`；未开启时该方法返回 `Unsupported`，但类型仍可交给 `WS2812PWM`。HAL2 的 DMA 缓冲按 32 位比较值配置，长度以字节传入。
+
+**契约留白**：`write_stream()` 返回后，该通道的占空比状态是**未定义**的。调用方不得依赖「停在最后一拍」还是「归零」——换一个后端行为就变，依赖它会让 WS2812 偶发把最后一颗灯的颜色保持住。这是刻意留白，不是实现缺陷。
 
 ## 3. CubeMX 前提
 

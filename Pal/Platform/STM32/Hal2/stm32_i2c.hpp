@@ -22,7 +22,7 @@ last update: 2026-12-04
 namespace unimux::pal::stm32
 {
 // 7 位地址主机。阻塞接口走 HAL 轮询，异步接口走 DMA；同一总线上的并发由状态机串行化。
-class STM32I2C final : public I2CBus, public I2CAsync
+class STM32I2C final : public I2CPort
 {
 public:
     static constexpr std::size_t DMA_STAGE_SIZE = 256U;

@@ -57,10 +57,28 @@ struct SPIRequest
  */
 using SPICompletion = core::Callback<void(bool in_isr, core::Status) noexcept>;
 
-class SPIBus
+/**
+ * @brief SPI 端口:同步阻塞收发 + 可选的异步提交
+ * @note 同步与异步是同一台状态机的两个入口,不是两种总线:同一条总线上二者互斥。
+ *       所以它们放在一个契约里,而不是拆成两个类型——拆开会让「总线忙不忙」这个
+ *       纯总线属性被迫挂在异步接口上,同步调用方反而问不到。
+ * @note 没有 DMA 的后端只实现 transfer,submit / abort 沿用默认的 Unsupported。
+ */
+class SPIPort
 {
 public:
-    virtual ~SPIBus() = default;
+    virtual ~SPIPort() = default;
+
+    /**
+     * @brief 总线是否正被占用(阻塞传输与异步传输都算)
+     * @note 这是总线属性,与调用方用哪种方式收发无关。
+     * @return true 忙
+     * @return false 空闲
+     */
+    [[nodiscard]] virtual bool is_busy() const noexcept
+    {
+        return false;
+    }
 
     // 总线契约:一次 transfer 在总线层面是原子的,不会与同总线的其它传输交错。
     // 同一总线的并发调用由调用方串行化——框架不隐式加锁:隐式加锁会让中断里的
@@ -115,6 +133,31 @@ public:
         return transfer(SPIRequest{cs, {&segment, 1U}}, timeout);
     }
 
+    // ---- 异步:默认不支持,后端按需覆写。设备持有一个引用就同时具备两种能力 ----
+
+    /**
+     * @brief 提交异步 SPI 传输
+     * @note 默认返回 Unsupported:没有 DMA 的后端不需要为它写空实现。
+     * @param request SPI 传输请求
+     * @param callback 传输完成回调
+     * @return core::Status 状态,只表示是否受理,不代表传输结果
+     */
+    virtual core::Status submit(const SPIRequest &request, SPICompletion callback) noexcept
+    {
+        (void)request;
+        (void)callback;
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
+
+    /**
+     * @brief 中止当前异步 SPI 传输
+     * @return core::Status 状态
+     */
+    virtual core::Status abort() noexcept
+    {
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
+
 protected:
     /**
      * @brief 执行一次 SPI 传输
@@ -124,30 +167,5 @@ protected:
      * @return core::Status 状态,总线忙时返回 Busy
      */
     virtual core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept = 0;
-};
-
-/**
- * @brief SPI 异步传输接口
- */
-class SPIAsync
-{
-public:
-    virtual ~SPIAsync() = default;
-
-    /**
-     * @brief 提交异步 SPI 传输
-     * @param request SPI 传输请求
-     * @param callback 传输完成回调
-     * @return core::Status 状态,只表示是否受理,不代表传输结果
-     */
-    virtual core::Status submit(const SPIRequest &request, SPICompletion callback) noexcept = 0;
-
-    /**
-     * @brief 中止当前异步 SPI 传输
-     * @return core::Status 状态
-     */
-    virtual core::Status abort() noexcept = 0;
-
-    [[nodiscard]] virtual bool is_busy() const noexcept = 0;
 };
 }    // namespace unimux::pal

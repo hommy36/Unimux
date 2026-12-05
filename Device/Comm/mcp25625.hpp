@@ -34,7 +34,7 @@ class MCP25625 final : public pal::CANPort
 public:
     static constexpr std::uint32_t MODE_TIMEOUT_MS = 100U;
 
-    MCP25625(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+    MCP25625(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
              const MCP25625Config &config) noexcept;
 
     MCP25625(const MCP25625 &) = delete;
@@ -63,7 +63,7 @@ private:
     bool set_mode(MCP25625Mode mode) noexcept;
     bool load_timing() noexcept;
 
-    pal::SPIBus &spi_;
+    pal::SPIPort &spi_;
     pal::GPIO &gpio_;
     pal::Clock &clock_;
     MCP25625Config config_;

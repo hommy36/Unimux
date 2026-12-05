@@ -22,13 +22,15 @@ last update: 2026-12-03
 namespace unimux::pal
 {
 /**
- * @brief 单路 PWM 输出
- * @note 频率和计数周期由外设初始化决定,本接口只改占空比
+ * @brief 单路 PWM 输出端口
+ * @note 频率和计数周期由外设初始化决定,本接口只改占空比。
+ * @note 名字不用 Channel:Channel 在嵌入式语境里指「定时器的一个通道」这个从属句柄,
+ *       而这里是一个完整可独立控制的 PWM 输出,语义上是端口。
  */
-class PWMChannel
+class PWMPort
 {
 public:
-    virtual ~PWMChannel() = default;
+    virtual ~PWMPort() = default;
 
     /**
      * @brief 设置占空比
@@ -66,6 +68,9 @@ public:
 /**
  * @brief 流式 PWM DMA 输出
  * @note 用于 WS2812 这类把数据编码在占空比里的负载，发完即停，不会保存占空比状态
+ * @note 契约要求:write_stream() 返回后,该通道的占空比状态是未定义的。调用方不得依赖
+ *       「停在最后一拍」还是「归零」——否则换一个后端行为就变,WS2812 会偶发把最后
+ *       一颗灯的颜色保持住。这是刻意留白,不是实现缺陷。
  */
 class PWMStream
 {

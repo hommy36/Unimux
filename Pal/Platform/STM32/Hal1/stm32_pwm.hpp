@@ -25,7 +25,7 @@ namespace unimux::pal::stm32
 /**
  * @brief STM32 PWM 输出的 HAL1 实现
  */
-class STM32PWM final : public PWMChannel, public PWMStream
+class STM32PWM final : public PWMPort, public PWMStream
 {
 public:
     /**

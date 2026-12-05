@@ -21,8 +21,8 @@ last update: 2026-12-04
 #if USE_HAL_SPI_MODULE
 namespace unimux::pal::stm32
 {
-// 同步段式传输；启用 DMA 时通过 SPIAsync 提交单段异步请求。
-class STM32SPI final : public SPIBus, public SPIAsync
+// 同步段式传输；启用 DMA 时通过 submit() 提交单段异步请求。
+class STM32SPI final : public SPIPort
 {
 public:
     static constexpr std::size_t DMA_STAGE_SIZE = 352U;

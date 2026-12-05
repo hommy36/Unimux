@@ -25,9 +25,11 @@ struct SPIRequest
     std::span<const SPISegment> segments;
 };
 
-class SPIBus
+class SPIPort
 {
 public:
+    [[nodiscard]] virtual bool is_busy() const noexcept;
+
     [[nodiscard]] core::Status write(const CSPin *cs, std::span<const std::uint8_t> data,
                                      core::Duration timeout) noexcept;
     [[nodiscard]] core::Status read(const CSPin *cs, std::span<std::uint8_t> out,
@@ -44,7 +46,7 @@ protected:
 
 `transfer` 是 **protected**：它是实现类的覆写点，不是调用方的入口。上面的 `write` / `read` / `write_read` 是调用方该用的接口，**实现类不要把 `transfer` 重新暴露成 public**。
 
-同步接口里拿不到多段请求：`write` / `read` / `write_read` 各只做一段。需要一次发多段，由实现类自己在 `transfer` 里拼 `SPIRequest`（`SPIAsync::submit` 目前只支持 1 段，见 §3）。
+同步接口里拿不到多段请求：`write` / `read` / `write_read` 各只做一段。需要一次发多段，由实现类自己在 `transfer` 里拼 `SPIRequest`（`submit` 目前只支持 1 段，见 §3）。
 
 下面的失败语义表描述的是 `transfer` 这一层的失败。
 
@@ -101,7 +103,9 @@ void read_imu(std::uint8_t *out, std::size_t size)
 
 ## 3. 异步传输（DMA）
 
-`SPIAsync` 与同步接口分开：提交后立即返回，完成时回调。
+`submit` 与同步方法在**同一个 `SPIPort` 上**：提交后立即返回，完成时回调。没有 DMA 的后端沿用默认实现，直接返回 `Unsupported`，设备不需要探测能力。
+
+同步与异步共用一台状态机，所以同一条总线上二者互斥；`is_busy()` 报的是**整条总线**的占用情况（阻塞事务在跑也算忙），不是「异步在跑」。
 
 ```cpp
 core::Status submit(const SPIRequest &request, SPICompletion callback) noexcept;

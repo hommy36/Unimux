@@ -28,7 +28,7 @@ extern "C" void unimux_stm32c5_board_link_check()
                       unimux::pal::EXTICallback{[](void *, bool) noexcept {}, nullptr});
     (void)uart.start_rx();
     (void)rc.poll(clock.now());
-    // transfer 是 SPIBus 的 protected 方法,端口对外只有 write / read / write_read
+    // transfer 是 SPIPort 的 protected 方法,端口对外只有 write / read / write_read
     (void)spi.write_read(nullptr,
                          {buffer, sizeof(buffer)},
                          {buffer, sizeof(buffer)},

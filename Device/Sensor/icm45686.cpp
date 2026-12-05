@@ -87,7 +87,7 @@ float gyro_sensitivity(ICM45686GyroRange range) noexcept
 }
 }    // namespace
 
-ICM45686::ICM45686(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+ICM45686::ICM45686(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
                    const ICM45686Config &config) noexcept
     : spi_{spi},
       gpio_{gpio},

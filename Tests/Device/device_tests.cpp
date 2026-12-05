@@ -240,7 +240,7 @@ public:
     }
 };
 
-class MCPRegisters final : public pal::SPIBus
+class MCPRegisters final : public pal::SPIPort
 {
 public:
     core::Status transfer(const pal::SPIRequest &request, core::Duration) noexcept override
@@ -336,7 +336,7 @@ void test_mcp25625()
     CHECK(!can.is_initialized());
 }
 
-class LedSPI final : public pal::SPIBus
+class LedSPI final : public pal::SPIPort
 {
 public:
     core::Status transfer(const pal::SPIRequest &request, core::Duration) noexcept override

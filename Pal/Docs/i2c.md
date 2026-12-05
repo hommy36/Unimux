@@ -5,9 +5,11 @@
 ## 1. 接口
 
 ```cpp
-class I2CBus
+class I2CPort
 {
 public:
+    [[nodiscard]] virtual bool is_busy() const noexcept;
+
     virtual core::Status write(std::uint8_t address, const std::uint8_t *data,
                                std::size_t size, core::Duration timeout) noexcept = 0;
     virtual core::Status read(std::uint8_t address, std::uint8_t *data,
@@ -34,7 +36,7 @@ public:
 ## 2. STM32 实现
 
 ```cpp
-class STM32I2C final : public I2CBus, public I2CAsync
+class STM32I2C final : public I2CPort
 {
 public:
     explicit STM32I2C(I2C_HandleTypeDef &handle) noexcept;                 // HAL1
@@ -55,7 +57,7 @@ public:
 
 ### 2.1 异步提交（DMA）
 
-`STM32I2C` 同时实现 `I2CAsync`，和 `SPIAsync` 同一套语义：提交后在回调里通知，不阻塞调用任务。
+`submit` 就在 `I2CPort` 上，和 `SPIPort` 同一套语义：提交后在回调里通知，不阻塞调用任务；没有 DMA 的后端返回 `Unsupported`。`is_busy()` 报整条总线的占用情况，阻塞事务在跑也算忙。
 
 ```cpp
 struct I2CRequest

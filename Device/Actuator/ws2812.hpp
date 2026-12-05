@@ -91,7 +91,7 @@ public:
     static constexpr std::uint8_t BITS_PER_LED = WS2812Pattern::BITS_PER_LED;
     static constexpr std::uint16_t RESET_SLOTS = 160U;
 
-    WS2812SPI(pal::SPIBus &spi, std::uint32_t spi_baud_hz, std::uint8_t led_count) noexcept
+    WS2812SPI(pal::SPIPort &spi, std::uint32_t spi_baud_hz, std::uint8_t led_count) noexcept
         : spi_{spi}, spi_baud_hz_{spi_baud_hz}, pattern_{led_count}
     {
     }
@@ -202,7 +202,7 @@ private:
         }
     }
 
-    pal::SPIBus &spi_;
+    pal::SPIPort &spi_;
     std::uint32_t spi_baud_hz_;
     WS2812Pattern pattern_;
     std::uint8_t zero_frame_{0U};

@@ -71,7 +71,7 @@ public:
     static constexpr std::uint32_t TRANSFER_TIMEOUT_MS = 5U;
     static constexpr std::uint32_t TEMP_DIV = 100U;
 
-    BMI088(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+    BMI088(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
            const BMI088Config &config) noexcept;
 
     BMI088(const BMI088 &) = delete;
@@ -103,7 +103,7 @@ private:
     bool init_accel() noexcept;
     bool init_gyro() noexcept;
 
-    pal::SPIBus &spi_;
+    pal::SPIPort &spi_;
     pal::GPIO &gpio_;
     pal::Clock &clock_;
     BMI088Config config_;

@@ -37,10 +37,10 @@ const unimux::core::Status rx_status = remote_uart.start();
 | Clock | 共用 CMSIS DWT 时钟，初始化后至少每个 CYCCNT 回绕周期调用一次 now() |
 | GPIO、EXTI | CubeMX2 打开端口时钟和 NVIC。EXTI 接收板级 EXTI 句柄数组，使用 REGISTER_CALLBACKS 和 USER_DATA。绑定前交出该线及句柄的所有权 |
 | UART | 默认单字节中断。`DMA` 要求 **direct** RX DMA、字节宽度、内存递增；CubeMX2 里不要选 linked-list circular。128 字节 DMA 区位于 DMA 可访问的 SRAM。TC/IDLE 回调复制本次收到的字节并重新挂载，HT 回调忽略。发送为 3 槽 × 128 字节队列，DMA 通道可用时走 DMA，否则走中断；`tx_drop_count()`、`is_running()`、`rx_restart_fail_count()` 用于诊断 |
-| SPI | 同步段式轮询；异步全双工 SPI DMA 通过 `SPIAsync::submit()`。需要配置两个字节宽度的普通 DMA 通道，TX 在提交时复制，RX 缓冲保持到回调。每次异步事务最多 352 字节，同步事务按段处理，片选由 RAII 守卫恢复 |
+| SPI | 同步段式轮询；异步全双工 SPI DMA 通过 `SPIPort::submit()`。需要配置两个字节宽度的普通 DMA 通道，TX 在提交时复制，RX 缓冲保持到回调。每次异步事务最多 352 字节，同步事务按段处理，片选由 RAII 守卫恢复 |
 | FDCAN | 经典 CAN 与 CAN FD 数据帧。`start()` 使能 RX FIFO0/1 和错误中断，帧进入软件队列，`receive()` 不依赖调用周期；中断不可用时 `receive()` 会主动轮询硬件 FIFO。`dropped()` 统计队列满丢弃，`error_events()` 统计错误回调。FD 发送要求 CubeMX2 把控制器配置为 FD 模式 |
 | ADC、PWM | ADC 支持软件触发、单次规则序列，接口为 `read(span, Duration)`。PWM 使用 HAL2 通道枚举，计数器由通道共享；`PWMStream::write_stream()` 需要 CubeMX2 打开 `USE_HAL_TIM_DMA`，否则返回 `Unsupported` |
-| I²C | 打开 HAL I²C 组件后提供同步 `I2CBus`。开启 `USE_HAL_I2C_DMA` 可通过 `I2CAsync` 提交最长 256 字节的 DMA 收发。寄存器组合读支持 1 或 2 字节寄存器地址。板级重初始化函数负责恢复引脚、时钟及配置；未提供时 `recover()` 返回 `Unsupported` |
+| I²C | 打开 HAL I²C 组件后提供同步 `I2CPort`。开启 `USE_HAL_I2C_DMA` 可通过 `submit()` 提交最长 256 字节的 DMA 收发。寄存器组合读支持 1 或 2 字节寄存器地址。板级重初始化函数负责恢复引脚、时钟及配置；未提供时 `recover()` 返回 `Unsupported` |
 | Flash | 同时启用 PROGRAM_BY_ADDR、ERASE_BY_ADDR 和相应驱动源文件后可用。构造时传入已初始化句柄和链接脚本保留的数据区，擦除单位 8 KiB，写入单位 16 字节。返回 `core::Status`，写入前检查目标已擦除 |
 | USB CDC | 开启 UNIMUX_STM32_USB_CDC，使用 USBX Device Standalone 的 CDC ACM 类。发送为 3 槽 × 256 字节队列，整包结尾自动补零长包，按 DTR 判断主机是否打开串口 |
 

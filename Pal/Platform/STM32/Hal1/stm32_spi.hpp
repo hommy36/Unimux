@@ -24,7 +24,7 @@ namespace unimux::pal::stm32
  * @brief STM32 HAL 的 SPI 实现。
  * @note MX_SPIx_Init 和片选引脚的输出配置都必须在调用前完成。
  */
-class STM32SPI final : public SPIBus, public SPIAsync
+class STM32SPI final : public SPIPort
 {
 public:
     // DMA 缓冲区大小

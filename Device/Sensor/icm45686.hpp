@@ -64,7 +64,7 @@ class ICM45686 final : public IMUSource
 public:
     static constexpr std::uint32_t TRANSFER_TIMEOUT_MS = 5U;
 
-    ICM45686(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+    ICM45686(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
              const ICM45686Config &config) noexcept;
 
     ICM45686(const ICM45686 &) = delete;
@@ -88,7 +88,7 @@ private:
     bool write_reg(std::uint8_t reg, std::uint8_t value) noexcept;
     bool write_indirect(std::uint16_t address, std::uint8_t mask, std::uint8_t value) noexcept;
 
-    pal::SPIBus &spi_;
+    pal::SPIPort &spi_;
     pal::GPIO &gpio_;
     pal::Clock &clock_;
     ICM45686Config config_;

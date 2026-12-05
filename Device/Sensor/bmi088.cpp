@@ -104,7 +104,7 @@ float gyro_sensitivity(BMI088GyroRange range) noexcept
 }
 }    // namespace
 
-BMI088::BMI088(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
+BMI088::BMI088(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
                const BMI088Config &config) noexcept
     : spi_{spi},
       gpio_{gpio},
