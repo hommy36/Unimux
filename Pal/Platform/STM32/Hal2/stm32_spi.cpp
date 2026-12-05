@@ -36,19 +36,19 @@ STM32SPI *registry[MAX_INSTANCES]{};
 class ChipSelectGuard
 {
 public:
-    ChipSelectGuard(pal::GPIO &gpio, Pin cs) noexcept : gpio_{gpio}, cs_{cs}
+    explicit ChipSelectGuard(const CSPin *cs) noexcept : cs_{cs}
     {
-        if (cs_ != NO_CS)
+        if (cs_ != nullptr)
         {
-            gpio_.write(cs_, false);
+            cs_->select();
         }
     }
 
     ~ChipSelectGuard()
     {
-        if (cs_ != NO_CS)
+        if (cs_ != nullptr)
         {
-            gpio_.write(cs_, true);
+            cs_->deselect();
         }
     }
 
@@ -56,8 +56,7 @@ public:
     ChipSelectGuard &operator=(const ChipSelectGuard &) = delete;
 
 private:
-    pal::GPIO &gpio_;
-    Pin cs_;
+    const CSPin *cs_;
 };
 
 /**
@@ -145,9 +144,16 @@ void STM32SPI::release_idle() noexcept
 
 void STM32SPI::write_cs(bool high) noexcept
 {
-    if (cs_ != NO_CS)
+    if (cs_ != nullptr)
     {
-        gpio_.write(cs_, high);
+        if (high)
+        {
+            cs_->deselect();
+        }
+        else
+        {
+            cs_->select();
+        }
     }
 }
 
@@ -186,7 +192,7 @@ core::Status STM32SPI::transfer(const SPIRequest &request, core::Duration timeou
     {
         return {StatusCode::InvalidContext, Source::Pal};
     }
-    if (request.cs != NO_CS && detail::to_hal2_port(request.cs) == 0)
+    if (request.cs != nullptr && !request.cs->is_valid())
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
@@ -196,7 +202,7 @@ core::Status STM32SPI::transfer(const SPIRequest &request, core::Duration timeou
     }
 
     cs_ = request.cs;
-    const ChipSelectGuard chip_select{gpio_, cs_};
+    const ChipSelectGuard chip_select{cs_};
     const std::uint32_t timeout_ms = core::to_ms(timeout);
 
     std::uint8_t fill[READ_CHUNK];
@@ -299,7 +305,7 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     {
         return {StatusCode::InvalidContext, Source::Pal};
     }
-    if (request.cs != NO_CS && detail::to_hal2_port(request.cs) == 0)
+    if (request.cs != nullptr && !request.cs->is_valid())
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }

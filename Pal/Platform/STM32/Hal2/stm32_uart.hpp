@@ -71,13 +71,13 @@ public:
     [[nodiscard]] std::size_t tx_pending() const noexcept override;
 
     [[nodiscard]] std::uint32_t tx_drop_count() const noexcept;
-    [[nodiscard]] bool rx_alive() const noexcept;
+    [[nodiscard]] bool is_running() const noexcept override;
     [[nodiscard]] std::uint32_t rx_restart_fail_count() const noexcept;
 
     [[nodiscard]] core::Result<std::size_t> read(std::uint8_t *data, std::size_t capacity) noexcept override;
-    [[nodiscard]] core::RingView peek(std::uint8_t *data,
+    [[nodiscard]] core::Result<std::size_t> peek(std::uint8_t *data,
                                       std::size_t capacity) const noexcept override;
-    void consume_to(std::uint32_t position) noexcept override;
+    void consume(std::size_t count) noexcept override;
     [[nodiscard]] std::size_t read_available() const noexcept override;
 
     // 端口事件模型：接收缓冲有新字节、发送完成、出错时触发。

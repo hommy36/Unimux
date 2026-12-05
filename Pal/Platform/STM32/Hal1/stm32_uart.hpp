@@ -110,7 +110,7 @@ public:
      * @return true 接收中断或 DMA 已挂起
      * @note 返回 false 时 read_available() 会一直是 0,可以据此区分“接收已停”和“暂时没数据”。
      */
-    [[nodiscard]] bool rx_alive() const noexcept;
+    [[nodiscard]] bool is_running() const noexcept override;
 
     /**
      * @brief 接收重挂失败的累计次数。
@@ -131,15 +131,15 @@ public:
      * @brief 查看接收队列中数据
      * @param data 数据指针
      * @param capacity 数据大小
-     * @return 接收队列视图
+     * @return 成功时带实际拷贝字节数;暂时没有数据返回 NotReady;空指针或容量为 0 返回 InvalidArgument
      */
-    [[nodiscard]] core::RingView peek(std::uint8_t *data, std::size_t capacity) const noexcept override;
+    [[nodiscard]] core::Result<std::size_t> peek(std::uint8_t *data, std::size_t capacity) const noexcept override;
 
     /**
      * @brief 消费接收队列中数据
-     * @param position 消费到的位置
+     * @param count 消费字节数
      */
-    void consume_to(std::uint32_t position) noexcept override;
+    void consume(std::size_t count) noexcept override;
 
     /**
      * @brief 获取接收队列中可用数据的字节数
@@ -196,10 +196,10 @@ private:
     core::EventHook event_hook_{};
 
     // 发送队列:任务态写 tx_tail_,中断态读 tx_head_,读写都在临界区内。
-    std::uint8_t tx_head_{0U};             // 发送队列头指针
-    std::uint8_t tx_tail_{0U};             // 发送队列尾指针
+    std::uint8_t tx_head_{0U};    // 发送队列头指针
+    std::uint8_t tx_tail_{0U};    // 发送队列尾指针
     std::uint8_t tx_count_{0U};
-    std::uint32_t tx_drop_count_{0U};    // 启动失败被丢弃的帧数            // 发送队列中待发送数据的字节数
+    std::uint32_t tx_drop_count_{0U};      // 启动失败被丢弃的帧数            // 发送队列中待发送数据的字节数
     std::uint16_t tx_size_[TX_SLOTS]{};    // 发送队列槽位大小
 };
 }    // namespace unimux::pal::stm32

@@ -87,13 +87,13 @@ bool TOFSense::poll(core::TimePoint now) noexcept
     }
 
     std::uint8_t buffer[UART_FRAME_SIZE * 2U]{};
-    const core::RingView view = uart_->peek(buffer, sizeof(buffer));
-    if (view.size < UART_FRAME_SIZE)
+    const std::size_t count = uart_->peek(buffer, sizeof(buffer)).value_or(0U);
+    if (count < UART_FRAME_SIZE)
     {
         return false;
     }
 
-    for (std::size_t offset = 0U; offset + UART_FRAME_SIZE <= view.size; ++offset)
+    for (std::size_t offset = 0U; offset + UART_FRAME_SIZE <= count; ++offset)
     {
         if (buffer[offset] != UART_HEADER || buffer[offset + 1U] != UART_MARK_DISTANCE)
         {
@@ -115,13 +115,13 @@ bool TOFSense::poll(core::TimePoint now) noexcept
         publish(decode_int32(&buffer[offset + UART_INDEX_DISTANCE]),
                 buffer[offset + UART_INDEX_STATUS],
                 decode_u16(&buffer[offset + UART_INDEX_SIGNAL]), now);
-        uart_->consume_to(view.begin + static_cast<std::uint32_t>(offset + UART_FRAME_SIZE));
+        uart_->consume(offset + UART_FRAME_SIZE);
         return true;
     }
 
     // 没有完整帧:只保留最后一个可能的帧头,其余丢掉,避免缓冲积满
-    std::size_t keep = view.size;
-    for (std::size_t i = view.size; i > 0U; --i)
+    std::size_t keep = count;
+    for (std::size_t i = count; i > 0U; --i)
     {
         if (buffer[i - 1U] == UART_HEADER)
         {
@@ -129,7 +129,7 @@ bool TOFSense::poll(core::TimePoint now) noexcept
             break;
         }
     }
-    uart_->consume_to(view.begin + static_cast<std::uint32_t>(keep));
+    uart_->consume(keep);
     return false;
 }
 

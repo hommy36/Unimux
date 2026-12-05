@@ -15,7 +15,6 @@ last update: 2026-12-04
 #pragma once
 #include "event_hook.hpp"
 #include "result.hpp"
-#include "ring_buffer.hpp"
 #include "status.hpp"
 #include "time.hpp"
 #include <cstddef>
@@ -61,6 +60,18 @@ public:
     }
 
     /**
+     * @brief 端口是否在运行
+     * @note 表示「已 start 且接收链路仍然活着」。中断重挂失败会让它变 false,
+     *       所以它同时是诊断口子:返回 false 时 read_available() 会一直是 0。
+     * @return true 在运行
+     * @return false 未启动或接收已停
+     */
+    [[nodiscard]] virtual bool is_running() const noexcept
+    {
+        return false;
+    }
+
+    /**
      * @brief 非阻塞发送
      * @note 数据会先复制到内部暂存区,返回后调用方缓冲可立即复用。
      * @param data 数据指针
@@ -97,17 +108,23 @@ public:
 
     /**
      * @brief 只读视图:按顺序拷贝当前未读字节,不消费
+     * @note 拷贝期间必须没有并发写入,否则可能读到新旧混合的数据;
+     *       需要并发就从 read() 取,不要用 peek。契约里不再暴露 RingView 与绝对序号,
+     *       字节流的帧同步由调用方按偏移自己算。
      * @param data 数据指针
      * @param capacity 最大字节数
-     * @return core::RingView 返回 view,用于 consume_to 消费数据
+     * @return core::Result<std::size_t> 成功时带实际拷贝字节数(可能为 0);
+     *         空指针或容量为 0 返回 InvalidArgument
      */
-    [[nodiscard]] virtual core::RingView peek(std::uint8_t *data, std::size_t capacity) const noexcept = 0;
+    [[nodiscard]] virtual core::Result<std::size_t> peek(std::uint8_t *data,
+                                                        std::size_t capacity) const noexcept = 0;
 
     /**
-     * @brief 消费到绝对序号 position 为止,只能前进
-     * @param position 目标序号
+     * @brief 消费头部的 count 个字节,只能前进
+     * @note count 由上一次 peek() 的返回值得出;超过当前可读量时后端按可读量钳位。
+     * @param count 要消费的字节数
      */
-    virtual void consume_to(std::uint32_t position) noexcept = 0;
+    virtual void consume(std::size_t count) noexcept = 0;
 
     /**
      * @brief 当前可读字节数
@@ -121,6 +138,7 @@ public:
      * @note 触发粒度:发送完成按帧触发(每帧一次 HAL 回调),不是队列排空;中断模式下每收到 1 字节触发一次。
      * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护。
      *       没有异步数据源的后端不实现,钩子不会被触发。
+     * @note 钩子在后端的临界区外触发,因此可能被更高优先级中断重入;目标必须可重入。
      * @param hook 钩子,空钩子表示不通知
      */
     virtual void set_event_hook(core::EventHook hook) noexcept { (void)hook; }

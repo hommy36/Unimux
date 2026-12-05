@@ -5,11 +5,30 @@ USB CDC 有两套后端，接口相同、按 HAL 后端选择，并且都实现 
 | 后端 | 位置 | 依赖 |
 |---|---|---|
 | ST USB Device | `Pal/Platform/STM32/Hal1/stm32_usb_cdc.*` | CubeMX + HAL1 |
-
-> USB CDC 后端依赖工程的 USB 设备栈头文件（Hal1 是 `usbd_cdc.h`，Hal2 是 USBX），
-> 两代都用构建开关 `UNIMUX_STM32_USBX_CDC=ON` 接进来：不开就不编、不在平台伞头里暴露
-> `platform::USBCDC` 别名。这样没启用 USB 的工程不会因为缺 USB 头文件而编不过。
 | Azure USBX | `Pal/Platform/STM32/Hal2/stm32_usb_cdc.*` | CubeMX2 + USBX Device Standalone |
+
+## 构建开关
+
+两代后端都用同一个开关 `UNIMUX_STM32_USB_CDC=ON` 接进来：不开就不编译、也不在平台伞头里暴露
+`platform::USBCDC` 别名。这样没启用 USB 的工程不会因为缺 USB 头文件而编不过。
+
+开关名不带 `USBX`，因为两代用的是两套完全不同的栈（Hal1 是 ST Classic USB Device Library 的
+`usbd_cdc.h`，Hal2 才是 Azure USBX）。用其中一套栈的名字去命名公共开关会误导排查方向。
+
+```cmake
+set(UNIMUX_STM32_USB_CDC ON)
+```
+
+## 从旧版本迁移
+
+这个开关是新增的：在此之前 Hal1 的后端是无条件编译的，所以启用 USB CDC 的 H7 工程升级后必须先加开关，
+否则会看到 `platform::USBCDC` 不存在、或 `stm32_usb_cdc.cpp` 不参与编译。改动只有一行：
+
+```diff
++ set(UNIMUX_STM32_USB_CDC ON)
+```
+
+如果工程里有多个目标，把这一行放到给 `stm32cubemx` 目标做配置的那一处，不要每个目标各写一遍。
 
 ```cpp
 pal::UARTPort &link = cdc;      // VOFA / 日志 / 上位机协议
@@ -48,13 +67,13 @@ CubeMX 负责初始化 USB 设备，应用在板级装配中创建驱动并保�
 
 ```c
 /* CDC_Receive_FS */
-ThmlibUSBCDC_Receive(&hUsbDeviceFS, Buf, *Len);
+UnimuxUSBCDC_Receive(&hUsbDeviceFS, Buf, *Len);
 
 /* CDC_TransmitCplt_FS */
-ThmlibUSBCDC_TransmitCplt(&hUsbDeviceFS);
+UnimuxUSBCDC_TransmitCplt(&hUsbDeviceFS);
 
 /* CDC_Control_FS, SET_CONTROL_LINE_STATE */
-ThmlibUSBCDC_ControlLineState(&hUsbDeviceFS,
+UnimuxUSBCDC_ControlLineState(&hUsbDeviceFS,
     (wLength >= 2U && (Buf[0] & 0x01U) != 0U) ? 1U : 0U);
 ```
 

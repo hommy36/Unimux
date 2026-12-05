@@ -24,8 +24,25 @@ last update: 2026-12-04
 #include "Platform/STM32/Hal2/stm32_uart.hpp"
 #include "Platform/STM32/Hal2/stm32_watchdog.hpp"
 #include "Platform/STM32/stm32_clock.hpp"
-#if defined(UNIMUX_STM32_USBX_CDC)
+#if defined(UNIMUX_STM32_USB_CDC)
 #include "Platform/STM32/Hal2/stm32_usb_cdc.hpp"
+#endif
+
+// 与 Hal1 同构的宏清理:外设基址宏(某些家族把 CAN 定义成宏)会和下面的 using 撞名。
+#ifdef CAN
+#undef CAN
+#endif
+#ifdef SPI
+#undef SPI
+#endif
+#ifdef UART
+#undef UART
+#endif
+#ifdef FDCAN
+#undef FDCAN
+#endif
+#ifdef I2C
+#undef I2C
 #endif
 
 // STM32 HAL2 后端:与 Hal1 同名同命名空间,模块没启用就不提供对应别名。
@@ -63,7 +80,7 @@ using SPI = stm32::STM32SPI;
 #if USE_HAL_UART_MODULE
 using UART = stm32::STM32UART;
 #endif
-#if defined(UNIMUX_STM32_USBX_CDC)
+#if defined(UNIMUX_STM32_USB_CDC)
 using USBCDC = stm32::STM32USBCDC;
 #endif
 // 看门狗直接写 IWDG 寄存器(LL 层),不依赖 HAL 的 IWDG 模块开关

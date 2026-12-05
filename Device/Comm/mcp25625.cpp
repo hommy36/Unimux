@@ -65,7 +65,7 @@ constexpr std::uint32_t SEND_POLL_US = 100U;
 
 MCP25625::MCP25625(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
                    const MCP25625Config &config) noexcept
-    : spi_{spi}, gpio_{gpio}, clock_{clock}, config_{config}
+    : spi_{spi}, gpio_{gpio}, clock_{clock}, config_{config}, cs_{gpio, config.cs}
 {
 }
 
@@ -75,7 +75,7 @@ core::Status MCP25625::init() noexcept
     using core::StatusCode;
 
     is_initialized_ = false;
-    if (config_.cs == pal::NO_CS || config_.rst == pal::NO_CS ||
+    if (!config_.cs.is_valid() || !config_.rst.is_valid() ||
         config_.oscillator_hz != 20'000'000U)
     {
         return {StatusCode::InvalidArgument, Source::Device};
@@ -313,9 +313,9 @@ bool MCP25625::transfer(const std::uint8_t *tx, std::uint8_t *rx, std::uint16_t 
     }
     if (rx == nullptr)
     {
-        return spi_.write(config_.cs, {tx, size}, core::ms{SPI_TIMEOUT_MS}).is_ok();
+        return spi_.write(&cs_, {tx, size}, core::ms{SPI_TIMEOUT_MS}).is_ok();
     }
-    return spi_.write_read(config_.cs, {tx, size}, {rx, size}, core::ms{SPI_TIMEOUT_MS}).is_ok();
+    return spi_.write_read(&cs_, {tx, size}, {rx, size}, core::ms{SPI_TIMEOUT_MS}).is_ok();
 }
 
 bool MCP25625::read_regs(std::uint8_t address, std::uint8_t *data, std::uint8_t size) const noexcept

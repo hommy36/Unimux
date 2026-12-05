@@ -110,6 +110,8 @@ BMI088::BMI088(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
       gpio_{gpio},
       clock_{clock},
       config_{config},
+      accel_cs_{gpio, config.accel_cs},
+      gyro_cs_{gpio, config.gyro_cs},
       accel_sensitivity_{accel_sensitivity(config.accel_range)},
       gyro_sensitivity_{gyro_sensitivity(config.gyro_range)}
 {
@@ -120,7 +122,7 @@ core::Status BMI088::init() noexcept
     using core::Source;
     using core::StatusCode;
 
-    if (config_.accel_cs == pal::NO_CS || config_.gyro_cs == pal::NO_CS ||
+    if (!config_.accel_cs.is_valid() || !config_.gyro_cs.is_valid() ||
         config_.accel_cs == config_.gyro_cs)
     {
         return {StatusCode::InvalidArgument, Source::Device};
@@ -240,13 +242,13 @@ std::uint32_t BMI088::error_count() const noexcept
 bool BMI088::write_accel_reg(std::uint8_t reg, std::uint8_t value) noexcept
 {
     const std::uint8_t tx[2] = {static_cast<std::uint8_t>(reg & WRITE_MASK), value};
-    return spi_.write(config_.accel_cs, {tx, sizeof(tx)}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
+    return spi_.write(&accel_cs_, {tx, sizeof(tx)}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
 }
 
 bool BMI088::write_gyro_reg(std::uint8_t reg, std::uint8_t value) noexcept
 {
     const std::uint8_t tx[2] = {static_cast<std::uint8_t>(reg & WRITE_MASK), value};
-    return spi_.write(config_.gyro_cs, {tx, sizeof(tx)}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
+    return spi_.write(&gyro_cs_, {tx, sizeof(tx)}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
 }
 
 bool BMI088::read_accel_regs(std::uint8_t reg, std::uint8_t *data, std::size_t size) noexcept
@@ -262,7 +264,7 @@ bool BMI088::read_accel_regs(std::uint8_t reg, std::uint8_t *data, std::size_t s
     std::uint8_t rx[MAX_SIZE + 2U]{};
     tx[0] = static_cast<std::uint8_t>(reg | READ_BIT);
 
-    if (!spi_.write_read(config_.accel_cs, {tx, size + 2U}, {rx, size + 2U},
+    if (!spi_.write_read(&accel_cs_, {tx, size + 2U}, {rx, size + 2U},
                          core::ms{TRANSFER_TIMEOUT_MS}))
     {
         return false;
@@ -288,7 +290,7 @@ bool BMI088::read_gyro_regs(std::uint8_t reg, std::uint8_t *data, std::size_t si
     std::uint8_t rx[MAX_SIZE + 1U]{};
     tx[0] = static_cast<std::uint8_t>(reg | READ_BIT);
 
-    if (!spi_.write_read(config_.gyro_cs, {tx, size + 1U}, {rx, size + 1U},
+    if (!spi_.write_read(&gyro_cs_, {tx, size + 1U}, {rx, size + 1U},
                          core::ms{TRANSFER_TIMEOUT_MS}))
     {
         return false;

@@ -71,7 +71,7 @@ core::Status STM32EXTI::attach(Pin pin, Edge edge, PinPull pull, EXTICallback ca
     UNIMUX_ASSERT(__get_IPSR() == 0U);
     UNIMUX_ASSERT(callback.is_valid());
 
-    if (pin > MAX_PIN)
+    if (pin.raw > MAX_PIN.raw)
     {
         return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
@@ -120,7 +120,7 @@ core::Status STM32EXTI::detach(Pin pin) noexcept
 {
     UNIMUX_ASSERT(__get_IPSR() == 0U);
 
-    if (pin > MAX_PIN)
+    if (pin.raw > MAX_PIN.raw)
     {
         return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }

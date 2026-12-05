@@ -93,6 +93,7 @@ ICM45686::ICM45686(pal::SPIBus &spi, pal::GPIO &gpio, pal::Clock &clock,
       gpio_{gpio},
       clock_{clock},
       config_{config},
+      cs_{gpio, config.cs},
       accel_sensitivity_{accel_sensitivity(config.accel_range)},
       gyro_sensitivity_{gyro_sensitivity(config.gyro_range)}
 {
@@ -103,7 +104,7 @@ core::Status ICM45686::init() noexcept
     using core::Source;
     using core::StatusCode;
 
-    if (config_.cs == pal::NO_CS)
+    if (!config_.cs.is_valid())
     {
         return {StatusCode::InvalidArgument, Source::Device};
     }
@@ -252,7 +253,7 @@ bool ICM45686::read_regs(std::uint8_t reg, std::uint8_t *data, std::size_t size)
     std::uint8_t rx[MAX_SIZE + 1U]{};
     tx[0] = static_cast<std::uint8_t>(reg | SPI_READ);
 
-    if (!spi_.write_read(config_.cs, {tx, size + 1U}, {rx, size + 1U},
+    if (!spi_.write_read(&cs_, {tx, size + 1U}, {rx, size + 1U},
                          core::ms{TRANSFER_TIMEOUT_MS}))
     {
         return false;
@@ -280,7 +281,7 @@ bool ICM45686::write_regs(std::uint8_t reg, const std::uint8_t *data, std::size_
         tx[index + 1U] = data[index];
     }
 
-    return spi_.write(config_.cs, {tx, size + 1U}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
+    return spi_.write(&cs_, {tx, size + 1U}, core::ms{TRANSFER_TIMEOUT_MS}).is_ok();
 }
 
 bool ICM45686::write_reg(std::uint8_t reg, std::uint8_t value) noexcept

@@ -2,6 +2,7 @@
 #include "bytes.hpp"
 #include "callback.hpp"
 #include "event_hook.hpp"
+#include "lockable.hpp"
 #include "result.hpp"
 #include "ring_buffer.hpp"
 #include "status.hpp"
@@ -453,11 +454,69 @@ void test_ring_buffer()
     CHECK(buffer.is_empty());
 }
 
+// ---------- Lockable / LockGuard ----------
+
+// 记录加解锁次数的假实现:第 attempts 次之内才允许拿到锁。
+class FakeLockable final : public Lockable
+{
+public:
+    explicit FakeLockable(int succeed_after) noexcept : succeed_after_{succeed_after} {}
+
+    [[nodiscard]] bool lock(Duration) noexcept override
+    {
+        ++lock_calls;
+        if (lock_calls >= succeed_after_)
+        {
+            is_held = true;
+            return true;
+        }
+        return false;
+    }
+
+    void unlock() noexcept override
+    {
+        ++unlock_calls;
+        is_held = false;
+    }
+
+    int succeed_after_;
+    int lock_calls{0};
+    int unlock_calls{0};
+    bool is_held{false};
+};
+
+void test_lockable()
+{
+    // 第一次就拿到:析构时解锁
+    {
+        FakeLockable lockable{1};
+        {
+            const LockGuard guard{lockable, Duration{0}};
+            CHECK(guard.is_locked());
+            CHECK(lockable.is_held);
+        }
+        CHECK(!lockable.is_held);
+        CHECK_EQ(lockable.lock_calls, 1);
+        CHECK_EQ(lockable.unlock_calls, 1);
+    }
+
+    // 拿不到:is_locked() 为 false,析构不调 unlock
+    {
+        FakeLockable lockable{2};
+        {
+            const LockGuard guard{lockable, Duration{0}};
+            CHECK(!guard.is_locked());
+            CHECK(!lockable.is_held);
+        }
+        CHECK_EQ(lockable.lock_calls, 1);
+        CHECK_EQ(lockable.unlock_calls, 0);
+    }
+}
+
 int main()
 {
     TEST_SECTION("status");
-    test_status();
-    TEST_SECTION("result");
+    test_status();    TEST_SECTION("result");
     test_result();
     TEST_SECTION("time");
     test_time();
@@ -471,5 +530,7 @@ int main()
     test_event_hook();
     TEST_SECTION("ring_buffer");
     test_ring_buffer();
+    TEST_SECTION("lockable");
+    test_lockable();
     return thmtest::summary();
 }

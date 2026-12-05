@@ -29,7 +29,7 @@ extern "C" void unimux_stm32c5_board_link_check()
     (void)uart.start_rx();
     (void)rc.poll(clock.now());
     // transfer 是 SPIBus 的 protected 方法,端口对外只有 write / read / write_read
-    (void)spi.write_read(unimux::pal::NO_CS,
+    (void)spi.write_read(nullptr,
                          {buffer, sizeof(buffer)},
                          {buffer, sizeof(buffer)},
                          unimux::core::Duration::zero());
@@ -43,7 +43,7 @@ extern "C" void unimux_stm32c5_board_link_check()
     (void)pwm.stop();
     (void)adc.read({&sample, 1U}, unimux::core::Duration::zero());
 
-#if defined(UNIMUX_STM32_USBX_CDC)
+#if defined(UNIMUX_STM32_USB_CDC)
     platform::USBCDC usb;
     UX_SLAVE_CLASS_CDC_ACM cdc{};
     usb.activate(cdc);

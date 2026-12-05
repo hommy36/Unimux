@@ -121,8 +121,8 @@ bool RC::poll_dbus(core::TimePoint now) noexcept
     constexpr std::size_t WINDOW = SYNC_SIZE + DBUS_LENGTH - 1U;
 
     std::uint8_t buffer[WINDOW]{};
-    const core::RingView view = uart_.peek(buffer, sizeof(buffer));
-    if (view.size < DBUS_LENGTH)
+    const std::size_t count = uart_.peek(buffer, sizeof(buffer)).value_or(0U);
+    if (count < DBUS_LENGTH)
     {
         return false;
     }
@@ -130,13 +130,13 @@ bool RC::poll_dbus(core::TimePoint now) noexcept
     std::size_t offset = 0U;
     if (!is_synced_)
     {
-        if (view.size < SYNC_SIZE)
+        if (count < SYNC_SIZE)
         {
             return false;
         }
 
         bool is_found = false;
-        for (std::size_t index = 0U; index + SYNC_SIZE <= view.size; ++index)
+        for (std::size_t index = 0U; index + SYNC_SIZE <= count; ++index)
         {
             if (is_valid_dbus_frame(&buffer[index]) &&
                 is_valid_dbus_frame(&buffer[index + DBUS_LENGTH]))
@@ -151,7 +151,7 @@ bool RC::poll_dbus(core::TimePoint now) noexcept
         {
             // 丢掉不可能包含完整帧的前缀,保留验证两帧所需的尾部
             ++checksum_errors_;
-            uart_.consume_to(view.begin + static_cast<std::uint32_t>(view.size - (SYNC_SIZE - 1U)));
+            uart_.consume(count - (SYNC_SIZE - 1U));
             return false;
         }
 
@@ -162,32 +162,32 @@ bool RC::poll_dbus(core::TimePoint now) noexcept
     {
         ++checksum_errors_;
         is_synced_ = false;
-        uart_.consume_to(view.begin + static_cast<std::uint32_t>(offset + 1U));
+        uart_.consume(offset + 1U);
         return false;
     }
 
     if (!parse_dbus(&buffer[offset], now))
     {
         is_synced_ = false;
-        uart_.consume_to(view.begin + static_cast<std::uint32_t>(offset + 1U));
+        uart_.consume(offset + 1U);
         return false;
     }
 
-    uart_.consume_to(view.begin + static_cast<std::uint32_t>(offset + DBUS_LENGTH));
+    uart_.consume(offset + DBUS_LENGTH);
     return true;
 }
 
 bool RC::poll_sbus(core::TimePoint now) noexcept
 {
     std::uint8_t buffer[2U * SBUS_LENGTH - 1U]{};
-    const core::RingView view = uart_.peek(buffer, sizeof(buffer));
-    if (view.size < SBUS_LENGTH)
+    const std::size_t count = uart_.peek(buffer, sizeof(buffer)).value_or(0U);
+    if (count < SBUS_LENGTH)
     {
         return false;
     }
 
     bool has_header = false;
-    for (std::size_t offset = 0U; offset + SBUS_LENGTH <= view.size; ++offset)
+    for (std::size_t offset = 0U; offset + SBUS_LENGTH <= count; ++offset)
     {
         if (buffer[offset] == SBUS_HEADER && buffer[offset + SBUS_LENGTH - 1U] == SBUS_TAIL)
         {
@@ -195,7 +195,7 @@ bool RC::poll_sbus(core::TimePoint now) noexcept
             {
                 break;
             }
-            uart_.consume_to(view.begin + static_cast<std::uint32_t>(offset + SBUS_LENGTH));
+            uart_.consume(offset + SBUS_LENGTH);
             return true;
         }
         has_header = has_header || buffer[offset] == SBUS_HEADER;
@@ -205,7 +205,7 @@ bool RC::poll_sbus(core::TimePoint now) noexcept
     {
         ++checksum_errors_;
     }
-    uart_.consume_to(view.begin + static_cast<std::uint32_t>(view.size - (SBUS_LENGTH - 1U)));
+    uart_.consume(count - (SBUS_LENGTH - 1U));
     return false;
 }
 

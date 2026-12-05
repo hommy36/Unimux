@@ -172,13 +172,13 @@ core::Status UnitreeServo::send() noexcept
 bool UnitreeServo::poll(core::TimePoint now) noexcept
 {
     std::uint8_t buffer[FEEDBACK_SIZE]{};
-    const core::RingView view = uart_.peek(buffer, sizeof(buffer));
-    if (view.size < FEEDBACK_SIZE)
+    const std::size_t count = uart_.peek(buffer, sizeof(buffer)).value_or(0U);
+    if (count < FEEDBACK_SIZE)
     {
         return false;
     }
 
-    for (std::size_t offset = 0U; offset + FEEDBACK_SIZE <= view.size; ++offset)
+    for (std::size_t offset = 0U; offset + FEEDBACK_SIZE <= count; ++offset)
     {
         if (buffer[offset] != FEEDBACK_HEAD_0 || buffer[offset + 1U] != FEEDBACK_HEAD_1)
         {
@@ -218,11 +218,11 @@ bool UnitreeServo::poll(core::TimePoint now) noexcept
 
         ++feedback_version_;
 
-        uart_.consume_to(view.begin + static_cast<std::uint32_t>(offset + FEEDBACK_SIZE));
+        uart_.consume(offset + FEEDBACK_SIZE);
         return true;
     }
 
-    uart_.consume_to(view.begin + static_cast<std::uint32_t>(view.size - (FEEDBACK_SIZE - 1U)));
+    uart_.consume(count - (FEEDBACK_SIZE - 1U));
     return false;
 }
 

@@ -8,27 +8,28 @@
 
 | 值 | 数值 | 含义 | 典型场景 |
 |---|---|---|---|
-| `ok` | 0 | 成功 | 无 |
-| `invalid_argument` | 1 | 参数本身非法 | 空指针、长度为 0、`dt == 0`、NaN |
-| `out_of_range` | 2 | 参数合法但超出允许范围 | 要求 10000 rpm，电机上限 8000 |
-| `not_initialized` | 3 | 尚未调用初始化 | 没 bind 端口就读寄存器 |
-| `not_ready` | 4 | 硬件还没就绪，稍后重试可能成功 | IMU 上电稳定中 |
-| `busy` | 5 | 上一次操作未结束，本次被拒 | SPI 事务在途、发送队列满 |
-| `timeout` | 6 | 等待超时 | 等 CAN 应答、等 DMA 完成 |
-| `platform_err` | 7 | 底层传输或硬件错误 | HAL 返回 `HAL_ERROR`、CAN NACK |
-| `checksum_err` | 8 | 数据校验不通过 | CRC 不匹配、帧结构非法 |
-| `overflow` | 9 | 容量或数值装不下 | 队列满、帧长超过 buffer |
-| `unsupported` | 10 | 该型号或配置没有这个能力 | 某电机没有位置环 |
-| `unknown` | 11 | 未分类 | 迁移期临时使用 |
+| `Ok` | 0 | 成功 | 无 |
+| `InvalidArgument` | 1 | 参数本身非法 | 空指针、长度为 0、`dt == 0`、NaN |
+| `OutOfRange` | 2 | 参数合法但超出允许范围 | 要求 10000 rpm，电机上限 8000 |
+| `NotInitialized` | 3 | 尚未调用初始化 | 没 bind 端口就读寄存器 |
+| `NotReady` | 4 | 硬件还没就绪，稍后重试可能成功 | IMU 上电稳定中、轮询暂无数据 |
+| `InvalidContext` | 5 | 当前上下文不允许该操作 | 中断里调阻塞接口 |
+| `Busy` | 6 | 上一次操作未结束，本次被拒 | SPI 事务在途、发送队列满 |
+| `Timeout` | 7 | 等待超时 | 等 CAN 应答、等 DMA 完成 |
+| `PlatformError` | 8 | 底层传输或硬件错误 | HAL 返回 `HAL_ERROR`、CAN NACK |
+| `ChecksumError` | 9 | 数据校验不通过 | CRC 不匹配、帧结构非法 |
+| `Overflow` | 10 | 容量或数值装不下 | 队列满、帧长超过 buffer |
+| `Unsupported` | 11 | 该型号或配置没有这个能力 | 某电机没有位置环 |
+| `Unknown` | 12 | 未分类 | 迁移期临时使用 |
 
-`ok` 固定为 0，所以结构体清零后就是成功。
+`Ok` 固定为 0，所以结构体清零后就是成功。
 
 容易混的四组：
 
-- `invalid_argument` 与 `out_of_range`：值本身不合法，还是值合法但太大
-- `not_initialized` 与 `not_ready`：没调用过初始化，还是调了但硬件没好
-- `busy` 与 `timeout`：立刻失败，还是等过之后失败
-- `platform_err` 与 `checksum_err`：字节没送出去，还是送到了但内容坏了
+- `InvalidArgument` 与 `OutOfRange`：值本身不合法，还是值合法但太大
+- `NotInitialized` 与 `NotReady`：没调用过初始化，还是调了但硬件没好
+- `Busy` 与 `Timeout`：立刻失败，还是等过之后失败
+- `PlatformError` 与 `ChecksumError`：字节没送出去，还是送到了但内容坏了
 
 ## Source
 
@@ -36,11 +37,11 @@
 
 ```cpp
 enum class Source : std::uint8_t {
-    none = 0, core, algorithm, pal, device, module, system, app,
+    None = 0, Core, Algorithm, Pal, Device, Module, System, App,
 };
 ```
 
-`none` 表示未指定，`Ok` 常量用它。同一个 `timeout` 可能来自 pal 的总线应答，也可能来自 Device 的设备应答，`source` 用来区分。
+`None` 表示未指定，`Ok` 常量用它。同一个 `Timeout` 可能来自 Pal 的总线应答，也可能来自 Device 的设备应答，`source` 用来区分。
 
 ## Status
 
@@ -65,6 +66,8 @@ struct Status {
 | `mcp25625` | 收发步骤：`0x01` 读状态、`0x02` 写发送缓冲、`0x03` 写 TXB0CTRL、`0x04` 请求发送、`0x05` 读接收缓冲、`0x06` 清接收标志；初始化步骤：`0x10` 复位、`0x11` 切模式、`0x12` 写位时序、`0x13` 清滤波与屏蔽、`0x14` 写接收与总线控制 | `0x01`–`0x06`、`0x10`–`0x14` |
 
 步骤码从 `0x01` 起连续编号，同一个驱动内部不复用；初始化与运行期分段（`mcp25625` 用 `0x10` 以上）便于日志里一眼区分。
+
+HAL 的状态码是 32 位，塞进 16 位的 `detail` 时后端只取低 8 位（`ErrorCode & 0xFFU`）。这是有意的显式截断：`HAL_StatusTypeDef` 是 ≤ `0x0F` 的小枚举，高位永远为 0，写 `& 0xFFU` 是为了让截断意图在代码里可见，不是防御性代码。
 
 | 成员函数 | 说明 |
 |---|---|

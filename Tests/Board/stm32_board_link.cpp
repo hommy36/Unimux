@@ -5,22 +5,26 @@
 #include "Platform/STM32/stm32_interrupt.hpp"
 #include "OS/os.hpp"
 #include "Planner/online.hpp"
+#include <cstdint>
 
 extern "C" void unimux_board_link_check(FDCAN_HandleTypeDef &fdcan, UART_HandleTypeDef &uart)
 {
-    namespace thm = unimux;
-    namespace platform = thm::bsp::platform;
+    namespace platform = unimux::pal::platform;
+    namespace stm32 = unimux::pal::stm32;
+
     platform::Clock clock;
     platform::CAN bus{fdcan};
     platform::UART stream{uart, platform::UARTMode::DMA};
-    thm::device::DJIMotor device{{}};
-    thm::device::DJIMotorBus group{bus};
-    thm::system::Snapshot<thm::device::MotorFeedback, thm::bsp::stm32::InterruptMask> feedback;
-    thm::system::Signal signal;
-    thm::system::Mutex mutex;
+
+    unimux::device::DJIMotor device{unimux::device::DJIMotorConfig{}};
+    unimux::device::DJIMotorBus group{bus};
+    unimux::system::Snapshot<unimux::device::MotorFeedback, stm32::InterruptMask> feedback;
+    unimux::system::Signal signal;
+    unimux::system::Mutex mutex;
     static std::uint32_t stack[256];
-    thm::system::Task task{"probe", nullptr, nullptr, stack, sizeof(stack), 1U};
-    thm::algorithm::OnlinePlanner planner{{{1.0f, 1.0f}}};
+    unimux::system::Task task{"probe", unimux::system::TaskFunction{}, stack, sizeof(stack), 1U};
+    unimux::algorithm::OnlinePlanner planner{unimux::algorithm::OnlinePlannerParams{}};
+
     (void)signal;
     (void)mutex;
     (void)task;
@@ -31,5 +35,5 @@ extern "C" void unimux_board_link_check(FDCAN_HandleTypeDef &fdcan, UART_HandleT
     (void)group.send();
     feedback.write(device.feedback());
     (void)planner.set_target(1.0f);
-    (void)thm::system::now_ms();
+    (void)unimux::system::now_ms();
 }

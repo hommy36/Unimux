@@ -47,42 +47,6 @@ alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][STM32SPI::DMA_STAGE_SIZE]
 STM32SPI *registry[MAX_INSTANCES]{};
 
 /**
- * @brief 写入片选引脚状态
- * @param port 端口
- * @param pin 引脚
- * @param high 高电平
- * @note 该函数在中断上下文调用,请确保线程安全
-*/
-void cs_write(GPIO_TypeDef *port, std::uint16_t pin, bool high) noexcept
-{
-    if (port != nullptr)
-    {
-        HAL_GPIO_WritePin(port, pin, high ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    }
-}
-
-/**
- * @brief 解码片选引脚
- * @param cs 物理引脚
- * @param port 端口
- * @param pin 引脚
- * @return true 成功
- * @note false 失败
-*/
-bool decode_cs(Pin cs, GPIO_TypeDef *&port, std::uint16_t &pin) noexcept
-{
-    if (cs == NO_CS)
-    {
-        port = nullptr;
-        pin = 0U;
-        return true;
-    }
-    port = detail::to_port(cs);
-    pin = detail::to_pin_mask(cs);
-    return port != nullptr;
-}
-
-/**
  * @brief 计算缓存对齐后的大小
  * @param size 原始大小
  * @return 缓存对齐后的大小
@@ -131,29 +95,33 @@ void cache_invalidate(const void *address, std::size_t size) noexcept
 }
 
 /**
- * @brief 片选引脚守卫
- * @note 确保片选能正确选中/释放
+ * @brief 片选守卫
+ * @note 构造即选中、析构即释放,保证事务内片选电平正确
 */
 class ChipSelectGuard
 {
 public:
-    ChipSelectGuard(GPIO_TypeDef *port, std::uint16_t pin) noexcept
-        : port_{port}, pin_{pin}
+    explicit ChipSelectGuard(const CSPin *cs) noexcept : cs_{cs}
     {
-        cs_write(port_, pin_, false);
+        if (cs_ != nullptr)
+        {
+            cs_->select();
+        }
     }
 
     ~ChipSelectGuard()
     {
-        cs_write(port_, pin_, true);
+        if (cs_ != nullptr)
+        {
+            cs_->deselect();
+        }
     }
 
     ChipSelectGuard(const ChipSelectGuard &) = delete;
     ChipSelectGuard &operator=(const ChipSelectGuard &) = delete;
 
 private:
-    GPIO_TypeDef *port_;
-    std::uint16_t pin_;
+    const CSPin *cs_;
 };
 }    // namespace
 
@@ -185,7 +153,7 @@ STM32SPI::~STM32SPI() noexcept
     if (handle_.Instance != nullptr && state_ != State::Idle)
     {
         (void)HAL_SPI_Abort(&handle_);
-        cs_write(cs_port_, cs_pin_, true);
+        deselect_cs();
     }
 
     const InterruptMask mask;
@@ -280,9 +248,8 @@ core::Status STM32SPI::transfer(const SPIRequest &request, core::Duration timeou
         return {StatusCode::InvalidContext, Source::Pal};
     }
 
-    GPIO_TypeDef *cs_port = nullptr;
-    std::uint16_t cs_pin = 0U;
-    if (!decode_cs(request.cs, cs_port, cs_pin))
+    // 片选为空表示本次事务不控制;给了片选就必须是有效对象。
+    if (request.cs != nullptr && !request.cs->is_valid())
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
@@ -292,10 +259,9 @@ core::Status STM32SPI::transfer(const SPIRequest &request, core::Duration timeou
     }
 
     // 抢占成功后再写共享成员,否则失败的调用会覆盖在途异步事务的片选
-    cs_port_ = cs_port;
-    cs_pin_ = cs_pin;
+    cs_ = request.cs;
     const std::uint32_t timeout_ms = core::to_ms(timeout);
-    const ChipSelectGuard chip_select{cs_port_, cs_pin_};
+    const ChipSelectGuard chip_select{cs_};
 
     // 只接收时充当发送源;发送缓冲不足时也用它补齐。
     std::uint8_t fill[READ_CHUNK];
@@ -417,9 +383,8 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
         return {StatusCode::InvalidContext, Source::Pal};
     }
 
-    GPIO_TypeDef *cs_port = nullptr;
-    std::uint16_t cs_pin = 0U;
-    if (!decode_cs(request.cs, cs_port, cs_pin))
+    // 片选为空表示本次事务不控制;给了片选就必须是有效对象。
+    if (request.cs != nullptr && !request.cs->is_valid())
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
@@ -454,15 +419,14 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
         active_segment_ = segment;
         active_size_ = clock;
         done_callback_ = callback;
-        cs_port_ = cs_port;
-        cs_pin_ = cs_pin;
+        cs_ = request.cs;
     }
 
-    cs_write(cs_port_, cs_pin_, false);
+    select_cs();
     if (HAL_SPI_TransmitReceive_DMA(&handle_, tx_stage, rx_stage,
                                     static_cast<std::uint16_t>(clock)) != HAL_OK)
     {
-        cs_write(cs_port_, cs_pin_, true);
+        deselect_cs();
         const InterruptMask mask;
         done_callback_ = SPICompletion{};
         state_ = State::Idle;
@@ -506,7 +470,7 @@ core::Status STM32SPI::abort() noexcept
     {
         dma_status = HAL_DMA_Init(handle_.hdmarx);
     }
-    cs_write(cs_port_, cs_pin_, true);
+    deselect_cs();
 
     {
         // 不管 HAL 成没成,本地状态都得回 Idle,否则这条总线再也用不了
@@ -549,7 +513,7 @@ void STM32SPI::finish_dma(core::Status status) noexcept
         cache_invalidate(dma_rx[slot_], active_size_);
         std::memcpy(active_segment_.rx, dma_rx[slot_], copy);
     }
-    cs_write(cs_port_, cs_pin_, true);
+    deselect_cs();
 
     // 调用用户回调
     SPICompletion done_callback{};

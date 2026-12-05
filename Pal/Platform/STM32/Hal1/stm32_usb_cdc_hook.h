@@ -24,15 +24,15 @@ extern "C" {
 
 /*
  * 在 CubeMX 生成的 usbd_cdc_if.c 的 USER CODE 段里调用,重新生成时会保留:
- *   CDC_Receive_FS:          ThmlibUSBCDC_Receive(&hUsbDeviceFS, Buf, *Len);
- *   CDC_TransmitCplt_FS:     ThmlibUSBCDC_TransmitCplt(&hUsbDeviceFS);
+ *   CDC_Receive_FS:          UnimuxUSBCDC_Receive(&hUsbDeviceFS, Buf, *Len);
+ *   CDC_TransmitCplt_FS:     UnimuxUSBCDC_TransmitCplt(&hUsbDeviceFS);
  *   CDC_Control_FS(SET_CONTROL_LINE_STATE):
- *                            ThmlibUSBCDC_ControlLineState(&hUsbDeviceFS,
+ *                            UnimuxUSBCDC_ControlLineState(&hUsbDeviceFS,
  *                                (wLength >= 2U && (Buf[0] & 0x01U) != 0U) ? 1U : 0U);
  */
-void ThmlibUSBCDC_Receive(USBD_HandleTypeDef *handle, const uint8_t *data, uint32_t size);
-void ThmlibUSBCDC_TransmitCplt(USBD_HandleTypeDef *handle);
-void ThmlibUSBCDC_ControlLineState(USBD_HandleTypeDef *handle, uint8_t dtr);
+void UnimuxUSBCDC_Receive(USBD_HandleTypeDef *handle, const uint8_t *data, uint32_t size);
+void UnimuxUSBCDC_TransmitCplt(USBD_HandleTypeDef *handle);
+void UnimuxUSBCDC_ControlLineState(USBD_HandleTypeDef *handle, uint8_t dtr);
 
 #ifdef __cplusplus
 }

@@ -276,20 +276,27 @@ core::Result<std::size_t> STM32USBCDC::read(std::uint8_t *data, std::size_t capa
     return view.size;
 }
 
-core::RingView STM32USBCDC::peek(std::uint8_t *data, std::size_t capacity) const noexcept
+core::Result<std::size_t> STM32USBCDC::peek(std::uint8_t *data, std::size_t capacity) const noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     if (data == nullptr || capacity == 0U)
     {
-        return core::RingView{};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     const InterruptMask mask;
-    return queue_.peek(data, capacity);
+    return queue_.peek(data, capacity).size;
 }
 
-void STM32USBCDC::consume_to(std::uint32_t position) noexcept
+void STM32USBCDC::consume(std::size_t count) noexcept
 {
+    if (count == 0U)
+    {
+        return;
+    }
     const InterruptMask mask;
-    queue_.consume_to(position);
+    queue_.consume_to(queue_.front_position() + static_cast<std::uint32_t>(count));
 }
 
 std::size_t STM32USBCDC::read_available() const noexcept
@@ -339,19 +346,19 @@ void STM32USBCDC::dispatch_control_line_state(USBD_HandleTypeDef *handle, bool d
 }
 }    // namespace unimux::pal::stm32
 
-extern "C" void ThmlibUSBCDC_Receive(USBD_HandleTypeDef *handle, const uint8_t *data,
+extern "C" void UnimuxUSBCDC_Receive(USBD_HandleTypeDef *handle, const uint8_t *data,
                                      uint32_t size)
 {
     unimux::pal::stm32::STM32USBCDC::dispatch_receive(
         handle, data, static_cast<std::size_t>(size));
 }
 
-extern "C" void ThmlibUSBCDC_TransmitCplt(USBD_HandleTypeDef *handle)
+extern "C" void UnimuxUSBCDC_TransmitCplt(USBD_HandleTypeDef *handle)
 {
     unimux::pal::stm32::STM32USBCDC::dispatch_transmit_cplt(handle);
 }
 
-extern "C" void ThmlibUSBCDC_ControlLineState(USBD_HandleTypeDef *handle, uint8_t dtr)
+extern "C" void UnimuxUSBCDC_ControlLineState(USBD_HandleTypeDef *handle, uint8_t dtr)
 {
     unimux::pal::stm32::STM32USBCDC::dispatch_control_line_state(handle, dtr != 0U);
 }

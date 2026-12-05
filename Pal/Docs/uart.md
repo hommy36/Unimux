@@ -18,9 +18,9 @@ public:
     [[nodiscard]] virtual std::size_t tx_pending() const noexcept = 0;
     [[nodiscard]] virtual core::Result<std::size_t> read(std::uint8_t *data,
                                                         std::size_t capacity) noexcept = 0;
-    [[nodiscard]] virtual core::RingView peek(std::uint8_t *data,
+    [[nodiscard]] virtual core::Result<std::size_t> peek(std::uint8_t *data,
                                               std::size_t capacity) const noexcept = 0;
-    virtual void consume_to(std::uint32_t position) noexcept = 0;
+    virtual void consume(std::size_t count) noexcept = 0;
     [[nodiscard]] virtual std::size_t read_available() const noexcept = 0;
 
     // 默认空实现,不是纯虚:没有异步数据源的后端不实现,钩子不会被触发
@@ -110,7 +110,7 @@ public:
 - 发送是 3 槽环形队列,每槽 128 字节。`write` 在临界区内完成"查忙 + 入队 + 启动",所以任务和中断同时发送也不会抢 HAL 的锁;有 `hdmatx` 时用 DMA,否则用中断。每次发送完成中断出队并接着启动下一帧。单帧超过 128 字节返回 `OutOfRange`,由上层拆包。
 - `write_blocking` 先等在队帧发完再直接 `HAL_UART_Transmit`,不经过队列。`timeout` 为 0 表示不等待。
 - 启动发送失败的那一帧会被丢弃,`tx_drop_count()` 累计次数,用于排查偶发少帧。
-- 中断里重挂接收失败时接收会停下,`rx_alive()` 变 `false`、`rx_restart_fail_count()` 累加;任务侧用这两个接口区分"接收已停"和"暂时没数据"。
+- 中断里重挂接收失败时接收会停下,`is_running()` 变 `false`、`rx_restart_fail_count()` 累加;任务侧用这两个接口区分"接收已停"和"暂时没数据"。
 - 收发互不阻塞:HAL 的 `gState` 管发送、`RxState` 管接收,发送队列运行时接收照常进行。
 
 实例上限为 8 个。HAL 的接收完成、接收事件和错误回调由本模块分发。
@@ -154,27 +154,27 @@ if (!uart1.write(frame, frame_size).is_ok())
 
 ## 4.1 不丢字节地解析变长帧
 
-`read` 取走数据后,半帧只能由调用方另存。用 `peek` + `consume_to` 可以直接在接收缓冲里等整帧:
+`read` 取走数据后,半帧只能由调用方另存。用 `peek` + `consume` 可以直接在接收缓冲里等整帧:
 
 ```cpp
 std::uint8_t view[256];
-const core::RingView window = uart1.peek(view, sizeof(view));
+const std::size_t count = uart1.peek(view, sizeof(view)).value_or(0U);
 
-if (window.size >= 2U && view[0] == 0x80U)
+if (count >= 2U && view[0] == 0x80U)
 {
     const std::size_t frame_size = static_cast<std::size_t>(view[1]) + 2U;
-    if (window.size >= frame_size)
+    if (count >= frame_size)
     {
         parse(view, frame_size);
-        uart1.consume_to(window.begin + static_cast<std::uint32_t>(frame_size));
+        uart1.consume(frame_size);
     }
 }
 ```
 
 - 数据不足一帧时不消费,下一轮 `peek` 会连同之前的半帧一起给出。
-- `peek` 返回满缓冲仍凑不齐一帧,说明帧太长或流已错位,应主动 `consume_to(window.begin + 1U)` 重新同步。
+- `peek` 返回满缓冲仍凑不齐一帧,说明帧太长或流已错位,应主动 `consume(1U)` 重新同步。
 - 帧长必须小于等于 256 字节。
-- `peek` 之后到达的新字节不在视图里,消费时只推进到自己看过的位置。
+- `peek` 之后到达的新字节不在视图里,`consume` 只按自己看过的长度推进,不会误吃掉新数据。
 
 ## 5. RS485 方向控制
 

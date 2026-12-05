@@ -19,7 +19,7 @@ last update: 2026-12-04
 #include <cstring>
 
 #if !defined(UX_DEVICE_STANDALONE)
-#error "UNIMUX_STM32_USBX_CDC requires USBX Device Standalone"
+#error "UNIMUX_STM32_USB_CDC requires USBX Device Standalone"
 #endif
 
 namespace unimux::pal::stm32
@@ -352,20 +352,27 @@ core::Result<std::size_t> STM32USBCDC::read(std::uint8_t *data, std::size_t capa
     return view.size;
 }
 
-core::RingView STM32USBCDC::peek(std::uint8_t *data, std::size_t capacity) const noexcept
+core::Result<std::size_t> STM32USBCDC::peek(std::uint8_t *data, std::size_t capacity) const noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     if (data == nullptr || capacity == 0U)
     {
-        return core::RingView{};
+        return {StatusCode::InvalidArgument, Source::Pal};
     }
     const InterruptMask lock;
-    return rx_.peek(data, capacity);
+    return rx_.peek(data, capacity).size;
 }
 
-void STM32USBCDC::consume_to(std::uint32_t position) noexcept
+void STM32USBCDC::consume(std::size_t count) noexcept
 {
+    if (count == 0U)
+    {
+        return;
+    }
     const InterruptMask lock;
-    rx_.consume_to(position);
+    rx_.consume_to(rx_.front_position() + static_cast<std::uint32_t>(count));
 }
 
 std::size_t STM32USBCDC::read_available() const noexcept

@@ -81,7 +81,7 @@ core::Status STM32EXTI::attach(Pin pin, Edge edge, PinPull pull, EXTICallback ca
         return {core::StatusCode::PlatformError, core::Source::Pal};
     }
     STM32GPIO gpio;
-    const hal_exti_config_t config{edges[edge_index], static_cast<hal_exti_gpio_port_t>(pin >> 4U)};
+    const hal_exti_config_t config{edges[edge_index], static_cast<hal_exti_gpio_port_t>(pin_port(pin))};
     UNIMUX_TRY(gpio.set_input(pin, pull));
     if (HAL_EXTI_SetConfig(line.handle, &config) != HAL_OK ||
         HAL_EXTI_RegisterTriggerCallback(line.handle,

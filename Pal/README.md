@@ -24,6 +24,7 @@ STM32 的经典 HAL 驱动位于 `Hal1/`，C593 HAL2 驱动位于 `Hal2/`。时�
 | `Ports/adc.hpp` | `Platform/STM32/Hal1/stm32_adc.hpp/.cpp`、`Platform/STM32/Hal2/stm32_adc.hpp/.cpp` | `Docs/adc.md` |
 | `Ports/flash.hpp` | `Platform/STM32/Hal1/stm32_flash.hpp/.cpp`、`Platform/STM32/Hal2/stm32_flash.hpp/.cpp` | `Docs/flash.md` |
 | `Ports/watchdog.hpp` | `Platform/STM32/Hal1/stm32_watchdog.hpp/.cpp`、`Platform/STM32/Hal2/stm32_watchdog.hpp/.cpp` | `Docs/watchdog.md` |
+| `Ports/timer.hpp` | `Platform/STM32/Hal1/stm32_timer.hpp/.cpp`(HAL2 暂无后端) | `Docs/timer.md` |
 
 USB CDC 后端（`Hal1/stm32_usb_cdc.hpp/.cpp`、`Hal2/stm32_usb_cdc.hpp/.cpp`）实现的是 `pal::UARTPort` 契约，所以归在 UART 那一行，没有单独的 USB CDC 契约；它的用法见 [Docs/usb_cdc.md](Docs/usb_cdc.md)。
 

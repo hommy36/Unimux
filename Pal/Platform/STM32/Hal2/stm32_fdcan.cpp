@@ -401,7 +401,8 @@ void STM32FDCAN::dispatch_rx0(hal_fdcan_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
-        const InterruptMask lock;
+        // 临界区下沉到 drain_fifo 内部逐帧进出:整段排空外面套一层会把用户回调
+        // 的耗时也算进中断屏蔽时间,全系统的中断延迟就被最慢的回调绑住。
         instance->drain_fifo(HAL_FDCAN_RX_FIFO_0, true);
     }
 }
@@ -410,7 +411,6 @@ void STM32FDCAN::dispatch_rx1(hal_fdcan_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
-        const InterruptMask lock;
         instance->drain_fifo(HAL_FDCAN_RX_FIFO_1, true);
     }
 }
@@ -425,34 +425,20 @@ void STM32FDCAN::dispatch_error(hal_fdcan_handle_t *handle) noexcept
     }
 }
 
-void STM32FDCAN::push(const CANFrame &frame, bool notify) noexcept
+void STM32FDCAN::push(const CANFrame &frame) noexcept
 {
     if (!queue_.push(frame))
     {
         dropped_ = dropped_ + 1U;
     }
-    if (!notify)
-    {
-        return;
-    }
-    // 先入队再通知：回调里调 receive() 能取到本帧；
-    // 队列满时帧照旧丢弃并计入 dropped_，但回调仍然 fire，帧按引用传入不丢数据。
-    const RXCallback callback = rx_callback_;
-    callback(in_interrupt_context(), frame);
 }
 
-void STM32FDCAN::push(const CANFDFrame &frame, bool notify) noexcept
+void STM32FDCAN::push(const CANFDFrame &frame) noexcept
 {
     if (!fd_queue_.push(frame))
     {
         dropped_ = dropped_ + 1U;
     }
-    if (!notify)
-    {
-        return;
-    }
-    const FDRXCallback callback = fd_rx_callback_;
-    callback(in_interrupt_context(), frame);
 }
 
 void STM32FDCAN::drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept
@@ -484,7 +470,18 @@ void STM32FDCAN::drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept
                         header.b.identifier_type == HAL_FDCAN_ID_EXTENDED};
             frame.size = static_cast<std::uint8_t>(dlc);
             std::copy_n(payload.begin(), frame.size, frame.data);
-            push(frame, notify);
+            // 入队与取回调副本都在临界区内完成,回调本身在临界区外执行:
+            // 用户回调的耗时不计入中断屏蔽时间。
+            RXCallback callback{};
+            {
+                const InterruptMask lock;
+                push(frame);
+                callback = rx_callback_;
+            }
+            if (notify)
+            {
+                callback(in_interrupt_context(), frame);
+            }
             continue;
         }
 
@@ -497,7 +494,16 @@ void STM32FDCAN::drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept
         frame.size = FD_DLC_BYTES[dlc];
         frame.brs = header.b.bit_rate_switch == HAL_FDCAN_BIT_RATE_SWITCH_ON;
         std::copy_n(payload.begin(), frame.size, frame.data);
-        push(frame, notify);
+        FDRXCallback callback{};
+        {
+            const InterruptMask lock;
+            push(frame);
+            callback = fd_rx_callback_;
+        }
+        if (notify)
+        {
+            callback(in_interrupt_context(), frame);
+        }
     }
 }
 }    // namespace unimux::pal::stm32

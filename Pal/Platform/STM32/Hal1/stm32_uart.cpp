@@ -286,7 +286,7 @@ void STM32UART::track_rearm(core::Status status) noexcept
     ++rx_restart_fail_count_;
 }
 
-bool STM32UART::rx_alive() const noexcept
+bool STM32UART::is_running() const noexcept
 {
     const InterruptMask mask;
     return is_started_;
@@ -513,16 +513,27 @@ core::Result<std::size_t> STM32UART::read(std::uint8_t *data, std::size_t capaci
     return view.size;
 }
 
-core::RingView STM32UART::peek(std::uint8_t *data, std::size_t capacity) const noexcept
+core::Result<std::size_t> STM32UART::peek(std::uint8_t *data, std::size_t capacity) const noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
+    if (data == nullptr || capacity == 0U)
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
     const InterruptMask mask;
-    return queue_.peek(data, capacity);
+    return queue_.peek(data, capacity).size;
 }
 
-void STM32UART::consume_to(std::uint32_t position) noexcept
+void STM32UART::consume(std::size_t count) noexcept
 {
+    if (count == 0U)
+    {
+        return;
+    }
     const InterruptMask mask;
-    queue_.consume_to(position);
+    queue_.consume_to(queue_.front_position() + static_cast<std::uint32_t>(count));
 }
 
 void STM32UART::dispatch_rx(UART_HandleTypeDef *handle) noexcept

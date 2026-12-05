@@ -26,12 +26,12 @@ namespace unimux::pal::stm32::detail
  */
 inline GPIO_TypeDef *to_port(Pin pin) noexcept
 {
-    if (pin > MAX_PIN)
+    if (pin.raw > MAX_PIN.raw)
     {
         return nullptr;
     }
 
-    switch (static_cast<Port>(pin >> 4U))
+    switch (pin_port(pin))
     {
         case Port::A:
             return GPIOA;

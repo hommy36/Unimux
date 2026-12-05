@@ -49,9 +49,9 @@ public:
     [[nodiscard]] std::size_t tx_pending() const noexcept override;
 
     [[nodiscard]] core::Result<std::size_t> read(std::uint8_t *data, std::size_t capacity) noexcept override;
-    [[nodiscard]] core::RingView peek(std::uint8_t *data,
+    [[nodiscard]] core::Result<std::size_t> peek(std::uint8_t *data,
                                       std::size_t capacity) const noexcept override;
-    void consume_to(std::uint32_t position) noexcept override;
+    void consume(std::size_t count) noexcept override;
     [[nodiscard]] std::size_t read_available() const noexcept override;
 
     // 主机 DTR 变化。false 表示主机关了串口,后续 write 返回 NotReady。

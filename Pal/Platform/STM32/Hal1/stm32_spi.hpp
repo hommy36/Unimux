@@ -122,6 +122,22 @@ private:
      */
     void finish_dma(core::Status status) noexcept;
 
+    // 片选操作。空片选表示本次事务不控制片选,由调用方自己拉电平。
+    void select_cs() noexcept
+    {
+        if (cs_ != nullptr)
+        {
+            cs_->select();
+        }
+    }
+    void deselect_cs() noexcept
+    {
+        if (cs_ != nullptr)
+        {
+            cs_->deselect();
+        }
+    }
+
     SPI_HandleTypeDef &handle_;
     std::uint8_t slot_{0xFFU};
 
@@ -132,7 +148,6 @@ private:
     SPISegment active_segment_{};
     std::size_t active_size_{0};    // 本次事务的时钟字节数
     SPICompletion done_callback_{};
-    GPIO_TypeDef *cs_port_{nullptr};
-    std::uint16_t cs_pin_{0U};
+    const CSPin *cs_{nullptr};      // 本次事务的片选,nullptr 表示不控制
 };
 }    // namespace unimux::pal::stm32

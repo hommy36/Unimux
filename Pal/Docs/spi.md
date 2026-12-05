@@ -3,7 +3,7 @@
 一次调用完成一次 SPI 事务：按需拉低片选，按段收发字节，再拉高片选。
 
 - 每个段 `tx_size` 与 `rx_size` 可以不同，时钟数取较大值；短的一侧补 `0xFF` 或丢弃多余接收。
-- `cs` 为 `NO_CS`：不控制片选，由调用方自己用 `GPIO` 拉低和拉高。
+- `cs` 为 `nullptr`：不控制片选，由调用方自己用 `GPIO` 拉低和拉高。
 - 多个段在同一个片选窗口内连续执行。
 
 不负责：多设备仲裁、寄存器语义、DMA 生命周期。
@@ -21,18 +21,18 @@ struct SPISegment
 
 struct SPIRequest
 {
-    Pin cs{NO_CS};
+    const CSPin *cs{nullptr};
     std::span<const SPISegment> segments;
 };
 
 class SPIBus
 {
 public:
-    [[nodiscard]] core::Status write(Pin cs, std::span<const std::uint8_t> data,
+    [[nodiscard]] core::Status write(const CSPin *cs, std::span<const std::uint8_t> data,
                                      core::Duration timeout) noexcept;
-    [[nodiscard]] core::Status read(Pin cs, std::span<std::uint8_t> out,
+    [[nodiscard]] core::Status read(const CSPin *cs, std::span<std::uint8_t> out,
                                     core::Duration timeout) noexcept;
-    [[nodiscard]] core::Status write_read(Pin cs, std::span<const std::uint8_t> tx,
+    [[nodiscard]] core::Status write_read(const CSPin *cs, std::span<const std::uint8_t> tx,
                                           std::span<std::uint8_t> rx,
                                           core::Duration timeout) noexcept;
 
@@ -88,13 +88,13 @@ void read_imu(std::uint8_t *out, std::size_t size)
 只接收：
 
 ```cpp
-(void)spi1.read(pins::imu_cs, std::span<std::uint8_t>{rx, rx_size}, core::ms{10});
+(void)spi1.read(&imu_cs, std::span<std::uint8_t>{rx, rx_size}, core::ms{10});
 ```
 
 不控制片选（多设备共用总线时由上层统一处理）：
 
 ```cpp
-(void)spi1.write_read(NO_CS, tx, rx, core::ms{10});
+(void)spi1.write_read(nullptr, tx, rx, core::ms{10});
 ```
 
 `write_read` 的 `rx` 长度不能小于 `tx`，否则返回 `InvalidArgument`。
@@ -151,7 +151,7 @@ bool is_busy() const noexcept;
 - 只接收时用 32 字节 `0xFF` 填充缓冲分块发送，不分配内存。
 - HAL1 的 `HAL_SPI_TransmitReceive` 长度参数是 `uint16_t`，超过时分块；HAL2 是 `uint32_t`，仍沿用同样的分块边界。
 - HAL2 的异步回调通过 `USE_HAL_SPI_REGISTER_CALLBACKS` 注册；未开启时由驱动定义 `HAL_SPI_TxRxCpltCallback` / `HAL_SPI_ErrorCallback` 弱回调。
-- `NO_CS` 为 `0xFFFF`，合法引脚是 `0x0000` 到 `0x0A0F`，不会冲突。
+- 片选是 `CSPin` 对象（GPIO + Pin + 极性），`nullptr` 表示本次事务不控制片选；不再借 `Pin` 的数值空间表达「无片选」，所以不存在哨兵值与合法引脚冲突的问题。
 
 ## 5. 总线原子性与并发
 

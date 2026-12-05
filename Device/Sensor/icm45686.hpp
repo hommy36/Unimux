@@ -49,7 +49,7 @@ enum class ICM45686ODR : std::uint8_t
 
 struct ICM45686Config
 {
-    pal::Pin cs{pal::NO_CS};
+    pal::Pin cs{pal::NO_PIN};
     ICM45686AccelRange accel_range{ICM45686AccelRange::Range16G};
     ICM45686GyroRange gyro_range{ICM45686GyroRange::Range2000};
     ICM45686ODR accel_odr{ICM45686ODR::Hz800};
@@ -92,6 +92,9 @@ private:
     pal::GPIO &gpio_;
     pal::Clock &clock_;
     ICM45686Config config_;
+
+    // 片选对象由板级给的 GPIO + 配置里的引脚组装,事务里直接用,不再传裸引脚。
+    pal::CSPin cs_;
 
     float accel_sensitivity_{0.0f};    // m/s² 每 LSB
     float gyro_sensitivity_{0.0f};     // rad/s 每 LSB

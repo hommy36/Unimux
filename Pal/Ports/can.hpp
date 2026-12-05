@@ -121,6 +121,8 @@ public:
      * @brief 绑定经典帧接收回调
      * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护(见 §3 的 core::Lockable)。
      *       没有异步数据源的后端不实现,回调不会被触发。
+     * @note 回调在后端的临界区外触发,因此可能被更高优先级中断重入;
+     *       目标必须是可重入的(同一帧不会被重复投递,但两次调用可以嵌套)。
      * @param callback 回调,空回调表示不通知
      */
     virtual void set_rx_callback(RXCallback callback) noexcept { (void)callback; }

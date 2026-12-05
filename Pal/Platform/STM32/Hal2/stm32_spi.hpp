@@ -71,7 +71,7 @@ private:
     SPISegment active_segment_{};
     std::size_t active_size_{0U};
     SPICompletion done_callback_{};
-    Pin cs_{NO_CS};
+    const CSPin *cs_{nullptr};    // 本次事务的片选,nullptr 表示不控制
 };
 }    // namespace unimux::pal::stm32
 #endif

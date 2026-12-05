@@ -157,7 +157,7 @@ public:
         }
 
         encode();
-        return spi_.write(pal::NO_CS, {buffer_, spi_length_}, timeout);
+        return spi_.write(nullptr, {buffer_, spi_length_}, timeout);
     }
 
     void set_pixel(std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept

@@ -266,40 +266,54 @@ void STM32UART::track_rearm(core::Status status) noexcept
 void STM32UART::rx_complete(hal_uart_handle_t *uart, std::uint32_t size,
                             hal_uart_rx_event_types_t event) noexcept
 {
-    const InterruptMask lock;
     auto *self = find(uart);
-    if (self == nullptr || !self->is_started_)
+    if (self == nullptr)
     {
         return;
     }
 
-    if (self->mode_ == UARTMode::Interrupt)
+    // 临界区只保护队列、状态与重挂;用户钩子在临界区外触发,
+    // 钩子耗时不再计入中断屏蔽时间。
+    core::EventHook hook{};
+    bool has_data = false;
     {
-        (void)self->queue_.push(self->byte_);
-        self->track_rearm(self->rearm_rx());
-        // 接收缓冲有新字节：钩子只负责「来读了」，字节仍留在环形缓冲里。
-        self->event_hook_.fire(in_interrupt_context());
-        return;
-    }
+        const InterruptMask lock;
+        if (!self->is_started_)
+        {
+            return;
+        }
 
+        if (self->mode_ == UARTMode::Interrupt)
+        {
+            (void)self->queue_.push(self->byte_);
+            has_data = true;
+        }
+        else
+        {
 #if USE_HAL_UART_DMA
-    // direct DMA：TC/IDLE 回调给出本次收到的字节数，拷走后重新挂载。
-    (void)event;
-    const std::size_t received = size < DMA_RX_SIZE ? size : DMA_RX_SIZE;
-    for (std::size_t index = 0U; index < received; ++index)
-    {
-        (void)self->queue_.push(self->dma_rx_[index]);
+            // direct DMA：TC/IDLE 回调给出本次收到的字节数，拷走后重新挂载。
+            (void)event;
+            const std::size_t received = size < DMA_RX_SIZE ? size : DMA_RX_SIZE;
+            for (std::size_t index = 0U; index < received; ++index)
+            {
+                (void)self->queue_.push(self->dma_rx_[index]);
+            }
+            has_data = received > 0U;
+#else
+            (void)size;
+            (void)event;
+#endif
+        }
+
+        self->track_rearm(self->rearm_rx());
+        hook = self->event_hook_;
     }
-    self->track_rearm(self->rearm_rx());
-    if (received > 0U)
+
+    if (has_data)
     {
         // 接收缓冲有新字节：钩子只负责「来读了」，字节仍留在环形缓冲里。
-        self->event_hook_.fire(in_interrupt_context());
+        hook.fire(in_interrupt_context());
     }
-#else
-    (void)size;
-    (void)event;
-#endif
 }
 
 void STM32UART::rx_half(hal_uart_handle_t *uart) noexcept
@@ -310,37 +324,46 @@ void STM32UART::rx_half(hal_uart_handle_t *uart) noexcept
 
 void STM32UART::rx_error(hal_uart_handle_t *uart) noexcept
 {
-    const InterruptMask lock;
     auto *self = find(uart);
     if (self == nullptr)
     {
         return;
     }
-    // 出错也走钩子：接收可能已丢字节，交给上层决定要不要重读。
-    self->event_hook_.fire(in_interrupt_context());
-    if (self->is_started_ && HAL_UART_GetRxState(uart) == HAL_UART_RX_STATE_IDLE)
-    {
-        self->track_rearm(self->rearm_rx());
-    }
-}
 
+    core::EventHook hook{};
+    {
+        const InterruptMask lock;
+        // 先把接收补挂回去再通知:告诉上层「缓冲已就绪且接收已恢复」比反过来稳。
+        if (self->is_started_ && HAL_UART_GetRxState(uart) == HAL_UART_RX_STATE_IDLE)
+        {
+            self->track_rearm(self->rearm_rx());
+        }
+        hook = self->event_hook_;
+    }
+    // 出错也走钩子：接收可能已丢字节，交给上层决定要不要重读。
+    hook.fire(in_interrupt_context());
+}
 void STM32UART::tx_event(hal_uart_handle_t *uart) noexcept
 {
-    const InterruptMask lock;
-    auto *self = find(uart);
-    if (self == nullptr || self->tx_count_ == 0U)
+    core::EventHook hook{};
     {
-        return;
+        const InterruptMask lock;
+        auto *self = find(uart);
+        if (self == nullptr || self->tx_count_ == 0U)
+        {
+            return;
+        }
+        self->tx_head_ = static_cast<std::uint8_t>((self->tx_head_ + 1U) % TX_SLOTS);
+        --self->tx_count_;
+        if (self->tx_count_ != 0U)
+        {
+            // 启动下一帧要和任务侧的 write() 串行,所以留在临界区里。
+            (void)self->start_tx();
+        }
+        hook = self->event_hook_;
     }
-    self->tx_head_ = static_cast<std::uint8_t>((self->tx_head_ + 1U) % TX_SLOTS);
-    --self->tx_count_;
     // 一段发送完成：钩子只负责通知，字节流本身已经由硬件搬走。
-    self->event_hook_.fire(in_interrupt_context());
-    if (self->tx_count_ == 0U)
-    {
-        return;
-    }
-    (void)self->start_tx();
+    hook.fire(in_interrupt_context());
 }
 
 core::Status STM32UART::start_tx() noexcept
@@ -473,7 +496,7 @@ std::uint32_t STM32UART::tx_drop_count() const noexcept
     return tx_drop_count_;
 }
 
-bool STM32UART::rx_alive() const noexcept
+bool STM32UART::is_running() const noexcept
 {
     const InterruptMask lock;
     return is_started_;
@@ -501,16 +524,27 @@ core::Result<std::size_t> STM32UART::read(std::uint8_t *data, std::size_t capaci
     return view.size;
 }
 
-core::RingView STM32UART::peek(std::uint8_t *data, std::size_t capacity) const noexcept
+core::Result<std::size_t> STM32UART::peek(std::uint8_t *data, std::size_t capacity) const noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
+    if (data == nullptr || capacity == 0U)
+    {
+        return {StatusCode::InvalidArgument, Source::Pal};
+    }
     const InterruptMask lock;
-    return queue_.peek(data, capacity);
+    return queue_.peek(data, capacity).size;
 }
 
-void STM32UART::consume_to(std::uint32_t position) noexcept
+void STM32UART::consume(std::size_t count) noexcept
 {
+    if (count == 0U)
+    {
+        return;
+    }
     const InterruptMask lock;
-    queue_.consume_to(position);
+    queue_.consume_to(queue_.front_position() + static_cast<std::uint32_t>(count));
 }
 
 std::size_t STM32UART::read_available() const noexcept

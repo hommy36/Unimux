@@ -54,8 +54,8 @@ enum class BMI088GyroBandwidth : std::uint8_t
 
 struct BMI088Config
 {
-    pal::Pin accel_cs{pal::NO_CS};
-    pal::Pin gyro_cs{pal::NO_CS};
+    pal::Pin accel_cs{pal::NO_PIN};
+    pal::Pin gyro_cs{pal::NO_PIN};
     BMI088AccelRange accel_range{BMI088AccelRange::Range12G};
     BMI088GyroRange gyro_range{BMI088GyroRange::Range2000};
     BMI088AccelODR accel_odr{BMI088AccelODR::Hz800};
@@ -107,6 +107,10 @@ private:
     pal::GPIO &gpio_;
     pal::Clock &clock_;
     BMI088Config config_;
+
+    // 片选对象由板级给的 GPIO + 配置里的引脚组装,事务里直接用,不再传裸引脚。
+    pal::CSPin accel_cs_;
+    pal::CSPin gyro_cs_;
 
     float accel_sensitivity_{0.0f};    // m/s² 每 LSB
     float gyro_sensitivity_{0.0f};     // rad/s 每 LSB

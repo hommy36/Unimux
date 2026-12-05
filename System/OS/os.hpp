@@ -1,6 +1,7 @@
 #pragma once
 #include "callback.hpp"
 #include "event_hook.hpp"
+#include "lockable.hpp"
 #include "status.hpp"
 #include "time.hpp"
 #include <cstddef>
@@ -88,8 +89,8 @@ private:
     void *handle_{nullptr};
 };
 
-// 非递归互斥量。
-class Mutex
+// 非递归互斥量。实现 core::Lockable,任务侧和板级装配都能用同一套 LockGuard 串行化。
+class Mutex : public core::Lockable
 {
 public:
     Mutex() noexcept;
@@ -98,8 +99,8 @@ public:
     Mutex(const Mutex &) = delete;
     Mutex &operator=(const Mutex &) = delete;
 
-    bool lock(core::Duration timeout) noexcept;
-    void unlock() noexcept;
+    bool lock(core::Duration timeout) noexcept override;
+    void unlock() noexcept override;
 
 private:
     alignas(std::max_align_t) std::byte storage_[UNIMUX_OS_MUTEX_STORAGE]{};

@@ -56,7 +56,7 @@ public:
      * @brief 检查时钟是否初始化。
      * @return true 已初始化, false 未初始化
      */
-    [[nodiscard]] bool is_ready() const noexcept;
+    [[nodiscard]] bool is_ready() const noexcept override;
 
     /**
      * @brief 获取时钟频率。

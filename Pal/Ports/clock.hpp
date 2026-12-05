@@ -37,6 +37,16 @@ public:
         return {core::StatusCode::Unsupported, core::Source::Pal};
     }
 
+    /**
+     * @brief 时钟源是否可用
+     * @return true 可用
+     * @return false 未初始化
+     */
+    [[nodiscard]] virtual bool is_ready() const noexcept
+    {
+        return false;
+    }
+
     // 当前时间,只增不减。允许在任务和中断中调用。
     virtual core::TimePoint now() noexcept = 0;
 

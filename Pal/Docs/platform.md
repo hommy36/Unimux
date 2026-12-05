@@ -2,7 +2,7 @@
 
 应用的板级装配包含 `Platform/platform.hpp`，并链接 `unimux_pal_stm32`。CMake 将平台和芯片系列宏随目标传给使用方。公共端口由 `unimux_pal_ports` 提供。
 
-板级装配持有后端对象，通过构造函数把所需端口传给 Device。平台头提供 `Clock`、`GPIO`、`EXTIPort`、`CAN`、`UART` 等后端类型别名，以及统一的 `UARTMode`。
+板级装配持有后端对象，通过构造函数把所需端口传给 Device。平台头提供 `Clock`、`GPIO`、`EXTIPort`、`CAN`、`UART`、`Watchdog`、`Timer` 等后端类型别名，以及统一的 `UARTMode`。
 
 两代后端在**端口类型**上同构：驱动类型都在 `unimux::pal::stm32`，别名都在 `Platform/STM32/` 下，按 `UNIMUX_HAL1` / `UNIMUX_HAL2` 二选一。别名跟随 HAL 模块开关，**模块没启用就不提供对应别名**，应用可以用 `#if defined` 判断能力。
 
@@ -23,6 +23,8 @@
 后端引脚映射在 `Hal1/stm32_pin_map.hpp` / `Hal2/stm32_pin_map.hpp`，公共 Pin 编码/解码在 `Platform/STM32/stm32_pin_codec.hpp`。
 
 配置相关的能力（CAN FD 是否启用、PWM 流式 DMA 是否配置）由板级代码按实际配置直接使用，失败时以 `send()` / `write_stream()` 返回的 `Status` 为准；模块级能力仍由 `#if` 别名判断。库不额外提供 `supports_*` 运行时查询接口。
+
+别名块之前会 `#undef` 掉 `CAN` / `SPI` / `UART` / `FDCAN` / `I2C`:f0 / f3 / l4 的设备头把 `CAN` 定义成外设基址宏,不清掉的话 `platform::CAN` 在这三族直接编不过。
 
 `UARTMode` 定义在 `Pal/Ports/uart.hpp`，只有 `Interrupt` 和 `DMA` 两个取值，表达"字节由谁搬运"；两个后端的 `DMA` 都使用 direct/normal DMA + IDLE 重挂：Hal1 在 F4/H7 用经典 DMA Normal，在 H5/U5 用 GPDMA direct；Hal2 在 C5 用 GPDMA direct。
 

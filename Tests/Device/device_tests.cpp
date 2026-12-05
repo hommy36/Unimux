@@ -61,25 +61,34 @@ public:
 
     core::Result<std::size_t> read(std::uint8_t *out, std::size_t capacity) noexcept override
     {
-        const auto view = peek(out, capacity);
-        consume_to(view.begin + static_cast<std::uint32_t>(view.size));
-        if (view.size == 0U)
+        const core::Result<std::size_t> peeked = peek(out, capacity);
+        if (!peeked.is_ok())
+        {
+            return peeked.status();
+        }
+        const std::size_t count = peeked.value();
+        consume(count);
+        if (count == 0U)
         {
             return core::Status{core::StatusCode::NotReady, core::Source::Pal};
         }
-        return view.size;
+        return count;
     }
 
-    core::RingView peek(std::uint8_t *out, std::size_t capacity) const noexcept override
+    core::Result<std::size_t> peek(std::uint8_t *out, std::size_t capacity) const noexcept override
     {
-        const auto count = std::min(capacity, read_available());
+        if (out == nullptr || capacity == 0U)
+        {
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
+        }
+        const std::size_t count = std::min(capacity, read_available());
         std::copy_n(data.begin() + position_, count, out);
-        return {position_, count};
+        return count;
     }
 
-    void consume_to(std::uint32_t position) noexcept override
+    void consume(std::size_t count) noexcept override
     {
-        position_ = position;
+        position_ += static_cast<std::uint32_t>(count);
     }
 
     std::size_t read_available() const noexcept override
@@ -157,7 +166,7 @@ void test_can_router()
     device::CANRouter router;
     unsigned extended = 0U;
     unsigned standard = 0U;
-    const auto on_frame = [](void *context, const pal::CANFrame &)
+    const auto on_frame = [](void *context, const pal::CANFrame &) noexcept
     {
         ++*static_cast<unsigned *>(context);
     };
@@ -177,7 +186,7 @@ void test_can_router()
 
     // FD 路由是独立的表,与经典路由互不影响
     unsigned fd_hits = 0U;
-    const auto on_fd_frame = [](void *context, const pal::CANFDFrame &)
+    const auto on_fd_frame = [](void *context, const pal::CANFDFrame &) noexcept
     {
         ++*static_cast<unsigned *>(context);
     };

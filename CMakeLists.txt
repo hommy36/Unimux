@@ -7,6 +7,11 @@ if(MSVC)
     add_compile_options(/utf-8)
 endif()
 
+# 框架承诺零异常、零 RTTI。选项挂在 unimux_core 的 PUBLIC 上，随 target 传播到全部层。
+# 注意 MSVC 的 /EHs-c- 只把 try/catch 降级成 warning C4530(不是错误),
+# 真正硬拦异常的是 GCC/Clang 与 ARM 侧 chips_hal/verify 矩阵;RTTI 两侧都能硬拦。
+option(UNIMUX_NO_EXCEPTIONS "禁用异常与 RTTI(-fno-exceptions -fno-rtti / /GR- /EHs-c-)" ON)
+
 # 新 core 层:不依赖 HAL/FreeRTOS,也不 link 任何平台 target。
 add_library(unimux_core STATIC
         Core/assert.cpp
@@ -21,6 +26,17 @@ else()
     target_compile_features(unimux_core PUBLIC cxx_std_20)
 endif()
 set_target_properties(unimux_core PROPERTIES CXX_EXTENSIONS OFF)
+if(UNIMUX_NO_EXCEPTIONS)
+    # 只对 C++ 翻译单元生效:HAL 的 C 源文件不该收到 -fno-rtti。
+    # 每个标志单独一条生成式,避免 CMake 把带空格的字符串当成一个参数传下去。
+    # MSVC 侧只加 /GR-:它能对 dynamic_cast 硬报错;/EHs-c- 只是把 try/catch 降级成
+    # warning C4530,却会让 STL 的 <chrono> 在每个 TU 刷一遍 C4530,不值得。
+    # 因此「零异常」由 GCC/Clang 与 ARM 侧 chips_hal/verify 矩阵硬拦,MSVC 主机侧不拦。
+    target_compile_options(unimux_core PUBLIC
+            $<$<COMPILE_LANGUAGE:CXX>:$<$<CXX_COMPILER_ID:GNU,Clang>:-fno-exceptions>>
+            $<$<COMPILE_LANGUAGE:CXX>:$<$<CXX_COMPILER_ID:GNU,Clang>:-fno-rtti>>
+            $<$<COMPILE_LANGUAGE:CXX>:$<$<CXX_COMPILER_ID:MSVC>:/GR->>)
+endif()
 
 # 新 algorithm 层:纯计算,只依赖 core。目前全是头文件,用 INTERFACE。
 add_library(unimux_algorithm INTERFACE)
@@ -98,9 +114,9 @@ if(UNIMUX_STM32_BACKEND STREQUAL "HAL2")
             ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_uart.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_watchdog.cpp)
     target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_C5 UNIMUX_HAL2)
-    if(UNIMUX_STM32_USBX_CDC)
+    if(UNIMUX_STM32_USB_CDC)
         target_sources(unimux_pal_stm32 INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_usb_cdc.cpp)
-        target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_USBX_CDC)
+        target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_USB_CDC)
     endif()
     target_link_libraries(unimux_pal_stm32 INTERFACE unimux_pal_ports)
     # Standalone libraries must match the firmware floating-point ABI as well.
@@ -124,6 +140,7 @@ add_library(unimux_pal_stm32_hal1 STATIC
         Pal/Platform/STM32/Hal1/stm32_pwm.cpp
         Pal/Platform/STM32/Hal1/stm32_spi.cpp
         Pal/Platform/STM32/Hal1/stm32_uart.cpp
+        Pal/Platform/STM32/Hal1/stm32_timer.cpp
         Pal/Platform/STM32/Hal1/stm32_watchdog.cpp
 )
 target_link_libraries(unimux_pal_stm32_hal1 PUBLIC unimux_pal_ports stm32cubemx)
@@ -131,9 +148,9 @@ target_compile_features(unimux_pal_stm32_hal1 PUBLIC cxx_std_20)
 # 使用方通过 platform.hpp 选择后端,不需要自己写宏。
 target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_HAL1)
 # USB CDC 后端依赖工程的 USB 设备栈(usbd_cdc.h),没启用就不编、不暴露别名。
-if(UNIMUX_STM32_USBX_CDC)
+if(UNIMUX_STM32_USB_CDC)
     target_sources(unimux_pal_stm32_hal1 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal1/stm32_usb_cdc.cpp)
-    target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_STM32_USBX_CDC)
+    target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_STM32_USB_CDC)
 endif()
 
 # 从 CubeMX 的设备宏推断芯片系列,实现文件不写死型号。

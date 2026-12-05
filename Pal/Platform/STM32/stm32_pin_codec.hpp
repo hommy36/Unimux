@@ -46,7 +46,17 @@ enum class Port : std::uint8_t
  */
 constexpr Pin make_pin(Port port, std::uint8_t number) noexcept
 {
-    return static_cast<Pin>((static_cast<std::uint16_t>(port) << 4U) | (number & 0x0FU));
+    return Pin{static_cast<std::uint16_t>((static_cast<std::uint16_t>(port) << 4U) | (number & 0x0FU))};
+}
+
+/**
+ * @brief 从 Pin 编码中提取端口
+ * @param pin Pin 编码
+ * @return Port 端口
+ */
+constexpr Port pin_port(Pin pin) noexcept
+{
+    return static_cast<Port>(static_cast<std::uint8_t>(pin.raw >> 4U));
 }
 
 /**
@@ -56,7 +66,7 @@ constexpr Pin make_pin(Port port, std::uint8_t number) noexcept
  */
 constexpr std::uint8_t pin_number(Pin pin) noexcept
 {
-    return static_cast<std::uint8_t>(pin & 0x0FU);
+    return static_cast<std::uint8_t>(pin.raw & 0x0FU);
 }
 
 // 合法编码的上界，超过说明 ID 里有越界的高位

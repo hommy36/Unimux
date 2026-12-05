@@ -20,8 +20,8 @@ enum class MCP25625Mode : std::uint8_t
 
 struct MCP25625Config
 {
-    pal::Pin cs{pal::NO_CS};
-    pal::Pin rst{pal::NO_CS};
+    pal::Pin cs{pal::NO_PIN};
+    pal::Pin rst{pal::NO_PIN};
     std::uint32_t oscillator_hz{20'000'000U};
     std::uint32_t bitrate{1'000'000U};
     MCP25625Mode mode{MCP25625Mode::Normal};
@@ -67,6 +67,9 @@ private:
     pal::GPIO &gpio_;
     pal::Clock &clock_;
     MCP25625Config config_;
+
+    // 片选对象由板级给的 GPIO + 配置里的引脚组装;rst 不是总线片选,仍是裸 Pin。
+    pal::CSPin cs_;
 
     bool is_initialized_{false};
     std::uint32_t error_count_{0U};

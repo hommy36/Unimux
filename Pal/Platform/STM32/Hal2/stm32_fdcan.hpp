@@ -87,10 +87,10 @@ public:
 private:
     [[nodiscard]] static STM32FDCAN *find(hal_fdcan_handle_t *handle) noexcept;
 
-    // notify 为 false 时只入队不通知:轮询 receive() 的兜底 drain 走这条路径,
-    // 避免「回调里调 receive()」重入再 fire,也避免轮询与回调重复消费同一帧。
-    void push(const CANFrame &frame, bool notify) noexcept;
-    void push(const CANFDFrame &frame, bool notify) noexcept;
+    // 只入队。是否触发回调由 drain_fifo 在临界区外决定。
+    void push(const CANFrame &frame) noexcept;
+    void push(const CANFDFrame &frame) noexcept;
+    // 逐帧「临界区内入队 + 取回调副本,临界区外 fire」,用户回调不计入屏蔽时间。
     void drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept;
 
     hal_fdcan_handle_t &can_;

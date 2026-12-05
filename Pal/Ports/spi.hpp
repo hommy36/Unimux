@@ -26,9 +26,6 @@ last update: 2026-12-04
  */
 namespace unimux::pal
 {
-// 0xFFFF 表示本次事务不控制片选。
-inline constexpr Pin NO_CS = 0xFFFFU;
-
 /**
  * @brief SPI 传输段
  * @note 时钟数取 tx_size 与 rx_size 的较大值
@@ -47,7 +44,8 @@ struct SPISegment
  */
 struct SPIRequest
 {
-    Pin cs{NO_CS};                           // 片选引脚，NO_CS 表示由调用方自己控制
+    // 片选对象。nullptr 表示本次事务不控制片选,由调用方自己拉电平。
+    const CSPin *cs{nullptr};
     std::span<const SPISegment> segments;    // 传输段
 };
 
@@ -55,6 +53,7 @@ struct SPIRequest
  * @brief SPI 传输完成回调
  * @note in_isr 由后端现场判定,不硬编码;第二个参数是本次传输的结果,core::Ok 表示成功。
  * @note 签名带 noexcept:完成回调通常在 DMA 中断里触发,异常穿过中断边界没有兜底。
+ * @note 回调在后端的临界区外触发,因此可能被更高优先级中断重入;目标必须可重入。
  */
 using SPICompletion = core::Callback<void(bool in_isr, core::Status) noexcept>;
 
@@ -69,12 +68,12 @@ public:
 
     /**
      * @brief 只发送,接收到的数据丢弃
-     * @param cs 片选引脚
+     * @param cs 片选对象,nullptr 表示不控制片选
      * @param data 发送缓冲区
      * @param timeout 超时时间,0 表示不等待,只尝试一次
      * @return core::Status 状态
      */
-    [[nodiscard]] core::Status write(Pin cs, std::span<const std::uint8_t> data,
+    [[nodiscard]] core::Status write(const CSPin *cs, std::span<const std::uint8_t> data,
                                      core::Duration timeout) noexcept
     {
         const SPISegment segment{data.data(), data.size(), nullptr, 0U};
@@ -83,12 +82,12 @@ public:
 
     /**
      * @brief 只接收,发送 0xFF 填充产生时钟
-     * @param cs 片选引脚
+     * @param cs 片选对象,nullptr 表示不控制片选
      * @param out 接收缓冲区
      * @param timeout 超时时间,0 表示不等待,只尝试一次
      * @return core::Status 状态
      */
-    [[nodiscard]] core::Status read(Pin cs, std::span<std::uint8_t> out,
+    [[nodiscard]] core::Status read(const CSPin *cs, std::span<std::uint8_t> out,
                                     core::Duration timeout) noexcept
     {
         const SPISegment segment{nullptr, 0U, out.data(), out.size()};
@@ -97,14 +96,14 @@ public:
 
     /**
      * @brief 全双工收发数据
-     * @param cs 片选引脚
+     * @param cs 片选对象,nullptr 表示不控制片选
      * @param tx 发送缓冲区,可以比 rx 短,不足部分由实现补 0xFF
      * @param rx 接收缓冲区,不能比 tx 短
      * @param timeout 超时时间,0 表示不等待,只尝试一次
      * @return core::Status 状态
      * @note 典型用法是"命令 + 读数据":tx 给命令,rx 给完整接收长度
      */
-    [[nodiscard]] core::Status write_read(Pin cs, std::span<const std::uint8_t> tx,
+    [[nodiscard]] core::Status write_read(const CSPin *cs, std::span<const std::uint8_t> tx,
                                           std::span<std::uint8_t> rx,
                                           core::Duration timeout) noexcept
     {

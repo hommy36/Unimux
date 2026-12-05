@@ -12,8 +12,10 @@ namespace unimux::device
 class CANRouter
 {
 public:
-    using Handler = core::Callback<void(const pal::CANFrame &)>;
-    using FDHandler = core::Callback<void(const pal::CANFDFrame &)>;
+    // handler 可能从 CAN 接收中断里被 dispatch 直接调用,异常穿过中断边界没有兜底,
+    // 所以收紧成 noexcept 变体:非 noexcept 目标在编译期就被 static_assert 拒掉。
+    using Handler = core::Callback<void(const pal::CANFrame &) noexcept>;
+    using FDHandler = core::Callback<void(const pal::CANFDFrame &) noexcept>;
 
     static constexpr std::size_t MAX_ROUTES = 16U;
     static constexpr std::size_t MAX_FD_ROUTES = 8U;

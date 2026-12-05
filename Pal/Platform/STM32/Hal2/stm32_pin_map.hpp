@@ -22,12 +22,12 @@ namespace unimux::pal::stm32::detail
 // HAL2 的 GPIO 句柄是端口基地址枚举,与经典 HAL 的 GPIO_TypeDef* 不是同一类型。
 inline hal_gpio_t to_hal2_port(Pin pin) noexcept
 {
-    if (pin > MAX_PIN)
+    if (pin.raw > MAX_PIN.raw)
     {
         return static_cast<hal_gpio_t>(0);
     }
 
-    switch (static_cast<Port>(pin >> 4U))
+    switch (pin_port(pin))
     {
         case Port::A:
             return static_cast<hal_gpio_t>(reinterpret_cast<std::uintptr_t>(GPIOA));
