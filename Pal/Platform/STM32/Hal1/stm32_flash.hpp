@@ -38,39 +38,39 @@ public:
     STM32Flash &operator=(const STM32Flash &) = delete;
 
     /**
-     * @brief 擦除指定地址的区间
-     * @param address 起始地址
+     * @brief 擦除覆盖 [offset, offset + size) 的所有擦除单元
+     * @param offset 相对 region 起点的偏移
      * @param size 长度
      * @return Status 状态
      */
-    core::Status erase(std::uint32_t address, std::size_t size) noexcept override;
+    core::Status erase(std::size_t offset, std::size_t size) noexcept override;
 
     /**
-     * @brief 写入指定地址的区间
-     * @param address 起始地址
+     * @brief 写入数据到 [offset, offset + size)
+     * @param offset 相对 region 起点的偏移
      * @param data 数据指针
      * @param size 长度
      * @return Status 状态
      */
-    core::Status write(std::uint32_t address, const std::uint8_t *data,
+    core::Status write(std::size_t offset, const std::uint8_t *data,
                        std::size_t size) noexcept override;
 
     /**
-     * @brief 读取指定地址的区间
-     * @param address 起始地址
+     * @brief 读取 [offset, offset + size) 的数据
+     * @param offset 相对 region 起点的偏移
      * @param data 数据指针
      * @param size 长度
      * @return Status 状态
      */
-    core::Status read(std::uint32_t address, std::uint8_t *data,
+    core::Status read(std::size_t offset, std::uint8_t *data,
                       std::size_t size) const noexcept override;
 
     /**
-     * @brief 获取指定地址的擦除单元
-     * @param address 地址
-     * @return core::Result<EraseUnit> 成功时带单元区间;地址不在可擦写范围内返回 OutOfRange
+     * @brief 获取覆盖 offset 的擦除单元
+     * @param offset 相对 region 起点的偏移
+     * @return core::Result<EraseUnit> 成功时带单元区间(相对 region 起点的偏移);偏移不在可擦写范围内返回 OutOfRange
      */
-    [[nodiscard]] core::Result<EraseUnit> erase_unit_at(std::uint32_t address) const noexcept override;
+    [[nodiscard]] core::Result<EraseUnit> erase_unit_at(std::size_t offset) const noexcept override;
 
     /**
      * @brief 获取写入单元
@@ -78,17 +78,23 @@ public:
      */
     [[nodiscard]] std::size_t write_unit() const noexcept override;
 
+    /**
+     * @brief 获取 region 长度
+     * @return region 长度(字节)
+     */
+    [[nodiscard]] std::size_t size() const noexcept override;
+
 private:
     /**
-     * @brief 检查区间是否落在数据区内
-     * @param address 起始地址
+     * @brief 检查区间是否落在 region 内
+     * @param offset 相对 region 起点的偏移
      * @param size 长度
-     * @return true 完全落在数据区内
+     * @return true 完全落在 region 内
      * @return false 越界或长度为 0
      */
-    bool is_inside(std::uint32_t address, std::size_t size) const noexcept;
+    bool is_inside(std::size_t offset, std::size_t size) const noexcept;
 
-    std::uint32_t start_{0};    // 数据区起始地址
-    std::size_t size_{0};       // 数据区长度
+    std::uint32_t start_{0};    // region 起始地址
+    std::size_t size_{0};       // region 长度
 };
 }    // namespace unimux::pal::stm32

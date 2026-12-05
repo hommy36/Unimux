@@ -22,6 +22,7 @@ last update: 2026-12-04
 #include "Platform/STM32/Hal2/stm32_pwm.hpp"
 #include "Platform/STM32/Hal2/stm32_spi.hpp"
 #include "Platform/STM32/Hal2/stm32_uart.hpp"
+#include "Platform/STM32/Hal2/stm32_watchdog.hpp"
 #include "Platform/STM32/stm32_clock.hpp"
 #if defined(UNIMUX_STM32_USBX_CDC)
 #include "Platform/STM32/Hal2/stm32_usb_cdc.hpp"
@@ -39,8 +40,10 @@ using ADC = stm32::STM32ADC;
 #if USE_HAL_FDCAN_MODULE
 using CAN = stm32::STM32FDCAN;
 #endif
+// 名字叫 EXTI 会和 STM32 设备头的外设基址宏 EXTI 撞名(宏可能在本文件之后才被引入),
+// 所以端口别名统一用 EXTIPort,和 CANPort / UARTPort / ADCPort 一致。
 #if USE_HAL_EXTI_MODULE && USE_HAL_GPIO_MODULE && USE_HAL_EXTI_REGISTER_CALLBACKS && USE_HAL_EXTI_USER_DATA
-using EXTI = stm32::STM32EXTI;
+using EXTIPort = stm32::STM32EXTI;
 #endif
 #if USE_HAL_FLASH_MODULE && USE_HAL_FLASH_PROGRAM_BY_ADDR && USE_HAL_FLASH_ERASE_BY_ADDR
 using Flash = stm32::STM32Flash;
@@ -63,4 +66,6 @@ using UART = stm32::STM32UART;
 #if defined(UNIMUX_STM32_USBX_CDC)
 using USBCDC = stm32::STM32USBCDC;
 #endif
+// 看门狗直接写 IWDG 寄存器(LL 层),不依赖 HAL 的 IWDG 模块开关
+using Watchdog = stm32::STM32IWDG;
 }    // namespace unimux::pal::platform

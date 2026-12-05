@@ -33,7 +33,10 @@ last update: 2026-12-04
 #include "Platform/STM32/Hal1/stm32_pwm.hpp"
 #include "Platform/STM32/Hal1/stm32_spi.hpp"
 #include "Platform/STM32/Hal1/stm32_uart.hpp"
+#if defined(UNIMUX_STM32_USBX_CDC)
 #include "Platform/STM32/Hal1/stm32_usb_cdc.hpp"
+#endif
+#include "Platform/STM32/Hal1/stm32_watchdog.hpp"
 #include "Platform/STM32/stm32_clock.hpp"
 
 // STM32 经典 HAL 后端:提供具体类型，由板级装配持有实例。
@@ -51,8 +54,10 @@ using CAN = stm32::STM32FDCAN;
 #elif defined(HAL_CAN_MODULE_ENABLED)
 using CAN = stm32::STM32BxCAN;
 #endif
+// 名字叫 EXTI 会和 STM32 设备头的外设基址宏 EXTI 撞名(宏可能在本文件之后才被引入),
+// 所以端口别名统一用 EXTIPort,和 CANPort / UARTPort / ADCPort 一致。
 #if defined(HAL_EXTI_MODULE_ENABLED)
-using EXTI = stm32::STM32EXTI;
+using EXTIPort = stm32::STM32EXTI;
 #endif
 #if defined(HAL_FLASH_MODULE_ENABLED)
 using Flash = stm32::STM32Flash;
@@ -72,7 +77,7 @@ using SPI = stm32::STM32SPI;
 #if defined(HAL_UART_MODULE_ENABLED)
 using UART = stm32::STM32UART;
 #endif
-#if defined(HAL_PCD_MODULE_ENABLED)
+#if defined(UNIMUX_STM32_USBX_CDC)
 using USBCDC = stm32::STM32USBCDC;
 #endif
 }    // namespace unimux::pal::platform

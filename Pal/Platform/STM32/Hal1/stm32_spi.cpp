@@ -246,7 +246,7 @@ bool STM32SPI::is_busy() const noexcept
  * @brief 同步传输
  * @param request 传输请求
  * @param timeout 超时时间
- * @return 传输状态
+ * @return 传输状态,总线忙时返回 Busy
 */
 core::Status STM32SPI::transfer(const SPIRequest &request, core::Duration timeout) noexcept
 {
@@ -361,6 +361,11 @@ core::Status STM32SPI::transfer(const SPIRequest &request, core::Duration timeou
             if (status != HAL_OK)
             {
                 release_idle();
+                // 总线忙:按 Ports 契约返回 Busy,调用方可以退避重试。
+                if (status == HAL_BUSY)
+                {
+                    return {StatusCode::Busy, Source::Pal, static_cast<std::uint16_t>(status)};
+                }
                 return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
             }
             offset += chunk;

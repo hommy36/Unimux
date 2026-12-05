@@ -28,7 +28,8 @@ namespace platform = unimux::pal::platform;
 // 在 mx_usart1_uart_init() 成功之后执行。对象的生命周期覆盖所有接收回调。
 static platform::UART remote_uart{*mx_usart1_uart_gethandle(),
                                   platform::UARTMode::DMA};
-const bool receiving = remote_uart.start_rx();
+// 端口契约:使能接收。start_rx() 是后端方法,start() 才是端口接口
+const unimux::core::Status rx_status = remote_uart.start();
 ```
 
 | 端口 | C593 实现和板级条件 |

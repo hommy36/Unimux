@@ -114,14 +114,8 @@ STM32FDCAN::STM32FDCAN(hal_fdcan_handle_t &can) noexcept : can_{can}
 
 STM32FDCAN::~STM32FDCAN() noexcept
 {
-    if (started_)
-    {
-        (void)HAL_FDCAN_DisableInterrupts(&can_, HAL_FDCAN_IT_RX_FIFO_0_NEW_MSG |
-                                                     HAL_FDCAN_IT_RX_FIFO_1_NEW_MSG |
-                                                     HAL_FDCAN_IT_BUS_OFF |
-                                                     HAL_FDCAN_IT_ERROR_PASSIVE);
-        (void)HAL_FDCAN_Stop(&can_);
-    }
+    // 析构时走 stop():中断位和 start() 用的是同一组,不会漏关。
+    (void)stop();
 
     const InterruptMask lock;
     if (slot_ < MAX_INSTANCES)
@@ -142,46 +136,113 @@ STM32FDCAN *STM32FDCAN::find(hal_fdcan_handle_t *handle) noexcept
     return nullptr;
 }
 
-bool STM32FDCAN::start() noexcept
+/**
+ * @brief 启动 CAN 端口:拉起外设并使能接收中断
+ * @note 已经启动时返回 Ok:原实现这里返回的是 true,属于幂等成功而不是失败,所以不映射成 Busy。
+ * @return core::Status 状态
+ */
+core::Status STM32FDCAN::start() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
+    // 已经启动:幂等成功,原实现返回 true,保持同样的语义。
     if (started_)
     {
-        return true;
+        return core::Ok;
     }
+    // 当前实例没注册进注册表,启动不了。
+    // 这里没有 HAL 返回码,detail 留 0。
     if (find(&can_) != this)
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Pal, 0U};
     }
-    if (HAL_FDCAN_Start(&can_) != HAL_OK)
+    const hal_status_t start_status = HAL_FDCAN_Start(&can_);
+    if (start_status != HAL_OK)
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Pal,
+                static_cast<std::uint16_t>(start_status)};
     }
 
 #if defined(USE_HAL_FDCAN_REGISTER_CALLBACKS) && (USE_HAL_FDCAN_REGISTER_CALLBACKS == 1)
+    hal_status_t callback_status = HAL_OK;
     if (HAL_FDCAN_RegisterRxFifo0Callback(
             &can_, [](hal_fdcan_handle_t *handle, std::uint32_t)
-                   { dispatch_rx0(handle); }) != HAL_OK ||
-        HAL_FDCAN_RegisterRxFifo1Callback(
-            &can_, [](hal_fdcan_handle_t *handle, std::uint32_t)
-                   { dispatch_rx1(handle); }) != HAL_OK ||
-        HAL_FDCAN_RegisterErrorCallback(&can_, [](hal_fdcan_handle_t *handle)
-                                        { dispatch_error(handle); }) != HAL_OK)
+                   { dispatch_rx0(handle); }) != HAL_OK)
+    {
+        callback_status = HAL_ERROR;
+    }
+    else if (HAL_FDCAN_RegisterRxFifo1Callback(
+                 &can_, [](hal_fdcan_handle_t *handle, std::uint32_t)
+                        { dispatch_rx1(handle); }) != HAL_OK)
+    {
+        callback_status = HAL_ERROR;
+    }
+    else if (HAL_FDCAN_RegisterErrorCallback(&can_, [](hal_fdcan_handle_t *handle)
+                                             { dispatch_error(handle); }) != HAL_OK)
+    {
+        callback_status = HAL_ERROR;
+    }
+    if (callback_status != HAL_OK)
     {
         (void)HAL_FDCAN_Stop(&can_);
-        return false;
+        return {StatusCode::PlatformError, Source::Pal,
+                static_cast<std::uint16_t>(callback_status)};
     }
 #endif
 
-    if (HAL_FDCAN_EnableInterrupts(&can_, HAL_FDCAN_IT_RX_FIFO_0_NEW_MSG |
-                                                HAL_FDCAN_IT_RX_FIFO_1_NEW_MSG |
-                                                HAL_FDCAN_IT_BUS_OFF |
-                                                HAL_FDCAN_IT_ERROR_PASSIVE) != HAL_OK)
+    const hal_status_t interrupt_status =
+        HAL_FDCAN_EnableInterrupts(&can_, HAL_FDCAN_IT_RX_FIFO_0_NEW_MSG |
+                                               HAL_FDCAN_IT_RX_FIFO_1_NEW_MSG |
+                                               HAL_FDCAN_IT_BUS_OFF |
+                                               HAL_FDCAN_IT_ERROR_PASSIVE);
+    if (interrupt_status != HAL_OK)
     {
         (void)HAL_FDCAN_Stop(&can_);
-        return false;
+        return {StatusCode::PlatformError, Source::Pal,
+                static_cast<std::uint16_t>(interrupt_status)};
     }
     started_ = true;
-    return true;
+    return core::Ok;
+}
+
+/**
+ * @brief 停止接收:关闭 FIFO 中断通知
+ * @note 关闭与 start() 里使能完全一致的那组中断,并把外设停回可再次 start() 的状态。
+ * @note stop() 之后收发都不可用:发送返回 NotInitialized,需要重新 start() 才能继续。
+ * @note 未启动时调用是幂等的,返回 Ok。
+ * @return core::Status 状态
+ */
+core::Status STM32FDCAN::stop() noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    // 未启动时 stop() 是幂等的
+    if (!started_)
+    {
+        return core::Ok;
+    }
+    // 关闭与 start() 里使能的同一组中断
+    const hal_status_t interrupt_status =
+        HAL_FDCAN_DisableInterrupts(&can_, HAL_FDCAN_IT_RX_FIFO_0_NEW_MSG |
+                                                HAL_FDCAN_IT_RX_FIFO_1_NEW_MSG |
+                                                HAL_FDCAN_IT_BUS_OFF |
+                                                HAL_FDCAN_IT_ERROR_PASSIVE);
+    if (interrupt_status != HAL_OK)
+    {
+        return {StatusCode::PlatformError, Source::Pal,
+                static_cast<std::uint16_t>(interrupt_status)};
+    }
+    // 停外设:HAL_FDCAN_Start 要求句柄是 IDLE 状态,停过之后 start() 才拉得起来
+    const hal_status_t stop_status = HAL_FDCAN_Stop(&can_);
+    if (stop_status != HAL_OK)
+    {
+        return {StatusCode::PlatformError, Source::Pal,
+                static_cast<std::uint16_t>(stop_status)};
+    }
+    started_ = false;
+    return core::Ok;
 }
 
 void STM32FDCAN::set_rx_callback(RXCallback callback) noexcept

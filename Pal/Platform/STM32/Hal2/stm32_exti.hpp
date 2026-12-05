@@ -23,7 +23,7 @@ last update: 2026-12-04
 namespace unimux::pal::stm32
 {
 // 绑定板级 EXTI 句柄。句柄和回调上下文需要覆盖绑定的生命周期。
-class STM32EXTI final : public pal::EXTI
+class STM32EXTI final : public pal::EXTIPort
 {
 public:
     explicit STM32EXTI(std::span<hal_exti_handle_t *const> handles) noexcept;

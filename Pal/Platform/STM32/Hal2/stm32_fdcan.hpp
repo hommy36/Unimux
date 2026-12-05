@@ -49,7 +49,21 @@ public:
     STM32FDCAN(const STM32FDCAN &) = delete;
     STM32FDCAN &operator=(const STM32FDCAN &) = delete;
 
-    bool start() noexcept;
+    /**
+     * @brief 启动 CAN 端口:拉起外设并使能接收中断
+     * @note 已经启动时重复调用是幂等的,返回 Ok。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] core::Status start() noexcept override;
+
+    /**
+     * @brief 停止接收:关闭 FIFO 中断通知
+     * @note stop() 之后收发都不可用,需要重新调用 start() 才能继续。
+     * @note 未启动时调用是幂等的,返回 Ok。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] core::Status stop() noexcept override;
+
     [[nodiscard]] core::Status send(const CANFrame &frame, core::Duration timeout) noexcept override;
     [[nodiscard]] core::Status send(const CANFDFrame &frame,
                                     core::Duration timeout) noexcept override;

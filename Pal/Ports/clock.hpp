@@ -13,6 +13,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
+#include "status.hpp"
 #include "time.hpp"
 #include <cstdint>
 
@@ -24,6 +25,17 @@ class Clock
 {
 public:
     virtual ~Clock() = default;
+
+    /**
+     * @brief 初始化时钟源
+     * @note 与其它端口不同:时钟使能属于框架职责(CubeMX 不管 DWT),
+     *       所以 Clock 的生命周期由本接口自己实现。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] virtual core::Status init() noexcept
+    {
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
 
     // 当前时间,只增不减。允许在任务和中断中调用。
     virtual core::TimePoint now() noexcept = 0;

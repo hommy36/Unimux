@@ -288,35 +288,38 @@ STM32Flash::STM32Flash(std::uint32_t region_start, std::size_t region_size) noex
 }
 
 /**
- * @brief 检查区间是否落在数据区内
- * @param address 起始地址
+ * @brief 检查区间是否落在 region 内
+ * @param offset 相对 region 起点的偏移
  * @param size 长度
- * @return true 完全落在数据区内
+ * @return true 完全落在 region 内
  * @return false 越界或长度为 0
  */
-bool STM32Flash::is_inside(std::uint32_t address, std::size_t size) const noexcept
+bool STM32Flash::is_inside(std::size_t offset, std::size_t size) const noexcept
 {
-    if (size == 0U || address < start_)
+    if (size == 0U)
     {
         return false;
     }
-    const std::uint64_t offset = static_cast<std::uint64_t>(address) - start_;
-
-    return offset + size <= size_;
+    // offset + size 可能溢出,先比大小再相减。
+    if (offset > size_)
+    {
+        return false;
+    }
+    return size <= size_ - offset;
 }
 
 /**
- * @brief 擦除覆盖 [address, address + size) 的所有单元
- * @param address 地址
+ * @brief 擦除覆盖 [offset, offset + size) 的所有单元
+ * @param offset 相对 region 起点的偏移
  * @param size 大小
  * @return Status 状态码
  */
-core::Status STM32Flash::erase(std::uint32_t address, std::size_t size) noexcept
+core::Status STM32Flash::erase(std::size_t offset, std::size_t size) noexcept
 {
     using core::Source;
     using core::StatusCode;
 
-    if (!is_inside(address, size))
+    if (!is_inside(offset, size))
     {
         return {StatusCode::OutOfRange, Source::Pal};
     }
@@ -326,6 +329,8 @@ core::Status STM32Flash::erase(std::uint32_t address, std::size_t size) noexcept
         return {StatusCode::InvalidContext, Source::Pal};
     }
 
+    // 偏移换算成绝对地址,后面的擦除定位都用绝对地址。
+    const std::uint32_t address = start_ + static_cast<std::uint32_t>(offset);
     const EraseUnitLocation first_unit = locate_erase_unit(address);
     if (first_unit.size == 0U || first_unit.start != address)
     {
@@ -400,13 +405,13 @@ core::Status STM32Flash::erase(std::uint32_t address, std::size_t size) noexcept
 }
 
 /**
- * @brief 写入数据到 [address, address + size)
- * @param address 地址
+ * @brief 写入数据到 [offset, offset + size)
+ * @param offset 相对 region 起点的偏移
  * @param data 数据
  * @param size 大小
  * @return Status 状态码
  */
-core::Status STM32Flash::write(std::uint32_t address, const std::uint8_t *data,
+core::Status STM32Flash::write(std::size_t offset, const std::uint8_t *data,
                                std::size_t size) noexcept
 {
     using core::Source;
@@ -416,11 +421,13 @@ core::Status STM32Flash::write(std::uint32_t address, const std::uint8_t *data,
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
-    if (!is_inside(address, size))
+    if (!is_inside(offset, size))
     {
         return {StatusCode::OutOfRange, Source::Pal};
     }
-    if ((address % WRITE_UNIT_SIZE) != 0U || (size % WRITE_UNIT_SIZE) != 0U)
+    // 偏移和长度都要是最小可写单位的整数倍。
+    // region 起点是擦除单元边界,所以换算出的绝对地址同样对齐。
+    if ((offset % WRITE_UNIT_SIZE) != 0U || (size % WRITE_UNIT_SIZE) != 0U)
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
@@ -428,6 +435,9 @@ core::Status STM32Flash::write(std::uint32_t address, const std::uint8_t *data,
     {
         return {StatusCode::InvalidContext, Source::Pal};
     }
+
+    // 偏移换算成绝对地址,后面的写入都用绝对地址。
+    const std::uint32_t address = start_ + static_cast<std::uint32_t>(offset);
 
     // 写入前先清缓存再确认目标已擦除，往非 0xFF 的区域写会出问题
     invalidate_dcache(address, size);
@@ -446,12 +456,12 @@ core::Status STM32Flash::write(std::uint32_t address, const std::uint8_t *data,
         return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
 
-    for (std::size_t offset = 0U; offset < size; offset += WRITE_UNIT_SIZE)
+    for (std::size_t chunk = 0U; chunk < size; chunk += WRITE_UNIT_SIZE)
     {
         // 保证数据对齐，避免因调用方缓冲区对齐问题导致的写入失败。
         alignas(WRITE_UNIT_SIZE) std::uint8_t buffer[WRITE_UNIT_SIZE]{};
-        std::memcpy(buffer, data + offset, WRITE_UNIT_SIZE);
-        const std::uint32_t target = address + static_cast<std::uint32_t>(offset);
+        std::memcpy(buffer, data + chunk, WRITE_UNIT_SIZE);
+        const std::uint32_t target = address + static_cast<std::uint32_t>(chunk);
 #if defined(UNIMUX_STM32_H7) || defined(UNIMUX_STM32_H5) || defined(UNIMUX_STM32_U5)
         // H7/H5/U5 的第三个参数是数据源地址，HAL 自己从内存搬整个写单位
         status = HAL_FLASH_Program(HAL_PROGRAM_TYPE, target, reinterpret_cast<std::uint32_t>(buffer));
@@ -483,13 +493,13 @@ core::Status STM32Flash::write(std::uint32_t address, const std::uint8_t *data,
 }
 
 /**
- * @brief 从 [address, address + size) 读取数据
- * @param address 地址
+ * @brief 从 [offset, offset + size) 读取数据
+ * @param offset 相对 region 起点的偏移
  * @param data 数据
  * @param size 大小
  * @return Status 状态码
  */
-core::Status STM32Flash::read(std::uint32_t address, std::uint8_t *data,
+core::Status STM32Flash::read(std::size_t offset, std::uint8_t *data,
                               std::size_t size) const noexcept
 {
     using core::Source;
@@ -499,29 +509,41 @@ core::Status STM32Flash::read(std::uint32_t address, std::uint8_t *data,
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
-    if (!is_inside(address, size))
+    if (!is_inside(offset, size))
     {
         return {StatusCode::OutOfRange, Source::Pal};
     }
 
+    // 偏移换算成绝对地址。
+    const std::uint32_t address = start_ + static_cast<std::uint32_t>(offset);
     std::memcpy(data, reinterpret_cast<const void *>(address), size);
 
     return {core::Ok};
 }
 
 /**
- * @brief 查询覆盖 address 的擦除单元
- * @param address 要查询的地址
- * @return core::Result<EraseUnit> 成功时带单元区间；地址不在可擦写范围内返回 OutOfRange
+ * @brief 查询覆盖 offset 的擦除单元
+ * @param offset 相对 region 起点的偏移
+ * @return core::Result<EraseUnit> 成功时带单元区间；偏移不在可擦写范围内返回 OutOfRange
  */
-core::Result<EraseUnit> STM32Flash::erase_unit_at(std::uint32_t address) const noexcept
+core::Result<EraseUnit> STM32Flash::erase_unit_at(std::size_t offset) const noexcept
 {
-    if (!is_inside(address, 1U))
+    if (!is_inside(offset, 1U))
     {
         return {core::StatusCode::OutOfRange, core::Source::Pal};
     }
+    // 偏移换算成绝对地址。
+    const std::uint32_t address = start_ + static_cast<std::uint32_t>(offset);
     const EraseUnitLocation unit = locate_erase_unit(address);
-    return EraseUnit{unit.start, unit.size};
+    if (unit.size == 0U)
+    {
+        return {core::StatusCode::OutOfRange, core::Source::Pal};
+    }
+    // 返回相对 region 起点的偏移,不是绝对地址。
+    const std::size_t relative = unit.start >= start_
+                                     ? static_cast<std::size_t>(unit.start - start_)
+                                     : 0U;
+    return EraseUnit{relative, unit.size};
 }
 
 /**
@@ -531,5 +553,14 @@ core::Result<EraseUnit> STM32Flash::erase_unit_at(std::uint32_t address) const n
 std::size_t STM32Flash::write_unit() const noexcept
 {
     return WRITE_UNIT_SIZE;
+}
+
+/**
+ * @brief 获取 region 长度
+ * @return region 长度(字节)
+ */
+std::size_t STM32Flash::size() const noexcept
+{
+    return size_;
 }
 }    // namespace unimux::pal::stm32

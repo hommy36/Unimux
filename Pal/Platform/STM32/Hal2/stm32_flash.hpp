@@ -22,6 +22,7 @@ last update: 2026-12-04
 namespace unimux::pal::stm32
 {
 // 在板级预留的数据区内按页擦除、按 16 字节编程。
+// 对外只暴露相对 region 起点的偏移,绝对地址换算留在后端里。
 class STM32Flash final : public FlashPort
 {
 public:
@@ -34,16 +35,17 @@ public:
     STM32Flash(const STM32Flash &) = delete;
     STM32Flash &operator=(const STM32Flash &) = delete;
 
-    core::Status erase(std::uint32_t address, std::size_t size) noexcept override;
-    core::Status write(std::uint32_t address, const std::uint8_t *data,
+    core::Status erase(std::size_t offset, std::size_t size) noexcept override;
+    core::Status write(std::size_t offset, const std::uint8_t *data,
                        std::size_t size) noexcept override;
-    core::Status read(std::uint32_t address, std::uint8_t *data,
+    core::Status read(std::size_t offset, std::uint8_t *data,
                       std::size_t size) const noexcept override;
-    [[nodiscard]] core::Result<EraseUnit> erase_unit_at(std::uint32_t address) const noexcept override;
+    [[nodiscard]] core::Result<EraseUnit> erase_unit_at(std::size_t offset) const noexcept override;
     [[nodiscard]] std::size_t write_unit() const noexcept override;
+    [[nodiscard]] std::size_t size() const noexcept override;
 
 private:
-    bool contains(std::uint32_t address, std::size_t size) const noexcept;
+    bool is_inside(std::size_t offset, std::size_t size) const noexcept;
     hal_flash_handle_t &flash_;
     std::uint32_t start_;
     std::size_t size_;

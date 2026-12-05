@@ -14,10 +14,20 @@ STM32 的经典 HAL 驱动位于 `Hal1/`，C593 HAL2 驱动位于 `Hal2/`。时�
 | 契约 | 实现 | 文档 |
 |---|---|---|
 | `Ports/clock.hpp` | `Platform/STM32/stm32_clock.hpp/.cpp` | `Docs/clock.md` |
-| `Ports/gpio.hpp` | `Platform/STM32/Hal1/stm32_gpio.hpp/.cpp` | `Docs/gpio.md` |
-| `Ports/exti.hpp` | `Platform/STM32/Hal1/stm32_exti.hpp/.cpp` | `Docs/exti.md` |
+| `Ports/gpio.hpp` | `Platform/STM32/Hal1/stm32_gpio.hpp/.cpp`、`Platform/STM32/Hal2/stm32_gpio.hpp/.cpp` | `Docs/gpio.md` |
+| `Ports/exti.hpp` | `Platform/STM32/Hal1/stm32_exti.hpp/.cpp`、`Platform/STM32/Hal2/stm32_exti.hpp/.cpp` | `Docs/exti.md` |
+| `Ports/can.hpp` | `Platform/STM32/Hal1/stm32_fdcan.hpp/.cpp`、`Platform/STM32/Hal1/stm32_bxcan.hpp/.cpp`、`Platform/STM32/Hal2/stm32_fdcan.hpp/.cpp` | `Docs/can.md` |
+| `Ports/uart.hpp` | `Platform/STM32/Hal1/stm32_uart.hpp/.cpp`、`Platform/STM32/Hal2/stm32_uart.hpp/.cpp`；USB CDC 后端 `Platform/STM32/Hal1/stm32_usb_cdc.hpp/.cpp`、`Platform/STM32/Hal2/stm32_usb_cdc.hpp/.cpp` | `Docs/uart.md`、`Docs/usb_cdc.md` |
+| `Ports/spi.hpp` | `Platform/STM32/Hal1/stm32_spi.hpp/.cpp`、`Platform/STM32/Hal2/stm32_spi.hpp/.cpp` | `Docs/spi.md` |
+| `Ports/i2c.hpp` | `Platform/STM32/Hal1/stm32_i2c.hpp/.cpp`、`Platform/STM32/Hal2/stm32_i2c.hpp/.cpp` | `Docs/i2c.md` |
+| `Ports/pwm.hpp` | `Platform/STM32/Hal1/stm32_pwm.hpp/.cpp`、`Platform/STM32/Hal2/stm32_pwm.hpp/.cpp` | `Docs/pwm.md` |
+| `Ports/adc.hpp` | `Platform/STM32/Hal1/stm32_adc.hpp/.cpp`、`Platform/STM32/Hal2/stm32_adc.hpp/.cpp` | `Docs/adc.md` |
+| `Ports/flash.hpp` | `Platform/STM32/Hal1/stm32_flash.hpp/.cpp`、`Platform/STM32/Hal2/stm32_flash.hpp/.cpp` | `Docs/flash.md` |
+| `Ports/watchdog.hpp` | `Platform/STM32/Hal1/stm32_watchdog.hpp/.cpp`、`Platform/STM32/Hal2/stm32_watchdog.hpp/.cpp` | `Docs/watchdog.md` |
 
-SPI、CAN、UART、I2C、PWM、ADC、Flash 和 USB CDC 都已有端口与后端。可用性取决于板卡启用的 HAL 模块。各外设的配置及使用约束见 [Docs](Docs)。
+USB CDC 后端（`Hal1/stm32_usb_cdc.hpp/.cpp`、`Hal2/stm32_usb_cdc.hpp/.cpp`）实现的是 `pal::UARTPort` 契约，所以归在 UART 那一行，没有单独的 USB CDC 契约；它的用法见 [Docs/usb_cdc.md](Docs/usb_cdc.md)。
+
+看门狗有两代 STM32 后端：Hal1 走 HAL 的 IWDG 模块（工程需打开 `HAL_IWDG_MODULE_ENABLED`），Hal2 直接写 IWDG 寄存器（LL 层，不依赖 HAL 模块开关）。可用性取决于板卡启用的 HAL 模块。各外设的配置及使用约束见 [Docs](Docs)。
 
 ## 约束
 
@@ -27,6 +37,7 @@ SPI、CAN、UART、I2C、PWM、ADC、Flash 和 USB CDC 都已有端口与后端�
 - 不使用动态分配；回调在 ISR 上下文执行时必须短小。
 - 新代码直接依赖 Ports 接口，不提供旧 pal 的转发层。
 - `Ports/` 是 Device/Module 看到的接口；板级装配持有 `platform::Xxx` 对象。HAL1/HAL2 的构造签名不保证一致（`SPI`、`EXTI`、`I2C`、`Flash`、`USBCDC` 等），移植时改板级装配和构建宏即可，Device/Module 代码不变。
+- CAN/UART/Clock 的生命周期也进了契约：板级装配应通过 `pal::XXXPort&` 调用 `start()` / `stop()` / `init()`，这样换后端只改构造参数。
 - 能力以编译期 `#if`/别名是否存在为准；配置相关的能力（CAN FD、PWM 流式 DMA）由调用方按板级配置直接使用，失败时以 `Status` 为准。不额外提供 `supports_*` 运行时查询接口。
 
 ## 构建目标

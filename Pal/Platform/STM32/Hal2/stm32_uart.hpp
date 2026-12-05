@@ -39,8 +39,31 @@ public:
     STM32UART(const STM32UART &) = delete;
     STM32UART &operator=(const STM32UART &) = delete;
 
-    bool start_rx() noexcept;
-    void stop_rx() noexcept;
+    /**
+     * @brief 启动串口接收。
+     * @note 已经启动时重复调用是幂等的,返回 Ok。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] core::Status start_rx() noexcept;
+
+    /**
+     * @brief 停止串口接收。
+     * @note 未启动时调用是幂等的,返回 Ok。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] core::Status stop_rx() noexcept;
+
+    /**
+     * @brief 启动接收(Ports 契约),内部转调 start_rx()。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] core::Status start() noexcept override;
+
+    /**
+     * @brief 停止接收(Ports 契约),内部转调 stop_rx()。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] core::Status stop() noexcept override;
 
     core::Status write(const std::uint8_t *data, std::size_t size) noexcept override;
     core::Status write_blocking(const std::uint8_t *data, std::size_t size,

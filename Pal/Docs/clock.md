@@ -13,10 +13,22 @@
 
 | 接口 | 单位 | 上下文 | 失败行为 |
 |---|---|---|---|
+| `init()` | — | 启动 | 默认实现返回 `Unsupported`，后端可覆写 |
 | `now()` | 微秒 | 任务、中断 | 未初始化时断言失败，不返回 |
 | `delay_us(us)` | 微秒 | 启动、任务；中断仅限极短延时 | 未初始化时断言失败，不返回 |
 
 `now()` 只保证**差分**有意义，不保证绝对值对应芯片上电时刻。
+
+### 2.1 init
+
+```cpp
+[[nodiscard]] virtual core::Status init() noexcept;
+```
+
+- 与其它端口不同：**时钟使能属于框架职责**（CubeMX 不管 DWT），所以 `Clock` 的生命周期由接口自己实现，板级装配通过 `pal::Clock&` 调用 `init()` 即可，不用自己碰 CMSIS。
+- 默认实现返回 `Unsupported`：没有可用时钟源的后端不用覆写。
+- `init()` 应在系统时钟配置完成之后调用。
+- `STM32Clock` 另有带频率的重载 `init(std::uint32_t core_clock_hz)`，它**不参与端口契约**，只给需要显式频率的场合用（见 §6）。
 
 ## 3. 时间模型
 
@@ -71,13 +83,14 @@ microseconds = seconds * 1e6 + remainder * 1e6 / f
 
 ```cpp
 unimux::pal::stm32::STM32Clock clock;
-const core::Status status = clock.init();                    // 使用 SystemCoreClock
-const core::Status status_explicit = clock.init(550'000'000); // 或显式给频率
+const core::Status status = clock.init();                     // 使用 SystemCoreClock(端口契约)
+const core::Status status_explicit = clock.init(550'000'000); // 或显式给频率(后端重载)
 ```
 
 - 必须在系统时钟配置完成后调用，否则频率记录错误。
 - 不清零 `CYCCNT`，因为 TaskMonitor 等模块可能已把它用于运行时间统计；重复初始化只重置回绕计数。
 - 时钟树变化后需要重新 `init()`，否则频率变了而换算仍用旧值。
+- 无参的 `init()` 覆写端口契约；带频率的 `init(550'000'000)` 是后端专有重载，不参与契约。
 - 每个内核只创建一个 `STM32Clock` 实例；DWT 是内核级外设，构造函数用断言拦截第二个实例，析构时释放该约束。
 - 频率为 0（`SystemCoreClock` 未配置）时返回 `InvalidArgument`；内核没有周期计数器（`DWT_CTRL_NOCYCCNT`）或使能失败时返回 `Unsupported`。
 

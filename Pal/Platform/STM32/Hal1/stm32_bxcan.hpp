@@ -55,11 +55,19 @@ public:
     STM32BxCAN &operator=(const STM32BxCAN &) = delete;
 
     /**
-     * @brief 启动 CAN 端口
-     * @return true 成功启动
-     * @return false 失败
+     * @brief 启动 CAN 端口:拉起外设并使能接收中断
+     * @note 已经启动时重复调用是幂等的,返回 Ok。
+     * @return core::Status 状态
      */
-    bool start() noexcept;
+    [[nodiscard]] core::Status start() noexcept override;
+
+    /**
+     * @brief 停止接收:关闭 FIFO 中断通知
+     * @note stop() 之后收发都不可用,需要重新调用 start() 才能继续。
+     * @note 未启动时调用是幂等的,返回 Ok。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] core::Status stop() noexcept override;
 
     /**
      * @brief 发送经典 CAN 帧

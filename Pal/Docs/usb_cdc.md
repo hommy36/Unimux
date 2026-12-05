@@ -5,6 +5,10 @@ USB CDC 有两套后端，接口相同、按 HAL 后端选择，并且都实现 
 | 后端 | 位置 | 依赖 |
 |---|---|---|
 | ST USB Device | `Pal/Platform/STM32/Hal1/stm32_usb_cdc.*` | CubeMX + HAL1 |
+
+> USB CDC 后端依赖工程的 USB 设备栈头文件（Hal1 是 `usbd_cdc.h`，Hal2 是 USBX），
+> 两代都用构建开关 `UNIMUX_STM32_USBX_CDC=ON` 接进来：不开就不编、不在平台伞头里暴露
+> `platform::USBCDC` 别名。这样没启用 USB 的工程不会因为缺 USB 头文件而编不过。
 | Azure USBX | `Pal/Platform/STM32/Hal2/stm32_usb_cdc.*` | CubeMX2 + USBX Device Standalone |
 
 ```cpp

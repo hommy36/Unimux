@@ -50,13 +50,29 @@ public:
 
     /**
      * @brief 启动串口接收。
+     * @note 已经启动时重复调用是幂等的,返回 Ok。
+     * @return core::Status 状态
      */
-    bool start_rx() noexcept;
+    [[nodiscard]] core::Status start_rx() noexcept;
 
     /**
      * @brief 停止串口接收。
+     * @note 未启动时调用是幂等的,返回 Ok。
+     * @return core::Status 状态
      */
-    void stop_rx() noexcept;
+    [[nodiscard]] core::Status stop_rx() noexcept;
+
+    /**
+     * @brief 启动接收(Ports 契约),内部转调 start_rx()。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] core::Status start() noexcept override;
+
+    /**
+     * @brief 停止接收(Ports 契约),内部转调 stop_rx()。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] core::Status stop() noexcept override;
 
     /**
      * @brief 发送数据,非阻塞

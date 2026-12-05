@@ -12,7 +12,7 @@ extern "C" void unimux_stm32c5_board_link_check()
     platform::Clock clock;
     platform::GPIO gpio;
     const std::array exti_handles{mx_gpio_default_exti15_gethandle()};
-    platform::EXTI exti{exti_handles};
+    platform::EXTIPort exti{exti_handles};
     platform::UART uart{*mx_usart1_uart_gethandle(), platform::UARTMode::DMA};
     platform::SPI spi{*mx_spi1_gethandle(), gpio};
     platform::CAN can{*mx_fdcan1_gethandle()};
@@ -28,8 +28,11 @@ extern "C" void unimux_stm32c5_board_link_check()
                       unimux::pal::EXTICallback{[](void *, bool) noexcept {}, nullptr});
     (void)uart.start_rx();
     (void)rc.poll(clock.now());
-    const unimux::pal::SPISegment segment{buffer, sizeof(buffer), buffer, sizeof(buffer)};
-    (void)spi.transfer({unimux::pal::NO_CS, {&segment, 1U}}, unimux::core::Duration::zero());
+    // transfer 是 SPIBus 的 protected 方法,端口对外只有 write / read / write_read
+    (void)spi.write_read(unimux::pal::NO_CS,
+                         {buffer, sizeof(buffer)},
+                         {buffer, sizeof(buffer)},
+                         unimux::core::Duration::zero());
     (void)can.start();
     (void)can.send(frame, unimux::core::Duration::zero());
     (void)can.receive();
@@ -59,9 +62,10 @@ extern "C" void unimux_stm32c5_optional_link_check(hal_i2c_handle_t &bus, hal_fl
     platform::Flash flash{storage, region, length};
     std::uint8_t data[16]{};
     (void)i2c.write_read(0x50, data, 1U, data + 1, 1U, unimux::core::Duration::zero());
-    (void)flash.read(region, data, sizeof(data));
-    (void)flash.erase(region, length);
-    (void)flash.write(region, data, sizeof(data));
+    // Flash 契约是偏移语义:region 起点就是偏移 0,不再传绝对地址
+    (void)flash.read(0U, data, sizeof(data));
+    (void)flash.erase(0U, length);
+    (void)flash.write(0U, data, sizeof(data));
     (void)flash.write_unit();
 }
 #endif

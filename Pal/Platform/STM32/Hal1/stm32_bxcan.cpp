@@ -100,33 +100,73 @@ STM32BxCAN::~STM32BxCAN() noexcept
 
 /**
  * @brief 启动 CAN 模块
- * @return true 成功
- * @return false 失败
+ * @note 已经启动时返回 Ok:原实现这里返回的是 true,属于幂等成功而不是失败,所以不映射成 Busy。
+ * @return core::Status 状态
  */
-bool STM32BxCAN::start() noexcept
+core::Status STM32BxCAN::start() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
+    // 已经启动:幂等成功,原实现返回 true,保持同样的语义。
     if (is_started_)
     {
-        return true;
+        return core::Ok;
     }
-    // 句柄为空或当前实例与注册实例不符，返回 false
+    // 句柄为空或当前实例与注册实例不符,启动不了。
+    // 这里没有 HAL 返回码,detail 留 0。
     if (handle_.Instance == nullptr || find_instance(&handle_) != this)
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Pal, 0U};
     }
-    if (HAL_CAN_Start(&handle_) != HAL_OK)
+    const HAL_StatusTypeDef start_status = HAL_CAN_Start(&handle_);
+    if (start_status != HAL_OK)
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(start_status)};
     }
     // 使能接收 FIFO0 新消息、总线关闭和被动错误中断
-    if (HAL_CAN_ActivateNotification(
-            &handle_, CAN_IT_RX_FIFO0_MSG_PENDING | CAN_IT_BUSOFF | CAN_IT_ERROR_PASSIVE) != HAL_OK)
+    const HAL_StatusTypeDef notify_status =
+        HAL_CAN_ActivateNotification(&handle_, CAN_IT_RX_FIFO0_MSG_PENDING | CAN_IT_BUSOFF | CAN_IT_ERROR_PASSIVE);
+    if (notify_status != HAL_OK)
     {
         (void)HAL_CAN_Stop(&handle_);
-        return false;
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(notify_status)};
     }
     is_started_ = true;
-    return true;
+    return core::Ok;
+}
+
+/**
+ * @brief 停止 CAN 接收
+ * @note 关闭与 start() 里 Activate 完全一致的那组中断通知,并把外设停回 READY。
+ * @note stop() 之后收发都不可用:发送返回 NotInitialized,需要重新 start() 才能继续。
+ * @return core::Status 状态
+ */
+core::Status STM32BxCAN::stop() noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    // 未启动时 stop() 是幂等的
+    if (!is_started_)
+    {
+        return core::Ok;
+    }
+    // 关闭与 start() 里 Activate 的同一组通知项
+    const HAL_StatusTypeDef notify_status =
+        HAL_CAN_DeactivateNotification(&handle_, CAN_IT_RX_FIFO0_MSG_PENDING | CAN_IT_BUSOFF | CAN_IT_ERROR_PASSIVE);
+    if (notify_status != HAL_OK)
+    {
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(notify_status)};
+    }
+    // 停外设:HAL_CAN_Start 要求句柄是 READY 状态,停过之后 start() 才拉得起来
+    const HAL_StatusTypeDef stop_status = HAL_CAN_Stop(&handle_);
+    if (stop_status != HAL_OK)
+    {
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(stop_status)};
+    }
+    is_started_ = false;
+    return core::Ok;
 }
 
 /**

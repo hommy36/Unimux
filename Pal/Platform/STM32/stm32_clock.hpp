@@ -35,12 +35,22 @@ public:
     STM32Clock &operator=(const STM32Clock &) = delete;
 
     /**
-     * @brief 初始化时钟。
-     * @param core_clock_hz 核心时钟频率,默认使用 SystemCoreClock。
+     * @brief 初始化时钟,频率取 SystemCoreClock。
+     * @note 时钟使能属于框架职责(CubeMX 不管 DWT),所以这一步进端口契约,
+     *       板级装配通过 pal::Clock 就能完成。
      * @return core::Status Ok 表示可用;InvalidArgument 表示频率为 0;
      *         Unsupported 表示内核没有 CYCCNT 或无法使能。
      */
-    core::Status init(std::uint32_t core_clock_hz = 0U) noexcept;
+    [[nodiscard]] core::Status init() noexcept override;
+
+    /**
+     * @brief 初始化时钟并指定核心时钟频率。
+     * @note 这个重载不参与端口契约,给需要显式频率的场合用。
+     * @param core_clock_hz 核心时钟频率
+     * @return core::Status Ok 表示可用;InvalidArgument 表示频率为 0;
+     *         Unsupported 表示内核没有 CYCCNT 或无法使能。
+     */
+    [[nodiscard]] core::Status init(std::uint32_t core_clock_hz) noexcept;
 
     /**
      * @brief 检查时钟是否初始化。

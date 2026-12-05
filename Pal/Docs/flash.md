@@ -7,31 +7,34 @@
 ```cpp
 struct EraseUnit
 {
-    std::uint32_t start{0};
-    std::size_t size{0};
+    std::size_t start{0};    // 单元起始偏移(相对 region 起点)
+    std::size_t size{0};     // 单元大小
     [[nodiscard]] constexpr bool is_valid() const noexcept { return size != 0U; }
 };
 
 class FlashPort
 {
 public:
-    virtual core::Status erase(std::uint32_t address, std::size_t size) noexcept = 0;
-    virtual core::Status write(std::uint32_t address, const std::uint8_t *data,
-                               std::size_t size) noexcept = 0;
-    virtual core::Status read(std::uint32_t address, std::uint8_t *data,
-                              std::size_t size) const noexcept = 0;
+    [[nodiscard]] virtual core::Status erase(std::size_t offset, std::size_t size) noexcept = 0;
+    [[nodiscard]] virtual core::Status write(std::size_t offset, const std::uint8_t *data,
+                                                std::size_t size) noexcept = 0;
+    [[nodiscard]] virtual core::Status read(std::size_t offset, std::uint8_t *data,
+                                               std::size_t size) const noexcept = 0;
 
-    [[nodiscard]] virtual core::Result<EraseUnit> erase_unit_at(std::uint32_t address) const noexcept = 0;
+    [[nodiscard]] virtual core::Result<EraseUnit> erase_unit_at(std::size_t offset) const noexcept = 0;
     [[nodiscard]] virtual std::size_t write_unit() const noexcept = 0;
+    [[nodiscard]] virtual std::size_t size() const noexcept = 0;
 };
 ```
 
-- `address` 是绝对地址,和指针访问一致,不做“分区编号”抽象。
-- `erase_unit_at`:查询覆盖某个地址的擦除单元,成功时带回区间而不是大小。F4 的 16/64/128 KB 混排扇区、外置 NOR 的 boot block 布局都只有区间能表达;外置 Flash 的几何甚至是运行时从 SFDP 读出来的,常量接口无从描述。地址不用对齐,落在线内任意位置都返回同一个单元;地址越界返回 `OutOfRange`。
-- `erase`:擦除覆盖区间 `[address, address + size)` 的所有单元,`address` 必须是单元起点。
+- **所有地址都是相对本 region 起点的偏移**(`std::size_t offset`),不是绝对地址。Device 不需要知道绝对地址,内存映射留在后端里:后端负责把偏移换算成硬件地址。
+- 因此接口里不出现“分区编号”抽象,也不出现 `0x08000000` 这类绝对常量——同一个偏移在换板子、换 region 基址后依然成立。
+- `erase_unit_at`:查询覆盖某个偏移的擦除单元,成功时带回区间而不是大小。F4 的 16/64/128 KB 混排扇区、外置 NOR 的 boot block 布局都只有区间能表达;外置 Flash 的几何甚至是运行时从 SFDP 读出来的,常量接口无从描述。偏移不用对齐,落在线内任意位置都返回同一个单元;偏移越界返回 `OutOfRange`。`EraseUnit::start` 也是相对 region 起点的偏移。
+- `erase`:擦除覆盖区间 `[offset, offset + size)` 的所有单元,`offset` 必须是单元起点。
 - `write`:只做编程,不会自动擦除;写入前必须保证目标已是 `0xFF`。
 - `read`:直接内存读取,不做校验。
-- `write_unit`:最小编程单位。这个值是一颗芯片一个常数,不随地址变化,所以不加地址参数。
+- `write_unit`:最小编程单位。这个值是一颗芯片一个常数,不随偏移变化,所以不加偏移参数。
+- `size`:region 大小(字节)。用来判断某个偏移是否落在 region 内,也用来遍历整个 region。
 
 ## 2. STM32 实现
 
@@ -43,7 +46,8 @@ public:
 };
 ```
 
-- 构造时传入数据区区间,实现只在这段区间内擦写。这样扇区 0(向量表)天然写不进去,也省掉了“地址是不是落在本芯片容量内”的判断。
+- 构造时传入数据区区间(region 基址 + 长度),实现只在这段区间内擦写。这样扇区 0(向量表)天然写不进去,也省掉了“偏移是不是落在本芯片容量内”的判断。
+- region 基址只在后端里:端口层的 `erase` / `write` / `read` / `erase_unit_at` 收的都是相对 region 起点的偏移,由后端换算成硬件地址。
 - 写时先把数据复制到按编程单位对齐的栈缓冲,HAL 要求源地址对齐,调用方无需关心。
 - 每次擦写都 `HAL_FLASH_Unlock` / `HAL_FLASH_Lock`,失败也保证重新上锁。
 - 双 Bank 器件一次只擦一个 Bank,跨 Bank 区间返回 `OutOfRange`,请拆成两次调用。
@@ -85,13 +89,17 @@ constexpr std::size_t UNIT_SIZE = FLASH_PAGE_SIZE;              // 均匀布局�
 ## 4. 典型用法
 
 ```cpp
+// region 基址由板级装配给出,Device 侧只看偏移
 constexpr std::uint32_t PARAM_ADDRESS = 0x08060000U;    // 链接脚本预留(示例取 H7 1 MB 的最后一个扇区)
 platform::Flash flash{PARAM_ADDRESS, 128U * 1024U};
 
-const auto unit_result = flash.erase_unit_at(PARAM_ADDRESS);
+// Device 侧:全部是相对 region 起点的偏移
+constexpr std::size_t PARAM_OFFSET = 0U;
+
+const auto unit_result = flash.erase_unit_at(PARAM_OFFSET);
 if (!unit_result.is_ok())
 {
-    // 地址不在数据区内,状态是 OutOfRange
+    // 偏移不在数据区内,状态是 OutOfRange
 }
 const pal::EraseUnit unit = unit_result.value();
 
@@ -105,7 +113,7 @@ if (flash.erase(unit.start, unit.size).is_ok())
 
 // 读回
 ParamBlock loaded{};
-flash.read(PARAM_ADDRESS, reinterpret_cast<std::uint8_t *>(&loaded), sizeof(loaded));
+flash.read(PARAM_OFFSET, reinterpret_cast<std::uint8_t *>(&loaded), sizeof(loaded));
 ```
 
 - 结构体大小按 `write_unit()` 向上取整,不足部分用 `0xFF` 填充。
@@ -113,17 +121,17 @@ flash.read(PARAM_ADDRESS, reinterpret_cast<std::uint8_t *>(&loaded), sizeof(load
 - 要遍历整个数据区时,用 `erase_unit_at` 的返回值跳下一个单元,不要自己按对齐方式推算:
 
 ```cpp
-std::uint32_t address = PARAM_ADDRESS;
-while (true)
+std::size_t offset = PARAM_OFFSET;
+while (offset < flash.size())
 {
-    const auto result = flash.erase_unit_at(address);
+    const auto result = flash.erase_unit_at(offset);
     if (!result.is_ok())
     {
         break;    // 走出数据区,状态是 OutOfRange
     }
     const pal::EraseUnit unit = result.value();
     // 处理 unit
-    address = unit.start + static_cast<std::uint32_t>(unit.size);
+    offset = unit.start + unit.size;
 }
 ```
 
@@ -131,15 +139,15 @@ while (true)
 
 | 情况 | 结果 |
 |---|---|
-| 地址不在构造时给的数据区内、`size == 0` | `OutOfRange` |
+| 偏移不在构造时给的 region 内、`size == 0` | `OutOfRange` |
 | `erase` 起点不是擦除单元起点 | `OutOfRange` |
-| `write` 地址或长度未按 `write_unit()` 对齐 | `InvalidArgument` |
+| `write` 偏移或长度未按 `write_unit()` 对齐 | `InvalidArgument` |
 | `write` 目标区未擦除(存在非 `0xFF` 字节) | `NotReady`,一个字节都不写 |
 | 跨 Bank 擦除 | `OutOfRange` |
 | 中断上下文或关中断状态 | `InvalidContext` |
 | HAL 解锁、擦除或编程失败 | `PlatformError`,已写入的部分不回收 |
-| `read` 地址越界 | `OutOfRange`,不读取 |
-| `erase_unit_at` 地址越界 | `OutOfRange`,调用方拿不到单元 |
+| `read` 偏移越界 | `OutOfRange`,不读取 |
+| `erase_unit_at` 偏移越界 | `OutOfRange`,调用方拿不到单元 |
 
 ## 6. 验证清单
 
@@ -152,4 +160,5 @@ while (true)
 ## 7. 上板前必须确认
 
 - 链接脚本确实为数据区预留了独立扇区,且不被 `.text` / `.data` 占用。
+- region 基址由板级装配在构造后端时给出;Device 侧只写偏移,不写绝对地址。
 - 如果使用双 Bank 或外部 Flash,先补对应实现,不要直接复用本类。

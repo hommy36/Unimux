@@ -85,6 +85,27 @@ public:
     virtual ~CANPort() = default;
 
     /**
+     * @brief 启动接收:使能 FIFO 中断,之后收到的帧进队列并触发回调
+     * @note 外设本身的初始化(时钟、引脚、过滤器)由 CubeMX 生成的代码负责,
+     *       本接口只管「开始收」。没有接收能力的后端返回 Unsupported。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] virtual core::Status start() noexcept
+    {
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
+
+    /**
+     * @brief 停止接收:关闭 FIFO 中断,不再进队列也不再触发回调
+     * @note 默认不支持;支持 start() 的后端应当一并覆写。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] virtual core::Status stop() noexcept
+    {
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
+
+    /**
      * @brief 收到一帧时调用
      * @note in_isr 由后端现场判定,不硬编码;签名带 noexcept——
      *       异常穿过中断边界在裸机是 HardFault,没有兜底。

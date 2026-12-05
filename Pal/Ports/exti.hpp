@@ -39,10 +39,10 @@ using EXTICallback = core::Callback<void(bool in_isr) noexcept>;
 /**
  * @brief 外部中断接口
  */
-class EXTI
+class EXTIPort
 {
 public:
-    virtual ~EXTI() = default;
+    virtual ~EXTIPort() = default;
 
     /**
      * @brief 绑定引脚中断,并把引脚配置为带中断的输入

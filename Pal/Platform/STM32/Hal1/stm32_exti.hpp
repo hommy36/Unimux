@@ -22,7 +22,7 @@ namespace unimux::pal::stm32
  * @brief STM32 HAL1 的 EXTI 端口实现
  * @note 16 条 EXTI 线，同一条线只能绑定一个引脚
  */
-class STM32EXTI final : public EXTI
+class STM32EXTI final : public EXTIPort
 {
 public:
     /**

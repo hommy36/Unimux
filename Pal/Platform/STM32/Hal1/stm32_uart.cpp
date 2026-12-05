@@ -120,7 +120,7 @@ STM32UART::STM32UART(UART_HandleTypeDef &handle, UARTMode mode) noexcept
  */
 STM32UART::~STM32UART()
 {
-    stop_rx();
+    (void)stop_rx();
     // 在途发送不会再有完成回调,必须停掉,否则外设停在 BUSY_TX
     if (handle_.Instance != nullptr)
     {
@@ -138,41 +138,80 @@ STM32UART::~STM32UART()
 
 /**
  * @brief 启动接收。
- * @return bool 是否成功启动接收。
+ * @note 已经启动时返回 Ok:原实现返回 true,属于幂等成功而不是失败,所以不映射成 Busy。
+ * @return core::Status 状态
  */
-bool STM32UART::start_rx() noexcept
+core::Status STM32UART::start_rx() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     const InterruptMask mask;
+    // 已经启动:幂等成功,原实现返回 true,保持同样的语义。
     if (is_started_)
     {
-        return true;
+        return core::Ok;
     }
+    // 句柄无效或实例没注册成功。
+    // 这里没有 HAL 返回码,detail 留 0。
     if (handle_.Instance == nullptr || slot_ >= MAX_INSTANCES ||
         (handle_.Init.WordLength == UART_WORDLENGTH_9B && handle_.Init.Parity == UART_PARITY_NONE))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Pal, 0U};
     }
     queue_.clear();
     is_started_ = true;
-    if (!rearm_rx())
+    // rearm_rx() 已经把 HAL 失败折成 PlatformError(HAL 返回码),DMA 不支持时是 Unsupported。
+    const core::Status status = rearm_rx();
+    if (!status.is_ok())
     {
         is_started_ = false;
-        return false;
+        return status;
     }
-    return true;
+    return core::Ok;
 }
 
-void STM32UART::stop_rx() noexcept
+/**
+ * @brief 停止接收。
+ * @note 未启动时调用是幂等的,返回 Ok。
+ * @return core::Status 状态
+ */
+core::Status STM32UART::stop_rx() noexcept
 {
     {
         const InterruptMask mask;
+        // 未启动时 stop_rx() 是幂等的
         if (!is_started_)
         {
-            return;
+            return core::Ok;
         }
         is_started_ = false;
     }
-    HAL_UART_AbortReceive(&handle_);
+    const HAL_StatusTypeDef status = HAL_UART_AbortReceive(&handle_);
+    if (status != HAL_OK)
+    {
+        return {core::StatusCode::PlatformError, core::Source::Pal,
+                static_cast<std::uint16_t>(status)};
+    }
+    return core::Ok;
+}
+
+/**
+ * @brief 启动接收(Ports 契约),内部转调 start_rx()。
+ * @return core::Status 状态
+ */
+core::Status STM32UART::start() noexcept
+{
+    return start_rx();
+}
+
+/**
+ * @brief 停止接收(Ports 契约),内部转调 stop_rx()。
+ * @return core::Status 状态
+ */
+core::Status STM32UART::stop() noexcept
+{
+    return stop_rx();
 }
 
 /**

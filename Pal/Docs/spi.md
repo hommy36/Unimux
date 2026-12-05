@@ -25,8 +25,28 @@ struct SPIRequest
     std::span<const SPISegment> segments;
 };
 
-core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept;
+class SPIBus
+{
+public:
+    [[nodiscard]] core::Status write(Pin cs, std::span<const std::uint8_t> data,
+                                     core::Duration timeout) noexcept;
+    [[nodiscard]] core::Status read(Pin cs, std::span<std::uint8_t> out,
+                                    core::Duration timeout) noexcept;
+    [[nodiscard]] core::Status write_read(Pin cs, std::span<const std::uint8_t> tx,
+                                          std::span<std::uint8_t> rx,
+                                          core::Duration timeout) noexcept;
+
+protected:
+    virtual core::Status transfer(const SPIRequest &request,
+                                   core::Duration timeout) noexcept = 0;
+};
 ```
+
+`transfer` 是 **protected**：它是实现类的覆写点，不是调用方的入口。上面的 `write` / `read` / `write_read` 是调用方该用的接口，**实现类不要把 `transfer` 重新暴露成 public**。
+
+同步接口里拿不到多段请求：`write` / `read` / `write_read` 各只做一段。需要一次发多段，由实现类自己在 `transfer` 里拼 `SPIRequest`（`SPIAsync::submit` 目前只支持 1 段，见 §3）。
+
+下面的失败语义表描述的是 `transfer` 这一层的失败。
 
 | 情况 | 结果 |
 |---|---|
@@ -42,6 +62,8 @@ core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcep
 
 ## 2. 用法
 
+调用方用公开的 `write` / `read` / `write_read`，不直接调 `transfer`。
+
 ```cpp
 #include "Platform/platform.hpp"
 
@@ -50,25 +72,32 @@ platform::SPI spi1{hspi1, gpio};
 void read_imu(std::uint8_t *out, std::size_t size)
 {
     std::uint8_t command[2] = {0x80U | 0x3FU, 0x00U};
-    const SPISegment segment{command, sizeof(command), out, size};
-    const SPIRequest request{pins::imu_cs, {&segment, 1U}};
-    (void)spi1.transfer(request, core::ms{10});    // 片选自动拉低、收发、拉高
+    const std::span<const std::uint8_t> tx{command};
+    const std::span<std::uint8_t> rx{out, size};
+    // 片选自动拉低、收发、拉高
+    (void)spi1.write_read(pins::imu_cs, tx, rx, core::ms{10});
 }
 ```
 
 只发送：
 
 ```cpp
-const SPISegment segment{tx, length, nullptr, 0U};
-spi1.transfer({pins::imu_cs, {&segment, 1U}}, core::ms{10});
+(void)spi1.write(pins::imu_cs, std::span<const std::uint8_t>{tx, tx_size}, core::ms{10});
+```
+
+只接收：
+
+```cpp
+(void)spi1.read(pins::imu_cs, std::span<std::uint8_t>{rx, rx_size}, core::ms{10});
 ```
 
 不控制片选（多设备共用总线时由上层统一处理）：
 
 ```cpp
-const SPISegment segment{tx, tx_size, rx, rx_size};
-spi1.transfer({NO_CS, {&segment, 1U}}, core::ms{10});
+(void)spi1.write_read(NO_CS, tx, rx, core::ms{10});
 ```
+
+`write_read` 的 `rx` 长度不能小于 `tx`，否则返回 `InvalidArgument`。
 
 ## 3. 异步传输（DMA）
 
@@ -124,9 +153,12 @@ bool is_busy() const noexcept;
 - HAL2 的异步回调通过 `USE_HAL_SPI_REGISTER_CALLBACKS` 注册；未开启时由驱动定义 `HAL_SPI_TxRxCpltCallback` / `HAL_SPI_ErrorCallback` 弱回调。
 - `NO_CS` 为 `0xFFFF`，合法引脚是 `0x0000` 到 `0x0A0F`，不会冲突。
 
-## 5. 并发
+## 5. 总线原子性与并发
 
-- 同一条总线同一时刻只允许一个调用者，多个设备共用总线时由 Module 层串行化。
+- **原子性**：一次 transfer 在总线层面是原子的，不会与同总线的其它传输交错。同一片选窗口内的多个段连续执行，中间不会被别的传输插进来。
+- **并发由调用方串行化**：同一总线的并发调用由调用方负责串行化，多个设备共用总线时由 Module 层排队。
+- **框架不隐式加锁**：隐式加锁会让中断里的调用卡死，而异步完成回调就运行在中断里——回调里再发起同总线的调用就会自锁。所以加锁的责任在调用方，不在框架。
+- **冲突时返回 `Busy`**：后端发现总线已被占用时返回 `Busy`，调用方可退避后重试。
 - 阻塞调用耗时与字节数和分频有关，不要在中断里做。
 
 ## 6. 验证清单

@@ -20,6 +20,7 @@ last update: 2026-12-01
 #include "Motor/dji_motor.hpp"
 #include "Motor/robostride_motor.hpp"
 #include "Motor/unitree_servo.hpp"
+#include "Ports/flash.hpp"
 #include "Range/tof_sense.hpp"
 #include "event_hook.hpp"
 #include "test_check.hpp"
@@ -660,6 +661,111 @@ void test_can_event_model()
     // 不实现 set_fd_rx_callback 的后端走基类默认空实现,调用不崩
     can.set_fd_rx_callback(pal::CANPort::FDRXCallback{});
 }
+// ---------- 端口生命周期契约 ----------
+
+// 覆写了生命周期的端口:start/stop 可调用,状态跟着变
+class StartableCAN final : public pal::CANPort
+{
+public:
+    bool started{false};
+
+    core::Status start() noexcept override
+    {
+        started = true;
+        return core::Status{};
+    }
+    core::Status stop() noexcept override
+    {
+        started = false;
+        return core::Status{};
+    }
+    core::Status send(const pal::CANFrame &, core::Duration) noexcept override
+    {
+        return core::Status{};
+    }
+    core::Result<pal::CANFrame> receive() noexcept override
+    {
+        return core::Status{core::StatusCode::NotReady, core::Source::Pal};
+    }
+    bool is_bus_ok() const noexcept override
+    {
+        return true;
+    }
+};
+
+// Flash 契约是偏移语义:参数是相对 region 起点的偏移,不是绝对地址
+class FakeFlash final : public pal::FlashPort
+{
+public:
+    std::size_t last_erase_offset{0};
+    std::size_t last_write_offset{0};
+    mutable std::size_t last_read_offset{0};
+
+    core::Status erase(std::size_t offset, std::size_t) noexcept override
+    {
+        last_erase_offset = offset;
+        return core::Status{};
+    }
+    core::Status write(std::size_t offset, const std::uint8_t *, std::size_t) noexcept override
+    {
+        last_write_offset = offset;
+        return core::Status{};
+    }
+    core::Status read(std::size_t offset, std::uint8_t *, std::size_t) const noexcept override
+    {
+        last_read_offset = offset;
+        return core::Status{};
+    }
+    core::Result<pal::EraseUnit> erase_unit_at(std::size_t offset) const noexcept override
+    {
+        pal::EraseUnit unit{};
+        unit.start = offset & ~static_cast<std::size_t>(0xFFU);
+        unit.size = 0x100U;
+        return unit;
+    }
+    std::size_t write_unit() const noexcept override
+    {
+        return 8U;
+    }
+    std::size_t size() const noexcept override
+    {
+        return 0x10000U;
+    }
+};
+
+void test_port_lifecycle()
+{
+    // 没覆写生命周期的端口:默认返回 Unsupported,不假装成功
+    TestCAN plain_can;
+    CHECK_EQ(plain_can.start().code, core::StatusCode::Unsupported);
+    CHECK_EQ(plain_can.stop().code, core::StatusCode::Unsupported);
+
+    TestUART plain_uart;
+    CHECK_EQ(plain_uart.start().code, core::StatusCode::Unsupported);
+    CHECK_EQ(plain_uart.stop().code, core::StatusCode::Unsupported);
+
+    // 覆写过的端口:生命周期可调用,状态跟着变
+    StartableCAN can;
+    CHECK(can.start().is_ok());
+    CHECK(can.started);
+    CHECK(can.stop().is_ok());
+    CHECK(!can.started);
+
+    // Flash 契约是偏移语义
+    FakeFlash flash;
+    CHECK_EQ(flash.size(), 0x10000U);
+    CHECK_EQ(flash.write_unit(), 8U);
+    CHECK(flash.erase(0x2000U, 0x1000U).is_ok());
+    CHECK_EQ(flash.last_erase_offset, 0x2000U);
+    CHECK(flash.write(0x3000U, nullptr, 4U).is_ok());
+    CHECK_EQ(flash.last_write_offset, 0x3000U);
+    CHECK(flash.read(0x4000U, nullptr, 4U).is_ok());
+    CHECK_EQ(flash.last_read_offset, 0x4000U);
+    const core::Result<pal::EraseUnit> unit = flash.erase_unit_at(0x1234U);
+    CHECK(unit.is_ok());
+    CHECK_EQ(unit.value().size, 0x100U);
+    CHECK_EQ(unit.value().start, 0x1200U);
+}
 }    // namespace
 
 void test_dji_torque()
@@ -805,6 +911,8 @@ int main()
     test_can_router();
     TEST_SECTION("CAN event model");
     test_can_event_model();
+    TEST_SECTION("port lifecycle");
+    test_port_lifecycle();
     TEST_SECTION("MCP25625");
     test_mcp25625();
     TEST_SECTION("WS2812");

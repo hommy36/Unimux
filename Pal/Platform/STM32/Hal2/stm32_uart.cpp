@@ -61,7 +61,7 @@ STM32UART::STM32UART(hal_uart_handle_t &uart, UARTMode mode) noexcept : uart_{ua
 
 STM32UART::~STM32UART()
 {
-    stop_rx();
+    (void)stop_rx();
     // 在途发送不会再有完成回调，必须停掉，否则外设停在 TX ACTIVE。
     if (HAL_UART_GetTxState(&uart_) == HAL_UART_TX_STATE_ACTIVE)
     {
@@ -78,22 +78,34 @@ STM32UART::~STM32UART()
     }
 }
 
-bool STM32UART::start_rx() noexcept
+/**
+ * @brief 启动串口接收。
+ * @note 已经启动时返回 Ok:原实现这里返回的是 true,属于幂等成功而不是失败,所以不映射成 Busy。
+ * @return core::Status 状态
+ */
+core::Status STM32UART::start_rx() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     const InterruptMask lock;
+    // 当前实例没注册进注册表,启动不了。
+    // 这里没有 HAL 返回码,detail 留 0。
     if (find(&uart_) != this)
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Pal, 0U};
     }
+    // 已经启动:幂等成功,原实现返回 true,保持同样的语义。
     if (is_started_)
     {
-        return true;
+        return core::Ok;
     }
+    // 外设状态不对(没配好)或者 9 位数据位无校验(硬件不支持),都起不了接收。
     if (HAL_UART_GetState(&uart_) != HAL_UART_STATE_CONFIGURED ||
         (HAL_UART_GetWordLength(&uart_) == HAL_UART_WORD_LENGTH_9_BIT &&
          HAL_UART_GetParity(&uart_) == HAL_UART_PARITY_NONE))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Pal, 0U};
     }
 
     if (mode_ == UARTMode::DMA)
@@ -103,31 +115,47 @@ bool STM32UART::start_rx() noexcept
         if (uart_.hdma_rx == nullptr ||
             uart_.hdma_rx->xfer_mode != HAL_DMA_XFER_MODE_DIRECT)
         {
-            return false;
+            return {StatusCode::PlatformError, Source::Pal, 0U};
         }
 #else
         if (uart_.hdma_rx == nullptr)
         {
-            return false;
+            return {StatusCode::PlatformError, Source::Pal, 0U};
         }
 #endif
 #else
-        return false;
+        // 工程没开 UART DMA:DMA 模式不支持。
+        return {StatusCode::Unsupported, Source::Pal};
 #endif
     }
 
 #if defined(USE_HAL_UART_REGISTER_CALLBACKS) && (USE_HAL_UART_REGISTER_CALLBACKS == 1)
     if (!callbacks_registered_)
     {
-        if (HAL_UART_RegisterRxHalfCpltCallback(&uart_, rx_half) != HAL_OK ||
-            HAL_UART_RegisterRxCpltCallback(
-                &uart_, [](hal_uart_handle_t *handle, std::uint32_t size,
-                           hal_uart_rx_event_types_t event)
-                        { rx_complete(handle, size, event); }) != HAL_OK ||
-            HAL_UART_RegisterErrorCallback(&uart_, rx_error) != HAL_OK ||
-            HAL_UART_RegisterTxCpltCallback(&uart_, tx_event) != HAL_OK)
+        hal_status_t callback_status = HAL_OK;
+        if (HAL_UART_RegisterRxHalfCpltCallback(&uart_, rx_half) != HAL_OK)
         {
-            return false;
+            callback_status = HAL_ERROR;
+        }
+        else if (HAL_UART_RegisterRxCpltCallback(
+                     &uart_, [](hal_uart_handle_t *handle, std::uint32_t size,
+                                hal_uart_rx_event_types_t event)
+                             { rx_complete(handle, size, event); }) != HAL_OK)
+        {
+            callback_status = HAL_ERROR;
+        }
+        else if (HAL_UART_RegisterErrorCallback(&uart_, rx_error) != HAL_OK)
+        {
+            callback_status = HAL_ERROR;
+        }
+        else if (HAL_UART_RegisterTxCpltCallback(&uart_, tx_event) != HAL_OK)
+        {
+            callback_status = HAL_ERROR;
+        }
+        if (callback_status != HAL_OK)
+        {
+            return {StatusCode::PlatformError, Source::Pal,
+                    static_cast<std::uint16_t>(callback_status)};
         }
         callbacks_registered_ = true;
     }
@@ -135,25 +163,60 @@ bool STM32UART::start_rx() noexcept
 
     queue_.clear();
     is_started_ = true;
-    if (!rearm_rx())
+    // rearm_rx() 已经把 HAL 失败折成 PlatformError(HAL 返回码),DMA 不支持时是 Unsupported。
+    const core::Status rearm_status = rearm_rx();
+    if (!rearm_status.is_ok())
     {
         is_started_ = false;
-        return false;
+        return rearm_status;
     }
-    return true;
+    return core::Ok;
 }
 
-void STM32UART::stop_rx() noexcept
+/**
+ * @brief 停止串口接收。
+ * @note 未启动时调用是幂等的,返回 Ok。
+ * @return core::Status 状态
+ */
+core::Status STM32UART::stop_rx() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     {
         const InterruptMask lock;
+        // 未启动时 stop_rx() 是幂等的
         if (!is_started_)
         {
-            return;
+            return core::Ok;
         }
         is_started_ = false;
     }
-    (void)HAL_UART_AbortReceive(&uart_);
+    const hal_status_t status = HAL_UART_AbortReceive(&uart_);
+    if (status != HAL_OK)
+    {
+        return {StatusCode::PlatformError, Source::Pal,
+                static_cast<std::uint16_t>(status)};
+    }
+    return core::Ok;
+}
+
+/**
+ * @brief 启动接收(Ports 契约),内部转调 start_rx()。
+ * @return core::Status 状态
+ */
+core::Status STM32UART::start() noexcept
+{
+    return start_rx();
+}
+
+/**
+ * @brief 停止接收(Ports 契约),内部转调 stop_rx()。
+ * @return core::Status 状态
+ */
+core::Status STM32UART::stop() noexcept
+{
+    return stop_rx();
 }
 
 void STM32UART::set_event_hook(core::EventHook hook) noexcept

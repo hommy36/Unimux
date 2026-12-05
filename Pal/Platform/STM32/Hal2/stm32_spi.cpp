@@ -59,6 +59,24 @@ private:
     pal::GPIO &gpio_;
     Pin cs_;
 };
+
+/**
+ * @brief 把 HAL 状态码折成 core 状态码
+ * @note 总线冲突(HAL_BUSY)单独报 Busy,和硬件故障区分开。
+ * @param status HAL 返回码
+ * @return core::Status 状态
+ */
+core::Status error_from_hal(hal_status_t status) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (status == HAL_BUSY)
+    {
+        return {StatusCode::Busy, Source::Pal, static_cast<std::uint16_t>(status)};
+    }
+    return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
+}
 }    // namespace
 
 STM32SPI::STM32SPI(hal_spi_handle_t &spi, pal::GPIO &gpio) noexcept : spi_{spi}, gpio_{gpio}
@@ -233,8 +251,7 @@ core::Status STM32SPI::transfer(const SPIRequest &request, core::Duration timeou
             if (status != HAL_OK)
             {
                 release_idle();
-                return {StatusCode::PlatformError, Source::Pal,
-                        static_cast<std::uint16_t>(status)};
+                return error_from_hal(status);
             }
             offset += chunk;
         }
@@ -327,14 +344,15 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     }
 
     write_cs(false);
-    if (HAL_SPI_TransmitReceive_DMA(&spi_, tx_stage, rx_stage,
-                                    static_cast<std::uint32_t>(clock)) != HAL_OK)
+    const hal_status_t dma_status = HAL_SPI_TransmitReceive_DMA(
+        &spi_, tx_stage, rx_stage, static_cast<std::uint32_t>(clock));
+    if (dma_status != HAL_OK)
     {
         write_cs(true);
         const InterruptMask lock;
         done_callback_ = SPICompletion{};
         state_ = State::Idle;
-        return {StatusCode::PlatformError, Source::Pal};
+        return error_from_hal(dma_status);
     }
     return core::Ok;
 }

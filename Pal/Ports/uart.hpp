@@ -40,6 +40,27 @@ public:
     virtual ~UARTPort() = default;
 
     /**
+     * @brief 启动接收:使能接收中断,收到的字节进环形缓冲
+     * @note 外设初始化由 CubeMX 生成的代码负责,本接口只管「开始收」。
+     *       发送不需要显式启动,write() 会自己启动。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] virtual core::Status start() noexcept
+    {
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
+
+    /**
+     * @brief 停止接收:关闭接收中断,缓冲里已收到的字节仍可读
+     * @note 默认不支持;支持 start() 的后端应当一并覆写。
+     * @return core::Status 状态
+     */
+    [[nodiscard]] virtual core::Status stop() noexcept
+    {
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
+
+    /**
      * @brief 非阻塞发送
      * @note 数据会先复制到内部暂存区,返回后调用方缓冲可立即复用。
      * @param data 数据指针

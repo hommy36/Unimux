@@ -63,6 +63,10 @@ class SPIBus
 public:
     virtual ~SPIBus() = default;
 
+    // 总线契约:一次 transfer 在总线层面是原子的,不会与同总线的其它传输交错。
+    // 同一总线的并发调用由调用方串行化——框架不隐式加锁:隐式加锁会让中断里的
+    // 调用卡死,而异步完成回调就运行在中断里。冲突时后端返回 Busy,调用方可退避重试。
+
     /**
      * @brief 只发送,接收到的数据丢弃
      * @param cs 片选引脚
@@ -115,9 +119,10 @@ public:
 protected:
     /**
      * @brief 执行一次 SPI 传输
+     * @note 在总线层面是原子的;同总线的并发调用由调用方串行化。
      * @param request SPI 传输请求
      * @param timeout 超时时间,0 表示不等待,只尝试一次
-     * @return core::Status 状态
+     * @return core::Status 状态,总线忙时返回 Busy
      */
     virtual core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept = 0;
 };

@@ -42,6 +42,11 @@ STM32Clock::~STM32Clock()
     instance_created_ = false;
 }
 
+core::Status STM32Clock::init() noexcept
+{
+    return init(0U);
+}
+
 core::Status STM32Clock::init(std::uint32_t core_clock_hz) noexcept
 {
     using core::Source;

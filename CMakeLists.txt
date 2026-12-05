@@ -95,7 +95,8 @@ if(UNIMUX_STM32_BACKEND STREQUAL "HAL2")
             ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_i2c.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_pwm.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_spi.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_uart.cpp)
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_uart.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_watchdog.cpp)
     target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_C5 UNIMUX_HAL2)
     if(UNIMUX_STM32_USBX_CDC)
         target_sources(unimux_pal_stm32 INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_usb_cdc.cpp)
@@ -123,12 +124,17 @@ add_library(unimux_pal_stm32_hal1 STATIC
         Pal/Platform/STM32/Hal1/stm32_pwm.cpp
         Pal/Platform/STM32/Hal1/stm32_spi.cpp
         Pal/Platform/STM32/Hal1/stm32_uart.cpp
-        Pal/Platform/STM32/Hal1/stm32_usb_cdc.cpp
+        Pal/Platform/STM32/Hal1/stm32_watchdog.cpp
 )
 target_link_libraries(unimux_pal_stm32_hal1 PUBLIC unimux_pal_ports stm32cubemx)
 target_compile_features(unimux_pal_stm32_hal1 PUBLIC cxx_std_20)
 # 使用方通过 platform.hpp 选择后端,不需要自己写宏。
 target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_HAL1)
+# USB CDC 后端依赖工程的 USB 设备栈(usbd_cdc.h),没启用就不编、不暴露别名。
+if(UNIMUX_STM32_USBX_CDC)
+    target_sources(unimux_pal_stm32_hal1 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal1/stm32_usb_cdc.cpp)
+    target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_STM32_USBX_CDC)
+endif()
 
 # 从 CubeMX 的设备宏推断芯片系列,实现文件不写死型号。
 get_target_property(UNIMUX_CUBE_DEFINITIONS stm32cubemx INTERFACE_COMPILE_DEFINITIONS)

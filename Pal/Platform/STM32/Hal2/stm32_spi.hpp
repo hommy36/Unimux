@@ -33,7 +33,6 @@ public:
     STM32SPI(const STM32SPI &) = delete;
     STM32SPI &operator=(const STM32SPI &) = delete;
 
-    core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept override;
     core::Status submit(const SPIRequest &request, SPICompletion callback) noexcept override;
     core::Status abort() noexcept override;
     [[nodiscard]] bool is_busy() const noexcept override;
@@ -41,6 +40,10 @@ public:
     // 供 HAL 回调入口使用。
     static void dispatch_complete(hal_spi_handle_t *handle) noexcept;
     static void dispatch_error(hal_spi_handle_t *handle) noexcept;
+
+protected:
+    // 契约里 transfer 是 protected:调用方用 write/read/write_read 这些公有包装。
+    core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept override;
 
 private:
     enum class State : std::uint8_t

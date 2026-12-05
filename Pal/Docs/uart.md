@@ -8,6 +8,10 @@
 class UARTPort
 {
 public:
+    // 生命周期:启动/停止接收,默认返回 Unsupported,支持的后端覆写
+    [[nodiscard]] virtual core::Status start() noexcept;
+    [[nodiscard]] virtual core::Status stop() noexcept;
+
     virtual core::Status write(const std::uint8_t *data, std::size_t size) noexcept = 0;
     virtual core::Status write_blocking(const std::uint8_t *data, std::size_t size,
                                         core::Duration timeout) noexcept = 0;
@@ -32,7 +36,21 @@ public:
 - `consume_to`:推进到指定绝对序号,只能前进,超出时钳到写位置。
 - `read_available`:当前积压字节数。
 
-## 1.1 事件钩子
+## 1.1 生命周期
+
+端口只管「开始收」和「停止收」。外设本身的初始化（时钟、引脚）由 CubeMX 生成的代码负责。
+
+```cpp
+[[nodiscard]] virtual core::Status start() noexcept;   // 启动接收:使能接收中断
+[[nodiscard]] virtual core::Status stop() noexcept;    // 停止接收:关闭接收中断
+```
+
+- 默认实现返回 `Unsupported`：没有接收能力的后端不用覆写；支持 `start()` 的后端应一并覆写 `stop()`。
+- **发送不需要显式启动**：`write()` / `write_blocking()` 会自己启动发送路径。
+- `start()` 使能接收中断，收到的字节进环形缓冲。
+- `stop()` 关闭接收中断：不再有新字节进缓冲。**缓冲里已收到的字节仍可读**——`read()` / `peek()` / `read_available()` 照常工作，直到被消费掉。
+
+## 1.2 事件钩子
 
 `UARTPort` 只有一个通知入口：
 
@@ -81,12 +99,10 @@ public:
 
     explicit STM32UART(UART_HandleTypeDef &handle,
                        UARTMode mode = UARTMode::Interrupt) noexcept;
-
-    bool start_rx() noexcept;   // 使能接收中断
-    void stop_rx() noexcept;    // 关闭接收
 };
 ```
 
+- 接收的启停通过端口契约表达:覆写 `pal::UARTPort` 的 `start()` 使能接收中断,`stop()` 关闭接收中断;发送不需要显式启动,`write()` 自己启动。
 - 构造函数把实例登记到内部表,`HAL_UART_RxCpltCallback` / `HAL_UART_TxCpltCallback` / `HAL_UART_ErrorCallback` 按句柄分发,分发入口是 `dispatch_*` 静态函数。
 - `UARTMode` 定义在 `Pal/Ports/uart.hpp`,只有 `Interrupt` 和 `DMA` 两个取值,表达"字节由谁搬运",收发都按它选择。两个后端的 `DMA` 都使用 **direct/normal** 模式：启动一次 `ReceiveToIdle_DMA`，在 IDLE/TC 中断里复制本次收到的字节并重新挂载。
 - 默认逐字节中断收发。`UARTMode::DMA` 的接收使用 128 字节 DMA 缓冲区；HAL1 在 F4/H7 上使用经典 DMA Normal，在 H5/U5 上使用 GPDMA direct（外设固定、内存递增、字节宽度），HAL2 在 C5 上使用 GPDMA direct。发送用 `HAL_UART_Transmit_DMA`。两种模式都写同一个 256 字节软件环形缓冲区，满时覆盖最旧字节。
@@ -99,7 +115,7 @@ public:
 
 实例上限为 8 个。HAL 的接收完成、接收事件和错误回调由本模块分发。
 
-HAL2 后端使用同一套 `start_rx()` / 3 槽发送队列 / 诊断计数；`DMA` 接收同样要求 direct 模式，`Interrupt` 仍为逐字节中断。两代后端的差异只在 HAL 调用和 DMA 字段校验，端口语义一致。
+HAL2 后端使用同一套接收启停 / 3 槽发送队列 / 诊断计数；`DMA` 接收同样要求 direct 模式，`Interrupt` 仍为逐字节中断。两代后端的差异只在 HAL 调用和 DMA 字段校验，端口语义一致。
 
 ## 3. CubeMX 前提
 
@@ -112,7 +128,10 @@ HAL2 后端使用同一套 `start_rx()` / 3 槽发送队列 / 诊断计数；`DM
 
 ```cpp
 platform::UART uart1{huart1};
-uart1.start_rx();
+if (!uart1.start().is_ok())
+{
+    // 后端不支持启动接收,或启动失败
+}
 
 // 任务里轮询
 std::uint8_t buffer[64];
@@ -182,10 +201,11 @@ de.write(pins::rs485_de, false);
 | 中断上下文调用 `write` | 允许,只入队 |
 | 接收缓冲空 | `read()` 返回 `NotReady` |
 | 接收缓冲满 | 覆盖最旧字节,不阻塞 |
+| 调用 `start()` / `stop()`,后端没有覆写 | `Unsupported` |
 
 ## 7. 验证清单
 
-- 上电后 `start_rx()` 返回 `true`,发送一段数据后回环能读到相同字节。
+- 上电后 `start()` 返回 `Ok`,发送一段数据后回环能读到相同字节。
 - 连续发送 300 字节(超过缓冲)不崩溃,读到的是最新 256 字节。
 - 拔掉 TX 制造错误后,下一次接收仍能进入中断。
 - 连续入队 4 帧,第 4 次 `write` 返回 `Busy`,发送完成后能继续入队。

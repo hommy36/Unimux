@@ -34,6 +34,10 @@ struct CANFDFrame
 class CANPort
 {
 public:
+    // 生命周期:启动/停止接收,默认返回 Unsupported,支持的后端覆写
+    [[nodiscard]] virtual core::Status start() noexcept;
+    [[nodiscard]] virtual core::Status stop() noexcept;
+
     using RXCallback = core::Callback<void(bool in_isr, const CANFrame &) noexcept>;
     using FDRXCallback = core::Callback<void(bool in_isr, const CANFDFrame &) noexcept>;
 
@@ -55,6 +59,20 @@ public:
     [[nodiscard]] virtual std::uint32_t error_events() const noexcept;
 };
 ```
+
+## 生命周期
+
+端口只管「开始收」和「停止收」。外设本身的初始化（时钟、引脚、过滤器）由 CubeMX 生成的代码负责。
+
+```cpp
+[[nodiscard]] virtual core::Status start() noexcept;   // 启动接收:使能 FIFO 中断
+[[nodiscard]] virtual core::Status stop() noexcept;    // 停止接收:关闭 FIFO 中断
+```
+
+- 默认实现返回 `Unsupported`：没有接收能力的后端不用覆写；支持 `start()` 的后端应一并覆写 `stop()`。
+- `start()` 使能 FIFO 中断，之后收到的帧进队列并触发回调。
+- `stop()` 关闭 FIFO 中断：不再有新帧进队列，也不再触发回调。
+- `stop()` 之后端口回到未启动状态，收发都不可用：不再收帧、不再触发回调，发送也不再受理（与「还没 `start()` 就发送」同义，见「失败语义」）。要继续收帧必须重新 `start()`。
 
 ## CANId
 
@@ -187,7 +205,10 @@ std::uint32_t error_events() const noexcept;
 
 ```cpp
 platform::CAN can{hfdcan1};   // F4 上换成 hcan1
-can.start();
+if (!can.start().is_ok())
+{
+    // 后端不支持启动接收,或启动失败
+}
 
 CANFrame frame{{0x201, false}, {0}, 8};
 const auto status = can.send(frame, std::chrono::milliseconds{1});
@@ -206,7 +227,7 @@ for (;;)
 
 共同点：
 
-- `start()` 启动外设并打开接收 FIFO0、bus-off 通知，重复调用返回 `true`。
+- `start()` 使能接收 FIFO 中断并打开 bus-off 通知（外设初始化由 CubeMX 负责）；`stop()` 关闭接收 FIFO 中断。
 - 接收环形缓冲 32 帧，中断写、任务读。
 - bxCAN 注册表有 2 个槽位。FDCAN 注册表在定义 `FDCAN3` 时有 3 个槽位，其余情况有 2 个。每个 HAL 句柄只绑定一个适配器。
 - R0/R1 扩充不支持。FD 帧由 `STM32FDCAN` 覆盖实现；bxCAN 硬件没有 FD 能力，继承基类默认行为，返回 `Unsupported`。
@@ -229,13 +250,15 @@ CubeMX 需要完成：
   - FDCAN：`FDCANx_IT0_IRQn`
   - bxCAN：`CANx_RX0_IRQn`、`CANx_SCE_IRQn`
 - 若需要发送完成中断，另行配置，当前接口不依赖。
-- HAL2 还要求打开 FDCAN 的 RX FIFO0/1 与错误中断；驱动的 `start()` 会注册/使能这些中断。中断不可用时 `receive()` 会退回轮询硬件 FIFO。
+- HAL2 还要求打开 FDCAN 的 RX FIFO0/1 与错误中断；端口的 `start()` 会注册/使能这些中断。中断不可用时 `receive()` 会退回轮询硬件 FIFO。
 
 ## 失败语义
 
 | 情况 | 结果 |
 |---|---|
 | 还没 `start()` 就发送 | `NotInitialized` |
+| `stop()` 之后发送 | `NotInitialized`（端口已回到未启动状态） |
+| 调用 `start()` / `stop()`,后端没有覆写 | `Unsupported` |
 | 在中断、全局屏蔽中断期间请求等待 | `InvalidContext` |
 | ID 非法、`size > 8` 或负超时 | `InvalidArgument` |
 | FD 帧发往无 FD 能力的后端，或 CubeMX 未配置 FD 模式 | `Unsupported` |
@@ -255,3 +278,4 @@ CubeMX 需要完成：
 - 连续 1 kHz 发送，确认不丢帧、不阻塞控制周期。
 - 接收缓冲灌满，确认丢帧计数增加、中断不卡死。
 - 用 `set_rx_callback` 收帧，确认回调参数 `in_isr` 在中断里为 `true`；确认 RX 回调与 `receive()` 没有同时消费同一帧。
+- `start()` 后能收到帧；`stop()` 后不再收帧，且此时 `send()` 返回 `NotInitialized`。

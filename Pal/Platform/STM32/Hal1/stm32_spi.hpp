@@ -45,14 +45,6 @@ public:
     STM32SPI &operator=(const STM32SPI &) = delete;
 
     /**
-     * @brief 同步传输。
-     * @param request 传输请求。
-     * @param timeout 超时时间,0 表示不等待,只尝试一次。
-     * @return core::Status 状态。
-     */
-    core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept override;
-
-    /**
      * @brief 异步传输。
      * @param request 传输请求。
      * @param done 传输完成回调。
@@ -75,6 +67,16 @@ public:
     // 供 HAL 回调入口使用,按句柄找到实例并收尾。
     static void dispatch_complete(SPI_HandleTypeDef *handle) noexcept;
     static void dispatch_error(SPI_HandleTypeDef *handle) noexcept;
+
+protected:
+    /**
+     * @brief 同步传输。
+     * @note Ports 契约里 transfer 是 protected:外部只能通过 write / read / write_read 使用。
+     * @param request 传输请求。
+     * @param timeout 超时时间,0 表示不等待,只尝试一次。
+     * @return core::Status 状态,总线忙时返回 Busy。
+     */
+    core::Status transfer(const SPIRequest &request, core::Duration timeout) noexcept override;
 
 private:
     /**
