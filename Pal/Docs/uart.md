@@ -18,6 +18,9 @@ public:
                                               std::size_t capacity) const noexcept = 0;
     virtual void consume_to(std::uint32_t position) noexcept = 0;
     [[nodiscard]] virtual std::size_t read_available() const noexcept = 0;
+
+    // 默认空实现,不是纯虚:没有异步数据源的后端不实现,钩子不会被触发
+    virtual void set_event_hook(core::EventHook hook) noexcept;
 };
 ```
 
@@ -28,6 +31,43 @@ public:
 - `peek`:只拷贝不消费,返回视图起点序号和数量,用于“看清一帧再决定”。
 - `consume_to`:推进到指定绝对序号,只能前进,超出时钳到写位置。
 - `read_available`:当前积压字节数。
+
+## 1.1 事件钩子
+
+`UartPort` 只有一个通知入口：
+
+```cpp
+virtual void set_event_hook(core::EventHook hook) noexcept;
+```
+
+- **默认空实现**，不是纯虚：没有异步数据源的后端不实现，钩子不会被触发。
+- 钩子在「接收缓冲有新字节、发送完成或出错」时触发，**不带数据**。发送完成按帧触发（每帧一次 HAL 回调），不是队列排空；中断模式下每收到 1 字节触发一次。
+- **串口没有带数据的 RX 回调**：字节仍留在环形缓冲里，用 `read()` / `peek()` 取。钩子只负责「来读了」。
+- 只允许在启动外设之前绑定。运行期改绑需要平台无关的临界区原语（下一轮引入的 `core::Lockable`）；当前后端没有保护。
+
+最短示例（裸机用 `core::EventFlag`）：
+
+```cpp
+core::EventFlag uart_flag;
+core::EventHook uart_hook = uart_flag.hook();
+
+uart.set_event_hook(uart_hook);     // 启动外设之前绑定
+
+for (;;)
+{
+    if (uart_flag.take())
+    {
+        std::uint8_t buffer[64];
+        const auto result = uart.read(buffer, sizeof(buffer));
+        if (result.is_ok())
+        {
+            parse(buffer, result.value());
+        }
+    }
+}
+```
+
+事件钩子的语义与三种接线范式（回调直连 / 队列 + 唤醒 / 裸机标志位）的完整示例见 [event_hook.md](../../Core/Docs/event_hook.md)。
 
 ## 2. STM32 实现
 

@@ -403,7 +403,8 @@ void Stm32Spi::finish_dma(core::Status status) noexcept
     }
     if (callback.is_valid())
     {
-        callback(status);
+        // in_isr 现场判定：完成回调通常在 DMA 中断里触发。
+        callback(in_interrupt_context(), status);
     }
 }
 

@@ -49,6 +49,8 @@ constexpr Callback(Function function, void *context);      // 绑定
 
 默认构造得到空回调，两个成员都是 `nullptr`。
 
+`Callback<R(Args...) noexcept>` 偏特化的构造函数是模板 + `static_assert`，见下面的「noexcept 偏特化」一节。
+
 ## is_valid 与 operator bool
 
 ```cpp
@@ -69,6 +71,73 @@ R operator()(Args... args) const;
 空回调被调用时不会跳到地址 0：`R` 为 `void` 时什么也不做，`R` 有返回值时返回 `R{}`（`bool` 就是 `false`）。这让 `SampleService` / `HealthService` 这类"回调必须给结论"的场景可以直接调用，不需要先判空。
 
 `const` 表示调用不修改 `Callback` 自身，const 对象也能调用。
+
+## noexcept 偏特化
+
+可能从中断触发的回调用另一个偏特化：
+
+```cpp
+template <class R, class... Args>
+class Callback<R(Args...) noexcept>
+{
+public:
+    using Function = R (*)(void *context, Args...) noexcept;
+
+    constexpr Callback() noexcept = default;
+    template <class F>
+    constexpr Callback(F function, void *context) noexcept;
+
+    [[nodiscard]] constexpr bool is_valid() const noexcept;
+    constexpr explicit operator bool() const noexcept;
+
+    R operator()(Args... args) const noexcept;
+};
+```
+
+两个特化的区别只有三点：
+
+| 项 | `Callback<R(Args...)>` | `Callback<R(Args...) noexcept>` |
+|---|---|---|
+| `Function` | `R (*)(void *context, Args...)` | `R (*)(void *context, Args...) noexcept` |
+| 构造函数 | `constexpr Callback(Function function, void *context)` | `template <class F> constexpr Callback(F function, void *context)` |
+| `operator()` | 可能抛异常 | `noexcept`，调用点视为不抛 |
+
+两个特化的函数体不写两遍：公共部分（两个成员、判空、调用）放在 `detail::CallbackImpl<Noexcept, R, Args...>` 里，两个公开特化只固定各自不同的那几点。`Noexcept` 决定 `Function` 带不带 `noexcept`，也决定 `operator()` 带不带 `noexcept`。
+
+### 目标必须自身声明 noexcept
+
+```cpp
+template <class F>
+constexpr Callback(F function, void *context) noexcept
+{
+    static_assert(std::is_same_v<F, std::nullptr_t> || std::is_nothrow_invocable_v<F &, void *, Args...>,
+                  "可能从中断触发的回调目标必须声明 noexcept");
+}
+```
+
+接受：
+
+| 目标 | 结果 |
+|---|---|
+| 自身声明 `noexcept` 的函数指针 | 接受 |
+| `noexcept` 的无捕获 lambda | 接受 |
+| `nullptr`，即 `Callback{nullptr, nullptr}` | 接受，等价于空回调 |
+
+拒绝：
+
+| 目标 | 结果 |
+|---|---|
+| 没有声明 `noexcept` 的目标 | 编译失败，`static_assert` 报错「可能从中断触发的回调目标必须声明 noexcept」 |
+
+机制说明：`noexcept` 函数指针类型只保证「调用点视为不抛」——真抛了会 `std::terminate`，而不是把异常带出中断上下文。C++17 起非 `noexcept` 的函数指针能隐式转换成 `noexcept` 函数指针，所以类型本身拦不住任何东西。真正拦住非 `noexcept` 目标的是构造函数里的 `static_assert`，不是类型转换。
+
+默认构造的空回调不经过这条约束。
+
+### 为什么要有这个特化
+
+异常穿过中断边界在裸机是 HardFault，没有兜底；RTOS 下也会绕过错误钩子。所以「可能从中断触发」这件事必须在类型上表达出来，让漏写 `noexcept` 在编译期就暴露，而不是等上板炸机。
+
+Pal 的 `RxCallback` / `FdRxCallback` / `SpiCompletion` / `I2cCompletion` / `ExtiCallback` 全部用这个特化，接线范式见 [event_hook.md](event_hook.md)。
 
 ## 绑定成员函数
 
@@ -120,7 +189,10 @@ Robot::Robot()
 
 ## 中断安全
 
-`Callback` 自身只做一次判空和一次间接调用，可以在中断里执行。目标函数是否安全取决于它做了什么：分配内存、调用非 ISR 版本的 FreeRTOS API、访问未加保护的共享状态，都会破坏这一点。`operator()` 没有加 `noexcept`，是否允许抛出由调用点决定。
+`Callback` 自身只做一次判空和一次间接调用，可以在中断里执行。目标函数是否安全取决于它做了什么：分配内存、调用非 ISR 版本的 FreeRTOS API、访问未加保护的共享状态，都会破坏这一点。
+
+- 普通特化 `Callback<R(Args...)>` 的 `operator()` 没有加 `noexcept`，是否允许抛出由调用点决定。
+- `noexcept` 特化 `Callback<R(Args...) noexcept>` 的 `operator()` 带 `noexcept`：调用点视为不抛，真抛了会 `std::terminate`，而不是把异常带出中断上下文。目标必须自身声明 `noexcept`，由构造函数的 `static_assert` 保证。
 
 ## 示例
 

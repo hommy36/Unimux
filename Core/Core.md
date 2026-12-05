@@ -12,7 +12,8 @@ Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知
 | `bytes.hpp` | 只读字节视图 `ByteView` | [bytes.md](Docs/bytes.md) |
 | `time.hpp` | 单调时钟标签、时间点与时长 | [time.md](Docs/time.md) |
 | `units.hpp` | 边界用物理量与换算 | [units.md](Docs/units.md) |
-| `callback.hpp` | 非拥有回调 | [callback.md](Docs/callback.md) |
+| `callback.hpp` | 非拥有回调,含可能从中断触发的 `noexcept` 变体(目标必须自身声明 noexcept,编译期 static_assert 拦住) | [callback.md](Docs/callback.md) |
+| `event_hook.hpp` | 平台无关的事件唤醒原语 `EventHook` 与裸机 `EventFlag` | [event_hook.md](Docs/event_hook.md) |
 | `ring_buffer.hpp` | 单生产者单消费者环形缓冲,满时覆盖最旧 | [ring_buffer.md](Docs/ring_buffer.md) |
 
 ## 依赖规则

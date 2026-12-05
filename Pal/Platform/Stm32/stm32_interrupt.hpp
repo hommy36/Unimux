@@ -7,7 +7,7 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-12-04
+last update: 2026-12-05
 ================================================================================
  * @brief 提供 STM32 中断屏蔽与上下文判断工具。
 ================================================================================
@@ -41,6 +41,18 @@ private:
 };
 
 /**
+ * @brief 判断当前是否处于中断 / 异常上下文
+ * @details 只看「在不在中断里」,不含 PRIMASK / BASEPRI 屏蔽——那是
+ *          is_blocking_forbidden_context() 的语义,两者不要混用。
+ * @return true 在中断 / 异常里
+ * @return false 在任务上下文
+ */
+[[nodiscard]] inline bool in_interrupt_context() noexcept
+{
+    return __get_IPSR() != 0U;
+}
+
+/**
  * @brief 判断当前是否处于不能做阻塞轮询的上下文
  * @details ISR 内、PRIMASK 关中断、或 BASEPRI 屏蔽了 SysTick 时都算。
  *          HAL_GetTick() 依赖 SysTick 递增,在上面这些上下文里超时循环永远不会退出。
@@ -50,13 +62,15 @@ private:
  */
 [[nodiscard]] inline bool is_blocking_forbidden_context() noexcept
 {
+    if (in_interrupt_context())
+    {
+        return true;
+    }
+
 #if defined(__ARM_ARCH_6M__)
-    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U)
-        return true;
+    return __get_PRIMASK() != 0U;
 #else
-    if (__get_IPSR() != 0U || __get_PRIMASK() != 0U || __get_BASEPRI() != 0U)
-        return true;
+    return __get_PRIMASK() != 0U || __get_BASEPRI() != 0U;
 #endif
-    return false;
 }
 }    // namespace unimux::pal::stm32

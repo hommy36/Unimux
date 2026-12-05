@@ -184,6 +184,22 @@ bool Stm32Fdcan::start() noexcept
     return true;
 }
 
+void Stm32Fdcan::set_rx_callback(RxCallback callback) noexcept
+{
+    // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
+    rx_callback_ = callback;
+}
+
+void Stm32Fdcan::set_fd_rx_callback(FdRxCallback callback) noexcept
+{
+    fd_rx_callback_ = callback;
+}
+
+void Stm32Fdcan::set_event_hook(core::EventHook hook) noexcept
+{
+    event_hook_ = hook;
+}
+
 core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noexcept
 {
     using core::Source;
@@ -266,9 +282,10 @@ core::Result<CanFrame> Stm32Fdcan::receive() noexcept
     {
         return {core::StatusCode::NotInitialized, core::Source::Pal};
     }
-    // 中断未使能或尚未被服务时，主动把硬件 FIFO 搬进软件队列。
-    drain_fifo(HAL_FDCAN_RX_FIFO_0);
-    drain_fifo(HAL_FDCAN_RX_FIFO_1);
+    // 中断未使能或尚未被服务时，主动把硬件 FIFO 搬进软件队列；
+    // 轮询路径不通知回调（notify = false），避免与 RX 回调重复消费同一帧。
+    drain_fifo(HAL_FDCAN_RX_FIFO_0, false);
+    drain_fifo(HAL_FDCAN_RX_FIFO_1, false);
     if (!queue_.pop(frame))
     {
         return {core::StatusCode::NotReady, core::Source::Pal};
@@ -288,8 +305,8 @@ core::Result<CanFdFrame> Stm32Fdcan::receive_fd() noexcept
     {
         return {core::StatusCode::NotInitialized, core::Source::Pal};
     }
-    drain_fifo(HAL_FDCAN_RX_FIFO_0);
-    drain_fifo(HAL_FDCAN_RX_FIFO_1);
+    drain_fifo(HAL_FDCAN_RX_FIFO_0, false);
+    drain_fifo(HAL_FDCAN_RX_FIFO_1, false);
     if (!fd_queue_.pop(frame))
     {
         return {core::StatusCode::NotReady, core::Source::Pal};
@@ -324,7 +341,7 @@ void Stm32Fdcan::dispatch_rx0(hal_fdcan_handle_t *handle) noexcept
     if (auto *instance = find(handle))
     {
         const InterruptMask lock;
-        instance->drain_fifo(HAL_FDCAN_RX_FIFO_0);
+        instance->drain_fifo(HAL_FDCAN_RX_FIFO_0, true);
     }
 }
 
@@ -333,7 +350,7 @@ void Stm32Fdcan::dispatch_rx1(hal_fdcan_handle_t *handle) noexcept
     if (auto *instance = find(handle))
     {
         const InterruptMask lock;
-        instance->drain_fifo(HAL_FDCAN_RX_FIFO_1);
+        instance->drain_fifo(HAL_FDCAN_RX_FIFO_1, true);
     }
 }
 
@@ -342,26 +359,42 @@ void Stm32Fdcan::dispatch_error(hal_fdcan_handle_t *handle) noexcept
     if (auto *instance = find(handle))
     {
         instance->error_events_ = instance->error_events_ + 1U;
+        // 错误、bus-off 这类不带数据的事件走钩子。
+        instance->event_hook_.fire(in_interrupt_context());
     }
 }
 
-void Stm32Fdcan::push(const CanFrame &frame) noexcept
+void Stm32Fdcan::push(const CanFrame &frame, bool notify) noexcept
 {
     if (!queue_.push(frame))
     {
         dropped_ = dropped_ + 1U;
     }
+    if (!notify)
+    {
+        return;
+    }
+    // 先入队再通知：回调里调 receive() 能取到本帧；
+    // 队列满时帧照旧丢弃并计入 dropped_，但回调仍然 fire，帧按引用传入不丢数据。
+    const RxCallback callback = rx_callback_;
+    callback(in_interrupt_context(), frame);
 }
 
-void Stm32Fdcan::push(const CanFdFrame &frame) noexcept
+void Stm32Fdcan::push(const CanFdFrame &frame, bool notify) noexcept
 {
     if (!fd_queue_.push(frame))
     {
         dropped_ = dropped_ + 1U;
     }
+    if (!notify)
+    {
+        return;
+    }
+    const FdRxCallback callback = fd_rx_callback_;
+    callback(in_interrupt_context(), frame);
 }
 
-void Stm32Fdcan::drain_fifo(hal_fdcan_rx_location_t fifo) noexcept
+void Stm32Fdcan::drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept
 {
     std::uint32_t pending{};
     HAL_FDCAN_GetRxFifoFillLevel(&can_, fifo, &pending);
@@ -390,7 +423,7 @@ void Stm32Fdcan::drain_fifo(hal_fdcan_rx_location_t fifo) noexcept
                         header.b.identifier_type == HAL_FDCAN_ID_EXTENDED};
             frame.size = static_cast<std::uint8_t>(dlc);
             std::copy_n(payload.begin(), frame.size, frame.data);
-            push(frame);
+            push(frame, notify);
             continue;
         }
 
@@ -403,7 +436,7 @@ void Stm32Fdcan::drain_fifo(hal_fdcan_rx_location_t fifo) noexcept
         frame.size = FD_DLC_BYTES[dlc];
         frame.brs = header.b.bit_rate_switch == HAL_FDCAN_BIT_RATE_SWITCH_ON;
         std::copy_n(payload.begin(), frame.size, frame.data);
-        push(frame);
+        push(frame, notify);
     }
 }
 }    // namespace unimux::pal::stm32

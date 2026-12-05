@@ -53,9 +53,10 @@ struct SpiRequest
 
 /**
  * @brief SPI 传输完成回调
- * @note 参数是本次传输的结果,core::Ok 表示成功
+ * @note in_isr 由后端现场判定,不硬编码;第二个参数是本次传输的结果,core::Ok 表示成功。
+ * @note 签名带 noexcept:完成回调通常在 DMA 中断里触发,异常穿过中断边界没有兜底。
  */
-using SpiCompletion = core::Callback<void(core::Status)>;
+using SpiCompletion = core::Callback<void(bool in_isr, core::Status) noexcept>;
 
 class SpiBus
 {

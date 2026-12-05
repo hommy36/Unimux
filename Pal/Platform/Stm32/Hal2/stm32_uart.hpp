@@ -57,6 +57,11 @@ public:
     void consume_to(std::uint32_t position) noexcept override;
     [[nodiscard]] std::size_t read_available() const noexcept override;
 
+    // 端口事件模型：接收缓冲有新字节、发送完成、出错时触发。
+    // 字节仍留在环形缓冲里，用 read() / peek() 取，钩子只负责「来读了」。
+    // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
+    void set_event_hook(core::EventHook hook) noexcept override;
+
     // 供 HAL 回调入口使用。
     static void rx_complete(hal_uart_handle_t *uart, std::uint32_t size,
                             hal_uart_rx_event_types_t event) noexcept;
@@ -80,6 +85,10 @@ private:
     std::array<std::uint8_t, DMA_RX_SIZE> dma_rx_{};
     std::uint8_t byte_{0U};
     core::RingBuffer<std::uint8_t, RX_CAPACITY> queue_{};
+
+    // 端口事件钩子：只负责「来读了」，字节仍留在环形缓冲里。
+    // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
+    core::EventHook event_hook_{};
 
     // 发送队列:任务态写 tx_tail_，中断态读 tx_head_，读写都在临界区内。
     std::uint8_t tx_head_{0U};

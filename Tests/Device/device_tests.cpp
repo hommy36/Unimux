@@ -21,6 +21,7 @@ last update: 2026-12-01
 #include "Motor/robostride_motor.hpp"
 #include "Motor/unitree_servo.hpp"
 #include "Range/tof_sense.hpp"
+#include "event_hook.hpp"
 #include "test_check.hpp"
 #include <algorithm>
 #include <array>
@@ -520,6 +521,145 @@ void test_tof_uart()
     CHECK(tof.poll(now));
     CHECK(!tof.sample().is_valid);
 }
+// ---------- 端口事件模型接线 ----------
+
+// 假端口按后端语义工作:先入队再 fire 回调,in_isr 由调用方给定
+class EventCan final : public pal::CanPort
+{
+public:
+    static constexpr std::size_t DEPTH = 4U;
+
+    pal::CanFrame queue[DEPTH]{};
+    std::size_t queued{0};
+    std::uint32_t dropped_frames{0};
+    pal::CanPort::RxCallback rx_callback{};
+    core::EventHook event_hook{};
+
+    core::Status send(const pal::CanFrame &, core::Duration) noexcept override
+    {
+        return core::Status{};
+    }
+    core::Result<pal::CanFrame> receive() noexcept override
+    {
+        if (queued == 0U)
+        {
+            return core::Status{core::StatusCode::NotReady, core::Source::Pal};
+        }
+        const pal::CanFrame frame = queue[0];
+        for (std::size_t i = 1U; i < queued; ++i)
+        {
+            queue[i - 1U] = queue[i];
+        }
+        --queued;
+        return frame;
+    }
+    bool is_bus_ok() const noexcept override
+    {
+        return true;
+    }
+    std::uint32_t dropped() const noexcept override
+    {
+        return dropped_frames;
+    }
+
+    void set_rx_callback(pal::CanPort::RxCallback callback) noexcept override
+    {
+        rx_callback = callback;
+    }
+    void set_event_hook(core::EventHook hook) noexcept override
+    {
+        event_hook = hook;
+    }
+
+    // 模拟一次收帧中断:队列满则丢弃并计数,回调仍然 fire
+    void on_rx(const pal::CanFrame &frame, bool in_isr) noexcept
+    {
+        if (queued < DEPTH)
+        {
+            queue[queued++] = frame;
+        }
+        else
+        {
+            ++dropped_frames;
+        }
+        rx_callback(in_isr, frame);
+    }
+
+    void on_event(bool in_isr) noexcept
+    {
+        event_hook.fire(in_isr);
+    }
+};
+
+// 范式 A:回调直连,in_isr 由框架告知,应用不用自己判断
+struct CanService
+{
+    device::CanRouter router;
+    unsigned frames{0};
+    unsigned isr_frames{0};
+    bool last_in_isr{false};
+
+    static void on_frame(void *context, bool in_isr, const pal::CanFrame &frame) noexcept
+    {
+        auto *self = static_cast<CanService *>(context);
+        ++self->frames;
+        if (in_isr)
+        {
+            ++self->isr_frames;
+        }
+        self->last_in_isr = in_isr;
+        (void)self->router.dispatch(frame);
+    }
+};
+
+void test_can_event_model()
+{
+    pal::CanFrame frame{};
+    frame.id = {0x201U, false};
+    frame.size = 8U;
+
+    // 未绑定回调时后端照常入队,不得崩溃
+    EventCan idle;
+    idle.on_rx(frame, true);
+    CHECK_EQ(idle.queued, 1U);
+
+    EventCan can;
+    CanService service;
+    can.set_rx_callback({&CanService::on_frame, &service});
+
+    // 回调里能取到本帧:后端先入队再 fire
+    can.on_rx(frame, true);
+    CHECK_EQ(service.frames, 1U);
+    CHECK_EQ(service.isr_frames, 1U);
+    CHECK(service.last_in_isr);
+    CHECK(can.receive().is_ok());
+
+    // in_isr 由后端现场判定并原样传上来,不是恒为 true
+    can.on_rx(frame, false);
+    CHECK_EQ(service.frames, 2U);
+    CHECK_EQ(service.isr_frames, 1U);
+    CHECK(!service.last_in_isr);
+
+    // 队列满:帧丢弃并计入 dropped(),回调仍然 fire——帧按引用传入,不丢数据
+    for (std::size_t i = 0U; i < EventCan::DEPTH + 2U; ++i)
+    {
+        can.on_rx(frame, true);
+    }
+    CHECK_EQ(can.dropped(), 3U);
+    CHECK_EQ(service.frames, 8U);
+
+    // 范式 C:裸机标志位,事件钩子只负责「来读了」
+    core::EventFlag flag;
+    can.set_event_hook(flag.hook());
+    CHECK(!flag.is_pending());
+    can.on_event(true);
+    CHECK(flag.is_pending());
+    CHECK(flag.take());
+    CHECK(!flag.take());
+
+    // 不实现 set_fd_rx_callback 的后端走基类默认空实现,调用不崩
+    can.set_fd_rx_callback(pal::CanPort::FdRxCallback{});
+}
 }    // namespace
 
 void test_dji_torque()
@@ -663,6 +803,8 @@ int main()
     test_dbus();
     TEST_SECTION("CAN router");
     test_can_router();
+    TEST_SECTION("CAN event model");
+    test_can_event_model();
     TEST_SECTION("MCP25625");
     test_mcp25625();
     TEST_SECTION("WS2812");

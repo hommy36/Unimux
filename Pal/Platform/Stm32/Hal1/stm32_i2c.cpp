@@ -679,7 +679,7 @@ void Stm32I2c::finish(core::Status status) noexcept
     // 中止流程不通知调用方,与 SpiAsync::abort 一致。
     if (state != State::Aborting && done_callback.is_valid())
     {
-        done_callback(status);
+        done_callback(in_interrupt_context(), status);
     }
 }
 

@@ -156,6 +156,12 @@ void Stm32Uart::stop_rx() noexcept
     (void)HAL_UART_AbortReceive(&uart_);
 }
 
+void Stm32Uart::set_event_hook(core::EventHook hook) noexcept
+{
+    // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
+    event_hook_ = hook;
+}
+
 core::Status Stm32Uart::rearm_rx() noexcept
 {
     using core::Source;
@@ -208,6 +214,8 @@ void Stm32Uart::rx_complete(hal_uart_handle_t *uart, std::uint32_t size,
     {
         (void)self->queue_.push(self->byte_);
         self->track_rearm(self->rearm_rx());
+        // 接收缓冲有新字节：钩子只负责「来读了」，字节仍留在环形缓冲里。
+        self->event_hook_.fire(in_interrupt_context());
         return;
     }
 
@@ -220,6 +228,11 @@ void Stm32Uart::rx_complete(hal_uart_handle_t *uart, std::uint32_t size,
         (void)self->queue_.push(self->dma_rx_[index]);
     }
     self->track_rearm(self->rearm_rx());
+    if (received > 0U)
+    {
+        // 接收缓冲有新字节：钩子只负责「来读了」，字节仍留在环形缓冲里。
+        self->event_hook_.fire(in_interrupt_context());
+    }
 #else
     (void)size;
     (void)event;
@@ -236,8 +249,13 @@ void Stm32Uart::rx_error(hal_uart_handle_t *uart) noexcept
 {
     const InterruptMask lock;
     auto *self = find(uart);
-    if (self != nullptr && self->is_started_ &&
-        HAL_UART_GetRxState(uart) == HAL_UART_RX_STATE_IDLE)
+    if (self == nullptr)
+    {
+        return;
+    }
+    // 出错也走钩子：接收可能已丢字节，交给上层决定要不要重读。
+    self->event_hook_.fire(in_interrupt_context());
+    if (self->is_started_ && HAL_UART_GetRxState(uart) == HAL_UART_RX_STATE_IDLE)
     {
         self->track_rearm(self->rearm_rx());
     }
@@ -253,6 +271,8 @@ void Stm32Uart::tx_event(hal_uart_handle_t *uart) noexcept
     }
     self->tx_head_ = static_cast<std::uint8_t>((self->tx_head_ + 1U) % TX_SLOTS);
     --self->tx_count_;
+    // 一段发送完成：钩子只负责通知，字节流本身已经由硬件搬走。
+    self->event_hook_.fire(in_interrupt_context());
     if (self->tx_count_ == 0U)
     {
         return;

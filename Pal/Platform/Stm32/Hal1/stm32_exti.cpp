@@ -64,6 +64,7 @@ constexpr std::optional<std::uint32_t> to_hal_it_mode(Edge edge) noexcept
  * @param pull 引脚上拉下拉模式
  * @param callback 回调函数
  * @return core::Status 状态,引脚非法返回 InvalidArgument,同一线已绑定返回 Busy
+ * @note 回调在 attach 时绑定,绑定后不允许改绑;运行期改绑需要平台临界区保护,本轮不做。
  */
 core::Status Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept
 {
@@ -164,7 +165,7 @@ void dispatch_exti(std::uint16_t pin_mask) noexcept
         const ExtiCallback callback = slot.callback;    // 拷贝快照，防止中途被修改
         if (callback.is_valid())
         {
-            callback();    // 调用回调函数的副本
+            callback(in_interrupt_context());    // 调用回调函数的副本,in_isr 现场判定
         }
     }
 }

@@ -34,9 +34,10 @@ struct I2cRequest
 };
 
 /**
- * @brief I2C 完成回调,参数为是否成功完成
+ * @brief I2C 完成回调,第二个参数为是否成功完成
+ * @note in_isr 由后端现场判定,不硬编码;签名带 noexcept,回调通常在中断里触发。
  */
-using I2cCompletion = core::Callback<void(core::Status status)>;
+using I2cCompletion = core::Callback<void(bool in_isr, core::Status status) noexcept>;
 
 /**
  * @brief I2C 总线接口

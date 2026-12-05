@@ -1,6 +1,7 @@
 // Core 层验证:尺寸与不变量在编译期检查,行为在运行期检查。
 #include "bytes.hpp"
 #include "callback.hpp"
+#include "event_hook.hpp"
 #include "result.hpp"
 #include "ring_buffer.hpp"
 #include "status.hpp"
@@ -48,6 +49,19 @@ static_assert(!std::is_convertible_v<Rpm, float>);
 // 两个指针:函数地址 + 上下文,与目标位宽无关
 static_assert(sizeof(Callback<void(int)>) == 2 * sizeof(void *));
 static_assert(sizeof(Callback<bool()>) == 2 * sizeof(void *));
+
+// 可能从中断触发的回调与事件钩子同样是两个指针
+static_assert(sizeof(Callback<void(int) noexcept>) == 2 * sizeof(void *));
+static_assert(sizeof(EventHook) == 2 * sizeof(void *));
+
+// 两个特化共用一份实现:仍然可平凡复制,类型上仍然互不等价
+static_assert(std::is_trivially_copyable_v<Callback<void(int)>>);
+static_assert(std::is_trivially_copyable_v<Callback<void(int) noexcept>>);
+static_assert(!std::is_same_v<Callback<void(int)>, Callback<void(int) noexcept>>);
+
+// 裸机事件标志是原子标志 + 主循环检查,不可拷贝
+static_assert(!std::is_copy_constructible_v<EventFlag>);
+static_assert(!std::is_copy_assignable_v<EventFlag>);
 
 // ---------- Status ----------
 
@@ -219,6 +233,127 @@ void test_callback()
     CHECK(!is_positive(-1));
 }
 
+// ---------- 可能从中断触发的回调 ----------
+
+namespace
+{
+// 模拟一个可能在中断里跑的回调目标
+struct IsrCounter
+{
+    unsigned total{0};
+    unsigned isr_hits{0};
+
+    static void add(void *context, bool in_isr, int value) noexcept
+    {
+        auto *self = static_cast<IsrCounter *>(context);
+        self->total += static_cast<unsigned>(value);
+        if (in_isr)
+        {
+            ++self->isr_hits;
+        }
+    }
+
+    static bool is_positive(void *, int value) noexcept
+    {
+        return value > 0;
+    }
+};
+
+struct HookProbe
+{
+    unsigned fires{0};
+    unsigned isr_fires{0};
+    bool last_in_isr{false};
+
+    static void on_event(void *context, bool in_isr) noexcept
+    {
+        auto *self = static_cast<HookProbe *>(context);
+        ++self->fires;
+        if (in_isr)
+        {
+            ++self->isr_fires;
+        }
+        self->last_in_isr = in_isr;
+    }
+};
+}    // namespace
+
+void test_callback_noexcept()
+{
+    const Callback<void(bool, int) noexcept> empty;
+    CHECK(!empty.is_valid());
+    CHECK(!empty);
+    empty(true, 1);    // 空回调不得崩溃
+
+    IsrCounter counter;
+    const Callback<void(bool, int) noexcept> cb{&IsrCounter::add, &counter};
+    CHECK(cb.is_valid());
+    CHECK(cb);
+    cb(true, 5);
+    cb(false, 7);
+    CHECK_EQ(counter.total, 12U);
+    CHECK_EQ(counter.isr_hits, 1U);    // in_isr 由调用点给出,不是恒为 true
+
+    // 带返回值的 noexcept 签名:空回调返回 R{}
+    const Callback<bool(int) noexcept> missing;
+    CHECK(!missing(5));
+    const Callback<bool(int) noexcept> is_positive{&IsrCounter::is_positive, nullptr};
+    CHECK(is_positive(1));
+    CHECK(!is_positive(-1));
+
+    // noexcept 的无捕获 lambda 可以直接给
+    unsigned hits = 0U;
+    const Callback<void(bool) noexcept> from_lambda{
+        [](void *context, bool) noexcept { ++*static_cast<unsigned *>(context); }, &hits};
+    from_lambda(true);
+    CHECK_EQ(hits, 1U);
+}
+
+// ---------- 事件钩子 ----------
+
+void test_event_hook()
+{
+    const EventHook unbound;
+    CHECK(!unbound.is_bound());
+    CHECK(!unbound);
+    unbound.fire(true);    // 空钩子不得崩溃
+    unbound.fire(false);
+
+    HookProbe probe;
+    const EventHook hook{&HookProbe::on_event, &probe};
+    CHECK(hook.is_bound());
+    CHECK(hook);
+    hook.fire(true);
+    hook.fire(false);
+    hook.fire(false);
+    CHECK_EQ(probe.fires, 3U);
+    CHECK_EQ(probe.isr_fires, 1U);
+    CHECK(!probe.last_in_isr);
+
+    // 裸机适配器:置位由钩子做,取走由主循环做
+    EventFlag flag;
+    CHECK(!flag.is_pending());
+    CHECK(!flag.take());
+
+    const EventHook flag_hook = flag.hook();
+    CHECK(flag_hook.is_bound());
+    flag_hook.fire(true);
+    CHECK(flag.is_pending());
+    CHECK(flag.is_pending());    // 只读查询不消费
+    CHECK(flag.take());
+    CHECK(!flag.is_pending());
+    CHECK(!flag.take());         // 已取走
+
+    // 多次事件合并成一次,但至少能取到一次:不漏
+    flag_hook.fire(true);
+    flag_hook.fire(false);
+    CHECK(flag.take());
+
+    flag_hook.fire(true);
+    flag.clear();
+    CHECK(!flag.is_pending());
+}
+
 // ---------- 环形缓冲 ----------
 
 void test_ring_buffer()
@@ -330,6 +465,10 @@ int main()
     test_units();
     TEST_SECTION("callback");
     test_callback();
+    TEST_SECTION("callback noexcept");
+    test_callback_noexcept();
+    TEST_SECTION("event hook");
+    test_event_hook();
     TEST_SECTION("ring_buffer");
     test_ring_buffer();
     return thmtest::summary();

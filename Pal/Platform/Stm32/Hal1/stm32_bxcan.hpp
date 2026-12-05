@@ -94,6 +94,21 @@ public:
      */
     [[nodiscard]] std::uint32_t dropped() const noexcept override;
 
+    /**
+     * @brief 绑定经典帧接收回调
+     * @note 回调与 receive() 队列是两条独立消费路径,使用者选其一,不要两边都取。
+     * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+     * @param callback 回调,空回调表示不通知
+     */
+    void set_rx_callback(RxCallback callback) noexcept override;
+
+    /**
+     * @brief 绑定不带数据的事件钩子:错误、bus-off 等
+     * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+     * @param hook 钩子,空钩子表示不通知
+     */
+    void set_event_hook(core::EventHook hook) noexcept override;
+
     // 供 HAL 回调入口使用
     static void dispatch_rx(CAN_HandleTypeDef *handle) noexcept;
     static void dispatch_error(CAN_HandleTypeDef *handle) noexcept;
@@ -109,8 +124,11 @@ private:
     bool is_started_{false};       // 是否已启动
 
     core::RingBuffer<CanFrame, RX_CAPACITY> queue_{};    // 经典 CAN 帧接收环形缓冲
-    volatile std::uint32_t dropped_{0U};                 // 丢弃的帧数
-    volatile std::uint32_t error_events_{0U};            // 错误状态中断次数(bus-off / error passive)
+    // 回调与钩子按值保存,只允许在启动外设之前绑定,运行期改绑没有临界区保护
+    RxCallback rx_callback_{};                   // 经典帧接收回调
+    core::EventHook event_hook_{};               // 不带数据的事件钩子
+    volatile std::uint32_t dropped_{0U};         // 丢弃的帧数
+    volatile std::uint32_t error_events_{0U};    // 错误状态中断次数(bus-off / error passive)
 };
 }    // namespace unimux::pal::stm32
 

@@ -25,7 +25,7 @@ extern "C" void unimux_stm32c5_board_link_check()
     std::uint8_t buffer[4]{};
     (void)clock.init();
     (void)exti.attach(stm32::PA15, unimux::pal::Edge::Both, unimux::pal::PinPull::None,
-                      unimux::pal::ExtiCallback{[](void *) {}, nullptr});
+                      unimux::pal::ExtiCallback{[](void *, bool) noexcept {}, nullptr});
     (void)uart.start_rx();
     (void)rc.poll(clock.now());
     const unimux::pal::SpiSegment segment{buffer, sizeof(buffer), buffer, sizeof(buffer)};

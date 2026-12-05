@@ -19,10 +19,13 @@
 回调签名：
 
 ```cpp
-using ExtiCallback = core::Callback<>;
+using ExtiCallback = core::Callback<void(bool in_isr) noexcept>;
 ```
 
 上下文装在 `Callback` 内部，用来区分多个引脚。
+
+- `in_isr` 由后端现场判定，不硬编码；应用不需要自己判断「我在不在中断里」。
+- 签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../../Core/Docs/callback.md)。
 
 ## 3. EXTI 线共享规则
 
@@ -41,6 +44,7 @@ STM32 的 EXTI 线按**引脚编号**编号，不按端口：`PA5`、`PB5`、`PC
 - 执行时间短，不做浮点长运算、不做阻塞等待、不做动态分配。
 - 只调用 RTOS 的 `FromISR` 接口。
 - 需要搬运数据时，用队列或信号量把工作交给任务。
+- 目标函数必须自身声明 `noexcept`，编译期由 `static_assert` 保证。
 
 `dispatch_exti` 只在中断里调用，本身不加锁。
 
@@ -85,7 +89,7 @@ struct ButtonContext
     volatile bool is_pressed{false};
 };
 
-void on_button(void *context) noexcept
+void on_button(void *context, bool in_isr) noexcept
 {
     auto *button = static_cast<ButtonContext *>(context);
     button->is_pressed = true;

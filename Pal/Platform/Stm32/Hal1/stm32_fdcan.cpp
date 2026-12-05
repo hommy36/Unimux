@@ -395,6 +395,8 @@ void Stm32Fdcan::dispatch_rx(FDCAN_HandleTypeDef *handle) noexcept
             frame.size = static_cast<std::uint8_t>(dlc);
             std::copy_n(data, frame.size, frame.data);
             instance->push(frame);
+            // 先入队再 fire:队列满时帧仍按引用传给回调,不丢数据
+            instance->rx_callback_(in_interrupt_context(), frame);
             continue;
         }
 
@@ -409,6 +411,8 @@ void Stm32Fdcan::dispatch_rx(FDCAN_HandleTypeDef *handle) noexcept
         fd_frame.brs = header.BitRateSwitch == FDCAN_BRS_ON;
         std::copy_n(data, fd_frame.size, fd_frame.data);
         instance->push(fd_frame);
+        // 先入队再 fire:队列满时帧仍按引用传给回调,不丢数据
+        instance->fd_rx_callback_(in_interrupt_context(), fd_frame);
     }
 }
 
@@ -426,6 +430,8 @@ void Stm32Fdcan::dispatch_error(FDCAN_HandleTypeDef *handle) noexcept
     }
     // 对应实例的错误状态中断次数加一
     instance->error_events_ = instance->error_events_ + 1U;
+    // 错误、bus-off 这类不带数据的事件走事件钩子
+    instance->event_hook_.fire(in_interrupt_context());
 }
 
 /**
@@ -459,6 +465,36 @@ void Stm32Fdcan::push(const CanFdFrame &frame) noexcept
 std::uint32_t Stm32Fdcan::dropped() const noexcept
 {
     return dropped_;
+}
+
+/**
+ * @brief 绑定经典帧接收回调
+ * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+ * @param callback 回调,空回调表示不通知
+ */
+void Stm32Fdcan::set_rx_callback(RxCallback callback) noexcept
+{
+    rx_callback_ = callback;
+}
+
+/**
+ * @brief 绑定 FD 帧接收回调
+ * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+ * @param callback 回调,空回调表示不通知
+ */
+void Stm32Fdcan::set_fd_rx_callback(FdRxCallback callback) noexcept
+{
+    fd_rx_callback_ = callback;
+}
+
+/**
+ * @brief 绑定不带数据的事件钩子:错误、bus-off 等
+ * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+ * @param hook 钩子,空钩子表示不通知
+ */
+void Stm32Fdcan::set_event_hook(core::EventHook hook) noexcept
+{
+    event_hook_ = hook;
 }
 }    // namespace unimux::pal::stm32
 

@@ -90,7 +90,7 @@ core::Status Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback ca
                                              if (auto *binding = static_cast<const Line *>(
                                                      HAL_EXTI_GetUserData(handle)))
                                              {
-                                                 binding->callback();
+                                                 binding->callback(in_interrupt_context());
                                              }
                                          }) != HAL_OK)
     {

@@ -13,6 +13,8 @@ last update: 2026-11-28
 ================================================================================
  */
 #pragma once
+#include "callback.hpp"
+#include "event_hook.hpp"
 #include "result.hpp"
 #include "status.hpp"
 #include "time.hpp"
@@ -81,6 +83,40 @@ class CanPort
 {
 public:
     virtual ~CanPort() = default;
+
+    /**
+     * @brief 收到一帧时调用
+     * @note in_isr 由后端现场判定,不硬编码;签名带 noexcept——
+     *       异常穿过中断边界在裸机是 HardFault,没有兜底。
+     * @note 回调与 receive() 队列是两条独立消费路径,使用者选其一,不要两边都取。
+     *       回调只在中断收帧路径 fire;轮询 receive() 不触发回调。
+     *       后端先入队再 fire,保证回调里调 receive() 能取到本帧;
+     *       队列满时帧照旧丢弃并计入 dropped(),但回调仍然 fire——帧按引用传入,不丢数据。
+     */
+    using RxCallback = core::Callback<void(bool in_isr, const CanFrame &) noexcept>;
+    using FdRxCallback = core::Callback<void(bool in_isr, const CanFdFrame &) noexcept>;
+
+    /**
+     * @brief 绑定经典帧接收回调
+     * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护(见 §3 的 core::Lockable)。
+     *       没有异步数据源的后端不实现,回调不会被触发。
+     * @param callback 回调,空回调表示不通知
+     */
+    virtual void set_rx_callback(RxCallback callback) noexcept { (void)callback; }
+
+    /**
+     * @brief 绑定 FD 帧接收回调,没有 FD 能力的后端不实现
+     * @param callback 回调,空回调表示不通知
+     */
+    virtual void set_fd_rx_callback(FdRxCallback callback) noexcept { (void)callback; }
+
+    /**
+     * @brief 绑定不带数据的事件钩子:错误、bus-off、error-passive 等错误事件
+     * @note 发送完成还没有接中断源(需要新增 FDCAN_IT_TX_COMPLETE / CAN_IT_TX 并实现对应 HAL 回调),
+     *       当前后端不会在发送完成时 fire。
+     * @param hook 钩子,空钩子表示不通知
+     */
+    virtual void set_event_hook(core::EventHook hook) noexcept { (void)hook; }
 
     /**
      * @brief 发送经典 CAN 帧，等待邮箱为空直到超过规定时间

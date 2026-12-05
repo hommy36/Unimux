@@ -558,7 +558,7 @@ void Stm32Spi::finish_dma(core::Status status) noexcept
 
     if (done_callback.is_valid())
     {
-        done_callback(status);
+        done_callback(in_interrupt_context(), status);
     }
 }
 

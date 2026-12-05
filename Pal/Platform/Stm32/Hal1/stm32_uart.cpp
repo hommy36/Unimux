@@ -265,26 +265,36 @@ void Stm32Uart::on_rx() noexcept
     {
         (void)queue_.push(rx_byte_);
         track_rearm(rearm_rx());
+        // 接收缓冲有新字节:钩子只负责「来读了」,字节仍留在缓冲里
+        event_hook_.fire(in_interrupt_context());
     }
 }
 
 void Stm32Uart::on_rx_event(std::uint16_t size) noexcept
 {
 #if defined(HAL_UART_RECEPTION_TOIDLE)
-    const InterruptMask mask;
-    if (!is_started_ || mode_ != UartMode::Dma ||
-        HAL_UARTEx_GetRxEventType(&handle_) == HAL_UART_RXEVENT_HT)
+    std::size_t received = 0U;
     {
-        return;
+        const InterruptMask mask;
+        if (!is_started_ || mode_ != UartMode::Dma ||
+            HAL_UARTEx_GetRxEventType(&handle_) == HAL_UART_RXEVENT_HT)
+        {
+            return;
+        }
+        auto *stage = dma_rx[slot_];
+        invalidate_dma_rx(stage);
+        received = size < DMA_RX_SIZE ? size : DMA_RX_SIZE;
+        for (std::size_t index = 0U; index < received; ++index)
+        {
+            (void)queue_.push(stage[index]);
+        }
+        track_rearm(rearm_rx());
     }
-    auto *stage = dma_rx[slot_];
-    invalidate_dma_rx(stage);
-    const std::size_t received = size < DMA_RX_SIZE ? size : DMA_RX_SIZE;
-    for (std::size_t index = 0U; index < received; ++index)
+    if (received > 0U)
     {
-        (void)queue_.push(stage[index]);
+        // 接收缓冲有新字节:钩子只负责「来读了」,字节仍留在缓冲里
+        event_hook_.fire(in_interrupt_context());
     }
-    track_rearm(rearm_rx());
 #else
     (void)size;
 #endif
@@ -292,11 +302,15 @@ void Stm32Uart::on_rx_event(std::uint16_t size) noexcept
 
 void Stm32Uart::on_error() noexcept
 {
-    const InterruptMask mask;
-    if (is_started_ && handle_.RxState == HAL_UART_STATE_READY)
     {
-        track_rearm(rearm_rx());
+        const InterruptMask mask;
+        if (is_started_ && handle_.RxState == HAL_UART_STATE_READY)
+        {
+            track_rearm(rearm_rx());
+        }
     }
+    // 出错:通知钩子
+    event_hook_.fire(in_interrupt_context());
 }
 
 core::Status Stm32Uart::write(const std::uint8_t *data, std::size_t size) noexcept
@@ -424,19 +438,22 @@ std::uint32_t Stm32Uart::tx_drop_count() const noexcept
 
 void Stm32Uart::on_tx() noexcept
 {
-    const InterruptMask mask;
-    if (tx_count_ == 0U)
     {
-        return;
+        const InterruptMask mask;
+        if (tx_count_ == 0U)
+        {
+            return;
+        }
+        tx_head_ = static_cast<std::uint8_t>((tx_head_ + 1U) % TX_SLOTS);
+        --tx_count_;
+        if (tx_count_ != 0U)
+        {
+            // HAL 在调用本回调前已把 gState 置回 READY,这里可以接着启动下一帧
+            (void)start_tx();
+        }
     }
-    tx_head_ = static_cast<std::uint8_t>((tx_head_ + 1U) % TX_SLOTS);
-    --tx_count_;
-    if (tx_count_ == 0U)
-    {
-        return;
-    }
-    // HAL 在调用本回调前已把 gState 置回 READY,这里可以接着启动下一帧
-    (void)start_tx();
+    // 发送完成:通知钩子
+    event_hook_.fire(in_interrupt_context());
 }
 
 core::Result<std::size_t> Stm32Uart::read(std::uint8_t *data, std::size_t capacity) noexcept
@@ -510,6 +527,17 @@ std::size_t Stm32Uart::read_available() const noexcept
     // 写指针由接收中断推进,读长度也要和它取同一时刻的值
     const InterruptMask mask;
     return queue_.size();
+}
+
+/**
+ * @brief 绑定事件钩子:接收缓冲有新字节、发送完成或出错时触发。
+ * @note 字节仍留在环形缓冲里,用 read() / peek() 取——钩子只负责「来读了」。
+ * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+ * @param hook 钩子,空钩子表示不通知
+ */
+void Stm32Uart::set_event_hook(core::EventHook hook) noexcept
+{
+    event_hook_ = hook;
 }
 }    // namespace unimux::pal::stm32
 

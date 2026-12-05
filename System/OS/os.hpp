@@ -1,5 +1,6 @@
 #pragma once
 #include "callback.hpp"
+#include "event_hook.hpp"
 #include "status.hpp"
 #include "time.hpp"
 #include <cstddef>
@@ -59,7 +60,30 @@ public:
     // 丢弃尚未消费的通知。
     void clear() noexcept;
 
+    /**
+     * @brief 绑成 Core 的 EventHook,供 Ports / 板级装配接线
+     * @note RTOS-only:裸机请用 core::EventFlag。
+     * @return core::EventHook 指向本对象的钩子
+     */
+    [[nodiscard]] core::EventHook hook() noexcept
+    {
+        return core::EventHook{&Signal::on_event, this};
+    }
+
 private:
+    static void on_event(void *context, bool in_isr) noexcept
+    {
+        auto *self = static_cast<Signal *>(context);
+        if (in_isr)
+        {
+            self->notify_from_isr();
+        }
+        else
+        {
+            self->notify();
+        }
+    }
+
     alignas(std::max_align_t) std::byte storage_[UNIMUX_OS_SEM_STORAGE]{};
     void *handle_{nullptr};
 };

@@ -13,6 +13,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
+#include "event_hook.hpp"
 #include "result.hpp"
 #include "ring_buffer.hpp"
 #include "status.hpp"
@@ -92,5 +93,15 @@ public:
      * @return std::size_t 可读字节数
      */
     [[nodiscard]] virtual std::size_t read_available() const noexcept = 0;
+
+    /**
+     * @brief 绑定事件钩子:接收缓冲有新字节、发送完成或出错时触发
+     * @note 字节仍留在环形缓冲里,用 read() / peek() 取——钩子只负责「来读了」。
+     * @note 触发粒度:发送完成按帧触发(每帧一次 HAL 回调),不是队列排空;中断模式下每收到 1 字节触发一次。
+     * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护。
+     *       没有异步数据源的后端不实现,钩子不会被触发。
+     * @param hook 钩子,空钩子表示不通知
+     */
+    virtual void set_event_hook(core::EventHook hook) noexcept { (void)hook; }
 };
 }    // namespace unimux::pal

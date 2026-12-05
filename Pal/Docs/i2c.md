@@ -60,15 +60,18 @@ struct I2cRequest
     std::size_t rx_size{0U};
 };
 
-using I2cCompletion = core::Callback<void(core::Status)>;
+using I2cCompletion = core::Callback<void(bool in_isr, core::Status status) noexcept>;
 
 core::Status submit(const I2cRequest &request, I2cCompletion done) noexcept;
 core::Status abort() noexcept;
 bool is_busy() const noexcept;
 ```
 
+- `in_isr` 由后端现场判定，不硬编码：完成回调通常在中断里触发。
+- 签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../../Core/Docs/callback.md)。
+
 ```cpp
-void on_done(void *context, core::Status status)
+void on_done(void *context, bool in_isr, core::Status status) noexcept
 {
     auto *task = static_cast<Task *>(context);
     task->status = status;
@@ -89,6 +92,7 @@ i2c1.submit({0x68U, &reg, 1U, burst, sizeof(burst)}, {&on_done, &task});
 | 长度上限 | `tx_size` / `rx_size` 均不超过 `DMA_STAGE_SIZE`（HAL1 128，HAL2 256 字节），超出返回 `InvalidArgument` |
 | 子地址 | `tx_size` 为 0、1、2；大于 2 返回 `InvalidArgument` |
 | 回调上下文 | 中断；只能置标志、发信号量或写队列 |
+| `in_isr` | 由后端现场判定，不硬编码；应用不需要自己判断「我在不在中断里」 |
 | 是否可能立即回调 | 不会，`submit` 返回前不回调 |
 | 中止 | `abort()` 只发起中止；完成前 `is_busy()` 仍为 true，且不会回调 |
 

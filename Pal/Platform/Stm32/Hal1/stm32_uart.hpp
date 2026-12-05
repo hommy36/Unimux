@@ -131,6 +131,14 @@ public:
      */
     [[nodiscard]] std::size_t read_available() const noexcept override;
 
+    /**
+     * @brief 绑定事件钩子:接收缓冲有新字节、发送完成或出错时触发。
+     * @note 字节仍留在环形缓冲里,用 read() / peek() 取——钩子只负责「来读了」。
+     * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+     * @param hook 钩子,空钩子表示不通知
+     */
+    void set_event_hook(core::EventHook hook) noexcept override;
+
     // 供 HAL 回调入口使用,按句柄找到实例并收尾。
     static void dispatch_rx(UART_HandleTypeDef *handle) noexcept;
     static void dispatch_rx_event(UART_HandleTypeDef *handle, std::uint16_t size) noexcept;
@@ -168,6 +176,8 @@ private:
     std::uint32_t rx_restart_fail_count_{0U};    // 接收重挂失败次数
     core::RingBuffer<std::uint8_t, RX_CAPACITY> queue_{};
     std::uint8_t rx_byte_{0U};
+    // 钩子按值保存,只允许在启动外设之前绑定,运行期改绑没有临界区保护
+    core::EventHook event_hook_{};
 
     // 发送队列:任务态写 tx_tail_,中断态读 tx_head_,读写都在临界区内。
     std::uint8_t tx_head_{0U};             // 发送队列头指针

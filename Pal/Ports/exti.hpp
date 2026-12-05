@@ -30,7 +30,11 @@ enum class Edge : std::uint8_t
     Both        // 双边沿
 };
 
-using ExtiCallback = core::Callback<>;    // 外部中断回调函数
+/**
+ * @brief 外部中断回调函数
+ * @note in_isr 由后端现场判定;签名带 noexcept,异常穿过中断边界没有兜底。
+ */
+using ExtiCallback = core::Callback<void(bool in_isr) noexcept>;
 
 /**
  * @brief 外部中断接口

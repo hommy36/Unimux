@@ -34,6 +34,14 @@ struct CanFdFrame
 class CanPort
 {
 public:
+    using RxCallback = core::Callback<void(bool in_isr, const CanFrame &) noexcept>;
+    using FdRxCallback = core::Callback<void(bool in_isr, const CanFdFrame &) noexcept>;
+
+    // 默认空实现,不是纯虚:没有异步数据源的后端不实现,回调不会被触发
+    virtual void set_rx_callback(RxCallback callback) noexcept;
+    virtual void set_fd_rx_callback(FdRxCallback callback) noexcept;
+    virtual void set_event_hook(core::EventHook hook) noexcept;
+
     [[nodiscard]] virtual core::Status send(const CanFrame &frame, core::Duration timeout) noexcept = 0;
     [[nodiscard]] virtual core::Result<CanFrame> receive() noexcept = 0;
     [[nodiscard]] virtual bool is_bus_ok() const noexcept = 0;
@@ -86,6 +94,58 @@ core::Status send(const CanFrame &frame, core::Duration timeout) noexcept;
 - 中断里只做拷贝，解析在任务里做。
 
 STM32 软件缓冲满时覆盖最旧的一帧，并增加丢帧计数。
+
+## 接收回调与事件钩子
+
+`CanPort` 提供三个绑定接口，都是**默认空实现**，不是纯虚：没有异步数据源的后端不实现，回调不会被触发。
+
+```cpp
+using RxCallback = core::Callback<void(bool in_isr, const CanFrame &) noexcept>;
+using FdRxCallback = core::Callback<void(bool in_isr, const CanFdFrame &) noexcept>;
+
+virtual void set_rx_callback(RxCallback callback) noexcept;
+virtual void set_fd_rx_callback(FdRxCallback callback) noexcept;
+virtual void set_event_hook(core::EventHook hook) noexcept;
+```
+
+| 接口 | 载荷 | 用途 |
+|---|---|---|
+| `set_rx_callback` | 经典帧，按引用传入 | 收到经典帧时通知 |
+| `set_fd_rx_callback` | FD 帧，按引用传入 | 收到 FD 帧时通知；没有 FD 能力的后端不实现 |
+| `set_event_hook` | 不带数据 | 错误、bus-off、error-passive 等错误事件；发送完成尚未接入 |
+
+### 两条独立消费路径
+
+接收帧有两条消费路径：**RX 回调**和 **`receive()` 队列**。使用者选其一，不要两边都取。
+
+- 用 RX 回调：回调收到的是帧的引用，数据不丢；但帧同时已经在后端队列里，所以不要再用 `receive()` 取同一帧，否则会被处理两次。
+- 用 `receive()` 队列：后端把帧放进软件环形缓冲，应用自己 `receive()` 取，此时不要注册 RX 回调。
+- 回调只在中断收帧路径 fire；轮询 `receive()` 不会触发回调。
+
+后端**先入队再 fire 回调**，所以回调里调 `receive()` 能取到本帧。队列满时帧照旧丢弃并计入 `dropped()`，但回调仍然 fire——帧按引用传入，不丢数据。
+
+### in_isr 与 noexcept
+
+- `in_isr` 由后端现场判定，不硬编码；应用不需要自己判断「我在不在中断里」。
+- 回调签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../../Core/Docs/callback.md)。
+
+### 绑定时机
+
+只允许在启动外设之前绑定。运行期改绑需要平台无关的临界区原语（下一轮引入的 `core::Lockable`）；当前后端没有保护，运行期改绑是数据竞争。
+
+### 最短示例
+
+```cpp
+static void on_frame(void *context, bool in_isr, const pal::CanFrame &frame) noexcept
+{
+    auto *robot = static_cast<Robot *>(context);
+    robot->on_motor_frame(frame);    // 解析必须极短且 ISR 安全
+}
+
+can.set_rx_callback({&on_frame, &robot});
+```
+
+回调直连、队列 + 唤醒、裸机标志位三种接线范式的完整代码示例见 [event_hook.md](../../Core/Docs/event_hook.md)。
 
 ## is_bus_ok
 
@@ -184,7 +244,7 @@ CubeMX 需要完成：
 | HAL 提交失败 | `PlatformError` |
 | 接收缓冲空 | `receive()` 返回 `NotReady` |
 | 还没 `start()` 就取帧 | Hal2 返回 `NotInitialized`；Hal1 的 `receive()` 不检查启动状态，缓冲空即 `NotReady` |
-| 接收缓冲满 | 丢弃新帧，`dropped()` 增加 |
+| 接收缓冲满 | 队列里的帧丢弃，`dropped()` 增加；绑定了 RX 回调时回调仍然 fire |
 | bus-off | `is_bus_ok` 返回 `false` |
 
 ## 验证清单
@@ -194,3 +254,4 @@ CubeMX 需要完成：
 - 在邮箱持续被占用时检查 `Busy` 与 `Timeout`。通过 `is_bus_ok()` 单独检查错误被动和 bus-off 状态。
 - 连续 1 kHz 发送，确认不丢帧、不阻塞控制周期。
 - 接收缓冲灌满，确认丢帧计数增加、中断不卡死。
+- 用 `set_rx_callback` 收帧，确认回调参数 `in_isr` 在中断里为 `true`；确认 RX 回调与 `receive()` 没有同时消费同一帧。

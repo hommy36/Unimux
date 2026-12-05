@@ -80,7 +80,10 @@ core::Status abort() noexcept;
 bool is_busy() const noexcept;
 ```
 
-`SpiCompletion = core::Callback<void(core::Status)>`。
+`SpiCompletion = core::Callback<void(bool in_isr, core::Status) noexcept>`。
+
+- `in_isr` 由后端现场判定，不硬编码：完成回调通常在 DMA 中断里触发，但由后端自己判断当前上下文。
+- 签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../../Core/Docs/callback.md)。
 
 | 项 | 同步接口 | 异步 `submit` |
 |---|---|---|
@@ -95,7 +98,7 @@ bool is_busy() const noexcept;
 |---|---|
 | `tx` 寿命 | 提交时复制到暂存，返回后可释放 |
 | `rx` 寿命 | 必须活到回调触发 |
-| 回调上下文 | DMA 完成中断，只能置标志/发信号量/写队列 |
+| 回调上下文 | 通常是 DMA 完成中断；只能置标志/发信号量/写队列 |
 | 回调里再次 `submit` | 不允许，转交任务处理 |
 | 超时 | 接口不提供，任务侧用 `is_busy()` + 时间戳判断后调 `abort()` |
 | 多段请求 | 返回 `Unsupported` |

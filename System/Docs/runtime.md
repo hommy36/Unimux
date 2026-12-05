@@ -61,6 +61,22 @@ if (lock.is_locked()) { /* ... */ }
 - `Mutex` 不是递归锁,同一任务不要重复加锁。
 - 两者都使用 `StaticSemaphore_t`,不经过堆。
 
+### 3.1 绑成 EventHook
+
+`Signal` 可以绑成 Core 的 `EventHook`,供 Ports / 板级装配接线:
+
+```cpp
+system::Signal signal;
+core::EventHook hook = signal.hook();     // 只在启动时取一次
+
+uart.set_event_hook(hook);                 // 启动外设之前绑定
+```
+
+- `hook()` 按 `in_isr` 分派:中断里 fire 走 `notify_from_isr()`,任务里 fire 走 `notify()`。`in_isr` 由后端现场判定,应用不需要自己判断。
+- `Signal::hook()` 是 **RTOS-only**:裸机没有信号量,请用 `core::EventFlag`,见 [event_hook.md](../../Core/Docs/event_hook.md)。
+- 钩子只负责“唤醒”,不携带数据;数据本身要用队列或快照传递。
+- 绑定时机:只允许在启动外设之前绑定,运行期改绑需要平台无关的临界区原语(下一轮引入的 `core::Lockable`),当前后端没有保护。
+
 ## 4. 任务
 
 ```cpp

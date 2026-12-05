@@ -59,6 +59,12 @@ public:
     [[nodiscard]] std::uint32_t dropped() const noexcept override;
     [[nodiscard]] std::uint32_t error_events() const noexcept override;
 
+    // 端口事件模型：经典帧与 FD 帧各一条接收回调，外加一条不带数据的事件钩子。
+    // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
+    void set_rx_callback(RxCallback callback) noexcept override;
+    void set_fd_rx_callback(FdRxCallback callback) noexcept override;
+    void set_event_hook(core::EventHook hook) noexcept override;
+
     // 供 HAL 回调入口使用。
     static void dispatch_rx0(hal_fdcan_handle_t *handle) noexcept;
     static void dispatch_rx1(hal_fdcan_handle_t *handle) noexcept;
@@ -67,15 +73,24 @@ public:
 private:
     [[nodiscard]] static Stm32Fdcan *find(hal_fdcan_handle_t *handle) noexcept;
 
-    void push(const CanFrame &frame) noexcept;
-    void push(const CanFdFrame &frame) noexcept;
-    void drain_fifo(hal_fdcan_rx_location_t fifo) noexcept;
+    // notify 为 false 时只入队不通知:轮询 receive() 的兜底 drain 走这条路径,
+    // 避免「回调里调 receive()」重入再 fire,也避免轮询与回调重复消费同一帧。
+    void push(const CanFrame &frame, bool notify) noexcept;
+    void push(const CanFdFrame &frame, bool notify) noexcept;
+    void drain_fifo(hal_fdcan_rx_location_t fifo, bool notify) noexcept;
 
     hal_fdcan_handle_t &can_;
     bool started_{false};
     std::uint8_t slot_{0xFFU};
     core::RingBuffer<CanFrame, RX_CAPACITY> queue_{};
     core::RingBuffer<CanFdFrame, FD_RX_CAPACITY> fd_queue_{};
+
+    // 回调与 receive() 队列是两条独立消费路径，使用者选其一。
+    // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
+    RxCallback rx_callback_{};
+    FdRxCallback fd_rx_callback_{};
+    core::EventHook event_hook_{};
+
     volatile std::uint32_t dropped_{0U};
     volatile std::uint32_t error_events_{0U};
 };
