@@ -1,4 +1,5 @@
 #pragma once
+#include "status.hpp"
 #include "time.hpp"
 #include "Ports/can.hpp"
 #include <cstdint>
@@ -53,9 +54,10 @@ public:
     DmMotor(DmMotor &&) = delete;
     DmMotor &operator=(DmMotor &&) = delete;
 
-    bool enable() noexcept;
-    bool disable() noexcept;
-    bool clear_fault() noexcept;
+    // 三者都只是发一帧特殊命令,状态原样来自 CAN 发送。
+    [[nodiscard]] core::Status enable() noexcept;
+    [[nodiscard]] core::Status disable() noexcept;
+    [[nodiscard]] core::Status clear_fault() noexcept;
 
     // 缓存 MIT 目标,不发送。未设置的字段保持 0,即零力矩。
     void set_mit(float position_rad, float velocity_radps, float torque_nm,
@@ -65,7 +67,8 @@ public:
     bool set_torque(float torque_nm) noexcept;
 
     // 打包并发送缓存的 MIT。离线时不发 MIT,按 ENABLE_RETRY_INTERVAL 间隔补发使能。
-    bool send(core::TimePoint now) noexcept;
+    // 还没到补发时机返回 NotReady;型号量程非法返回 InvalidArgument;其余原样返回 CAN 发送状态。
+    [[nodiscard]] core::Status send(core::TimePoint now) noexcept;
 
     // 反馈帧 ID 匹配时解析并返回 true。
     bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
@@ -78,7 +81,7 @@ public:
     [[nodiscard]] std::uint8_t master_id() const noexcept;
 
 private:
-    bool send_special(std::uint8_t command) noexcept;
+    core::Status send_special(std::uint8_t command) noexcept;
     bool pack_mit(pal::CanFrame &frame) const noexcept;
 
     pal::CanPort &can_;

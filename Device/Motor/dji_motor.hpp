@@ -1,4 +1,5 @@
 #pragma once
+#include "status.hpp"
 #include "time.hpp"
 #include "Motor/motor.hpp"
 #include "Ports/can.hpp"
@@ -102,11 +103,11 @@ public:
     DjiMotorBus(const DjiMotorBus &) = delete;
     DjiMotorBus &operator=(const DjiMotorBus &) = delete;
 
-    // 注册电机。ID 越界、组内槽位冲突或超过 8 台时返回 false。
-    bool add(DjiMotor &motor) noexcept;
+    // 注册电机。ID 越界返回 InvalidArgument,组内槽位冲突返回 Busy,超过 8 台返回 Overflow。
+    [[nodiscard]] core::Status add(DjiMotor &motor) noexcept;
 
-    // 按命令 ID 分组打包并发送。任一帧发送失败返回 false,其余帧仍会尝试发出。
-    bool send() noexcept;
+    // 按命令 ID 分组打包并发送。任一帧发送失败时返回第一个失败状态,其余帧仍会尝试发出。
+    [[nodiscard]] core::Status send() noexcept;
 
     [[nodiscard]] std::size_t count() const noexcept;
 

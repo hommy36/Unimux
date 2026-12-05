@@ -55,6 +55,12 @@ constexpr std::uint32_t POWER_UP_US = 5'000U;
 constexpr float TEMP_FACTOR = 0.125f;
 constexpr float TEMP_OFFSET = 23.0f;
 
+// PlatformError 的 detail:记录失败发生在哪一步。
+constexpr std::uint8_t STEP_INIT_ACCEL = 0x01U;
+constexpr std::uint8_t STEP_INIT_GYRO = 0x02U;
+constexpr std::uint8_t STEP_READ_ACCEL = 0x03U;
+constexpr std::uint8_t STEP_READ_GYRO = 0x04U;
+
 std::int16_t decode_le(const std::uint8_t *data) noexcept
 {
     return static_cast<std::int16_t>(static_cast<std::uint16_t>(data[0]) |
@@ -109,56 +115,63 @@ Bmi088::Bmi088(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
 {
 }
 
-bool Bmi088::init() noexcept
+core::Status Bmi088::init() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     if (config_.accel_cs == pal::NO_CS || config_.gyro_cs == pal::NO_CS ||
         config_.accel_cs == config_.gyro_cs)
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Device};
     }
 
     is_initialized_ = false;
 
     // 两路片选初始为高,切换到输出模式的瞬间即保持未选中。
-    if (!gpio_.set_output(config_.accel_cs, pal::PinOutputType::PushPull, true,
-                          pal::PinSpeed::VeryHigh) ||
-        !gpio_.set_output(config_.gyro_cs, pal::PinOutputType::PushPull, true,
-                          pal::PinSpeed::VeryHigh))
-    {
-        return false;
-    }
+    UNIMUX_TRY(gpio_.set_output(config_.accel_cs, pal::PinOutputType::PushPull, true,
+                                pal::PinSpeed::VeryHigh));
+    UNIMUX_TRY(gpio_.set_output(config_.gyro_cs, pal::PinOutputType::PushPull, true,
+                                pal::PinSpeed::VeryHigh));
 
-    if (!init_accel() || !init_gyro())
+    if (!init_accel())
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_INIT_ACCEL};
+    }
+    if (!init_gyro())
+    {
+        return {StatusCode::PlatformError, Source::Device, STEP_INIT_GYRO};
     }
 
     frame_count_ = 0U;
     error_count_ = 0U;
     has_sample_ = false;
     is_initialized_ = true;
-    return true;
+    return core::Ok;
 }
 
-bool Bmi088::read(ImuSample &sample, core::TimePoint now) noexcept
+core::Result<ImuSample> Bmi088::read(core::TimePoint now) noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     if (!is_initialized_)
     {
-        return false;
+        return {StatusCode::NotInitialized, Source::Device};
     }
 
     std::uint8_t accel_raw[6]{};
     if (!read_accel_regs(ACC_DATA, accel_raw, sizeof(accel_raw)))
     {
         ++error_count_;
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_READ_ACCEL};
     }
 
     std::uint8_t gyro_raw[6]{};
     if (!read_gyro_regs(GYRO_DATA, gyro_raw, sizeof(gyro_raw)))
     {
         ++error_count_;
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_READ_GYRO};
     }
 
     // 温度变化慢,按帧数分频读取,失败不影响本帧数据。
@@ -182,6 +195,7 @@ bool Bmi088::read(ImuSample &sample, core::TimePoint now) noexcept
         }
     }
 
+    ImuSample sample{};
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         sample.accel_mps2[axis] =
@@ -196,7 +210,7 @@ bool Bmi088::read(ImuSample &sample, core::TimePoint now) noexcept
     ++frame_count_;
     last_sample_ = now;
     has_sample_ = true;
-    return true;
+    return sample;
 }
 
 bool Bmi088::is_online(core::TimePoint now) const noexcept

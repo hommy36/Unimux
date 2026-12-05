@@ -31,18 +31,17 @@ public:
      * @param edge 触发边沿
      * @param pull 引脚上拉下拉模式
      * @param callback 回调函数
-     * @return true 成功
-     * @return false 失败
+     * @return core::Status 状态,引脚非法返回 InvalidArgument,同一线已绑定返回 Busy
      */
-    bool attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept override;
+    [[nodiscard]] core::Status attach(Pin pin, Edge edge, PinPull pull,
+                                      ExtiCallback callback) noexcept override;
 
     /**
      * @brief 解除绑定并恢复引脚状态
      * @param pin 引脚
-     * @return true 成功
-     * @return false 失败
+     * @return core::Status 状态,引脚未绑定返回 InvalidArgument
      */
-    bool detach(Pin pin) noexcept override;
+    [[nodiscard]] core::Status detach(Pin pin) noexcept override;
 };
 
 /**

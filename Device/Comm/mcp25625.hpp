@@ -1,4 +1,6 @@
 #pragma once
+#include "result.hpp"
+#include "status.hpp"
 #include "Ports/can.hpp"
 #include "Ports/clock.hpp"
 #include "Ports/gpio.hpp"
@@ -38,13 +40,15 @@ public:
     Mcp25625(const Mcp25625 &) = delete;
     Mcp25625 &operator=(const Mcp25625 &) = delete;
 
-    bool init() noexcept;
+    // 配置非法返回 InvalidArgument;片选配置或 SPI 事务失败返回对应状态。
+    [[nodiscard]] core::Status init() noexcept;
 
     // 等待 TXB0 空闲并提交，成功表示控制器已接受发送请求。
     core::Status send(const pal::CanFrame &frame, core::Duration timeout) noexcept override;
 
-    // 从 RXB0/RXB1 取一帧,无数据返回 false。
-    bool receive(pal::CanFrame &frame) noexcept override;
+    // 从 RXB0/RXB1 取一帧。暂时没有数据返回 NotReady,远程帧返回 Unsupported,
+    // 未初始化返回 NotInitialized,SPI 事务失败返回 PlatformError。
+    [[nodiscard]] core::Result<pal::CanFrame> receive() noexcept override;
     [[nodiscard]] bool is_bus_ok() const noexcept override;
 
     [[nodiscard]] bool is_initialized() const noexcept;

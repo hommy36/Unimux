@@ -32,9 +32,9 @@ extern "C" void unimux_stm32c5_board_link_check()
     (void)spi.transfer({unimux::pal::NO_CS, {&segment, 1U}}, unimux::core::Duration::zero());
     (void)can.start();
     (void)can.send(frame, unimux::core::Duration::zero());
-    (void)can.receive(frame);
+    (void)can.receive();
     (void)can.send(fd_frame, unimux::core::Duration::zero());
-    (void)can.receive(fd_frame);
+    (void)can.receive_fd();
     (void)pwm.set_duty_ratio(0.0f);
     (void)pwm.start();
     (void)pwm.stop();

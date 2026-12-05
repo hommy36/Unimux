@@ -26,7 +26,7 @@ class Attitude
 public:
     explicit Attitude(const AttitudeParams &params = {});
 
-    bool update(const device::ImuSample &sample) noexcept;
+    [[nodiscard]] core::Status update(const device::ImuSample &sample) noexcept;
     void expire(core::TimePoint now) noexcept;
     const AttitudeState &state() const noexcept;
     void reset() noexcept;
@@ -35,7 +35,7 @@ public:
 
 | 成员 | 说明 |
 |---|---|
-| `update(sample)` | 消费一帧。样本无效返回 false,不推进滤波器 |
+| `update(sample)` | 消费一帧。样本无效返回 `InvalidArgument`，滤波器拒绝输入返回 `OutOfRange`，两种情况都不推进滤波器 |
 | `expire(now)` | 每拍都要调;超过 `online_timeout` 没更新时把输出置为失效 |
 | `state()` | 当前姿态。失效后姿态保留,`is_valid` 置 false |
 | `reset()` | 姿态与滤波器状态一起回到初始值 |
@@ -83,7 +83,10 @@ unimux::module::Attitude attitude{};
 unimux::device::ImuSample sample;
 while (samples.pop(sample))
 {
-    attitude.update(sample);
+    if (!attitude.update(sample).is_ok())
+    {
+        // 样本无效返回 InvalidArgument,滤波器拒绝输入返回 OutOfRange
+    }
 }
 attitude.expire(now);
 

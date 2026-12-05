@@ -1,5 +1,6 @@
 #pragma once
 #include "ring_buffer.hpp"
+#include "status.hpp"
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -13,15 +14,15 @@ template <typename T, std::size_t Capacity>
 class CommandQueue
 {
 public:
-    // 返回 false 表示队列已满,消息被拒绝,rejected() 加一。
-    bool push(const T &value) noexcept
+    // 队列已满时返回 Overflow,消息被拒绝,rejected() 加一。
+    [[nodiscard]] core::Status push(const T &value) noexcept
     {
         if (!queue_.try_push(value))
         {
             rejected_.fetch_add(1U, std::memory_order_relaxed);
-            return false;
+            return {core::StatusCode::Overflow, core::Source::System};
         }
-        return true;
+        return core::Ok;
     }
 
     bool pop(T &value) noexcept

@@ -24,8 +24,8 @@ class DjiMotor
 {
 public:
     bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
-    void enable() noexcept;
-    void disable() noexcept;
+    bool enable() noexcept;
+    bool disable() noexcept;
     void set_current_a(float current_a) noexcept;
     bool set_torque(float torque_nm) noexcept;
     void set_mit(float position_rad, float velocity_radps, float torque_nm,
@@ -34,6 +34,17 @@ public:
 
     MotorFeedback feedback() const noexcept;
     bool is_online(core::TimePoint now) const noexcept;
+};
+
+class DjiMotorBus
+{
+public:
+    explicit DjiMotorBus(pal::CanPort &can) noexcept;
+
+    [[nodiscard]] core::Status add(DjiMotor &motor) noexcept;
+    [[nodiscard]] core::Status send() noexcept;
+
+    std::size_t count() const noexcept;
 };
 ```
 
@@ -65,19 +76,35 @@ public:
 ```cpp
 DjiMotor motor{{M3508, 1U, false, 100U}};
 DjiMotorBus bus{can1};
-bus.add(motor);
+
+// ID 越界返回 InvalidArgument,组内槽位冲突返回 Busy,超过 8 台返回 Overflow
+if (!bus.add(motor).is_ok())
+{
+    // 注册失败
+}
 
 motor.enable();
 motor.set_current_a(3.0f);
-bus.send();
+
+// 任一帧发送失败时返回第一个失败状态,其余帧仍会尝试发出
+const core::Status status = bus.send();
+if (!status.is_ok())
+{
+    // 某一帧没发出去
+}
 ```
 
 反馈需要应用侧统一收帧后分发:
 
 ```cpp
-pal::CanFrame frame;
-while (can1.receive(frame))
+for (;;)
 {
+    const auto result = can1.receive();
+    if (!result.is_ok())
+    {
+        break;    // NotReady 表示暂时没有数据
+    }
+    const pal::CanFrame &frame = result.value();
     for (auto *motor : motors)
     {
         motor->feed(frame, clock.now());
@@ -91,9 +118,9 @@ while (can1.receive(frame))
 
 | 情况 | 结果 |
 |---|---|
-| ID 不在 1~8 | 反馈 ID 和命令槽位均为 0,`add()` 拒绝 |
-| 组内槽位重复 | `add()` 返回 `false` |
-| 超过 8 台 | `add()` 返回 `false` |
+| ID 不在 1~8 | 反馈 ID 和命令槽位均为 0,`add()` 返回 `InvalidArgument` |
+| 组内槽位重复 | `add()` 返回 `Busy` |
+| 超过 8 台 | `add()` 返回 `Overflow` |
 | 反馈帧 ID 不匹配 | `feed()` 返回 `false`,状态不变 |
 | 扩展帧或长度小于 7 | `feed()` 返回 `false` |
 | 未使能时设置电流 | 目标电流保持 0 |

@@ -38,7 +38,7 @@ enum class StatusCode : std::uint8_t
 };
 
 /**
- * @brief 状态来源,与库结构一致
+ * @brief 状态来源 (谁发现的错误),与库结构一致
  */
 enum class Source : std::uint8_t
 {
@@ -59,7 +59,7 @@ struct [[nodiscard]] Status
 {
     StatusCode code{StatusCode::Ok};    // 状态码
     Source source{Source::None};        // 状态来源
-    std::uint8_t detail{0};             // 状态详情
+    std::uint16_t detail{0};            // 状态详情
 
     /**
      * @brief 检查是否成功

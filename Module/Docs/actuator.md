@@ -29,8 +29,9 @@ class Actuator
 public:
     explicit Actuator(const ActuatorParams &params);
 
-    bool update(const ActuatorTarget &target, const device::MotorFeedback &feedback,
-                core::TimePoint now, float dt) noexcept;
+    [[nodiscard]] core::Status update(const ActuatorTarget &target,
+                                      const device::MotorFeedback &feedback,
+                                      core::TimePoint now, float dt) noexcept;
 
     void set_mode(ActuatorMode mode) noexcept;
     ActuatorMode mode() const noexcept;
@@ -42,7 +43,7 @@ public:
 
 | 成员 | 说明 |
 |---|---|
-| `update` | 推进一拍。反馈无效、超时或 `dt <= 0` 返回 false,命令为不输出 |
+| `update` | 推进一拍。反馈无效返回 `NotReady`，超过 `online_timeout` 返回 `Timeout`，`dt` 非法返回 `InvalidArgument`，计算结果非有限返回 `OutOfRange`；这些情况下命令为不输出 |
 | `set_mode` | 切换模式,同时清积分,避免上一模式的积分带进新环路 |
 | `command` | 最近一次输出。`is_active == false` 时其余字段无意义 |
 | `position_multi_turn_rad` | 从单圈反馈展开的多圈位置,0 为上电位置 |
@@ -78,7 +79,8 @@ public:
 `RoboStrideMotorConfig`。
 
 ```cpp
-if (actuator.update(target, motor.feedback(), now, dt))
+const core::Status status = actuator.update(target, motor.feedback(), now, dt);
+if (status.is_ok())
 {
     const auto &cmd = actuator.command();
     if (!cmd.is_active)
@@ -93,6 +95,10 @@ if (actuator.update(target, motor.feedback(), now, dt))
     {
         motor.set_torque(cmd.torque_nm);
     }
+}
+else
+{
+    // NotReady 反馈无效,Timeout 反馈超时,InvalidArgument dt 非法,OutOfRange 计算结果非有限
 }
 ```
 
@@ -116,7 +122,8 @@ unimux::module::Actuator actuator{params};
 unimux::module::ActuatorTarget target;
 target.velocity_radps = 100.0f;
 
-if (actuator.update(target, motor.feedback(), now, dt))
+const core::Status status = actuator.update(target, motor.feedback(), now, dt);
+if (status.is_ok())
 {
     const auto cmd = actuator.command();
     motor.set_torque(cmd.torque_nm);    // 电流折算在 DjiMotor 内部完成

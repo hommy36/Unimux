@@ -13,6 +13,7 @@ last update: 2026-12-1
 ================================================================================
  */
 #pragma once
+#include "result.hpp"
 #include "status.hpp"
 #include <cstddef>
 #include <cstdint>
@@ -81,9 +82,9 @@ public:
      * @brief 查询覆盖 address 的擦除单元
      * @note 不要求 address 对齐,落在单元内任意位置都返回同一个单元
      * @param address 要查询的地址
-     * @return EraseUnit 单元区间;地址不在可擦写范围内时 is_valid() 为 false
+     * @return core::Result<EraseUnit> 成功时带单元区间;地址不在可擦写范围内返回 OutOfRange
      */
-    [[nodiscard]] virtual EraseUnit erase_unit_at(std::uint32_t address) const noexcept = 0;
+    [[nodiscard]] virtual core::Result<EraseUnit> erase_unit_at(std::uint32_t address) const noexcept = 0;
 
     /**
      * @brief 获取最小可写单位的大小

@@ -342,7 +342,7 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
     auto status = HAL_FLASH_Unlock();
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
 
     FLASH_EraseInitTypeDef init{};
@@ -394,7 +394,7 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
 
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     return {core::Ok};
 }
@@ -443,7 +443,7 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
     auto status = HAL_FLASH_Unlock();
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
 
     for (std::size_t offset = 0U; offset < size; offset += WRITE_UNIT_SIZE)
@@ -477,7 +477,7 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
 
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     return {core::Ok};
 }
@@ -512,16 +512,16 @@ core::Status Stm32Flash::read(std::uint32_t address, std::uint8_t *data,
 /**
  * @brief 查询覆盖 address 的擦除单元
  * @param address 要查询的地址
- * @return EraseUnit 单元区间；地址不在数据区内时 is_valid() 为 false
+ * @return core::Result<EraseUnit> 成功时带单元区间；地址不在可擦写范围内返回 OutOfRange
  */
-EraseUnit Stm32Flash::erase_unit_at(std::uint32_t address) const noexcept
+core::Result<EraseUnit> Stm32Flash::erase_unit_at(std::uint32_t address) const noexcept
 {
     if (!is_inside(address, 1U))
     {
-        return {};
+        return {core::StatusCode::OutOfRange, core::Source::Pal};
     }
     const EraseUnitLocation unit = locate_erase_unit(address);
-    return {unit.start, unit.size};
+    return EraseUnit{unit.start, unit.size};
 }
 
 /**

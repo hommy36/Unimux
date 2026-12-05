@@ -53,8 +53,8 @@ public:
     [[nodiscard]] core::Status send(const CanFrame &frame, core::Duration timeout) noexcept override;
     [[nodiscard]] core::Status send(const CanFdFrame &frame,
                                     core::Duration timeout) noexcept override;
-    bool receive(CanFrame &frame) noexcept override;
-    bool receive(CanFdFrame &frame) noexcept override;
+    [[nodiscard]] core::Result<CanFrame> receive() noexcept override;
+    [[nodiscard]] core::Result<CanFdFrame> receive_fd() noexcept override;
     [[nodiscard]] bool is_bus_ok() const noexcept override;
     [[nodiscard]] std::uint32_t dropped() const noexcept override;
     [[nodiscard]] std::uint32_t error_events() const noexcept override;

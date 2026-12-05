@@ -68,9 +68,9 @@ public:
     /**
      * @brief 获取指定地址的擦除单元
      * @param address 地址
-     * @return 擦除单元
+     * @return core::Result<EraseUnit> 成功时带单元区间;地址不在可擦写范围内返回 OutOfRange
      */
-    [[nodiscard]] EraseUnit erase_unit_at(std::uint32_t address) const noexcept override;
+    [[nodiscard]] core::Result<EraseUnit> erase_unit_at(std::uint32_t address) const noexcept override;
 
     /**
      * @brief 获取写入单元

@@ -153,7 +153,7 @@ void test_step()
     for (int i = 0; i < 1000; ++i)
     {
         now += std::chrono::microseconds(1000);
-        all_ok = attitude.update(make_sample(now, 1.0f)) && all_ok;
+        all_ok = attitude.update(make_sample(now, 1.0f)).is_ok() && all_ok;
     }
     CHECK(all_ok);
 
@@ -173,7 +173,7 @@ void test_step()
 
     // 无效样本不推进滤波器
     device::ImuSample invalid{};
-    CHECK(!attitude.update(invalid));
+    CHECK_EQ(attitude.update(invalid).code, core::StatusCode::InvalidArgument);
 
     // 复位:姿态与有效性一起清掉
     attitude.reset();
@@ -201,7 +201,7 @@ void test_tilt()
         device::ImuSample sample = make_sample(now);
         sample.accel_mps2[0] = -G * std::sin(PITCH);
         sample.accel_mps2[2] = G * std::cos(PITCH);
-        attitude.update(sample);
+        CHECK(attitude.update(sample).is_ok());
     }
 
     CHECK(attitude.state().is_valid);
@@ -268,7 +268,7 @@ void test_actuator_velocity()
     {
         now += std::chrono::microseconds(1000);
         all_ok =
-            actuator.update(target, make_feedback(0.0f, velocity, now), now, DT) && all_ok;
+            actuator.update(target, make_feedback(0.0f, velocity, now), now, DT).is_ok() && all_ok;
         const float torque = actuator.command().torque_nm;
         max_torque = std::fmax(max_torque, std::fabs(torque));
         velocity += torque * DT;
@@ -305,7 +305,7 @@ void test_actuator_position()
     {
         now += std::chrono::microseconds(1000);
         const float single_turn = algorithm::wrap_pi(position);
-        actuator.update(target, make_feedback(single_turn, velocity, now), now, DT);
+        CHECK(actuator.update(target, make_feedback(single_turn, velocity, now), now, DT).is_ok());
         velocity += actuator.command().torque_nm * DT;
         position += velocity * DT;
     }
@@ -328,25 +328,28 @@ void test_actuator_guards()
     core::TimePoint now{std::chrono::milliseconds{100}};
 
     // 6.0 → 6.28 → 0.2,最后一步跨零点,多圈应继续增加
-    CHECK(actuator.update(target, make_feedback(6.0f, 0.0f, now), now, 0.001f));
+    CHECK(actuator.update(target, make_feedback(6.0f, 0.0f, now), now, 0.001f).is_ok());
     CHECK(near(actuator.position_multi_turn_rad(), 6.0f));
     CHECK(!actuator.command().is_active);
 
     now += std::chrono::milliseconds{1};
-    CHECK(actuator.update(target, make_feedback(6.28f, 0.0f, now), now, 0.001f));
+    CHECK(actuator.update(target, make_feedback(6.28f, 0.0f, now), now, 0.001f).is_ok());
     now += std::chrono::milliseconds{1};
-    CHECK(actuator.update(target, make_feedback(0.2f, 0.0f, now), now, 0.001f));
+    CHECK(actuator.update(target, make_feedback(0.2f, 0.0f, now), now, 0.001f).is_ok());
     CHECK(near(actuator.position_multi_turn_rad(), 6.4832f, 1e-3f));
 
     // 反馈超时:不输出
     const core::TimePoint stale_now = now + std::chrono::milliseconds{200};
-    CHECK(!actuator.update(target, make_feedback(0.2f, 0.0f, now), stale_now, 0.001f));
+    CHECK_EQ(actuator.update(target, make_feedback(0.2f, 0.0f, now), stale_now, 0.001f).code,
+             core::StatusCode::Timeout);
     CHECK(!actuator.command().is_active);
 
     // 无效反馈、非法 dt 同样不输出
     device::MotorFeedback invalid{};
-    CHECK(!actuator.update(target, invalid, now, 0.001f));
-    CHECK(!actuator.update(target, make_feedback(0.2f, 0.0f, now), now, 0.0f));
+    CHECK_EQ(actuator.update(target, invalid, now, 0.001f).code,
+             core::StatusCode::NotReady);
+    CHECK_EQ(actuator.update(target, make_feedback(0.2f, 0.0f, now), now, 0.0f).code,
+             core::StatusCode::InvalidArgument);
 
     // 复位后多圈位置重新从上电位置开始
     actuator.reset();

@@ -15,6 +15,7 @@ last update: 2026-11-28
 #pragma once
 #include "callback.hpp"
 #include "gpio.hpp"
+#include "status.hpp"
 #include <cstdint>
 
 namespace unimux::pal
@@ -45,17 +46,16 @@ public:
      * @param edge 触发边沿
      * @param pull 引脚上拉下拉模式
      * @param callback 回调函数
-     * @return true 成功
-     * @return false 失败
+     * @return core::Status 状态
      */
-    virtual bool attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept = 0;
+    [[nodiscard]] virtual core::Status attach(Pin pin, Edge edge, PinPull pull,
+                                              ExtiCallback callback) noexcept = 0;
 
     /**
      * @brief 解除绑定并恢复引脚状态
      * @param pin 引脚
-     * @return true 成功
-     * @return false 失败
+     * @return core::Status 状态
      */
-    virtual bool detach(Pin pin) noexcept = 0;
+    [[nodiscard]] virtual core::Status detach(Pin pin) noexcept = 0;
 };
 }    // namespace unimux::pal

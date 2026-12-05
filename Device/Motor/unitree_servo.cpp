@@ -126,7 +126,7 @@ bool UnitreeServo::disable() noexcept
     return true;
 }
 
-bool UnitreeServo::write_command(std::uint8_t status) noexcept
+core::Status UnitreeServo::write_command(std::uint8_t status) noexcept
 {
     const float direction = config_.is_inverted ? -1.0f : 1.0f;
 
@@ -150,22 +150,23 @@ bool UnitreeServo::write_command(std::uint8_t status) noexcept
 
     put_u32(&buffer[16], crc32_core(buffer, 16U));
     // 单总线半双工:必须确认这一帧发完才能转向接收
-    return uart_.write_blocking(buffer, sizeof(buffer), core::ms{1}).is_ok();
+    return uart_.write_blocking(buffer, sizeof(buffer), core::ms{1});
 }
 
-bool UnitreeServo::send() noexcept
+core::Status UnitreeServo::send() noexcept
 {
-    bool is_ok = true;
+    core::Status first_error = core::Ok;
 
     // 设备侧 1 s 超时保护锁死输出后不会自己恢复:先补一帧 status = 0 复位,
     // 再按当前目标发正常帧。两帧在同一控制周期内发完,间隙不超过一次串口事务。
     if (state_.is_protect_triggered && status_ != 0U)
     {
-        is_ok = write_command(0U);
+        first_error = write_command(0U);
         state_.is_protect_triggered = false;
     }
 
-    return write_command(status_) && is_ok;
+    const core::Status status = write_command(status_);
+    return first_error.is_ok() ? status : first_error;
 }
 
 bool UnitreeServo::poll(core::TimePoint now) noexcept

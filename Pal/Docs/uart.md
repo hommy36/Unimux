@@ -12,7 +12,8 @@ public:
     virtual core::Status write_blocking(const std::uint8_t *data, std::size_t size,
                                         core::Duration timeout) noexcept = 0;
     [[nodiscard]] virtual std::size_t tx_pending() const noexcept = 0;
-    virtual std::size_t read(std::uint8_t *data, std::size_t capacity) noexcept = 0;
+    [[nodiscard]] virtual core::Result<std::size_t> read(std::uint8_t *data,
+                                                        std::size_t capacity) noexcept = 0;
     [[nodiscard]] virtual core::RingView peek(std::uint8_t *data,
                                               std::size_t capacity) const noexcept = 0;
     virtual void consume_to(std::uint32_t position) noexcept = 0;
@@ -23,7 +24,7 @@ public:
 - `write`:非阻塞。数据复制进后端暂存队列后立即返回，`Ok` 表示受理，`Busy` 表示队列满，`OutOfRange` 表示超过单帧上限。
 - `write_blocking`:阻塞到全部字节发完，只用在外设初始化、半双工方向切换这类必须确认发完的场合。
 - `tx_pending`:已受理但还没发完的字节数，0 表示空闲。
-- `read`:最多拷贝 `capacity` 字节并消费,返回实际数量,不阻塞。
+- `read`:最多拷贝 `capacity` 字节并消费,成功时带实际拷贝字节数,不阻塞;暂时没有数据返回 `NotReady`。
 - `peek`:只拷贝不消费,返回视图起点序号和数量,用于“看清一帧再决定”。
 - `consume_to`:推进到指定绝对序号,只能前进,超出时钳到写位置。
 - `read_available`:当前积压字节数。
@@ -75,10 +76,14 @@ uart1.start_rx();
 
 // 任务里轮询
 std::uint8_t buffer[64];
-const std::size_t count = uart1.read(buffer, sizeof(buffer));
-if (count > 0U)
+const auto result = uart1.read(buffer, sizeof(buffer));
+if (!result.is_ok())
 {
-    parse(buffer, count);
+    // NotReady 表示暂时没有数据
+}
+else
+{
+    parse(buffer, result.value());
 }
 
 // 发送:入队即返回
@@ -135,6 +140,7 @@ de.write(pins::rs485_de, false);
 | `write_blocking` 超时 | `Timeout`,已发送的字节不回收 |
 | 中断上下文调用 `write_blocking` | `InvalidContext` |
 | 中断上下文调用 `write` | 允许,只入队 |
+| 接收缓冲空 | `read()` 返回 `NotReady` |
 | 接收缓冲满 | 覆盖最旧字节,不阻塞 |
 
 ## 7. 验证清单

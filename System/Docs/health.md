@@ -26,7 +26,8 @@ class HealthService
 public:
     using CheckFunction = core::Callback<bool(core::TimePoint)>;
 
-    std::size_t add(const HealthSourceConfig &config, CheckFunction check) noexcept;
+    [[nodiscard]] core::Result<std::size_t> add(const HealthSourceConfig &config,
+                                                CheckFunction check) noexcept;
     void update(core::TimePoint now) noexcept;
 
     std::uint32_t faults() const noexcept;    // bit i 对应第 i 个注册源
@@ -41,7 +42,7 @@ public:
 
 | 成员 | 说明 |
 |---|---|
-| `add(...)` | 返回源下标；空回调、空名字、负去抖被拒绝，返回 `MAX_SOURCES` |
+| `add(...)` | 返回源下标；空回调、空名字或负去抖返回 `InvalidArgument`，表已满返回 `Overflow` |
 | `update(now)` | 每拍调用，回调返回 true 表示故障 |
 | `faults()` | 统一故障字，bit i 对应注册顺序 |
 | `is_ok()` | 故障字为 0 |
@@ -61,10 +62,16 @@ public:
 ```cpp
 system::HealthService health;
 
-health.add({"imu", 20ms, false}, {&Robot::imu_faulty, this});
-health.add({"attitude", 50ms, false}, {&Robot::attitude_invalid, this});
-health.add({"can", 10ms, true}, {&Robot::can_faulty, this});
-health.add({"rc", 50ms, false}, {&Robot::rc_faulty, this});
+// add 成功时带源下标；空回调、空名字或负去抖返回 InvalidArgument，表已满返回 Overflow
+const auto imu_source = health.add({"imu", 20ms, false}, {&Robot::imu_faulty, this});
+const auto attitude_source = health.add({"attitude", 50ms, false}, {&Robot::attitude_invalid, this});
+const auto can_source = health.add({"can", 10ms, true}, {&Robot::can_faulty, this});
+const auto rc_source = health.add({"rc", 50ms, false}, {&Robot::rc_faulty, this});
+if (!imu_source.is_ok() || !attitude_source.is_ok() ||
+    !can_source.is_ok() || !rc_source.is_ok())
+{
+    // 注册失败,源下标不可用
+}
 
 // 采集任务或安全任务每拍
 health.update(now);

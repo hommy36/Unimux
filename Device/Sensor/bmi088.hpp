@@ -1,4 +1,6 @@
 #pragma once
+#include "result.hpp"
+#include "status.hpp"
 #include "time.hpp"
 #include "Ports/clock.hpp"
 #include "Ports/gpio.hpp"
@@ -76,10 +78,12 @@ public:
     Bmi088 &operator=(const Bmi088 &) = delete;
 
     // 完整初始化:软复位、校验 ID、配置量程与输出速率。阻塞约 100 ms。
-    bool init() noexcept;
+    // 片选非法返回 InvalidArgument;片选配置或总线事务失败返回对应状态。
+    [[nodiscard]] core::Status init() noexcept;
 
     // 阻塞读取一帧加速度 + 陀螺仪,每 TEMP_DIV 帧附带一次温度。
-    bool read(ImuSample &sample, core::TimePoint now) noexcept override;
+    // 未初始化返回 NotInitialized,总线事务失败返回 PlatformError。
+    [[nodiscard]] core::Result<ImuSample> read(core::TimePoint now) noexcept override;
 
     [[nodiscard]] bool is_online(core::TimePoint now) const noexcept override;
     [[nodiscard]] bool is_initialized() const noexcept;

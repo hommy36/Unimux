@@ -137,7 +137,7 @@ core::Status Stm32UsbCdc::advance_tx() noexcept
 
     // 启动失败这一帧不会再有完成通知，直接丢弃，否则队列永远卡在队头。
     advance_head();
-    return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(state)};
+    return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(state)};
 }
 
 core::Status Stm32UsbCdc::start_tx() noexcept
@@ -181,7 +181,7 @@ core::Status Stm32UsbCdc::send_zlp() noexcept
     return state == UX_STATE_NEXT
                ? core::Ok
                : core::Status{StatusCode::PlatformError, Source::Pal,
-                              static_cast<std::uint8_t>(state)};
+                              static_cast<std::uint16_t>(state)};
 }
 
 void Stm32UsbCdc::poll() noexcept
@@ -337,14 +337,18 @@ std::size_t Stm32UsbCdc::tx_pending() const noexcept
     return pending;
 }
 
-std::size_t Stm32UsbCdc::read(std::uint8_t *data, std::size_t capacity) noexcept
+core::Result<std::size_t> Stm32UsbCdc::read(std::uint8_t *data, std::size_t capacity) noexcept
 {
     if (data == nullptr || capacity == 0U)
     {
-        return 0U;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
     const auto view = peek(data, capacity);
     consume_to(view.begin + static_cast<std::uint32_t>(view.size));
+    if (view.size == 0U)
+    {
+        return {core::StatusCode::NotReady, core::Source::Pal};
+    }
     return view.size;
 }
 

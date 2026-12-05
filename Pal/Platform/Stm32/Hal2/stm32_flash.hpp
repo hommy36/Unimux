@@ -39,7 +39,7 @@ public:
                        std::size_t size) noexcept override;
     core::Status read(std::uint32_t address, std::uint8_t *data,
                       std::size_t size) const noexcept override;
-    [[nodiscard]] EraseUnit erase_unit_at(std::uint32_t address) const noexcept override;
+    [[nodiscard]] core::Result<EraseUnit> erase_unit_at(std::uint32_t address) const noexcept override;
     [[nodiscard]] std::size_t write_unit() const noexcept override;
 
 private:

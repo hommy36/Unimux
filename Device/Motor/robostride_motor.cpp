@@ -52,36 +52,36 @@ RoboStrideMotor::RoboStrideMotor(pal::CanPort &can, const RoboStrideMotorConfig 
 {
 }
 
-bool RoboStrideMotor::enable() noexcept
+core::Status RoboStrideMotor::enable() noexcept
 {
-    const bool is_ok = send_special(TYPE_ENABLE, nullptr);
-    if (is_ok)
+    const core::Status status = send_special(TYPE_ENABLE, nullptr);
+    if (status.is_ok())
     {
         is_enabled_ = true;
     }
-    return is_ok;
+    return status;
 }
 
-bool RoboStrideMotor::disable() noexcept
+core::Status RoboStrideMotor::disable() noexcept
 {
-    const bool is_ok = send_special(TYPE_STOP, nullptr);
-    if (is_ok)
+    const core::Status status = send_special(TYPE_STOP, nullptr);
+    if (status.is_ok())
     {
         is_enabled_ = false;
         target_kp_ = 0.0f;
         target_kd_ = 0.0f;
         target_velocity_radps_ = 0.0f;
     }
-    return is_ok;
+    return status;
 }
 
-bool RoboStrideMotor::clear_fault() noexcept
+core::Status RoboStrideMotor::clear_fault() noexcept
 {
     const std::uint8_t data[8] = {0x01U, 0U, 0U, 0U, 0U, 0U, 0U, 0U};
     return send_special(TYPE_STOP, data);
 }
 
-bool RoboStrideMotor::set_zero() noexcept
+core::Status RoboStrideMotor::set_zero() noexcept
 {
     const std::uint8_t data[8] = {0x01U, 0U, 0U, 0U, 0U, 0U, 0U, 0U};
     return send_special(TYPE_SET_ZERO, data);
@@ -103,7 +103,7 @@ bool RoboStrideMotor::set_torque(float torque_nm) noexcept
     return true;
 }
 
-bool RoboStrideMotor::send() noexcept
+core::Status RoboStrideMotor::send() noexcept
 {
     const float direction = config_.is_inverted ? -1.0f : 1.0f;
     const std::uint16_t position = float_to_uint(target_position_rad_ * direction,
@@ -131,7 +131,7 @@ bool RoboStrideMotor::send() noexcept
     frame.data[5] = static_cast<std::uint8_t>(kp & 0xFFU);
     frame.data[6] = static_cast<std::uint8_t>(kd >> 8U);
     frame.data[7] = static_cast<std::uint8_t>(kd & 0xFFU);
-    return can_.send(frame, std::chrono::milliseconds{1}).is_ok();
+    return can_.send(frame, std::chrono::milliseconds{1});
 }
 
 bool RoboStrideMotor::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
@@ -208,7 +208,7 @@ std::uint8_t RoboStrideMotor::master_id() const noexcept
     return config_.master_id;
 }
 
-bool RoboStrideMotor::send_special(std::uint8_t type, const std::uint8_t *data) noexcept
+core::Status RoboStrideMotor::send_special(std::uint8_t type, const std::uint8_t *data) noexcept
 {
     pal::CanFrame frame{};
     frame.id = pal::CanId{build_special_id(type, config_.master_id, config_.device_id), true};
@@ -220,6 +220,6 @@ bool RoboStrideMotor::send_special(std::uint8_t type, const std::uint8_t *data) 
             frame.data[index] = data[index];
         }
     }
-    return can_.send(frame, std::chrono::milliseconds{1}).is_ok();
+    return can_.send(frame, std::chrono::milliseconds{1});
 }
 }    // namespace unimux::device

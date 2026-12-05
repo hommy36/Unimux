@@ -13,8 +13,8 @@
 
 | 接口 | 返回 | 说明 |
 |---|---|---|
-| `attach(pin, edge, pull, callback)` | `bool` | 线已占用、引脚非法、回调为空时返回 `false` |
-| `detach(pin)` | `bool` | 未绑定或引脚不匹配返回 `false` |
+| `attach(pin, edge, pull, callback)` | `core::Status` | 线已占用返回 `Busy`，引脚非法或回调为空返回 `InvalidArgument` |
+| `detach(pin)` | `core::Status` | 未绑定或引脚不匹配返回 `InvalidArgument` |
 
 回调签名：
 
@@ -29,7 +29,7 @@ using ExtiCallback = core::Callback<>;
 STM32 的 EXTI 线按**引脚编号**编号，不按端口：`PA5`、`PB5`、`PC5` 共用 `EXTI5`。因此：
 
 - 实现以引脚编号 `0..15` 作为槽位，每个槽位最多一个绑定。
-- `attach` 时如果该编号已被其他端口占用，返回 `false`，不做抢占。
+- `attach` 时如果该编号已被其他端口占用，返回 `Busy`，不做抢占。
 - `detach` 校验完整引脚一致，防止误释放别人的线。
 
 这条规则来源于硬件，端口层不做额外抽象。
@@ -93,8 +93,12 @@ void on_button(void *context) noexcept
 
 ButtonContext button_context;
 
-exti.attach(unimux::pal::stm32::PC13, unimux::pal::Edge::Falling,
-            unimux::pal::PinPull::Up, {&on_button, &button_context});
+const core::Status status = exti.attach(unimux::pal::stm32::PC13, unimux::pal::Edge::Falling,
+                                        unimux::pal::PinPull::Up, {&on_button, &button_context});
+if (!status.is_ok())
+{
+    // Busy 表示该 EXTI 线已被占用,InvalidArgument 表示引脚非法或回调为空
+}
 ```
 
 任务侧轮询标志并把工作搬到任务：
@@ -109,7 +113,7 @@ if (button_context.pressed)
 
 ## 9. 验证清单
 
-- [ ] 同一编号的第二个 `attach` 返回 `false`，原有绑定不受影响。
+- [ ] 同一编号的第二个 `attach` 返回 `Busy`，原有绑定不受影响。
 - [ ] `detach` 后引脚为模拟态，无输入电流。
 - [ ] 上升沿、下降沿、双边沿三种模式触发次数正确。
 - [ ] 回调里只置标志，不阻塞。

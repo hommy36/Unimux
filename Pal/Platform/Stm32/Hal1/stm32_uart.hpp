@@ -107,9 +107,9 @@ public:
      * @brief 从接收队列读取数据
      * @param data 数据指针
      * @param capacity 数据大小
-     * @return 读取的字节数
+     * @return core::Result<std::size_t> 成功时带实际拷贝字节数;暂时没有数据返回 NotReady;空指针或容量为 0 返回 InvalidArgument
      */
-    std::size_t read(std::uint8_t *data, std::size_t capacity) noexcept override;
+    [[nodiscard]] core::Result<std::size_t> read(std::uint8_t *data, std::size_t capacity) noexcept override;
 
     /**
      * @brief 查看接收队列中数据

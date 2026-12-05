@@ -219,11 +219,18 @@ DjiMotorBus::DjiMotorBus(pal::CanPort &can) noexcept
 {
 }
 
-bool DjiMotorBus::add(DjiMotor &motor) noexcept
+core::Status DjiMotorBus::add(DjiMotor &motor) noexcept
 {
-    if (count_ >= MAX_MOTORS || motor.slot() == 0U || motor.command_id() == 0U)
+    using core::Source;
+    using core::StatusCode;
+
+    if (motor.slot() == 0U || motor.command_id() == 0U)
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Device};
+    }
+    if (count_ >= MAX_MOTORS)
+    {
+        return {StatusCode::Overflow, Source::Device};
     }
 
     for (std::size_t index = 0U; index < count_; ++index)
@@ -231,16 +238,16 @@ bool DjiMotorBus::add(DjiMotor &motor) noexcept
         if (entries_[index].command_id == motor.command_id() &&
             entries_[index].slot == motor.slot())
         {
-            return false;
+            return {StatusCode::Busy, Source::Device};
         }
     }
 
     entries_[count_] = Entry{&motor, motor.command_id(), motor.slot()};
     ++count_;
-    return true;
+    return core::Ok;
 }
 
-bool DjiMotorBus::send() noexcept
+core::Status DjiMotorBus::send() noexcept
 {
     struct Group
     {
@@ -287,7 +294,7 @@ bool DjiMotorBus::send() noexcept
         group->data[offset + 1U] = static_cast<std::uint8_t>(static_cast<std::uint16_t>(raw) & 0xFFU);
     }
 
-    bool is_ok = true;
+    core::Status first_error = core::Ok;
     for (std::size_t index = 0U; index < group_count; ++index)
     {
         if (!groups[index].is_used)
@@ -300,12 +307,13 @@ bool DjiMotorBus::send() noexcept
         frame.size = 8U;
         std::memcpy(frame.data, groups[index].data, sizeof(frame.data));
 
-        if (!can_.send(frame, std::chrono::milliseconds{1}))
+        const core::Status status = can_.send(frame, std::chrono::milliseconds{1});
+        if (!status.is_ok() && first_error.is_ok())
         {
-            is_ok = false;
+            first_error = status;
         }
     }
-    return is_ok;
+    return first_error;
 }
 
 std::size_t DjiMotorBus::count() const noexcept

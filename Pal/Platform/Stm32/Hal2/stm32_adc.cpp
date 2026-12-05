@@ -105,20 +105,20 @@ core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration time
         const std::uint32_t elapsed = HAL_GetTick() - start;
         if (elapsed > timeout_ms)
         {
-            result = {StatusCode::Timeout, Source::Pal, static_cast<std::uint8_t>(rank)};
+            result = {StatusCode::Timeout, Source::Pal, static_cast<std::uint16_t>(rank)};
             break;
         }
         const hal_status_t status = HAL_ADC_REG_PollForConv(&adc_, timeout_ms - elapsed);
         if (status != HAL_OK)
         {
             const auto code = status == HAL_TIMEOUT ? StatusCode::Timeout : StatusCode::PlatformError;
-            result = {code, Source::Pal, static_cast<std::uint8_t>(rank)};
+            result = {code, Source::Pal, static_cast<std::uint16_t>(rank)};
             break;
         }
         const auto sample = HAL_ADC_REG_ReadConversionData(&adc_);
         if (sample < 0 || sample > std::numeric_limits<std::uint16_t>::max())
         {
-            result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(rank)};
+            result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(rank)};
             break;
         }
         samples[rank] = static_cast<std::uint16_t>(sample);

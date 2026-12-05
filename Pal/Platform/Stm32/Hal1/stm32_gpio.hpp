@@ -28,19 +28,19 @@ public:
      * @brief 设置引脚为输入模式
      * @param pin 引脚
      * @param pull 上下拉
-     * @return true 成功
+     * @return core::Status 状态,引脚非法返回 InvalidArgument
      */
-    bool set_input(Pin pin, PinPull pull) noexcept override;
+    [[nodiscard]] core::Status set_input(Pin pin, PinPull pull) noexcept override;
 
     /**
      * @brief 设置引脚为输出模式
      * @param pin 引脚
      * @param type 输出类型
      * @param speed 输出速度
-     * @return true 成功
+     * @return core::Status 状态,引脚非法返回 InvalidArgument
      */
-    bool set_output(Pin pin, PinOutputType type, bool initial_high = false,
-                    PinSpeed speed = PinSpeed::Low) noexcept override;
+    [[nodiscard]] core::Status set_output(Pin pin, PinOutputType type, bool initial_high = false,
+                                           PinSpeed speed = PinSpeed::Low) noexcept override;
 
     /**
      * @brief 写入引脚状态
@@ -52,9 +52,8 @@ public:
     /**
      * @brief 读取引脚状态
      * @param pin 引脚
-     * @param high 引脚状态
-     * @return true 成功
+     * @return core::Result<bool> 成功时为引脚电平,引脚非法返回 InvalidArgument
      */
-    bool read(Pin pin) const noexcept override;
+    [[nodiscard]] core::Result<bool> read(Pin pin) const noexcept override;
 };
 }    // namespace unimux::pal::stm32

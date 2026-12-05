@@ -37,20 +37,20 @@ core::Status error_from_hal(const hal_i2c_handle_t &bus, hal_status_t status) no
 
     if (status == HAL_BUSY)
     {
-        return {StatusCode::Busy, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::Busy, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     if (status == HAL_TIMEOUT)
     {
-        return {StatusCode::Timeout, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::Timeout, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     // 从机 NACK 属于设备无应答，和总线电气故障分开报。
     if ((bus.last_error_codes & HAL_I2C_ERROR_AF) != 0U)
     {
         return {StatusCode::NotReady, Source::Pal,
-                static_cast<std::uint8_t>(bus.last_error_codes & 0xFFU)};
+                static_cast<std::uint16_t>(bus.last_error_codes & 0xFFU)};
     }
     return {StatusCode::PlatformError, Source::Pal,
-            static_cast<std::uint8_t>(bus.last_error_codes & 0xFFU)};
+            static_cast<std::uint16_t>(bus.last_error_codes & 0xFFU)};
 }
 }    // namespace
 

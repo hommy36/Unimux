@@ -22,14 +22,14 @@ class DmMotor
 public:
     DmMotor(pal::CanPort &can, const DmMotorConfig &config) noexcept;
 
-    bool enable() noexcept;
-    bool disable() noexcept;
-    bool clear_fault() noexcept;
+    [[nodiscard]] core::Status enable() noexcept;
+    [[nodiscard]] core::Status disable() noexcept;
+    [[nodiscard]] core::Status clear_fault() noexcept;
 
     void set_mit(float position_rad, float velocity_radps, float torque_nm,
                  float kp, float kd) noexcept;
-    void set_torque(float torque_nm) noexcept;
-    bool send(core::TimePoint now) noexcept;
+    bool set_torque(float torque_nm) noexcept;
+    [[nodiscard]] core::Status send(core::TimePoint now) noexcept;
 
     bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
     DmMotorFeedback feedback() const noexcept;
@@ -69,31 +69,48 @@ MIT 帧固定 8 字节:
 ```cpp
 DmMotor motor{can1, DmMotorConfig{DM4310, 1U, 0x11U, false, 100U}};
 
-motor.clear_fault();
-motor.enable();
+// 三者都只是发一帧特殊命令,状态原样来自 CAN 发送
+core::Status status = motor.clear_fault();
+if (!status.is_ok())
+{
+    // CAN 发送失败
+}
+status = motor.enable();
+if (!status.is_ok())
+{
+    // CAN 发送失败
+}
 
 // 位置 + 速度 + 力矩 + 增益
 motor.set_mit(target_rad, 0.0f, 0.0f, 30.0f, 1.0f);
-motor.send(clock.now());
+status = motor.send(clock.now());
+if (!status.is_ok())
+{
+    // NotReady 表示离线且未到补发使能的时机,InvalidArgument 表示型号量程非法
+}
 
 // 只出力矩
 motor.set_torque(2.0f);
-motor.send(clock.now());
+status = motor.send(clock.now());
 ```
 
 收帧与 DJI 相同,应用侧统一分发:
 
 ```cpp
-pal::CanFrame frame;
-while (can1.receive(frame))
+for (;;)
 {
-    if (motor.feed(frame, now)) { /* 已更新 */ }
+    const auto result = can1.receive();
+    if (!result.is_ok())
+    {
+        break;    // NotReady 表示暂时没有数据
+    }
+    if (motor.feed(result.value(), now)) { /* 已更新 */ }
 }
 ```
 
 ## 5. 离线行为
 
-- `send` 发现离线时不发 MIT,按 100 ms 间隔补发使能;恢复收到反馈后自动回到 MIT。
+- `send` 发现离线时不发 MIT,按 100 ms 间隔补发使能;恢复收到反馈后自动回到 MIT。此时 `send` 返回 `NotReady`。
 - 离线期间 `set_mit` 的目标值保留,不会清零;`disable()` 才清零。
 - 达妙掉电重上后处于失能状态,补发使能是必要的。
 
@@ -103,9 +120,9 @@ while (can1.receive(frame))
 |---|---|
 | `master_id == 0` | `feed()` 永远返回 `false` |
 | 反馈 ID 不匹配或扩展帧 | `feed()` 返回 `false`,状态不变 |
-| 满量程参数为 0 | `send()` 返回 `false`,不发送 |
-| CAN 发送失败 | `enable` / `disable` / `send` 返回 `false` |
-| 离线且未到重试间隔 | `send()` 返回 `false` |
+| 满量程参数为 0 | `send()` 返回 `InvalidArgument`,不发送 |
+| CAN 发送失败 | `enable` / `disable` / `send` 返回 CAN 发送的状态码 |
+| 离线且未到重试间隔 | `send()` 返回 `NotReady` |
 
 ## 7. 验证清单
 

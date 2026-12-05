@@ -1,6 +1,8 @@
 #pragma once
 
 #include "callback.hpp"
+#include "result.hpp"
+#include "status.hpp"
 #include "time.hpp"
 
 #include <cstddef>
@@ -45,13 +47,20 @@ public:
     // 故障字最多 32 位;超过上限的注册会被拒绝。
     static constexpr std::size_t MAX_SOURCES = 8U;
 
-    // 返回故障源下标;空回调、空名字或负去抖时间被拒绝,返回 MAX_SOURCES。
-    std::size_t add(const HealthSourceConfig &config, CheckFunction check) noexcept
+    // 返回故障源下标。空回调、空名字或负去抖时间返回 InvalidArgument,表已满返回 Overflow。
+    [[nodiscard]] core::Result<std::size_t> add(const HealthSourceConfig &config,
+                                                CheckFunction check) noexcept
     {
-        if (count_ >= MAX_SOURCES || !check.is_valid() || config.name == nullptr ||
-            config.debounce.count() < 0)
+        using core::Source;
+        using core::StatusCode;
+
+        if (!check.is_valid() || config.name == nullptr || config.debounce.count() < 0)
         {
-            return MAX_SOURCES;
+            return {StatusCode::InvalidArgument, Source::System};
+        }
+        if (count_ >= MAX_SOURCES)
+        {
+            return {StatusCode::Overflow, Source::System};
         }
 
         Slot &slot = slots_[count_];

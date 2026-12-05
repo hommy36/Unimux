@@ -49,6 +49,13 @@ constexpr std::uint8_t STEP_READ_STATUS = 0x01U;     // 读状态寄存器
 constexpr std::uint8_t STEP_LOAD_BUFFER = 0x02U;     // 写发送缓冲
 constexpr std::uint8_t STEP_WRITE_CONTROL = 0x03U;   // 写 TXB0CTRL
 constexpr std::uint8_t STEP_REQUEST_TX = 0x04U;      // 请求发送
+constexpr std::uint8_t STEP_READ_BUFFER = 0x05U;     // 读接收缓冲
+constexpr std::uint8_t STEP_CLEAR_FLAG = 0x06U;      // 清接收中断标志
+constexpr std::uint8_t STEP_INIT_RESET = 0x10U;      // 初始化:复位命令
+constexpr std::uint8_t STEP_INIT_MODE = 0x11U;       // 初始化:切模式
+constexpr std::uint8_t STEP_INIT_TIMING = 0x12U;     // 初始化:写位时序
+constexpr std::uint8_t STEP_INIT_FILTERS = 0x13U;    // 初始化:清滤波与屏蔽
+constexpr std::uint8_t STEP_INIT_CONTROL = 0x14U;    // 初始化:写接收与总线控制
 constexpr std::uint8_t EFLG_BUS_ERROR = 0x38U;    // RXEP、TXEP、TXBO
 constexpr std::uint8_t STATUS_TX0REQ = 0x04U;
 
@@ -62,28 +69,28 @@ Mcp25625::Mcp25625(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
 {
 }
 
-bool Mcp25625::init() noexcept
+core::Status Mcp25625::init() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     is_initialized_ = false;
     if (config_.cs == pal::NO_CS || config_.rst == pal::NO_CS ||
         config_.oscillator_hz != 20'000'000U)
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Device};
     }
     if (config_.bitrate != 125'000U && config_.bitrate != 250'000U &&
         config_.bitrate != 500'000U && config_.bitrate != 1'000'000U)
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Device};
     }
 
     // 片选初始为高、复位初始为低,配置成输出的瞬间即为目标电平。
-    if (!gpio_.set_output(config_.cs, pal::PinOutputType::PushPull, true,
-                          pal::PinSpeed::VeryHigh) ||
-        !gpio_.set_output(config_.rst, pal::PinOutputType::PushPull, false,
-                          pal::PinSpeed::VeryHigh))
-    {
-        return false;
-    }
+    UNIMUX_TRY(gpio_.set_output(config_.cs, pal::PinOutputType::PushPull, true,
+                                pal::PinSpeed::VeryHigh));
+    UNIMUX_TRY(gpio_.set_output(config_.rst, pal::PinOutputType::PushPull, false,
+                                pal::PinSpeed::VeryHigh));
     clock_.delay_us(1'000U);
     gpio_.write(config_.rst, true);
     clock_.delay_us(10'000U);
@@ -92,13 +99,17 @@ bool Mcp25625::init() noexcept
     std::uint8_t response = 0U;
     if (!transfer(&reset_command, &response, 1U))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_INIT_RESET};
     }
     clock_.delay_us(10'000U);
 
-    if (!set_mode(Mcp25625Mode::Config) || !load_timing())
+    if (!set_mode(Mcp25625Mode::Config))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_INIT_MODE};
+    }
+    if (!load_timing())
+    {
+        return {StatusCode::PlatformError, Source::Device, STEP_INIT_TIMING};
     }
 
     const std::uint8_t zeros[4] = {};
@@ -108,7 +119,7 @@ bool Mcp25625::init() noexcept
     {
         if (!write_regs(address, zeros, sizeof(zeros)))
         {
-            return false;
+            return {StatusCode::PlatformError, Source::Device, STEP_INIT_FILTERS};
         }
     }
 
@@ -119,25 +130,25 @@ bool Mcp25625::init() noexcept
         !write_regs(REG_CANINTE, &value_zero, 1U) ||
         !write_regs(REG_CANINTF, &value_zero, 1U))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_INIT_CONTROL};
     }
 
     const std::uint8_t rx_control = 0x04U;    // 接收所有 ID,允许溢出到 RXB1
     if (!write_regs(REG_RXB0CTRL, &rx_control, 1U))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_INIT_CONTROL};
     }
 
     const std::uint8_t can_control =
         static_cast<std::uint8_t>(0x80U | (config_.one_shot ? 0x08U : 0x00U));
     if (!write_regs(REG_CANCTRL, &can_control, 1U) || !set_mode(config_.mode))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_INIT_MODE};
     }
 
     is_initialized_ = true;
     error_count_ = 0U;
-    return true;
+    return core::Ok;
 }
 
 core::Status Mcp25625::send(const pal::CanFrame &frame, core::Duration timeout) noexcept
@@ -150,7 +161,7 @@ core::Status Mcp25625::send(const pal::CanFrame &frame, core::Duration timeout) 
     }
     if (!is_initialized_)
     {
-        return {StatusCode::NotReady, Source::Device};
+        return {StatusCode::NotInitialized, Source::Device};
     }
 
     const auto start = clock_.now();
@@ -219,31 +230,34 @@ core::Status Mcp25625::send(const pal::CanFrame &frame, core::Duration timeout) 
     return core::Ok;
 }
 
-bool Mcp25625::receive(pal::CanFrame &frame) noexcept
+core::Result<pal::CanFrame> Mcp25625::receive() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     if (!is_initialized_)
     {
-        return false;
+        return {StatusCode::NotInitialized, Source::Device};
     }
 
     std::uint8_t status = 0U;
     if (!read_status(status))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_READ_STATUS};
     }
 
     const bool has_rx0 = (status & STATUS_RX0IF) != 0U;
     const bool has_rx1 = (status & STATUS_RX1IF) != 0U;
     if (!has_rx0 && !has_rx1)
     {
-        return false;
+        return {StatusCode::NotReady, Source::Device};
     }
 
     const std::uint8_t address = has_rx0 ? 0x61U : 0x71U;
     std::uint8_t raw[13] = {};
     if (!read_regs(address, raw, sizeof(raw)))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_READ_BUFFER};
     }
 
     const bool is_extended = (raw[1] & 0x08U) != 0U;
@@ -256,13 +270,14 @@ bool Mcp25625::receive(pal::CanFrame &frame) noexcept
              (static_cast<std::uint32_t>(raw[2]) << 8U) | raw[3];
     }
 
+    // 先清标志再判定远程帧:远程帧同样要消费掉,否则会一直卡在同一个缓冲。
     if (!modify(REG_CANINTF, has_rx0 ? STATUS_RX0IF : STATUS_RX1IF, 0U))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_CLEAR_FLAG};
     }
     if (is_remote)
     {
-        return false;
+        return {StatusCode::Unsupported, Source::Device};
     }
 
     pal::CanFrame sample{};
@@ -270,8 +285,7 @@ bool Mcp25625::receive(pal::CanFrame &frame) noexcept
     const auto dlc = static_cast<std::uint8_t>(raw[4] & 0x0FU);
     sample.size = dlc < 8U ? dlc : 8U;
     std::memcpy(sample.data, &raw[5], sample.size);
-    frame = sample;
-    return true;
+    return sample;
 }
 
 bool Mcp25625::is_bus_ok() const noexcept

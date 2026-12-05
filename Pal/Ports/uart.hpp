@@ -13,6 +13,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
+#include "result.hpp"
 #include "ring_buffer.hpp"
 #include "status.hpp"
 #include "time.hpp"
@@ -63,10 +64,14 @@ public:
     [[nodiscard]] virtual std::size_t tx_pending() const noexcept = 0;
 
     /**
-     * @brief 非阻塞读取,返回实际拷贝的字节数
-     * @note 读取即消费,数据被拷贝到调用方缓冲后从队列中移除
+     * @brief 非阻塞读取,读取即消费
+     * @note 数据被拷贝到调用方缓冲后从队列中移除
+     * @param data 目标缓冲
+     * @param capacity 缓冲字节数
+     * @return core::Result<std::size_t> 成功时带实际拷贝字节数;暂时没有数据返回 NotReady
      */
-    virtual std::size_t read(std::uint8_t *data, std::size_t capacity) noexcept = 0;
+    [[nodiscard]] virtual core::Result<std::size_t> read(std::uint8_t *data,
+                                                        std::size_t capacity) noexcept = 0;
 
     /**
      * @brief 只读视图:按顺序拷贝当前未读字节,不消费

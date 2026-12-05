@@ -24,11 +24,11 @@ namespace unimux::pal::stm32
 class Stm32Gpio final : public pal::Gpio
 {
 public:
-    bool set_input(Pin pin, PinPull pull) noexcept override;
-    bool set_output(Pin pin, PinOutputType type, bool initial_high = false,
-                    PinSpeed speed = PinSpeed::Low) noexcept override;
+    [[nodiscard]] core::Status set_input(Pin pin, PinPull pull) noexcept override;
+    [[nodiscard]] core::Status set_output(Pin pin, PinOutputType type, bool initial_high = false,
+                                           PinSpeed speed = PinSpeed::Low) noexcept override;
     void write(Pin pin, bool high) noexcept override;
-    bool read(Pin pin) const noexcept override;
+    [[nodiscard]] core::Result<bool> read(Pin pin) const noexcept override;
 };
 }    // namespace unimux::pal::stm32
 #endif

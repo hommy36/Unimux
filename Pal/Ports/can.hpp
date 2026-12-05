@@ -13,6 +13,7 @@ last update: 2026-11-28
 ================================================================================
  */
 #pragma once
+#include "result.hpp"
 #include "status.hpp"
 #include "time.hpp"
 #include <cstddef>
@@ -102,21 +103,19 @@ public:
     }
 
     /**
-     * @brief 接收经典 CAN 帧
-     * @return true 接收成功
-     * @return false 接收失败
+     * @brief 取出一帧经典 CAN 帧
+     * @return core::Result<CanFrame> 成功时带帧;暂时没有数据返回 NotReady
      */
-    virtual bool receive(CanFrame &frame) noexcept = 0;
+    [[nodiscard]] virtual core::Result<CanFrame> receive() noexcept = 0;
 
     /**
-     * @brief 接收 CAN FD 帧
-     * @note 默认不支持 FD 帧，如果后端支持要自行覆写该函数
-     * @return true 接收成功
-     * @return false 接收失败
+     * @brief 取出一帧 CAN FD 帧
+     * @note 默认不支持 FD 帧，后端支持时覆写
+     * @return core::Result<CanFdFrame> 成功时带帧;不支持返回 Unsupported
      */
-    virtual bool receive(CanFdFrame &) noexcept
+    [[nodiscard]] virtual core::Result<CanFdFrame> receive_fd() noexcept
     {
-        return false;
+        return {core::StatusCode::Unsupported, core::Source::Pal};
     }
 
     /**

@@ -35,15 +35,23 @@ Actuator::Actuator(const ActuatorParams &params)
     validate(params_);
 }
 
-bool Actuator::update(const ActuatorTarget &target, const device::MotorFeedback &feedback,
-                      core::TimePoint now, float dt) noexcept
+core::Status Actuator::update(const ActuatorTarget &target, const device::MotorFeedback &feedback,
+                              core::TimePoint now, float dt) noexcept
 {
-    if (!feedback.is_valid ||
-        core::is_stale(feedback.timestamp, now, params_.online_timeout) ||
-        !std::isfinite(dt) || dt <= 0.0f)
+    if (!feedback.is_valid)
     {
         command_ = ActuatorCommand{};
-        return false;
+        return {core::StatusCode::NotReady, core::Source::Module};
+    }
+    if (core::is_stale(feedback.timestamp, now, params_.online_timeout))
+    {
+        command_ = ActuatorCommand{};
+        return {core::StatusCode::Timeout, core::Source::Module};
+    }
+    if (!std::isfinite(dt) || dt <= 0.0f)
+    {
+        command_ = ActuatorCommand{};
+        return {core::StatusCode::InvalidArgument, core::Source::Module};
     }
 
     // 单圈角展开成多圈。DJI 给 0~2π,其余多为 -π~π,
@@ -66,7 +74,7 @@ bool Actuator::update(const ActuatorTarget &target, const device::MotorFeedback 
     {
         case ActuatorMode::Coast:
             command_ = command;
-            return true;
+            return core::Ok;
 
         case ActuatorMode::Torque:
             command.torque_nm =
@@ -101,12 +109,12 @@ bool Actuator::update(const ActuatorTarget &target, const device::MotorFeedback 
     if (!std::isfinite(command.torque_nm))
     {
         command_ = ActuatorCommand{};
-        return false;
+        return {core::StatusCode::OutOfRange, core::Source::Module};
     }
 
     command.is_active = true;
     command_ = command;
-    return true;
+    return core::Ok;
 }
 
 void Actuator::set_mode(ActuatorMode mode) noexcept

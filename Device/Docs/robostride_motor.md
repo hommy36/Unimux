@@ -33,15 +33,15 @@ struct RoboStrideMotorConfig
 class RoboStrideMotor
 {
 public:
-    bool enable() noexcept;
-    bool disable() noexcept;
-    bool clear_fault() noexcept;
-    bool set_zero() noexcept;
+    [[nodiscard]] core::Status enable() noexcept;
+    [[nodiscard]] core::Status disable() noexcept;
+    [[nodiscard]] core::Status clear_fault() noexcept;
+    [[nodiscard]] core::Status set_zero() noexcept;
 
     void set_mit(float position_rad, float velocity_radps, float torque_nm,
                  float kp, float kd) noexcept;
     bool set_torque(float torque_nm) noexcept;    // 恒为 true
-    bool send() noexcept;
+    [[nodiscard]] core::Status send() noexcept;
 
     bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
     RoboStrideMotorFeedback feedback() const noexcept;
@@ -109,12 +109,25 @@ ID 的 bit21~16 是故障位,bit23~22 是模式(0 复位 / 1 标定 / 2 运行)�
 RoboStrideMotorConfig config;          // 默认 EL05
 RoboStrideMotor joint{can1, config};
 
-joint.clear_fault();
-joint.enable();
+// 四者都只是发一帧特殊命令,状态原样来自 CAN 发送
+core::Status status = joint.clear_fault();
+if (!status.is_ok())
+{
+    // CAN 发送失败
+}
+status = joint.enable();
+if (!status.is_ok())
+{
+    // CAN 发送失败
+}
 
 // 纯力矩
 joint.set_torque(1.5f);
-joint.send();
+status = joint.send();
+if (!status.is_ok())
+{
+    // CAN 发送失败
+}
 
 // 或 MIT
 joint.set_mit(0.5f, 0.0f, 0.0f, 30.0f, 1.0f);
@@ -139,7 +152,7 @@ rs04.kd_max = 100.0f;
 |---|---|
 | 标准帧、帧长不足 8 | `feed()` 返回 `false` |
 | 类型不是 2、电机 ID 或主机 ID 不匹配 | `feed()` 返回 `false` |
-| CAN 发送失败 | 使能/停止/运控返回 `false` |
+| CAN 发送失败 | 使能/停止/运控返回 CAN 发送的状态码 |
 | 超过 `online_timeout` 无反馈 | `is_online()` 返回 `false` |
 | 故障未清除 | 使能可能被电机拒绝,`feedback().fault` 可读 |
 

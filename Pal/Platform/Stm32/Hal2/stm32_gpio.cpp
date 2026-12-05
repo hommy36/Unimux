@@ -54,23 +54,27 @@ hal_gpio_speed_freq_t speed_of(PinSpeed speed) noexcept
 }
 }    // namespace
 
-bool Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
+core::Status Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
 {
     if (!detail::to_hal2_port(pin))
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
     hal_gpio_config_t config{};
     config.mode = HAL_GPIO_MODE_INPUT;
     config.pull = pull_of(pull);
-    return HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &config) == HAL_OK;
+    if (HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &config) != HAL_OK)
+    {
+        return {core::StatusCode::PlatformError, core::Source::Pal};
+    }
+    return core::Ok;
 }
 
-bool Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_high, PinSpeed speed) noexcept
+core::Status Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_high, PinSpeed speed) noexcept
 {
     if (!detail::to_hal2_port(pin))
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
     // 先把输出锁存器写成目标电平,再切到输出模式,避免切换瞬间产生毛刺。
     write(pin, initial_high);
@@ -80,7 +84,11 @@ bool Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_high, PinSp
     config.output_type =
         type == PinOutputType::OpenDrain ? HAL_GPIO_OUTPUT_OPENDRAIN : HAL_GPIO_OUTPUT_PUSHPULL;
     config.speed = speed_of(speed);
-    return HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &config) == HAL_OK;
+    if (HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &config) != HAL_OK)
+    {
+        return {core::StatusCode::PlatformError, core::Source::Pal};
+    }
+    return core::Ok;
 }
 
 void Stm32Gpio::write(Pin pin, bool high) noexcept
@@ -94,12 +102,12 @@ void Stm32Gpio::write(Pin pin, bool high) noexcept
     }
 }
 
-bool Stm32Gpio::read(Pin pin) const noexcept
+core::Result<bool> Stm32Gpio::read(Pin pin) const noexcept
 {
     const auto port = detail::to_hal2_port(pin);
     if (!port)
     {
-        return false;
+        return core::Status{core::StatusCode::InvalidArgument, core::Source::Pal};
     }
     return HAL_GPIO_ReadPin(port, detail::to_pin_mask(pin)) == HAL_GPIO_PIN_SET;
 }

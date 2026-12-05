@@ -1,4 +1,6 @@
 #pragma once
+#include "result.hpp"
+#include "status.hpp"
 #include "time.hpp"
 #include "Ports/clock.hpp"
 #include "Ports/gpio.hpp"
@@ -69,9 +71,11 @@ public:
     Icm45686 &operator=(const Icm45686 &) = delete;
 
     // 复位、校验 WHO_AM_I、写量程/速率/滤波,最后使能并等待稳定。阻塞约 100 ms。
-    bool init() noexcept;
+    // 片选非法返回 InvalidArgument;总线事务失败返回 PlatformError,复位超时返回 Timeout。
+    [[nodiscard]] core::Status init() noexcept;
 
-    bool read(ImuSample &sample, core::TimePoint now) noexcept override;
+    // 未初始化返回 NotInitialized,总线事务失败返回 PlatformError。
+    [[nodiscard]] core::Result<ImuSample> read(core::TimePoint now) noexcept override;
     [[nodiscard]] bool is_online(core::TimePoint now) const noexcept override;
 
     [[nodiscard]] bool is_initialized() const noexcept;

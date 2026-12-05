@@ -57,10 +57,14 @@ public:
         return 0U;
     }
 
-    std::size_t read(std::uint8_t *out, std::size_t capacity) noexcept override
+    core::Result<std::size_t> read(std::uint8_t *out, std::size_t capacity) noexcept override
     {
         const auto view = peek(out, capacity);
         consume_to(view.begin + static_cast<std::uint32_t>(view.size));
+        if (view.size == 0U)
+        {
+            return core::Status{core::StatusCode::NotReady, core::Source::Pal};
+        }
         return view.size;
     }
 
@@ -155,8 +159,8 @@ void test_can_router()
     {
         ++*static_cast<unsigned *>(context);
     };
-    CHECK(router.add_masked({0x02000000U, true}, 0x1F000000U, {on_frame, &extended}));
-    CHECK(router.add({0x15U, false}, {on_frame, &standard}));
+    CHECK(router.add_masked({0x02000000U, true}, 0x1F000000U, {on_frame, &extended}).is_ok());
+    CHECK(router.add({0x15U, false}, {on_frame, &standard}).is_ok());
 
     pal::CanFrame frame{};
     frame.id = {0x02000115U, true};
@@ -175,7 +179,7 @@ void test_can_router()
     {
         ++*static_cast<unsigned *>(context);
     };
-    CHECK(router.add_fd({0x301U, false}, {on_fd_frame, &fd_hits}));
+    CHECK(router.add_fd({0x301U, false}, {on_fd_frame, &fd_hits}).is_ok());
     CHECK_EQ(router.fd_count(), 1U);
 
     pal::CanFdFrame fd_frame{};
@@ -208,18 +212,18 @@ public:
 class TestGpio final : public pal::Gpio
 {
 public:
-    bool set_input(pal::Pin, pal::PinPull) noexcept override
+    core::Status set_input(pal::Pin, pal::PinPull) noexcept override
     {
-        return true;
+        return core::Ok;
     }
-    bool set_output(pal::Pin, pal::PinOutputType, bool, pal::PinSpeed) noexcept override
+    core::Status set_output(pal::Pin, pal::PinOutputType, bool, pal::PinSpeed) noexcept override
     {
-        return true;
+        return core::Ok;
     }
     void write(pal::Pin, bool) noexcept override
     {
     }
-    bool read(pal::Pin) const noexcept override
+    core::Result<bool> read(pal::Pin) const noexcept override
     {
         return false;
     }
@@ -285,10 +289,10 @@ void test_mcp25625()
     TestGpio gpio;
     device::Mcp25625 can{spi, gpio, clock, {1U, 2U}};
     pal::CanFrame frame{{0x1FFFABCDU, true}, {0xA5U}, 1U};
-    CHECK_EQ(can.send(frame, core::Duration{0}).code, NotReady);
-    CHECK(can.init());
+    CHECK_EQ(can.send(frame, core::Duration{0}).code, NotInitialized);
+    CHECK(can.init().is_ok());
     CHECK_EQ(can.send(frame, core::Duration{-1}).code, InvalidArgument);
-    CHECK(can.send(frame, core::Duration{0}));
+    CHECK(can.send(frame, core::Duration{0}).is_ok());
     CHECK_EQ(can.send(frame, core::Duration{0}).code, Busy);
     CHECK_EQ(can.send(frame, core::Duration{200}).code, Timeout);
 
@@ -297,24 +301,27 @@ void test_mcp25625()
     CHECK(std::equal(encoded.begin(), encoded.end(), spi.regs.begin() + 0x31));
     std::copy(encoded.begin(), encoded.end(), spi.regs.begin() + 0x61);
     spi.regs[0x2C] = 1U;
-    pal::CanFrame received{};
-    CHECK(can.receive(received));
+    const auto received_result = can.receive();
+    CHECK(received_result.is_ok());
+    const pal::CanFrame received = received_result.value();
     CHECK_EQ(received.id, frame.id);
     CHECK_EQ(received.size, 1U);
     CHECK_EQ(received.data[0], 0xA5U);
-    CHECK(!can.receive(received));
+    // 队列空:暂时没有数据
+    CHECK_EQ(can.receive().status().code, NotReady);
     // 标准远程帧使用 SIDL.SRR，扩展远程帧使用 DLC.RTR。
     spi.regs[0x62] = 0x10U;
     spi.regs[0x2C] = 1U;
-    CHECK(!can.receive(received));
+    CHECK_EQ(can.receive().status().code, Unsupported);
     spi.regs[0x62] = 0x08U;
     spi.regs[0x65] = 0x40U;
     spi.regs[0x2C] = 1U;
-    CHECK(!can.receive(received));
-    CHECK_EQ(received.id, frame.id);
+    CHECK_EQ(can.receive().status().code, Unsupported);
     spi.fail = true;
     CHECK_EQ(can.send(frame, core::Duration{0}).code, PlatformError);
-    CHECK(!can.init());
+    const auto init_failed = can.init();
+    CHECK(!init_failed.is_ok());
+    CHECK_EQ(init_failed.code, PlatformError);
     CHECK(!can.is_initialized());
 }
 
@@ -342,9 +349,9 @@ void test_ws2812_spi()
 {
     LedSpi spi;
     device::Ws2812Spi strip{spi, 6'000'000U, 8U};
-    CHECK(strip.init());
+    CHECK_EQ(strip.init().code, core::StatusCode::Ok);
     strip.set_pixel(7U, 0U, 0x80U, 0U);
-    CHECK(strip.show());
+    CHECK_EQ(strip.show().code, core::StatusCode::Ok);
     CHECK_EQ(spi.length, 286U);
     CHECK_EQ(spi.bytes[168], 0x7CU);
     CHECK_EQ(spi.bytes[169], 0x60U);
@@ -352,8 +359,9 @@ void test_ws2812_spi()
                       [](auto byte)
                       { return byte == 0U; }));
     device::Ws2812Spi invalid{spi, 1'000'000U, 8U};
-    CHECK(!invalid.init());
-    CHECK(!invalid.show());
+    // 1 MHz 凑不出合规时序
+    CHECK_EQ(invalid.init().code, core::StatusCode::InvalidArgument);
+    CHECK_EQ(invalid.show().code, core::StatusCode::NotInitialized);
 }
 
 class LedPwm final : public pal::PwmStream
@@ -375,9 +383,9 @@ void test_ws2812_pwm()
 {
     LedPwm pwm;
     device::Ws2812Pwm strip{pwm, 8U};
-    CHECK(strip.init());
+    CHECK_EQ(strip.init().code, core::StatusCode::Ok);
     strip.set_pixel(7U, 0U, 0x80U, 0U);
-    CHECK(strip.show());
+    CHECK_EQ(strip.show().code, core::StatusCode::Ok);
     CHECK_EQ(pwm.length, 272U);
     CHECK_EQ(pwm.values[168], 0.6f);
     CHECK_EQ(pwm.values[169], 0.3f);
@@ -386,8 +394,9 @@ void test_ws2812_pwm()
                       { return ratio == 0.0f; }));
 
     device::Ws2812Pwm invalid{pwm, 0U};
-    CHECK(!invalid.init());
-    CHECK(!invalid.show());
+    // 灯数为 0 非法
+    CHECK_EQ(invalid.init().code, core::StatusCode::InvalidArgument);
+    CHECK_EQ(invalid.show().code, core::StatusCode::NotInitialized);
 }
 
 class TestCan final : public pal::CanPort
@@ -402,9 +411,9 @@ public:
         has_last = true;
         return core::Status{};
     }
-    bool receive(pal::CanFrame &) noexcept override
+    core::Result<pal::CanFrame> receive() noexcept override
     {
-        return false;
+        return core::Status{core::StatusCode::NotReady, core::Source::Pal};
     }
     bool is_bus_ok() const noexcept override
     {
@@ -559,7 +568,7 @@ void test_robostride_layout()
 
     // EL05:力矩在 ID 的 bit23~8。2 Nm → (2+6)/12*65535 = 43690
     CHECK(joint.set_torque(2.0f));
-    CHECK(joint.send());
+    CHECK(joint.send().is_ok());
     CHECK(can.has_last);
     CHECK(can.last.id.is_extended);
     const std::uint32_t id = can.last.id.value;
@@ -579,7 +588,7 @@ void test_robostride_layout()
     rs04.kd_max = 100.0f;
     device::RoboStrideMotor rs{can, rs04};
     CHECK(rs.set_torque(60.0f));
-    CHECK(rs.send());
+    CHECK(rs.send().is_ok());
     CHECK_EQ((can.last.id.value >> 8U) & 0xFFFFU, 49151U);
 
     // 反馈:电机 ID 0x7F,主机 ID 0xFD,位置中点,力矩 0
@@ -636,14 +645,14 @@ void test_unitree_protection()
     // 使能后第一次发送:先 status = 0 解锁,再发正常帧
     servo.enable();
     servo.set_mit(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-    CHECK(servo.send());
+    CHECK(servo.send().is_ok());
     CHECK_EQ(static_cast<unsigned>(uart.tx_count), 2U);
     CHECK_EQ(static_cast<unsigned>(uart.tx_size[0]), 20U);
     CHECK_EQ(static_cast<unsigned>(uart.tx[0][2]), 0x80U);
     CHECK_EQ(static_cast<unsigned>(uart.tx[1][2]), 0x90U);
 
     // 标志已清除,下一拍只发一帧
-    CHECK(servo.send());
+    CHECK(servo.send().is_ok());
     CHECK_EQ(static_cast<unsigned>(uart.tx_count), 3U);
     CHECK_EQ(static_cast<unsigned>(uart.tx[2][2]), 0x90U);
 }

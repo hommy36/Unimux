@@ -1,4 +1,5 @@
 #pragma once
+#include "status.hpp"
 #include "time.hpp"
 #include "Ports/can.hpp"
 #include <cstdint>
@@ -48,10 +49,11 @@ public:
     RoboStrideMotor(RoboStrideMotor &&) = delete;
     RoboStrideMotor &operator=(RoboStrideMotor &&) = delete;
 
-    bool enable() noexcept;
-    bool disable() noexcept;
-    bool clear_fault() noexcept;
-    bool set_zero() noexcept;
+    // 四者都只是发一帧特殊命令,状态原样来自 CAN 发送。
+    [[nodiscard]] core::Status enable() noexcept;
+    [[nodiscard]] core::Status disable() noexcept;
+    [[nodiscard]] core::Status clear_fault() noexcept;
+    [[nodiscard]] core::Status set_zero() noexcept;
 
     // 位置/速度/Kp/Kd 在数据区,力矩在 ID 的 bit23~8。
     void set_mit(float position_rad, float velocity_radps, float torque_nm,
@@ -60,7 +62,8 @@ public:
     // 力矩直通:等价于 Kp = Kd = 0 的 MIT。恒返回 true。
     bool set_torque(float torque_nm) noexcept;
 
-    bool send() noexcept;
+    // 状态原样来自 CAN 发送。
+    [[nodiscard]] core::Status send() noexcept;
 
     bool feed(const pal::CanFrame &frame, core::TimePoint now) noexcept;
 
@@ -72,7 +75,7 @@ public:
     [[nodiscard]] std::uint8_t master_id() const noexcept;
 
 private:
-    bool send_special(std::uint8_t type, const std::uint8_t *data) noexcept;
+    core::Status send_special(std::uint8_t type, const std::uint8_t *data) noexcept;
 
     pal::CanPort &can_;
     RoboStrideMotorConfig config_;

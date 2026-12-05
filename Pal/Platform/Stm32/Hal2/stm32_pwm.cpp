@@ -65,7 +65,7 @@ core::Status Stm32Pwm::set_duty_ratio(float ratio) noexcept
     return status == HAL_OK
                ? core::Ok
                : core::Status{StatusCode::PlatformError, Source::Pal,
-                              static_cast<std::uint8_t>(status)};
+                              static_cast<std::uint16_t>(status)};
 }
 
 float Stm32Pwm::duty_ratio() const noexcept
@@ -100,7 +100,7 @@ core::Status Stm32Pwm::start() noexcept
     hal_status_t status = HAL_TIM_OC_StartChannel(&tim_, channel_);
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     // HAL2 把通道输出和共享计数器分开管理。
     if (HAL_TIM_GetState(&tim_) != HAL_TIM_STATE_ACTIVE)
@@ -109,7 +109,7 @@ core::Status Stm32Pwm::start() noexcept
         if (status != HAL_OK)
         {
             (void)HAL_TIM_OC_StopChannel(&tim_, channel_);
-            return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+            return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
         }
     }
     is_running_ = true;
@@ -134,7 +134,7 @@ core::Status Stm32Pwm::stop() noexcept
     return status == HAL_OK
                ? core::Ok
                : core::Status{StatusCode::PlatformError, Source::Pal,
-                              static_cast<std::uint8_t>(status)};
+                              static_cast<std::uint16_t>(status)};
 }
 
 bool Stm32Pwm::is_running() const noexcept
@@ -198,7 +198,7 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
         &tim_, channel_, reinterpret_cast<const std::uint8_t *>(compares_), size_bytes);
     if (status != HAL_OK)
     {
-        result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     else
     {
@@ -215,7 +215,7 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
                     stream_busy_ = false;
                 }
                 return {StatusCode::PlatformError, Source::Pal,
-                        static_cast<std::uint8_t>(status)};
+                        static_cast<std::uint16_t>(status)};
             }
         }
         is_running_ = true;

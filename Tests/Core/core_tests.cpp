@@ -1,6 +1,7 @@
 // Core 层验证:尺寸与不变量在编译期检查,行为在运行期检查。
 #include "bytes.hpp"
 #include "callback.hpp"
+#include "result.hpp"
 #include "ring_buffer.hpp"
 #include "status.hpp"
 #include "test_check.hpp"
@@ -17,10 +18,21 @@ using namespace unimux::core;
 
 // ---------- 编译期不变量 ----------
 
-static_assert(sizeof(Status) == 3);
+static_assert(sizeof(Status) == 4);
 static_assert(std::is_trivially_copyable_v<Status>);
 static_assert(Status{}.is_ok());
 static_assert(!Status{StatusCode::Busy, Source::Device}.is_ok());
+
+// Result 平铺存储 Status 与 T:名义开销是 sizeof(T) + sizeof(Status)。
+// 对齐会在 Status 之后补空洞(Result<std::size_t> 里 4 字节的 Status 被补到 8 字节边界),
+// 精确相等由对齐决定,所以这里只断言不小于。
+static_assert(sizeof(Result<std::size_t>) >= sizeof(std::size_t) + sizeof(Status));
+static_assert(sizeof(Result<std::uint8_t>) >= sizeof(std::uint8_t) + sizeof(Status));
+
+// detail 加宽到 16 位后 Status 是 4 字节 align 2:align >= 4 的 payload 尺寸不变
+// (3 字节的 Status 本来就要补一个字节到 4 字节边界),只有小 payload 多 2 字节。
+static_assert(sizeof(Result<std::size_t>) == sizeof(std::size_t) + 8U);
+static_assert(sizeof(Result<bool>) == 6U);
 
 // 字节视图就是 span 别名,不额外包装。
 static_assert(std::is_same_v<ByteView, std::span<const std::byte>>);
@@ -52,6 +64,82 @@ void test_status()
 
     CHECK(Status{} == Ok);
     CHECK(Status{StatusCode::Busy} != Ok);
+}
+
+// ---------- Result ----------
+
+// UNIMUX_TRY 的样例:失败时把同一个 Status 原样往上抛。
+Status try_status(bool fail)
+{
+    // 宏实参里的逗号会被预处理器切开,先绑定到局部变量再交给宏
+    const Status status{fail ? StatusCode::Busy : StatusCode::Ok, Source::Core, 9};
+    UNIMUX_TRY(status);
+    return Ok;
+}
+
+// UNIMUX_TRY_ASSIGN 的样例:成功时赋值,失败时提前返回状态。
+Status try_assign(int &target, bool succeed)
+{
+    const Result<int> source =
+        succeed ? Result<int>{11}
+                : Result<int>{Status{StatusCode::InvalidArgument, Source::Core}};
+    UNIMUX_TRY_ASSIGN(target, source);
+    return Ok;
+}
+
+void test_result()
+{
+    // 成功路径
+    const Result<int> ok{42};
+    CHECK(ok.is_ok());
+    CHECK(static_cast<bool>(ok));
+    CHECK(ok.status() == Ok);
+    CHECK(ok.status().code == StatusCode::Ok);
+    CHECK_EQ(ok.value(), 42);
+    CHECK_EQ(ok.value_or(7), 42);
+
+    // 失败路径:状态带码与来源,value() 会触发断言,只能走 value_or 拿兜底值
+    const Result<int> failed{Status{StatusCode::Timeout, Source::Device, 3}};
+    CHECK(!failed.is_ok());
+    CHECK(!static_cast<bool>(failed));
+    CHECK(failed.status().code == StatusCode::Timeout);
+    CHECK(failed.status().source == Source::Device);
+    CHECK_EQ(failed.status().detail, 3);
+    CHECK_EQ(failed.value_or(7), 7);
+
+    // 非 Status 值类型:下标这类整型同样能装
+    const Result<std::size_t> index{std::size_t{5}};
+    CHECK(index.is_ok());
+    CHECK_EQ(index.value(), 5U);
+    CHECK_EQ(index.value_or(9U), 5U);
+
+    const Result<std::size_t> missing{Status{StatusCode::Overflow, Source::System}};
+    CHECK(!missing.is_ok());
+    CHECK(missing.status().code == StatusCode::Overflow);
+    CHECK(missing.status().source == Source::System);
+    CHECK_EQ(missing.value_or(9U), 9U);
+
+    // 默认构造:状态是 Ok,值是 T 的默认值
+    const Result<int> empty{};
+    CHECK(empty.is_ok());
+    CHECK_EQ(empty.value(), 0);
+
+    // UNIMUX_TRY:失败时从函数返回同一个 Status
+    CHECK(try_status(false).is_ok());
+    const Status busy = try_status(true);
+    CHECK(busy.code == StatusCode::Busy);
+    CHECK(busy.source == Source::Core);
+    CHECK_EQ(busy.detail, 9);
+
+    // UNIMUX_TRY_ASSIGN:成功时赋值,失败时提前返回且不赋值
+    int assigned = 0;
+    CHECK(try_assign(assigned, true).is_ok());
+    CHECK_EQ(assigned, 11);
+    assigned = 0;
+    const Status invalid = try_assign(assigned, false);
+    CHECK(invalid.code == StatusCode::InvalidArgument);
+    CHECK(invalid.source == Source::Core);
+    CHECK_EQ(assigned, 0);
 }
 
 // ---------- 时间 ----------
@@ -234,6 +322,8 @@ int main()
 {
     TEST_SECTION("status");
     test_status();
+    TEST_SECTION("result");
+    test_result();
     TEST_SECTION("time");
     test_time();
     TEST_SECTION("units");

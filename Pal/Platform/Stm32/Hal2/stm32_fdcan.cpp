@@ -84,7 +84,7 @@ core::Status transmit(hal_fdcan_handle_t &can, const hal_fdcan_tx_header_t &head
             return status == HAL_OK
                        ? core::Ok
                        : core::Status{StatusCode::PlatformError, Source::Pal,
-                                      static_cast<std::uint8_t>(status)};
+                                      static_cast<std::uint16_t>(status)};
         }
         if (HAL_GetTick() - start >= timeout_ms)
         {
@@ -196,7 +196,7 @@ core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noe
     }
     if (!started_)
     {
-        return {StatusCode::NotReady, Source::Pal};
+        return {StatusCode::NotInitialized, Source::Pal};
     }
 
     hal_fdcan_tx_header_t header{};
@@ -231,7 +231,7 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
     }
     if (!started_)
     {
-        return {StatusCode::NotReady, Source::Pal};
+        return {StatusCode::NotInitialized, Source::Pal};
     }
     if (HAL_FDCAN_GetFrameFormat(&can_) == HAL_FDCAN_FRAME_FORMAT_CLASSIC_CAN)
     {
@@ -254,37 +254,47 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
     return transmit(can_, header, frame.data, timeout);
 }
 
-bool Stm32Fdcan::receive(CanFrame &frame) noexcept
+core::Result<CanFrame> Stm32Fdcan::receive() noexcept
 {
     const InterruptMask lock;
+    CanFrame frame{};
     if (queue_.pop(frame))
     {
-        return true;
+        return frame;
     }
     if (!started_)
     {
-        return false;
+        return {core::StatusCode::NotInitialized, core::Source::Pal};
     }
     // 中断未使能或尚未被服务时，主动把硬件 FIFO 搬进软件队列。
     drain_fifo(HAL_FDCAN_RX_FIFO_0);
     drain_fifo(HAL_FDCAN_RX_FIFO_1);
-    return queue_.pop(frame);
+    if (!queue_.pop(frame))
+    {
+        return {core::StatusCode::NotReady, core::Source::Pal};
+    }
+    return frame;
 }
 
-bool Stm32Fdcan::receive(CanFdFrame &frame) noexcept
+core::Result<CanFdFrame> Stm32Fdcan::receive_fd() noexcept
 {
     const InterruptMask lock;
+    CanFdFrame frame{};
     if (fd_queue_.pop(frame))
     {
-        return true;
+        return frame;
     }
     if (!started_)
     {
-        return false;
+        return {core::StatusCode::NotInitialized, core::Source::Pal};
     }
     drain_fifo(HAL_FDCAN_RX_FIFO_0);
     drain_fifo(HAL_FDCAN_RX_FIFO_1);
-    return fd_queue_.pop(frame);
+    if (!fd_queue_.pop(frame))
+    {
+        return {core::StatusCode::NotReady, core::Source::Pal};
+    }
+    return frame;
 }
 
 bool Stm32Fdcan::is_bus_ok() const noexcept

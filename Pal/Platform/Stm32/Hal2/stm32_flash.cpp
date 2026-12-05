@@ -64,7 +64,7 @@ core::Status Stm32Flash::erase(std::uint32_t address, std::size_t size) noexcept
             HAL_FLASH_EraseByAddr(&flash_, target, FLASH_PAGE_SIZE, 1000U);
         if (status != HAL_OK)
         {
-            return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+            return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
         }
     }
     return core::Ok;
@@ -107,7 +107,7 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
         HAL_FLASH_SetProgrammingMode(&flash_, HAL_FLASH_PROGRAM_QUADWORD);
     if (mode_status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(mode_status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(mode_status)};
     }
 
     std::array<std::uint32_t, 4> words{};
@@ -119,7 +119,7 @@ core::Status Stm32Flash::write(std::uint32_t address, const std::uint8_t *data,
                                     words.data(), 16U, 1000U);
         if (status != HAL_OK)
         {
-            return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+            return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
         }
     }
     return core::Ok;
@@ -143,15 +143,15 @@ core::Status Stm32Flash::read(std::uint32_t address, std::uint8_t *data,
     return core::Ok;
 }
 
-EraseUnit Stm32Flash::erase_unit_at(std::uint32_t address) const noexcept
+core::Result<EraseUnit> Stm32Flash::erase_unit_at(std::uint32_t address) const noexcept
 {
     if (!contains(address, 1U))
     {
-        return {};
+        return {core::StatusCode::OutOfRange, core::Source::Pal};
     }
     // 页大小均匀，直接回退到所在页的起点。
     const std::uint32_t offset = (address - start_) % FLASH_PAGE_SIZE;
-    return {address - offset, FLASH_PAGE_SIZE};
+    return EraseUnit{address - offset, FLASH_PAGE_SIZE};
 }
 
 std::size_t Stm32Flash::write_unit() const noexcept

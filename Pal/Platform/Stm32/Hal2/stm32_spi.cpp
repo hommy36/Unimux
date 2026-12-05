@@ -234,7 +234,7 @@ core::Status Stm32Spi::transfer(const SpiRequest &request, core::Duration timeou
             {
                 release_idle();
                 return {StatusCode::PlatformError, Source::Pal,
-                        static_cast<std::uint8_t>(status)};
+                        static_cast<std::uint16_t>(status)};
             }
             offset += chunk;
         }
@@ -372,7 +372,7 @@ core::Status Stm32Spi::abort() noexcept
     return status == HAL_OK
                ? core::Ok
                : core::Status{StatusCode::PlatformError, Source::Pal,
-                              static_cast<std::uint8_t>(status)};
+                              static_cast<std::uint16_t>(status)};
 }
 
 void Stm32Spi::finish_dma(core::Status status) noexcept

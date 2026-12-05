@@ -187,7 +187,7 @@ core::Status Stm32Uart::rearm_rx() noexcept
     if (mode_ == UartMode::Interrupt)
     {
         auto status = HAL_UART_Receive_IT(&handle_, &rx_byte_, 1U);
-        return status == HAL_OK ? core::Ok : core::Status{StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return status == HAL_OK ? core::Ok : core::Status{StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
 #if defined(HAL_UART_RECEPTION_TOIDLE)
     if (handle_.hdmarx == nullptr)
@@ -222,7 +222,7 @@ core::Status Stm32Uart::rearm_rx() noexcept
     auto status = HAL_UARTEx_ReceiveToIdle_DMA(&handle_, stage, DMA_RX_SIZE);
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     __HAL_DMA_DISABLE_IT(handle_.hdmarx, DMA_IT_HT);
     return core::Ok;
@@ -411,7 +411,7 @@ core::Status Stm32Uart::start_tx() noexcept
         tx_head_ = static_cast<std::uint8_t>((tx_head_ + 1U) % TX_SLOTS);
         --tx_count_;
         ++tx_drop_count_;
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     return core::Ok;
 }
@@ -439,17 +439,21 @@ void Stm32Uart::on_tx() noexcept
     (void)start_tx();
 }
 
-std::size_t Stm32Uart::read(std::uint8_t *data, std::size_t capacity) noexcept
+core::Result<std::size_t> Stm32Uart::read(std::uint8_t *data, std::size_t capacity) noexcept
 {
     if (data == nullptr || capacity == 0U)
     {
-        return 0U;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
 
     // 拷贝与推进读位置在同一临界区内完成,避免槽位被覆盖。
     const InterruptMask mask;
     const core::RingView view = queue_.peek(data, capacity);
     queue_.consume_to(view.begin + static_cast<std::uint32_t>(view.size));
+    if (view.size == 0U)
+    {
+        return {core::StatusCode::NotReady, core::Source::Pal};
+    }
     return view.size;
 }
 

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "callback.hpp"
+#include "result.hpp"
+#include "status.hpp"
 #include "time.hpp"
 
 #include <cstddef>
@@ -42,13 +44,21 @@ public:
 
     static constexpr std::size_t MAX_CHANNELS = 8U;
 
-    // 返回通道下标;空回调、非法周期或表已满时返回 MAX_CHANNELS。
-    std::size_t add(const SampleChannelConfig &config, SampleFunction function) noexcept
+    // 返回通道下标。空回调、空名字或周期/超时非正返回 InvalidArgument,表已满返回 Overflow。
+    [[nodiscard]] core::Result<std::size_t> add(const SampleChannelConfig &config,
+                                                SampleFunction function) noexcept
     {
-        if (count_ >= MAX_CHANNELS || !function.is_valid() || config.name == nullptr ||
+        using core::Source;
+        using core::StatusCode;
+
+        if (!function.is_valid() || config.name == nullptr ||
             config.period.count() <= 0 || config.timeout.count() <= 0)
         {
-            return MAX_CHANNELS;
+            return {StatusCode::InvalidArgument, Source::System};
+        }
+        if (count_ >= MAX_CHANNELS)
+        {
+            return {StatusCode::Overflow, Source::System};
         }
 
         Slot &slot = slots_[count_];

@@ -27,7 +27,8 @@ class SampleService
 public:
     using SampleFunction = core::Callback<bool(core::TimePoint)>;
 
-    std::size_t add(const SampleChannelConfig &config, SampleFunction function) noexcept;
+    [[nodiscard]] core::Result<std::size_t> add(const SampleChannelConfig &config,
+                                                SampleFunction function) noexcept;
     void start(core::TimePoint now) noexcept;
     void step(core::TimePoint now) noexcept;
 
@@ -41,7 +42,7 @@ public:
 
 | 成员 | 说明 |
 |---|---|
-| `add(...)` | 返回通道下标；空回调、非正周期或表已满返回 `MAX_CHANNELS` |
+| `add(...)` | 返回通道下标；空回调、空名字或周期/超时非正返回 `InvalidArgument`，表已满返回 `Overflow` |
 | `start(now)` | 建立采样节拍；之后第一拍立即到期 |
 | `step(now)` | 采集任务每拍调用；`start` 之前不动作 |
 | `is_online(i, now)` | 有过有效样本且未超过 `timeout` |
@@ -60,12 +61,18 @@ public:
 bool sample_imu(void *context, core::TimePoint now)
 {
     auto &robot = *static_cast<Robot *>(context);
-    device::ImuSample sample;
-    if (!robot.imu.read(sample, now) || !sample.is_valid)
+    const auto result = robot.imu.read(now);
+    if (!result.is_ok())
+    {
+        // 未初始化或总线事务失败,这一拍没有有效样本
+        return false;
+    }
+    const device::ImuSample &sample = result.value();
+    if (!sample.is_valid)
     {
         return false;
     }
-    return robot.imu_samples.try_push(sample);
+    return robot.imu_samples.push(sample);
 }
 ```
 
@@ -79,15 +86,26 @@ bool sample_imu(void *context, core::TimePoint now)
 ```cpp
 system::SampleService sampler;
 
-sampler.add({"imu", 1ms, 20ms}, {&Robot::sample_imu, this});
-sampler.add({"tof", 10ms, 150ms}, {&Robot::sample_tof, this});
+// add 成功时带通道下标；空回调、空名字或周期/超时非正返回 InvalidArgument，表已满返回 Overflow
+const auto imu_channel = sampler.add({"imu", 1ms, 20ms}, {&Robot::sample_imu, this});
+const auto tof_channel = sampler.add({"tof", 10ms, 150ms}, {&Robot::sample_tof, this});
+if (!imu_channel.is_ok() || !tof_channel.is_ok())
+{
+    // 注册失败,通道下标不可用
+}
 sampler.start(now);
 
 // 1 kHz 采集任务
 sampler.step(now);
 
 // 控制任务
-while (imu_samples.pop(sample)) { attitude.update(sample); }
+while (imu_samples.pop(sample))
+{
+    if (!attitude.update(sample).is_ok())
+    {
+        // 样本无效或滤波器拒绝输入
+    }
+}
 attitude.expire(now);
 
 // 状态灯、Health

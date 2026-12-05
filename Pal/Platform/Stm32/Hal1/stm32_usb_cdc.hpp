@@ -48,7 +48,7 @@ public:
                                 core::Duration timeout) noexcept override;
     [[nodiscard]] std::size_t tx_pending() const noexcept override;
 
-    std::size_t read(std::uint8_t *data, std::size_t capacity) noexcept override;
+    [[nodiscard]] core::Result<std::size_t> read(std::uint8_t *data, std::size_t capacity) noexcept override;
     [[nodiscard]] core::RingView peek(std::uint8_t *data,
                                       std::size_t capacity) const noexcept override;
     void consume_to(std::uint32_t position) noexcept override;

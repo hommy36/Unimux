@@ -35,12 +35,12 @@ class CanPort
 {
 public:
     [[nodiscard]] virtual core::Status send(const CanFrame &frame, core::Duration timeout) noexcept = 0;
-    virtual bool receive(CanFrame &frame) noexcept = 0;
+    [[nodiscard]] virtual core::Result<CanFrame> receive() noexcept = 0;
     [[nodiscard]] virtual bool is_bus_ok() const noexcept = 0;
 
-    // 默认返回 Unsupported / false,有 FD 能力的后端覆盖
+    // 默认返回 Unsupported,有 FD 能力的后端覆盖
     [[nodiscard]] virtual core::Status send(const CanFdFrame &frame, core::Duration timeout) noexcept;
-    virtual bool receive(CanFdFrame &frame) noexcept;
+    [[nodiscard]] virtual core::Result<CanFdFrame> receive_fd() noexcept;
 
     // 诊断计数,默认返回 0,后端可覆盖
     [[nodiscard]] virtual std::uint32_t dropped() const noexcept;
@@ -78,11 +78,11 @@ core::Status send(const CanFrame &frame, core::Duration timeout) noexcept;
 ## receive
 
 ```cpp
-bool receive(CanFrame &frame) noexcept;
+[[nodiscard]] core::Result<CanFrame> receive() noexcept;
 ```
 
 - STM32 后端从软件环形缓冲取一帧，MCP25625 通过同步 SPI 查询接收寄存器。
-- 缓冲空返回 `false`，`frame` 不被写入。
+- 成功时 `value()` 带出帧；缓冲空返回 `NotReady`，此时拿不到帧。
 - 中断里只做拷贝，解析在任务里做。
 
 STM32 软件缓冲满时覆盖最旧的一帧，并增加丢帧计数。
@@ -110,7 +110,7 @@ std::uint32_t error_events() const noexcept;
 经典帧和 FD 帧走两条独立路径，不做隐式转换。
 
 - `CanFdFrame` 数据上限 64 字节，`brs` 表示数据段是否变速。
-- `send(const CanFdFrame&)` / `receive(CanFdFrame&)` 在 `CanPort` 里有默认实现，返回 `Unsupported` / `false`。没有 FD 能力的后端不用写这两个函数。
+- `send(const CanFdFrame&)` / `receive_fd()` 在 `CanPort` 里有默认实现，返回 `Unsupported`。没有 FD 能力的后端不用写这两个函数。
 - 有 FD 能力的后端覆盖它们。`Stm32Fdcan` 在发送前检查 `FrameFormat`，CubeMX 配成经典模式时返回 `Unsupported`，不会把 FD 帧降级成经典帧。
 - 两条路径互不混用：调用方用哪种类型，就代表当时的总线环境是哪种。经典路径不会收到 FD 帧，FD 路径也不会收到经典帧。
 
@@ -132,10 +132,15 @@ can.start();
 CanFrame frame{{0x201, false}, {0}, 8};
 const auto status = can.send(frame, std::chrono::milliseconds{1});
 
-CanFrame received;
-while (can.receive(received))
+for (;;)
 {
+    const auto result = can.receive();
+    if (!result.is_ok())
+    {
+        break;    // NotReady 表示暂时没有数据
+    }
     // 按 ID 分发
+    dispatch(result.value());
 }
 ```
 
@@ -170,13 +175,15 @@ CubeMX 需要完成：
 
 | 情况 | 结果 |
 |---|---|
-| 未启动，或在中断、全局屏蔽中断期间请求等待 | `NotReady` |
+| 还没 `start()` 就发送 | `NotInitialized` |
+| 在中断、全局屏蔽中断期间请求等待 | `InvalidContext` |
 | ID 非法、`size > 8` 或负超时 | `InvalidArgument` |
 | FD 帧发往无 FD 能力的后端，或 CubeMX 未配置 FD 模式 | `Unsupported` |
 | 发送邮箱满，零时长尝试 | `Busy` |
 | 发送邮箱一直满，等待到期 | `Timeout` |
 | HAL 提交失败 | `PlatformError` |
-| 接收缓冲空 | `receive` 返回 `false` |
+| 接收缓冲空 | `receive()` 返回 `NotReady` |
+| 还没 `start()` 就取帧 | Hal2 返回 `NotInitialized`；Hal1 的 `receive()` 不检查启动状态，缓冲空即 `NotReady` |
 | 接收缓冲满 | 丢弃新帧，`dropped()` 增加 |
 | bus-off | `is_bus_ok` 返回 `false` |
 

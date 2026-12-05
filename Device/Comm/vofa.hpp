@@ -1,5 +1,6 @@
 #pragma once
 #include "Ports/uart.hpp"
+#include "status.hpp"
 #include <cstddef>
 #include <cstdint>
 
@@ -17,11 +18,11 @@ public:
     Vofa &operator=(const Vofa &) = delete;
 
     // JustFloat:n 个 float 加 4 字节帧尾 00 00 80 7F。
-    // 非阻塞:入队即返回,false 表示队列已满或参数非法。
-    bool send(const float *values, std::size_t count) noexcept;
+    // 非阻塞:入队即返回。参数非法返回 InvalidArgument,发送失败原样返回端口状态。
+    [[nodiscard]] core::Status send(const float *values, std::size_t count) noexcept;
 
     // 原样发送一段文本,调用方自己带换行。
-    bool send_text(const char *text, std::size_t size) noexcept;
+    [[nodiscard]] core::Status send_text(const char *text, std::size_t size) noexcept;
 
 private:
     pal::UartPort &uart_;

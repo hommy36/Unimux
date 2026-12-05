@@ -151,7 +151,7 @@ core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration time
     auto status = HAL_ADC_Start(&handle_);
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
 
     // 先放到局部缓冲区，避免在超时或失败时往调用方数组写入垃圾数据
@@ -178,7 +178,7 @@ core::Status Stm32Adc::read(std::span<std::uint16_t> values, core::Duration time
             }
             else
             {
-                result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+                result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
                 break;
             }
         }

@@ -48,18 +48,23 @@ enum class Source : std::uint8_t {
 struct Status {
     StatusCode code{StatusCode::Ok};
     Source source{Source::None};
-    std::uint8_t detail{0};
+    std::uint16_t detail{0};
 };
 ```
 
-`code` 是错误种类；`source` 是报告者；`detail` 是 8 位自由字段，由具体驱动定义含义，Core 不做全局约定。当前约定：
+`code` 是错误种类；`source` 是报告者；`detail` 是 16 位自由字段，含义由返回方定义。**新增返回方时必须在下表登记一行**，否则调用方无从解释这个值；只在单个驱动内部用、不跨出模块的步骤码可以不登记。
 
-| 返回方 | `detail` 含义 |
-|---|---|
-| `stm32_fdcan` / `stm32_bxcan` | HAL 返回码：1 `HAL_ERROR`、2 `HAL_BUSY`、3 `HAL_TIMEOUT` |
-| `stm32_usb_cdc`（Hal1） | 失败阶段：1 设置发送缓冲、2 启动发送 |
-| `stm32_usb_cdc`（Hal2） | USBX 状态码 |
-| `mcp25625` | 失败步骤：1 读状态、2 写缓冲、3 写控制、4 请求发送 |
+| 返回方 | `detail` 含义 | 取值范围 |
+|---|---|---|
+| Pal 后端 `stm32_fdcan` / `stm32_bxcan` / `stm32_uart` / `stm32_spi` / `stm32_i2c` / `stm32_pwm` / `stm32_flash` / `stm32_adc` | HAL / HAL2 状态码原值（`HAL_StatusTypeDef`：1 `HAL_ERROR`、2 `HAL_BUSY`、3 `HAL_TIMEOUT`） | 小枚举，≤ `0x0F` |
+| `stm32_adc`（`Timeout` / `PlatformError`） | 出错的 rank 序号 | 1–16 |
+| `stm32_usb_cdc`（Hal1） | 失败阶段：`0x01` 设置发送缓冲、`0x02` 启动发送 | `0x01`–`0x02` |
+| `stm32_usb_cdc`（Hal2） | USBX 状态码原值 | USBX 定义域 |
+| `bmi088` | 失败步骤：`0x01` 初始化加速度计、`0x02` 初始化陀螺、`0x03` 读加速度计、`0x04` 读陀螺 | `0x01`–`0x04` |
+| `icm45686` | 失败步骤：`0x01` WHO_AM_I、`0x02` 复位、`0x03` 配置、`0x04` 间接寄存器、`0x05` 电源、`0x06` 读数据 | `0x01`–`0x06` |
+| `mcp25625` | 收发步骤：`0x01` 读状态、`0x02` 写发送缓冲、`0x03` 写 TXB0CTRL、`0x04` 请求发送、`0x05` 读接收缓冲、`0x06` 清接收标志；初始化步骤：`0x10` 复位、`0x11` 切模式、`0x12` 写位时序、`0x13` 清滤波与屏蔽、`0x14` 写接收与总线控制 | `0x01`–`0x06`、`0x10`–`0x14` |
+
+步骤码从 `0x01` 起连续编号，同一个驱动内部不复用；初始化与运行期分段（`mcp25625` 用 `0x10` 以上）便于日志里一眼区分。
 
 | 成员函数 | 说明 |
 |---|---|
@@ -67,7 +72,7 @@ struct Status {
 | `operator bool()` | 显式转换，允许 `if (s)`、`if (!s)` |
 | `operator==` | 逐字段比较（默认生成），`!=` 由 C++20 自动补 |
 
-3 字节，可平凡复制，可以按值传递。
+4 字节（`code` + `source` 各 1 字节、`detail` 2 字节，无填充），可平凡复制，可以按值传递。`Result<T>` 里对 `alignof(T) >= 4` 的 payload 尺寸不变——3 字节的 `Status` 本来就要补一个字节到 4 字节边界；只有 `Result<bool>` / `Result<std::uint8_t>` 这类小 payload 会从 4 字节变成 6 字节。
 
 注意 `operator==` 会比较 `detail`。测试里只想判种类时写 `s.code == StatusCode::Timeout`，不要写 `s == Status{StatusCode::Timeout}`。
 

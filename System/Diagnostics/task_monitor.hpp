@@ -1,4 +1,6 @@
 #pragma once
+#include "result.hpp"
+#include "status.hpp"
 #include <cstddef>
 #include <cstdint>
 
@@ -30,12 +32,12 @@ public:
     static constexpr std::uint32_t OVERRUN_RATIO_NUM = 3U;
     static constexpr std::uint32_t OVERRUN_RATIO_DEN = 2U;
 
-    // 返回任务下标,失败返回 MAX_TASKS。
-    std::size_t add(const char *name, std::uint32_t period_us) noexcept
+    // 返回任务下标,表已满返回 Overflow。
+    [[nodiscard]] core::Result<std::size_t> add(const char *name, std::uint32_t period_us) noexcept
     {
         if (count_ >= MAX_TASKS)
         {
-            return MAX_TASKS;
+            return {core::StatusCode::Overflow, core::Source::System};
         }
         TaskHealth &task = tasks_[count_];
         task = TaskHealth{};

@@ -57,6 +57,14 @@ constexpr std::uint32_t POWER_UP_US = 70'000U;
 constexpr float ACCEL_FULL_SCALE_G = 32.0f;
 constexpr float GYRO_FULL_SCALE_DPS = 4000.0f;
 
+// PlatformError 的 detail:记录失败发生在哪一步。
+constexpr std::uint8_t STEP_WHO_AM_I = 0x01U;
+constexpr std::uint8_t STEP_RESET = 0x02U;
+constexpr std::uint8_t STEP_CONFIG = 0x03U;
+constexpr std::uint8_t STEP_INDIRECT = 0x04U;
+constexpr std::uint8_t STEP_POWER = 0x05U;
+constexpr std::uint8_t STEP_READ_DATA = 0x06U;
+
 std::int16_t decode_le(const std::uint8_t *data) noexcept
 {
     return static_cast<std::int16_t>(static_cast<std::uint16_t>(data[0]) |
@@ -90,32 +98,32 @@ Icm45686::Icm45686(pal::SpiBus &spi, pal::Gpio &gpio, pal::Clock &clock,
 {
 }
 
-bool Icm45686::init() noexcept
+core::Status Icm45686::init() noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     if (config_.cs == pal::NO_CS)
     {
-        return false;
+        return {StatusCode::InvalidArgument, Source::Device};
     }
 
     is_initialized_ = false;
 
     // 片选初始为高,切换到输出模式的瞬间即保持未选中。
-    if (!gpio_.set_output(config_.cs, pal::PinOutputType::PushPull, true,
-                          pal::PinSpeed::VeryHigh))
-    {
-        return false;
-    }
+    UNIMUX_TRY(gpio_.set_output(config_.cs, pal::PinOutputType::PushPull, true,
+                                pal::PinSpeed::VeryHigh));
     clock_.delay_us(STARTUP_US);
 
     std::uint8_t who_am_i = 0U;
     if (!read_regs(REG_WHO_AM_I, &who_am_i, 1U) || who_am_i != WHO_AM_I_VALUE)
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_WHO_AM_I};
     }
 
     if (!write_reg(REG_MISC2, SOFT_RESET))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_RESET};
     }
     clock_.delay_us(RESET_US);
 
@@ -125,7 +133,7 @@ bool Icm45686::init() noexcept
         std::uint8_t status = 0U;
         if (!read_regs(REG_INT1_STATUS0, &status, 1U))
         {
-            return false;
+            return {StatusCode::PlatformError, Source::Device, STEP_RESET};
         }
         if ((status & RESET_DONE) != 0U)
         {
@@ -136,24 +144,18 @@ bool Icm45686::init() noexcept
     }
     if (!is_reset_done)
     {
-        return false;
+        return {StatusCode::Timeout, Source::Device, STEP_RESET};
     }
 
-    if (!write_reg(REG_INTF_CONFIG1_OVRD, INTF_SPI4_MODE0))
-    {
-        return false;
-    }
-    if (!write_reg(REG_ACCEL_CONFIG0,
+    if (!write_reg(REG_INTF_CONFIG1_OVRD, INTF_SPI4_MODE0) ||
+        !write_reg(REG_ACCEL_CONFIG0,
                    static_cast<std::uint8_t>(config_.accel_range) |
-                       static_cast<std::uint8_t>(config_.accel_odr)))
-    {
-        return false;
-    }
-    if (!write_reg(REG_GYRO_CONFIG0,
+                       static_cast<std::uint8_t>(config_.accel_odr)) ||
+        !write_reg(REG_GYRO_CONFIG0,
                    static_cast<std::uint8_t>(config_.gyro_range) |
                        static_cast<std::uint8_t>(config_.gyro_odr)))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_CONFIG};
     }
 
     if (!write_indirect(IREG_ACCEL_UI_LPF, 0x07U, LPF_ODR_DIV_4) ||
@@ -161,14 +163,14 @@ bool Icm45686::init() noexcept
         !write_indirect(IREG_ACCEL_LP_AVG, 0x0FU, LP_AVERAGING_1X) ||
         !write_indirect(IREG_GYRO_LP_AVG, 0x1EU, LP_AVERAGING_1X))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_INDIRECT};
     }
 
     const std::uint8_t power_mode =
         static_cast<std::uint8_t>((GYRO_MODE_LOW_NOISE << 2U) | ACCEL_MODE_LOW_NOISE);
     if (!write_reg(REG_PWR_MGMT0, power_mode))
     {
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_POWER};
     }
     clock_.delay_us(POWER_UP_US);
 
@@ -176,23 +178,27 @@ bool Icm45686::init() noexcept
     error_count_ = 0U;
     has_sample_ = false;
     is_initialized_ = true;
-    return true;
+    return core::Ok;
 }
 
-bool Icm45686::read(ImuSample &sample, core::TimePoint now) noexcept
+core::Result<ImuSample> Icm45686::read(core::TimePoint now) noexcept
 {
+    using core::Source;
+    using core::StatusCode;
+
     if (!is_initialized_)
     {
-        return false;
+        return {StatusCode::NotInitialized, Source::Device};
     }
 
     std::uint8_t raw[14]{};
     if (!read_regs(REG_ACCEL_DATA_X, raw, sizeof(raw)))
     {
         ++error_count_;
-        return false;
+        return {StatusCode::PlatformError, Source::Device, STEP_READ_DATA};
     }
 
+    ImuSample sample{};
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         sample.accel_mps2[axis] =
@@ -207,7 +213,7 @@ bool Icm45686::read(ImuSample &sample, core::TimePoint now) noexcept
     ++frame_count_;
     last_sample_ = now;
     has_sample_ = true;
-    return true;
+    return sample;
 }
 
 bool Icm45686::is_online(core::TimePoint now) const noexcept

@@ -167,7 +167,7 @@ core::Status Stm32Uart::rearm_rx() noexcept
         return status == HAL_OK
                    ? core::Ok
                    : core::Status{StatusCode::PlatformError, Source::Pal,
-                                  static_cast<std::uint8_t>(status)};
+                                  static_cast<std::uint16_t>(status)};
     }
 
 #if USE_HAL_UART_DMA
@@ -176,7 +176,7 @@ core::Status Stm32Uart::rearm_rx() noexcept
     return status == HAL_OK
                ? core::Ok
                : core::Status{StatusCode::PlatformError, Source::Pal,
-                              static_cast<std::uint8_t>(status)};
+                              static_cast<std::uint16_t>(status)};
 #else
     return {StatusCode::Unsupported, Source::Pal};
 #endif
@@ -293,7 +293,7 @@ core::Status Stm32Uart::start_tx() noexcept
         tx_head_ = static_cast<std::uint8_t>((tx_head_ + 1U) % TX_SLOTS);
         --tx_count_;
         tx_drop_count_ = tx_drop_count_ + 1U;
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     return core::Ok;
 }
@@ -402,15 +402,19 @@ std::uint32_t Stm32Uart::rx_restart_fail_count() const noexcept
     return rx_restart_fail_count_;
 }
 
-std::size_t Stm32Uart::read(std::uint8_t *data, std::size_t capacity) noexcept
+core::Result<std::size_t> Stm32Uart::read(std::uint8_t *data, std::size_t capacity) noexcept
 {
     if (data == nullptr || capacity == 0U)
     {
-        return 0U;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
     const InterruptMask lock;
     const core::RingView view = queue_.peek(data, capacity);
     queue_.consume_to(view.begin + static_cast<std::uint32_t>(view.size));
+    if (view.size == 0U)
+    {
+        return {core::StatusCode::NotReady, core::Source::Pal};
+    }
     return view.size;
 }
 

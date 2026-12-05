@@ -55,30 +55,35 @@ Stm32Exti::~Stm32Exti()
     }
 }
 
-bool Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept
+core::Status Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept
 {
     constexpr std::array edges{HAL_EXTI_TRIGGER_RISING, HAL_EXTI_TRIGGER_FALLING,
                                HAL_EXTI_TRIGGER_RISING_FALLING};
     const auto edge_index = static_cast<std::size_t>(edge);
     if (!detail::to_hal2_port(pin) || !callback.is_valid() || edge_index >= edges.size())
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
     auto &line = lines_[pin_number(pin)];
     const InterruptMask lock;
-    if (!line.handle || line.callback.is_valid() || HAL_EXTI_GetUserData(line.handle))
+    if (!line.handle)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
+    }
+    if (line.callback.is_valid() || HAL_EXTI_GetUserData(line.handle))
+    {
+        return {core::StatusCode::Busy, core::Source::Pal};
     }
 
     if (HAL_EXTI_GetState(line.handle) == HAL_EXTI_STATE_ACTIVE &&
         HAL_EXTI_Disable(line.handle) != HAL_OK)
     {
-        return false;
+        return {core::StatusCode::PlatformError, core::Source::Pal};
     }
     Stm32Gpio gpio;
     const hal_exti_config_t config{edges[edge_index], static_cast<hal_exti_gpio_port_t>(pin >> 4U)};
-    if (!gpio.set_input(pin, pull) || HAL_EXTI_SetConfig(line.handle, &config) != HAL_OK ||
+    UNIMUX_TRY(gpio.set_input(pin, pull));
+    if (HAL_EXTI_SetConfig(line.handle, &config) != HAL_OK ||
         HAL_EXTI_RegisterTriggerCallback(line.handle,
                                          [](hal_exti_handle_t *handle, hal_exti_trigger_t)
                                          {
@@ -89,7 +94,7 @@ bool Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) 
                                              }
                                          }) != HAL_OK)
     {
-        return false;
+        return {core::StatusCode::PlatformError, core::Source::Pal};
     }
 
     line.pin = pin;
@@ -100,18 +105,22 @@ bool Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) 
     {
         HAL_EXTI_SetUserData(line.handle, nullptr);
         line.callback = ExtiCallback{};
-        return false;
+        return {core::StatusCode::PlatformError, core::Source::Pal};
     }
-    return true;
+    return core::Ok;
 }
 
-bool Stm32Exti::detach(Pin pin) noexcept
+core::Status Stm32Exti::detach(Pin pin) noexcept
 {
     const InterruptMask lock;
     auto &line = lines_[pin_number(pin)];
-    if (!line.callback.is_valid() || line.pin != pin || HAL_EXTI_Disable(line.handle) != HAL_OK)
+    if (!line.callback.is_valid() || line.pin != pin)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
+    }
+    if (HAL_EXTI_Disable(line.handle) != HAL_OK)
+    {
+        return {core::StatusCode::PlatformError, core::Source::Pal};
     }
 
     HAL_EXTI_ClearPending(line.handle, HAL_EXTI_TRIGGER_RISING_FALLING);
@@ -119,7 +128,11 @@ bool Stm32Exti::detach(Pin pin) noexcept
     line.callback = ExtiCallback{};
     hal_gpio_config_t analog{};
     analog.mode = HAL_GPIO_MODE_ANALOG;
-    return HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &analog) == HAL_OK;
+    if (HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &analog) != HAL_OK)
+    {
+        return {core::StatusCode::PlatformError, core::Source::Pal};
+    }
+    return core::Ok;
 }
 }    // namespace unimux::pal::stm32
 #endif

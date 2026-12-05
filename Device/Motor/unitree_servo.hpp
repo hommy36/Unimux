@@ -1,4 +1,5 @@
 #pragma once
+#include "status.hpp"
 #include "time.hpp"
 #include "Ports/uart.hpp"
 #include <cstdint>
@@ -55,7 +56,8 @@ public:
     // 锁死输出,保持通信。
     bool disable() noexcept;
 
-    bool send() noexcept;
+    // 两帧都尝试发出,返回第一个失败状态。
+    [[nodiscard]] core::Status send() noexcept;
 
     // 解析一帧应答,CRC 失败会自动丢字节重同步。
     bool poll(core::TimePoint now) noexcept;
@@ -67,7 +69,7 @@ public:
     [[nodiscard]] std::uint8_t device_id() const noexcept;
 
 private:
-    bool write_command(std::uint8_t status) noexcept;
+    core::Status write_command(std::uint8_t status) noexcept;
 
     pal::UartPort &uart_;
     UnitreeServoConfig config_;

@@ -14,26 +14,26 @@ Vofa::Vofa(pal::UartPort &uart) noexcept
 {
 }
 
-bool Vofa::send(const float *values, std::size_t count) noexcept
+core::Status Vofa::send(const float *values, std::size_t count) noexcept
 {
     if (values == nullptr || count == 0U || count > MAX_CHANNELS)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Device};
     }
 
     std::uint8_t buffer[MAX_CHANNELS * sizeof(float) + sizeof(TAIL)]{};
     std::memcpy(buffer, values, count * sizeof(float));
     std::memcpy(&buffer[count * sizeof(float)], TAIL, sizeof(TAIL));
 
-    return uart_.write(buffer, count * sizeof(float) + sizeof(TAIL)).is_ok();
+    return uart_.write(buffer, count * sizeof(float) + sizeof(TAIL));
 }
 
-bool Vofa::send_text(const char *text, std::size_t size) noexcept
+core::Status Vofa::send_text(const char *text, std::size_t size) noexcept
 {
     if (text == nullptr || size == 0U)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Device};
     }
-    return uart_.write(reinterpret_cast<const std::uint8_t *>(text), size).is_ok();
+    return uart_.write(reinterpret_cast<const std::uint8_t *>(text), size);
 }
 }    // namespace unimux::device

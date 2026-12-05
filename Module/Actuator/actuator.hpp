@@ -2,6 +2,7 @@
 
 #include "Controller/pid.hpp"
 #include "Motor/motor.hpp"
+#include "status.hpp"
 #include "time.hpp"
 
 #include <chrono>
@@ -77,10 +78,12 @@ class Actuator
 public:
     explicit Actuator(const ActuatorParams &params);
 
-    // 推进一拍。反馈无效、超过 online_timeout 或 dt 非法时返回 false,
-    // 命令置为不输出。Coast 模式返回 true 但 is_active 为 false。
-    bool update(const ActuatorTarget &target, const device::MotorFeedback &feedback,
-                core::TimePoint now, float dt) noexcept;
+    // 推进一拍。反馈无效返回 NotReady,超过 online_timeout 返回 Timeout,
+    // dt 非法返回 InvalidArgument,计算结果非有限返回 OutOfRange;
+    // 这些情况下命令置为不输出。Coast 模式返回 Ok 但 is_active 为 false。
+    [[nodiscard]] core::Status update(const ActuatorTarget &target,
+                                      const device::MotorFeedback &feedback,
+                                      core::TimePoint now, float dt) noexcept;
 
     // 切换模式会清积分,避免上一模式积累的积分带进新环路。
     void set_mode(ActuatorMode mode) noexcept;

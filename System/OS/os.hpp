@@ -1,5 +1,7 @@
 #pragma once
 #include "callback.hpp"
+#include "status.hpp"
+#include "time.hpp"
 #include <cstddef>
 #include <cstdint>
 
@@ -7,7 +9,9 @@
 // 每类对象的内部存储由构建宏给出,后端实现只在自己的 .cpp 里接触 OS。
 //
 // 语义约定(所有后端必须一致):
-//   - 时间对外只有毫秒,tick 换算是后端私事
+//   - 超时与周期用 core::Duration(微秒),换算成 tick 一律向上取整
+//   - now_ms / delay_ms 仍是毫秒整数
+//   - tick 换算是后端私事
 //   - 任务栈以字节计
 //   - 优先级数值越大越紧急
 //   - 生命周期与所有权:全部静态分配,调用方保证对象活过使用期
@@ -49,8 +53,8 @@ public:
     void notify() noexcept;
     void notify_from_isr() noexcept;
 
-    // 返回 false 表示超时。
-    bool wait(std::uint32_t timeout_ms) noexcept;
+    // 返回 false 表示超时。timeout 为 0 表示不等待。
+    bool wait(core::Duration timeout) noexcept;
 
     // 丢弃尚未消费的通知。
     void clear() noexcept;
@@ -70,7 +74,7 @@ public:
     Mutex(const Mutex &) = delete;
     Mutex &operator=(const Mutex &) = delete;
 
-    bool lock(std::uint32_t timeout_ms) noexcept;
+    bool lock(core::Duration timeout) noexcept;
     void unlock() noexcept;
 
 private:
@@ -82,7 +86,7 @@ private:
 class Lock
 {
 public:
-    Lock(Mutex &mutex, std::uint32_t timeout_ms) noexcept;
+    Lock(Mutex &mutex, core::Duration timeout) noexcept;
     ~Lock() noexcept;
 
     Lock(const Lock &) = delete;
@@ -107,7 +111,8 @@ public:
     Task(const Task &) = delete;
     Task &operator=(const Task &) = delete;
 
-    bool start() noexcept;
+    // 已启动返回 Busy;入口、栈或栈长非法返回 InvalidArgument;后端建任务失败返回 PlatformError。
+    [[nodiscard]] core::Status start() noexcept;
     [[nodiscard]] bool is_started() const noexcept;
 
 private:
@@ -126,10 +131,10 @@ private:
 class PeriodicTimer
 {
 public:
-    explicit PeriodicTimer(std::uint32_t period_ms) noexcept;
+    explicit PeriodicTimer(core::Duration period) noexcept;
 
-    void set_period(std::uint32_t period_ms) noexcept;
-    [[nodiscard]] std::uint32_t period_ms() const noexcept;
+    void set_period(core::Duration period) noexcept;
+    [[nodiscard]] core::Duration period() const noexcept;
 
     // 阻塞到下一个节拍。周期为 0 时只让出 CPU。
     void wait() noexcept;

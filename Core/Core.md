@@ -7,6 +7,7 @@ Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知
 | 文件 | 作用 | 详细说明 |
 |---|---|---|
 | `status.hpp` | 错误码、来源、`Status`、`Ok` | [status.md](Docs/status.md) |
+| `result.hpp` | 带值返回的 `Result<T>`、`UNIMUX_TRY`、`UNIMUX_TRY_ASSIGN` | [result.md](Docs/result.md) |
 | `assert.hpp` `assert.cpp` | 契约断言与停机入口 | [assert.md](Docs/assert.md) |
 | `bytes.hpp` | 只读字节视图 `ByteView` | [bytes.md](Docs/bytes.md) |
 | `time.hpp` | 单调时钟标签、时间点与时长 | [time.md](Docs/time.md) |
@@ -23,7 +24,7 @@ Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知
 
 ## 谁在用它
 
-`Status` 是函数返回错误的主要方式；`ByteView` 用在协议、总线、遥测的数据交换；`TimePoint` 用于采样时间戳与超时判断；单位类型出现在设备反馈和设备命令的边界；`Callback` 用于中断回调与事件通知。
+`Status` 是只关心成败的函数的主要返回方式；需要同时返回值和失败原因时用 `Result<T>`（`Status` 装在 `Result` 里面，不是替代关系）；`ByteView` 用在协议、总线、遥测的数据交换；`TimePoint` 用于采样时间戳与超时判断；单位类型出现在设备反馈和设备命令的边界；`Callback` 用于中断回调与事件通知。
 
 ## 验证
 
@@ -40,5 +41,7 @@ ctest --test-dir build/tests -C Debug --output-on-failure
 ## 已知限制
 
 - `Callback` 不能解绑，只能重新赋值为空回调。
+- `Result<T>` 平铺存储，尺寸为 `sizeof(T) + sizeof(Status)`；值类型必须可默认构造。
+- 轮询类接口约定「暂时没有数据」返回 `StatusCode::NotReady`，与真实错误区分。
 - 断言在板上默认走到 `std::abort()`，安全停机由固件实现。
 - `PI` 暂放在 `units.hpp`，等 Algorithm 建立数学常量后再定归属。

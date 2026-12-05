@@ -63,36 +63,35 @@ constexpr std::optional<std::uint32_t> to_hal_it_mode(Edge edge) noexcept
  * @param edge 触发边沿
  * @param pull 引脚上拉下拉模式
  * @param callback 回调函数
- * @return true 成功
- * @return false 失败
+ * @return core::Status 状态,引脚非法返回 InvalidArgument,同一线已绑定返回 Busy
  */
-bool Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept
+core::Status Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept
 {
     UNIMUX_ASSERT(__get_IPSR() == 0U);
     UNIMUX_ASSERT(callback.is_valid());
 
     if (pin > MAX_PIN)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
 
     // 同一序号的引脚只能绑定一个中断
     Slot &slot = g_slots[pin_number(pin)];
     if (slot.is_occupied)
     {
-        return false;
+        return {core::StatusCode::Busy, core::Source::Pal};
     }
 
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
 
     const auto it_mode = to_hal_it_mode(edge);
     if (!it_mode.has_value())
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
 
     GPIO_InitTypeDef init{};
@@ -108,28 +107,27 @@ bool Stm32Exti::attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) 
 
     HAL_GPIO_Init(port, &init);    // 最后才打开引脚，避免其他操作干扰
 
-    return true;
+    return core::Ok;
 }
 
 /**
  * @brief 解除绑定并恢复引脚状态
  * @param pin 引脚
- * @return true 成功
- * @return false 失败
+ * @return core::Status 状态,引脚未绑定返回 InvalidArgument
  */
-bool Stm32Exti::detach(Pin pin) noexcept
+core::Status Stm32Exti::detach(Pin pin) noexcept
 {
     UNIMUX_ASSERT(__get_IPSR() == 0U);
 
     if (pin > MAX_PIN)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
 
     Slot &slot = g_slots[pin_number(pin)];
     if (!slot.is_occupied || slot.pin != pin)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
 
     const InterruptMask lock;
@@ -141,7 +139,7 @@ bool Stm32Exti::detach(Pin pin) noexcept
         HAL_GPIO_DeInit(port, detail::to_pin_mask(pin));    // 解除引脚配置
     }
 
-    return true;
+    return core::Ok;
 }
 
 /**

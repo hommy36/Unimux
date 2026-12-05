@@ -3,6 +3,7 @@
 #include "Estimation/Filter/vqf.hpp"
 #include "Math/quaternion.hpp"
 #include "Sensor/imu.hpp"
+#include "status.hpp"
 #include "time.hpp"
 
 #include <chrono>
@@ -44,8 +45,9 @@ class Attitude
 public:
     explicit Attitude(const AttitudeParams &params = {});
 
-    // 消费一帧样本。样本无效时返回 false,不推进滤波器。
-    bool update(const device::ImuSample &sample) noexcept;
+    // 消费一帧样本。样本无效返回 InvalidArgument,滤波器拒绝输入返回 OutOfRange;
+    // 两种情况都不推进滤波器。
+    [[nodiscard]] core::Status update(const device::ImuSample &sample) noexcept;
 
     // 没有新样本时也要每拍调用:超过 online_timeout 未更新会把输出置为失效。
     // 姿态值保留,避免上层读到被清零的角度。

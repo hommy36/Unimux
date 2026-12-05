@@ -140,7 +140,7 @@ core::Status Stm32Pwm::start() noexcept
     const HAL_StatusTypeDef status = HAL_TIM_PWM_Start(&handle_, channel_);
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     is_running_ = true;
     return core::Ok;
@@ -163,7 +163,7 @@ core::Status Stm32Pwm::stop() noexcept
     is_running_ = false;
     if (status != HAL_OK)
     {
-        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     return core::Ok;
 }
@@ -278,7 +278,7 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
                                                 static_cast<std::uint32_t>(ratios.size()));
     if (status != HAL_OK)
     {
-        result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+        result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
     }
     else
     {
@@ -288,7 +288,7 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
         {
             __HAL_TIM_DISABLE_DMA(&handle_, dma_request);
             (void)HAL_DMA_Abort(dma);    // 取消 DMA 传输
-            result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint8_t>(status)};
+            result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
         }
         else
         {
@@ -320,7 +320,7 @@ core::Status Stm32Pwm::write_stream(std::span<const float> ratios, core::Duratio
             else if (dma->ErrorCode != HAL_DMA_ERROR_NONE)
             {
                 result = {StatusCode::PlatformError, Source::Pal,
-                          static_cast<std::uint8_t>(dma->ErrorCode & 0xFFU)};
+                          static_cast<std::uint16_t>(dma->ErrorCode & 0xFFU)};
             }
         }
     }

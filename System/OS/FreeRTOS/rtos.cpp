@@ -6,6 +6,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 
 // 存储尺寸由 CMake 按后端给定,这里在编译期确认放得下。
 static_assert(sizeof(StaticSemaphore_t) <= UNIMUX_OS_SEM_STORAGE,
@@ -26,10 +27,34 @@ std::uint32_t to_ticks(std::uint32_t ms) noexcept
         (static_cast<std::uint64_t>(ms) * configTICK_RATE_HZ + 999U) / 1000U);
 }
 
+// Duration(微秒)换算成 tick,同样向上取整:超时不会提前到期。
+// 先把微秒数限制在不会让乘积溢出的范围,结果再钳到 uint32。
+std::uint32_t to_ticks(core::Duration duration) noexcept
+{
+    if (duration <= core::Duration::zero())
+    {
+        return 0U;
+    }
+    const std::uint64_t hz = configTICK_RATE_HZ;
+    const std::uint64_t us = static_cast<std::uint64_t>(duration.count());
+    const std::uint64_t safe_us = (std::numeric_limits<std::uint64_t>::max() / hz) - 1U;
+    const std::uint64_t ticks =
+        ((us > safe_us ? safe_us : us) * hz + 999'999U) / 1'000'000U;
+    return ticks > std::numeric_limits<std::uint32_t>::max()
+               ? std::numeric_limits<std::uint32_t>::max()
+               : static_cast<std::uint32_t>(ticks);
+}
+
 std::uint32_t to_ms(std::uint32_t ticks) noexcept
 {
     return static_cast<std::uint32_t>(
         (static_cast<std::uint64_t>(ticks) * 1000U) / configTICK_RATE_HZ);
+}
+
+core::Duration from_ticks(std::uint32_t ticks) noexcept
+{
+    return core::Duration{static_cast<std::int64_t>(
+        (static_cast<std::uint64_t>(ticks) * 1'000'000U) / configTICK_RATE_HZ)};
 }
 }    // namespace
 
@@ -86,13 +111,13 @@ void Signal::notify_from_isr() noexcept
     portYIELD_FROM_ISR(is_woken);
 }
 
-bool Signal::wait(std::uint32_t timeout_ms) noexcept
+bool Signal::wait(core::Duration timeout) noexcept
 {
     if (handle_ == nullptr)
     {
         return false;
     }
-    return xSemaphoreTake(static_cast<SemaphoreHandle_t>(handle_), to_ticks(timeout_ms)) == pdTRUE;
+    return xSemaphoreTake(static_cast<SemaphoreHandle_t>(handle_), to_ticks(timeout)) == pdTRUE;
 }
 
 void Signal::clear() noexcept
@@ -117,13 +142,13 @@ Mutex::~Mutex() noexcept
     }
 }
 
-bool Mutex::lock(std::uint32_t timeout_ms) noexcept
+bool Mutex::lock(core::Duration timeout) noexcept
 {
     if (handle_ == nullptr)
     {
         return false;
     }
-    return xSemaphoreTake(static_cast<SemaphoreHandle_t>(handle_), to_ticks(timeout_ms)) == pdTRUE;
+    return xSemaphoreTake(static_cast<SemaphoreHandle_t>(handle_), to_ticks(timeout)) == pdTRUE;
 }
 
 void Mutex::unlock() noexcept
@@ -134,8 +159,8 @@ void Mutex::unlock() noexcept
     }
 }
 
-Lock::Lock(Mutex &mutex, std::uint32_t timeout_ms) noexcept
-    : mutex_{mutex}, is_locked_{mutex.lock(timeout_ms)}
+Lock::Lock(Mutex &mutex, core::Duration timeout) noexcept
+    : mutex_{mutex}, is_locked_{mutex.lock(timeout)}
 {
 }
 
@@ -162,11 +187,18 @@ Task::Task(const char *name, TaskFunction function,
 {
 }
 
-bool Task::start() noexcept
+core::Status Task::start() noexcept
 {
-    if (handle_ != nullptr || !function_.is_valid() || stack_ == nullptr || stack_bytes_ == 0U)
+    using core::Source;
+    using core::StatusCode;
+
+    if (handle_ != nullptr)
     {
-        return false;
+        return {StatusCode::Busy, Source::System};
+    }
+    if (!function_.is_valid() || stack_ == nullptr || stack_bytes_ == 0U)
+    {
+        return {StatusCode::InvalidArgument, Source::System};
     }
 
     const std::uint32_t depth =
@@ -179,7 +211,7 @@ bool Task::start() noexcept
     handle_ = xTaskCreateStatic(&Task::trampoline, name_, depth, this, priority,
                                 static_cast<StackType_t *>(stack_),
                                 reinterpret_cast<StaticTask_t *>(storage_));
-    return handle_ != nullptr;
+    return handle_ != nullptr ? core::Ok : core::Status{StatusCode::PlatformError, Source::System};
 }
 
 bool Task::is_started() const noexcept
@@ -199,20 +231,20 @@ void Task::trampoline(void *context) noexcept
     }
 }
 
-PeriodicTimer::PeriodicTimer(std::uint32_t period_ms) noexcept
-    : period_ticks_{to_ticks(period_ms)}
+PeriodicTimer::PeriodicTimer(core::Duration period) noexcept
+    : period_ticks_{to_ticks(period)}
 {
 }
 
-void PeriodicTimer::set_period(std::uint32_t period_ms) noexcept
+void PeriodicTimer::set_period(core::Duration period) noexcept
 {
-    period_ticks_ = to_ticks(period_ms);
+    period_ticks_ = to_ticks(period);
     is_started_ = false;
 }
 
-std::uint32_t PeriodicTimer::period_ms() const noexcept
+core::Duration PeriodicTimer::period() const noexcept
 {
-    return to_ms(period_ticks_);
+    return from_ticks(period_ticks_);
 }
 
 void PeriodicTimer::wait() noexcept

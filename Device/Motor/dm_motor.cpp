@@ -44,20 +44,20 @@ DmMotor::DmMotor(pal::CanPort &can, const DmMotorConfig &config) noexcept
 {
 }
 
-bool DmMotor::enable() noexcept
+core::Status DmMotor::enable() noexcept
 {
-    const bool is_ok = send_special(CMD_ENABLE);
-    if (is_ok)
+    const core::Status status = send_special(CMD_ENABLE);
+    if (status.is_ok())
     {
         is_enabled_ = true;
     }
-    return is_ok;
+    return status;
 }
 
-bool DmMotor::disable() noexcept
+core::Status DmMotor::disable() noexcept
 {
-    const bool is_ok = send_special(CMD_DISABLE);
-    if (is_ok)
+    const core::Status status = send_special(CMD_DISABLE);
+    if (status.is_ok())
     {
         is_enabled_ = false;
         target_position_rad_ = 0.0f;
@@ -66,10 +66,10 @@ bool DmMotor::disable() noexcept
         target_kp_ = 0.0f;
         target_kd_ = 0.0f;
     }
-    return is_ok;
+    return status;
 }
 
-bool DmMotor::clear_fault() noexcept
+core::Status DmMotor::clear_fault() noexcept
 {
     return send_special(CMD_CLEAR_ERROR);
 }
@@ -90,13 +90,13 @@ bool DmMotor::set_torque(float torque_nm) noexcept
     return true;
 }
 
-bool DmMotor::send(core::TimePoint now) noexcept
+core::Status DmMotor::send(core::TimePoint now) noexcept
 {
     if (!is_online(now))
     {
         if (has_requested_enable_ && now - last_enable_ < ENABLE_RETRY_INTERVAL)
         {
-            return false;
+            return {core::StatusCode::NotReady, core::Source::Device};
         }
         last_enable_ = now;
         has_requested_enable_ = true;
@@ -106,9 +106,9 @@ bool DmMotor::send(core::TimePoint now) noexcept
     pal::CanFrame frame{};
     if (!pack_mit(frame))
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Device};
     }
-    return can_.send(frame, std::chrono::milliseconds{1}).is_ok();
+    return can_.send(frame, std::chrono::milliseconds{1});
 }
 
 bool DmMotor::feed(const pal::CanFrame &frame, core::TimePoint now) noexcept
@@ -181,7 +181,7 @@ std::uint8_t DmMotor::master_id() const noexcept
     return config_.master_id;
 }
 
-bool DmMotor::send_special(std::uint8_t command) noexcept
+core::Status DmMotor::send_special(std::uint8_t command) noexcept
 {
     pal::CanFrame frame{};
     frame.id = pal::CanId{config_.device_id, false};
@@ -191,7 +191,7 @@ bool DmMotor::send_special(std::uint8_t command) noexcept
         frame.data[index] = 0xFFU;
     }
     frame.data[7] = command;
-    return can_.send(frame, std::chrono::milliseconds{1}).is_ok();
+    return can_.send(frame, std::chrono::milliseconds{1});
 }
 
 bool DmMotor::pack_mit(pal::CanFrame &frame) const noexcept

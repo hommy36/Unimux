@@ -260,15 +260,19 @@ void Stm32UsbCdc::on_receive(const std::uint8_t *data, std::size_t size) noexcep
     }
 }
 
-std::size_t Stm32UsbCdc::read(std::uint8_t *data, std::size_t capacity) noexcept
+core::Result<std::size_t> Stm32UsbCdc::read(std::uint8_t *data, std::size_t capacity) noexcept
 {
     if (data == nullptr || capacity == 0U)
     {
-        return 0U;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
     const InterruptMask mask;
     const core::RingView view = queue_.peek(data, capacity);
     queue_.consume_to(view.begin + static_cast<std::uint32_t>(view.size));
+    if (view.size == 0U)
+    {
+        return {core::StatusCode::NotReady, core::Source::Pal};
+    }
     return view.size;
 }
 

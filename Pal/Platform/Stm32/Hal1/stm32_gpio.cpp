@@ -81,14 +81,14 @@ GPIO_PinState to_hal_level(bool high) noexcept
  * @brief 设置引脚为输入模式
  * @param pin 引脚
  * @param pull 上下拉
- * @return true 成功
+ * @return core::Status 状态,引脚非法返回 InvalidArgument
  */
-bool Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
+core::Status Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
 
     GPIO_InitTypeDef init{};
@@ -97,7 +97,7 @@ bool Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
     init.Pull = detail::to_hal_pull(pull);    // 上下拉
     init.Speed = GPIO_SPEED_FREQ_LOW;         // 输出速度
     HAL_GPIO_Init(port, &init);
-    return true;
+    return core::Ok;
 }
 
 /**
@@ -105,14 +105,14 @@ bool Stm32Gpio::set_input(Pin pin, PinPull pull) noexcept
  * @param pin 引脚
  * @param type 输出类型
  * @param speed 输出速度
- * @return true 成功
+ * @return core::Status 状态,引脚非法返回 InvalidArgument
  */
-bool Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_high, PinSpeed speed) noexcept
+core::Status Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_high, PinSpeed speed) noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
 
     GPIO_InitTypeDef init{};
@@ -124,7 +124,7 @@ bool Stm32Gpio::set_output(Pin pin, PinOutputType type, bool initial_high, PinSp
     // 先把输出锁存器写成目标电平,再切到输出模式,避免切换瞬间产生毛刺。
     HAL_GPIO_WritePin(port, init.Pin, to_hal_level(initial_high));
     HAL_GPIO_Init(port, &init);
-    return true;
+    return core::Ok;
 }
 
 /**
@@ -143,12 +143,12 @@ void Stm32Gpio::write(Pin pin, bool high) noexcept
     HAL_GPIO_WritePin(port, detail::to_pin_mask(pin), to_hal_level(high));
 }
 
-bool Stm32Gpio::read(Pin pin) const noexcept
+core::Result<bool> Stm32Gpio::read(Pin pin) const noexcept
 {
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)
     {
-        return false;
+        return core::Status{core::StatusCode::InvalidArgument, core::Source::Pal};
     }
     return HAL_GPIO_ReadPin(port, detail::to_pin_mask(pin)) == GPIO_PIN_SET;
 }

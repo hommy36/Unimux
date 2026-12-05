@@ -1,4 +1,5 @@
 #pragma once
+#include "result.hpp"
 #include "time.hpp"
 #include <cstdint>
 
@@ -22,7 +23,8 @@ public:
     virtual ~ImuSource() = default;
 
     // 阻塞读取一帧。now 由调用方提供,避免驱动依赖具体时钟实现。
-    virtual bool read(ImuSample &sample, core::TimePoint now) noexcept = 0;
+    // 成功时带样本;未初始化返回 NotInitialized,总线事务失败返回 PlatformError。
+    [[nodiscard]] virtual core::Result<ImuSample> read(core::TimePoint now) noexcept = 0;
 
     // 最近一帧是否在超时窗口内。
     [[nodiscard]] virtual bool is_online(core::TimePoint now) const noexcept = 0;

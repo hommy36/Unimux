@@ -22,11 +22,11 @@ Attitude::Attitude(const AttitudeParams &params)
     UNIMUX_ASSERT(params_.online_timeout.count() > 0);
 }
 
-bool Attitude::update(const device::ImuSample &sample) noexcept
+core::Status Attitude::update(const device::ImuSample &sample) noexcept
 {
     if (!sample.is_valid)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Module};
     }
 
     const algorithm::Vec3 gyro{sample.gyro_radps[0], sample.gyro_radps[1],
@@ -36,7 +36,7 @@ bool Attitude::update(const device::ImuSample &sample) noexcept
 
     if (!vqf_.update_gyro(gyro))
     {
-        return false;
+        return {core::StatusCode::OutOfRange, core::Source::Module};
     }
     // 加速度无效时只保留陀螺积分结果,不要把整帧丢掉
     vqf_.update_accel(accel);
@@ -47,7 +47,7 @@ bool Attitude::update(const device::ImuSample &sample) noexcept
     state_.gyro_bias_radps = vqf_.bias();
     state_.timestamp = sample.timestamp;
     state_.is_valid = true;
-    return true;
+    return core::Ok;
 }
 
 void Attitude::expire(core::TimePoint now) noexcept

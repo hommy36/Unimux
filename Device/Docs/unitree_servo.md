@@ -22,7 +22,7 @@ public:
     bool set_torque(float torque_nm) noexcept;
     bool enable() noexcept;
     bool disable() noexcept;
-    bool send() noexcept;
+    [[nodiscard]] core::Status send() noexcept;
     bool poll(core::TimePoint now) noexcept;
 
     UnitreeServoFeedback feedback() const noexcept;
@@ -87,7 +87,13 @@ public:
 UnitreeServo servo{uart_servo, {}};    // device_id 默认 0
 
 servo.set_mit(1.0f, 0.0f, 0.02f, 0.01f, 0.0001f);    // 位置, 速度, 力矩, Kp, Kd
-servo.send();
+
+// 两帧都尝试发出,返回第一个失败状态
+const core::Status status = servo.send();
+if (!status.is_ok())
+{
+    // 串口发送失败
+}
 
 // 必须发送命令才会收到应答
 servo.poll(clock.now());

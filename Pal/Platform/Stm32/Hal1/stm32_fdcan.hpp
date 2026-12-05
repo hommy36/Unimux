@@ -85,19 +85,15 @@ public:
 
     /**
      * @brief 接收经典 CAN 帧
-     * @param frame 接收的 CAN 帧
-     * @return true 成功接收
-     * @return false 失败
+     * @return core::Result<CanFrame> 成功时带帧;暂时没有数据返回 NotReady
      */
-    bool receive(CanFrame &frame) noexcept override;
+    [[nodiscard]] core::Result<CanFrame> receive() noexcept override;
 
     /**
      * @brief 接收 FD CAN 帧
-     * @param frame 接收的 FD CAN 帧
-     * @return true 成功接收
-     * @return false 失败
+     * @return core::Result<CanFdFrame> 成功时带帧;暂时没有数据返回 NotReady
      */
-    bool receive(CanFdFrame &frame) noexcept override;
+    [[nodiscard]] core::Result<CanFdFrame> receive_fd() noexcept override;
 
     /**
      * @brief 检查 CAN 端口是否正常

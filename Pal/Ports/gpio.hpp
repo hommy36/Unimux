@@ -14,8 +14,9 @@ last update: 2026-12-01
 ================================================================================
  */
 #pragma once
+#include "result.hpp"
+#include "status.hpp"
 #include <cstdint>
-#include <optional>
 
 namespace unimux::pal
 {
@@ -65,10 +66,9 @@ public:
      * @brief 将引脚配置为输入
      * @param pin 引脚编号
      * @param pull 上下拉模式
-     * @return true 成功
-     * @return false 失败
+     * @return core::Status 状态
      */
-    virtual bool set_input(Pin pin, PinPull pull) noexcept = 0;
+    [[nodiscard]] virtual core::Status set_input(Pin pin, PinPull pull) noexcept = 0;
 
     /**
      * @brief 将引脚配置为输出
@@ -78,11 +78,10 @@ public:
      * @param speed 输出速度
      * @note 初始电平在切换到输出模式前写入,避免配置瞬间产生毛刺;
      *       速度默认为低,后端映射到最接近的挡位,不支持速度设置的后端应忽略
-     * @return true 成功
-     * @return false 失败
+     * @return core::Status 状态
      */
-    virtual bool set_output(Pin pin, PinOutputType type, bool initial_high = false,
-                            PinSpeed speed = PinSpeed::Low) noexcept = 0;
+    [[nodiscard]] virtual core::Status set_output(Pin pin, PinOutputType type, bool initial_high = false,
+                                                  PinSpeed speed = PinSpeed::Low) noexcept = 0;
 
     /**
      * @brief 写入高/低电平
@@ -95,10 +94,8 @@ public:
     /**
      * @brief 读取高/低电平
      * @param pin 引脚编号
-     * @param high 高电平
-     * @return true 高电平
-     * @return false 低电平
+     * @return core::Result<bool> 成功时 true 为高电平;引脚非法返回 InvalidArgument
      */
-    virtual bool read(Pin pin) const noexcept = 0;
+    [[nodiscard]] virtual core::Result<bool> read(Pin pin) const noexcept = 0;
 };
 }    // namespace unimux::pal

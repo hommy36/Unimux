@@ -120,13 +120,15 @@ void test_command_queue()
     CHECK(queue.is_empty());
     CHECK_EQ(queue.capacity(), 2U);
 
-    CHECK(queue.push(1));
-    CHECK(queue.push(2));
+    CHECK(queue.push(1).is_ok());
+    CHECK(queue.push(2).is_ok());
     CHECK(queue.is_full());
     CHECK_EQ(queue.rejected(), 0U);
 
     // 满时拒绝新消息,不覆盖旧消息
-    CHECK(!queue.push(3));
+    const unimux::core::Status rejected = queue.push(3);
+    CHECK(!rejected.is_ok());
+    CHECK(rejected.code == unimux::core::StatusCode::Overflow);
     CHECK_EQ(queue.rejected(), 1U);
     CHECK_EQ(queue.size(), 2U);
 
@@ -147,7 +149,9 @@ void test_command_queue()
 void test_task_monitor()
 {
     TaskMonitor monitor;
-    const std::size_t index = monitor.add("control", 1000U);
+    const auto index_result = monitor.add("control", 1000U);
+    CHECK(index_result.is_ok());
+    const std::size_t index = index_result.value();
     CHECK(index < TaskMonitor::MAX_TASKS);
     CHECK_EQ(monitor.count(), 1U);
 
@@ -175,6 +179,16 @@ void test_task_monitor()
     CHECK_EQ(health->max_duration_us, 300U);
 
     CHECK(monitor.health(TaskMonitor::MAX_TASKS) == nullptr);
+
+    // 表满:再注册返回 Overflow
+    while (monitor.count() < TaskMonitor::MAX_TASKS)
+    {
+        const auto extra = monitor.add("extra", 1000U);
+        CHECK(extra.is_ok());
+    }
+    const auto overflow = monitor.add("overflow", 1000U);
+    CHECK(!overflow.is_ok());
+    CHECK(overflow.status().code == unimux::core::StatusCode::Overflow);
 
     monitor.reset();
     CHECK_EQ(monitor.count(), 0U);
@@ -212,17 +226,25 @@ void test_sample_service()
     SampleService service;
 
     // 空回调、零周期被拒绝
-    CHECK_EQ(service.add({"bad", milliseconds{1}, milliseconds{20}}, {}),
-             SampleService::MAX_CHANNELS);
-    CHECK_EQ(service.add({"bad", milliseconds{0}, milliseconds{20}}, {&sample_imu, &probe}),
-             SampleService::MAX_CHANNELS);
+    const auto bad_callback =
+        service.add({"bad", milliseconds{1}, milliseconds{20}}, {});
+    CHECK(!bad_callback.is_ok());
+    CHECK(bad_callback.status().code == unimux::core::StatusCode::InvalidArgument);
+    const auto bad_period =
+        service.add({"bad", milliseconds{0}, milliseconds{20}}, {&sample_imu, &probe});
+    CHECK(!bad_period.is_ok());
+    CHECK(bad_period.status().code == unimux::core::StatusCode::InvalidArgument);
     CHECK_EQ(service.count(), 0U);
     CHECK(!service.all_online(TimePoint{}));
 
-    const std::size_t imu =
+    const auto imu_result =
         service.add({"imu", milliseconds{1}, milliseconds{20}}, {&sample_imu, &probe});
-    const std::size_t tof =
+    const auto tof_result =
         service.add({"tof", milliseconds{10}, milliseconds{100}}, {&sample_tof, &probe});
+    CHECK(imu_result.is_ok());
+    CHECK(tof_result.is_ok());
+    const std::size_t imu = imu_result.value();
+    const std::size_t tof = tof_result.value();
     CHECK_EQ(imu, 0U);
     CHECK_EQ(tof, 1U);
 
@@ -270,11 +292,14 @@ void test_sample_service()
     // 表满拒绝新通道
     while (service.count() < SampleService::MAX_CHANNELS)
     {
-        CHECK(service.add({"extra", milliseconds{1}, milliseconds{20}}, {&sample_tof, &probe}) <
-              SampleService::MAX_CHANNELS);
+        const auto extra =
+            service.add({"extra", milliseconds{1}, milliseconds{20}}, {&sample_tof, &probe});
+        CHECK(extra.is_ok());
     }
-    CHECK_EQ(service.add({"extra", milliseconds{1}, milliseconds{20}}, {&sample_tof, &probe}),
-             SampleService::MAX_CHANNELS);
+    const auto overflow =
+        service.add({"extra", milliseconds{1}, milliseconds{20}}, {&sample_tof, &probe});
+    CHECK(!overflow.is_ok());
+    CHECK(overflow.status().code == unimux::core::StatusCode::Overflow);
 
     service.reset();
     CHECK_EQ(service.count(), 0U);
@@ -303,14 +328,19 @@ void test_health_service()
 
     CHECK(service.is_ok());
     CHECK(service.state(0) == nullptr);
-    CHECK_EQ(service.add({"bad", milliseconds{0}, false}, {}),
-             HealthService::MAX_SOURCES);
+    const auto bad_callback = service.add({"bad", milliseconds{0}, false}, {});
+    CHECK(!bad_callback.is_ok());
+    CHECK(bad_callback.status().code == unimux::core::StatusCode::InvalidArgument);
     CHECK_EQ(service.count(), 0U);
 
-    const std::size_t imu =
+    const auto imu_result =
         service.add({"imu", milliseconds{10}, false}, {&health_check, &probe});
-    const std::size_t can =
+    const auto can_result =
         service.add({"can", milliseconds{0}, true}, {&health_check, &probe});
+    CHECK(imu_result.is_ok());
+    CHECK(can_result.is_ok());
+    const std::size_t imu = imu_result.value();
+    const std::size_t can = can_result.value();
     CHECK_EQ(imu, 0U);
     CHECK_EQ(can, 1U);
     CHECK(service.is_ok());
@@ -370,11 +400,14 @@ void test_health_service()
     CHECK(service.state(HealthService::MAX_SOURCES) == nullptr);
     while (service.count() < HealthService::MAX_SOURCES)
     {
-        CHECK(service.add({"extra", milliseconds{0}, false}, {&health_check, &probe}) <
-              HealthService::MAX_SOURCES);
+        const auto extra =
+            service.add({"extra", milliseconds{0}, false}, {&health_check, &probe});
+        CHECK(extra.is_ok());
     }
-    CHECK_EQ(service.add({"extra", milliseconds{0}, false}, {&health_check, &probe}),
-             HealthService::MAX_SOURCES);
+    const auto overflow =
+        service.add({"extra", milliseconds{0}, false}, {&health_check, &probe});
+    CHECK(!overflow.is_ok());
+    CHECK(overflow.status().code == unimux::core::StatusCode::Overflow);
 
     service.reset();
     CHECK_EQ(service.count(), 0U);

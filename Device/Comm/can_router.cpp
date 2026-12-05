@@ -2,18 +2,22 @@
 
 namespace unimux::device
 {
-bool CanRouter::add(pal::CanId id, Handler handler) noexcept
+core::Status CanRouter::add(pal::CanId id, Handler handler) noexcept
 {
     return add_masked(id, id.is_extended ? pal::CanId::extended_max : pal::CanId::standard_max,
                       handler);
 }
 
-bool CanRouter::add_masked(pal::CanId id, std::uint32_t mask, Handler handler) noexcept
+core::Status CanRouter::add_masked(pal::CanId id, std::uint32_t mask, Handler handler) noexcept
 {
     const auto max_mask = id.is_extended ? pal::CanId::extended_max : pal::CanId::standard_max;
-    if (!handler.is_valid() || count_ >= MAX_ROUTES || !id.is_valid() || mask > max_mask)
+    if (!handler.is_valid() || !id.is_valid() || mask > max_mask)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Device};
+    }
+    if (count_ >= MAX_ROUTES)
+    {
+        return {core::StatusCode::Overflow, core::Source::Device};
     }
 
     id.value &= mask;
@@ -21,13 +25,13 @@ bool CanRouter::add_masked(pal::CanId id, std::uint32_t mask, Handler handler) n
     {
         if (routes_[index].id == id && routes_[index].mask == mask)
         {
-            return false;
+            return {core::StatusCode::Busy, core::Source::Device};    // 该 ID 已注册
         }
     }
 
     routes_[count_] = Route{id, mask, handler};
     ++count_;
-    return true;
+    return core::Ok;
 }
 
 bool CanRouter::dispatch(const pal::CanFrame &frame) noexcept
@@ -47,13 +51,22 @@ bool CanRouter::dispatch(const pal::CanFrame &frame) noexcept
     return false;
 }
 
-std::size_t CanRouter::poll(pal::CanPort &can, std::size_t budget) noexcept
+core::Result<std::size_t> CanRouter::poll(pal::CanPort &can, std::size_t budget) noexcept
 {
     std::size_t handled = 0U;
-    pal::CanFrame frame{};
-    while (handled < budget && can.receive(frame))
+    while (handled < budget)
     {
-        dispatch(frame);
+        const core::Result<pal::CanFrame> frame = can.receive();
+        if (!frame.is_ok())
+        {
+            // 队列空是正常的收工条件;其他状态码说明后端出了问题,原样向上传
+            if (frame.status().code == core::StatusCode::NotReady)
+            {
+                return handled;
+            }
+            return frame.status();
+        }
+        dispatch(frame.value());
         ++handled;
     }
     return handled;
@@ -69,18 +82,22 @@ std::uint32_t CanRouter::dropped() const noexcept
     return dropped_;
 }
 
-bool CanRouter::add_fd(pal::CanId id, FdHandler handler) noexcept
+core::Status CanRouter::add_fd(pal::CanId id, FdHandler handler) noexcept
 {
     return add_masked_fd(id, id.is_extended ? pal::CanId::extended_max : pal::CanId::standard_max,
                          handler);
 }
 
-bool CanRouter::add_masked_fd(pal::CanId id, std::uint32_t mask, FdHandler handler) noexcept
+core::Status CanRouter::add_masked_fd(pal::CanId id, std::uint32_t mask, FdHandler handler) noexcept
 {
     const auto max_mask = id.is_extended ? pal::CanId::extended_max : pal::CanId::standard_max;
-    if (!handler.is_valid() || fd_count_ >= MAX_FD_ROUTES || !id.is_valid() || mask > max_mask)
+    if (!handler.is_valid() || !id.is_valid() || mask > max_mask)
     {
-        return false;
+        return {core::StatusCode::InvalidArgument, core::Source::Device};
+    }
+    if (fd_count_ >= MAX_FD_ROUTES)
+    {
+        return {core::StatusCode::Overflow, core::Source::Device};
     }
 
     id.value &= mask;
@@ -88,13 +105,13 @@ bool CanRouter::add_masked_fd(pal::CanId id, std::uint32_t mask, FdHandler handl
     {
         if (fd_routes_[index].id == id && fd_routes_[index].mask == mask)
         {
-            return false;
+            return {core::StatusCode::Busy, core::Source::Device};    // 该 ID 已注册
         }
     }
 
     fd_routes_[fd_count_] = FdRoute{id, mask, handler};
     ++fd_count_;
-    return true;
+    return core::Ok;
 }
 
 bool CanRouter::dispatch(const pal::CanFdFrame &frame) noexcept
@@ -114,13 +131,21 @@ bool CanRouter::dispatch(const pal::CanFdFrame &frame) noexcept
     return false;
 }
 
-std::size_t CanRouter::poll_fd(pal::CanPort &can, std::size_t budget) noexcept
+core::Result<std::size_t> CanRouter::poll_fd(pal::CanPort &can, std::size_t budget) noexcept
 {
     std::size_t handled = 0U;
-    pal::CanFdFrame frame{};
-    while (handled < budget && can.receive(frame))
+    while (handled < budget)
     {
-        dispatch(frame);
+        const core::Result<pal::CanFdFrame> frame = can.receive_fd();
+        if (!frame.is_ok())
+        {
+            if (frame.status().code == core::StatusCode::NotReady)
+            {
+                return handled;
+            }
+            return frame.status();
+        }
+        dispatch(frame.value());
         ++handled;
     }
     return handled;

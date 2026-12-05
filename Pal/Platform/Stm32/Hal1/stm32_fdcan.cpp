@@ -187,7 +187,7 @@ core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noe
     }
     if (!is_started_)
     {
-        return {StatusCode::NotReady, Source::Pal};
+        return {StatusCode::NotInitialized, Source::Pal};
     }
 
     FDCAN_TxHeaderTypeDef header{};
@@ -218,7 +218,7 @@ core::Status Stm32Fdcan::send(const CanFrame &frame, core::Duration timeout) noe
 
             return status == HAL_OK ? core::Ok
                                     : core::Status{StatusCode::PlatformError, Source::Pal,
-                                                   static_cast<std::uint8_t>(status)};
+                                                   static_cast<std::uint16_t>(status)};
         }
         // 发送超时时，非阻塞调用(timeout=0)时返回 Busy;阻塞等待模式耗尽预算后返回 Timeout
         if (HAL_GetTick() - start >= timeout_ms)
@@ -252,7 +252,7 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
     }
     if (!is_started_)
     {
-        return {StatusCode::NotReady, Source::Pal};
+        return {StatusCode::NotInitialized, Source::Pal};
     }
     // CubeMX 未配置成 FD 模式时，硬件发不出 FD 帧，不做降级，直接报错
     if (handle_.Init.FrameFormat == FDCAN_FRAME_CLASSIC)
@@ -286,7 +286,7 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
                 &handle_, &header, const_cast<std::uint8_t *>(frame.data));
             return status == HAL_OK ? core::Ok
                                     : core::Status{StatusCode::PlatformError, Source::Pal,
-                                                   static_cast<std::uint8_t>(status)};
+                                                   static_cast<std::uint16_t>(status)};
         }
         // 发送超时时，非阻塞调用(timeout=0)时返回 Busy;阻塞等待模式耗尽预算后返回 Timeout
         if (HAL_GetTick() - start >= timeout_ms)
@@ -298,25 +298,33 @@ core::Status Stm32Fdcan::send(const CanFdFrame &frame, core::Duration timeout) n
 
 /**
  * @brief 接收经典 CAN 帧
- * @param frame 接收的经典 CAN 帧的引用，用于存储接收的经典 CAN 帧
- * @return bool 是否成功接收
+ * @return core::Result<CanFrame> 成功时带帧;暂时没有数据返回 NotReady
  */
-bool Stm32Fdcan::receive(CanFrame &frame) noexcept
+core::Result<CanFrame> Stm32Fdcan::receive() noexcept
 {
     // pop 期间屏蔽接收中断,避免槽位被覆盖。
     const InterruptMask mask;
-    return queue_.pop(frame);
+    CanFrame frame{};
+    if (!queue_.pop(frame))
+    {
+        return {core::StatusCode::NotReady, core::Source::Pal};
+    }
+    return frame;
 }
 
 /**
  * @brief 接收 CAN FD 帧
- * @param frame 接收的 CAN FD 帧的引用，用于存储接收的 CAN FD 帧
- * @return bool 是否成功接收
+ * @return core::Result<CanFdFrame> 成功时带帧;暂时没有数据返回 NotReady
  */
-bool Stm32Fdcan::receive(CanFdFrame &frame) noexcept
+core::Result<CanFdFrame> Stm32Fdcan::receive_fd() noexcept
 {
     const InterruptMask mask;
-    return fd_queue_.pop(frame);
+    CanFdFrame frame{};
+    if (!fd_queue_.pop(frame))
+    {
+        return {core::StatusCode::NotReady, core::Source::Pal};
+    }
+    return frame;
 }
 
 /**

@@ -13,12 +13,12 @@
 
 | 接口 | 返回 | 上下文 | 说明 |
 |---|---|---|---|
-| `set_input(pin, pull)` | `bool` | 启动、任务 | 端口或编号非法返回 `false` |
-| `set_output(pin, type, initial_high, speed)` | `bool` | 启动、任务 | 配置后输出 `initial_high` 指定的电平 |
+| `set_input(pin, pull)` | `core::Status` | 启动、任务 | 端口或编号非法返回 `InvalidArgument` |
+| `set_output(pin, type, initial_high, speed)` | `core::Status` | 启动、任务 | 配置后输出 `initial_high` 指定的电平 |
 | `write(pin, high)` | `void` | 任意 | 非法引脚断言；写入失败直接返回 |
-| `read(pin)` | `bool` | 任意，含中断 | 引脚非法返回 `false`，否则返回电平 |
+| `read(pin)` | `core::Result<bool>` | 任意，含中断 | 引脚非法返回 `InvalidArgument`，成功时值为电平 |
 
-`read` 与其它端口保持一致，用 `bool` 返回电平；非法引脚返回 `false`，调用方需要区分时先校验引脚编码。
+`read` 与其它端口保持一致，用 `core::Result<bool>` 同时带回电平和失败原因；非法引脚返回 `InvalidArgument`，成功时 `value()` 才是电平。
 
 ## 3. 引脚表示
 
@@ -36,7 +36,7 @@ gpio.write(unimux::pal::stm32::PC15, true);   // 使能 5V
 
 - 不出现 `GPIO_TypeDef *` 和 HAL 宏，Ports 层可以在主机上用假实现替换。
 - STM32 的端口映射用 `switch`，没有用地址加法，避免不同系列端口不连续。
-- 端口不存在（例如小封装没有 GPIOK）时 `configure_*` 返回 `false`，`write` 触发断言。
+- 端口不存在（例如小封装没有 GPIOK）时 `configure_*` 返回 `InvalidArgument`，`write` 触发断言。
 - ESP32 这类没有端口概念的芯片，直接把 GPIO 编号当 ID，不需要改 `Gpio` 接口。
 
 ## 4. 配置语义
@@ -87,12 +87,12 @@ private:
 读输入：
 
 ```cpp
-const bool level = gpio.read(unimux::pal::stm32::PC13);
-if (!level.has_value())
+const auto result = gpio.read(unimux::pal::stm32::PC13);
+if (!result.is_ok())
 {
-    // 引脚非法
+    // 引脚非法,result.status() 的状态码是 InvalidArgument
 }
-else if (*level)
+else if (result.value())
 {
     // 高电平
 }
@@ -103,5 +103,5 @@ else if (*level)
 - [ ] 输出配置后为 `initial_high` 指定的电平，且切换瞬间无毛刺。
 - [ ] 输入上拉/下拉在悬空时读到预期电平。
 - [ ] 开漏输出接外部上拉时高低电平正确。
-- [ ] 非法引脚编码（端口超过 K、高位越界）返回 `false`，不访问野地址。
+- [ ] 非法引脚编码（端口超过 K、高位越界）返回 `InvalidArgument`，不访问野地址。
 - [ ] 中断里调用 `read` 不影响任务侧定时。

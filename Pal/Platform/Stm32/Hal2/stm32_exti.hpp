@@ -30,8 +30,9 @@ public:
     ~Stm32Exti() override;
     Stm32Exti(const Stm32Exti &) = delete;
     Stm32Exti &operator=(const Stm32Exti &) = delete;
-    bool attach(Pin pin, Edge edge, PinPull pull, ExtiCallback callback) noexcept override;
-    bool detach(Pin pin) noexcept override;
+    [[nodiscard]] core::Status attach(Pin pin, Edge edge, PinPull pull,
+                                      ExtiCallback callback) noexcept override;
+    [[nodiscard]] core::Status detach(Pin pin) noexcept override;
 
 private:
     struct Line

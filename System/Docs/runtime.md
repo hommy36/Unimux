@@ -27,9 +27,9 @@ std::uint32_t now_ms() noexcept;
 void delay_ms(std::uint32_t ms) noexcept;
 ```
 
-- 对外一律毫秒,`ms_to_ticks` / `ticks_to_ms` 已收进后端,不再出现在公共头。
-- 超时换算向上取整,避免 `1 ms` 在 100 Hz tick 下被算成 0。
-- 当前工程 tick 1 kHz,但接口不假设这个值。
+- 超时与周期用 `core::Duration`(微秒);`now_ms` / `delay_ms` 仍是毫秒整数。
+- tick 换算已收进后端,不再出现在公共头;一律向上取整,既避免 `1 ms` 在 100 Hz tick 下被算成 0,也保证超时不会提前到期。
+- 当前工程 tick 1 kHz,但接口不假设这个值;亚毫秒超时只有在更高的 tick 率下才分辨得出来。
 
 ## 2. 临界区
 
@@ -49,10 +49,10 @@ void delay_ms(std::uint32_t ms) noexcept;
 ```cpp
 system::Signal signal;      // 二值信号,静态分配
 signal.notify_from_isr();   // 中断里
-signal.wait(10U);           // 任务里,true 表示收到
+signal.wait(core::ms{10});  // 任务里,true 表示收到
 
 system::Mutex mutex;        // 静态分配
-system::Lock lock{mutex, 5U};
+system::Lock lock{mutex, core::ms{5}};
 if (lock.is_locked()) { /* ... */ }
 ```
 
@@ -66,19 +66,25 @@ if (lock.is_locked()) { /* ... */ }
 ```cpp
 static std::uint32_t stack[512];    // 2048 字节
 static system::Task task{"control", {&control_entry, nullptr}, stack, sizeof(stack), 3};
-task.start();
+
+const core::Status status = task.start();
+if (!status.is_ok())
+{
+    // Busy 表示已经启动过,InvalidArgument 表示入口或栈非法,PlatformError 表示后端建任务失败
+}
 ```
 
 - 创建时静态分配,栈和控制块由调用方提供,生命周期必须覆盖任务。
 - `stack_bytes` 是**字节数**;FreeRTOS 后端内部除以 `sizeof(StackType_t)` 换算成深度。
 - `priority` 越大越紧急,超出 `configMAX_PRIORITIES` 时后端钳位到最大值。
-- 入口函数返回后自动删除任务并清空句柄,`is_started()` 随即变回 false;不会触发断言。
+- 入口函数返回后自动删除任务并清空句柄，`is_started()` 随即变回 false；不会触发断言。
+- `start()` 只成功一次：已启动返回 `Busy`，入口、栈或栈长非法返回 `InvalidArgument`，后端建任务失败返回 `PlatformError`。
 - 任务数量、优先级、栈大小由固件 Task/Robot 层决定,本层不设默认值。
 
 ## 5. 周期等待
 
 ```cpp
-system::PeriodicTimer timer{1U};    // 1 ms
+system::PeriodicTimer timer{core::ms{1}};    // 1 ms
 
 for (;;)
 {
@@ -95,7 +101,14 @@ for (;;)
 
 ```cpp
 system::TaskMonitor monitor;
-const std::size_t id = monitor.add("control", 1000U);   // 周期 1000 us
+
+// add 成功时带任务下标,表已满返回 Overflow
+const auto index = monitor.add("control", 1000U);   // 周期 1000 us
+if (!index.is_ok())
+{
+    // 表已满
+}
+const std::size_t id = index.value();
 
 for (;;)
 {

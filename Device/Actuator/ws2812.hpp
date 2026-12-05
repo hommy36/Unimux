@@ -1,4 +1,6 @@
 #pragma once
+#include "status.hpp"
+#include "time.hpp"
 #include "Ports/pwm.hpp"
 #include "Ports/spi.hpp"
 #include <cstdint>
@@ -97,12 +99,17 @@ public:
     Ws2812Spi(const Ws2812Spi &) = delete;
     Ws2812Spi &operator=(const Ws2812Spi &) = delete;
 
-    // 按 SPI 波特率计算 0/1 码模板,失败返回 false。
-    bool init() noexcept
+    // 按 SPI 波特率计算 0/1 码模板。
+    // 灯数或波特率非法、波特率凑不出合规时序返回 InvalidArgument;
+    // 复位槽位或发送缓冲放不下返回 Overflow。
+    [[nodiscard]] core::Status init() noexcept
     {
+        using core::Source;
+        using core::StatusCode;
+
         if (!pattern_.is_valid() || spi_baud_hz_ == 0U)
         {
-            return false;
+            return {StatusCode::InvalidArgument, Source::Device};
         }
 
         const float bit_seconds = 1.0f / static_cast<float>(spi_baud_hz_);
@@ -114,13 +121,13 @@ public:
         if (zero_bits == 0U || one_bits <= zero_bits || one_bits > 7U ||
             period_seconds < MIN_BIT_PERIOD_SECONDS || period_seconds > MAX_BIT_PERIOD_SECONDS)
         {
-            return false;
+            return {StatusCode::InvalidArgument, Source::Device};
         }
 
         const auto reset_bytes = static_cast<std::uint32_t>(RESET_SECONDS / period_seconds) + 1U;
         if (reset_bytes > RESET_SLOTS)
         {
-            return false;
+            return {StatusCode::Overflow, Source::Device};
         }
 
         // 每个 SPI 字节的首位保持为低电平。
@@ -130,26 +137,27 @@ public:
         spi_length_ = static_cast<std::uint16_t>(pattern_.bit_count() + reset_bytes);
         if (spi_length_ > sizeof(buffer_))
         {
-            return false;
+            return {StatusCode::Overflow, Source::Device};
         }
         for (std::uint16_t index = 0U; index < spi_length_; ++index)
         {
             buffer_[index] = 0U;
         }
         clear();
-        return true;
+        return core::Ok;
     }
 
     // 编码并阻塞发送一帧,包含帧尾复位低电平。
-    bool show(std::uint32_t timeout_ms = 5U) noexcept
+    // init 未成功返回 NotInitialized;否则原样返回 SPI 发送状态。
+    [[nodiscard]] core::Status show(core::Duration timeout = core::ms{5}) noexcept
     {
         if (spi_length_ == 0U)
         {
-            return false;
+            return {core::StatusCode::NotInitialized, core::Source::Device};
         }
 
         encode();
-        return spi_.write(pal::NO_CS, {buffer_, spi_length_}, core::ms{timeout_ms}).is_ok();
+        return spi_.write(pal::NO_CS, {buffer_, spi_length_}, timeout);
     }
 
     void set_pixel(std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept
@@ -222,29 +230,30 @@ public:
     Ws2812Pwm &operator=(const Ws2812Pwm &) = delete;
 
     // 检查灯数并初始化序列长度。定时器的频率由板级决定,这里不探测。
-    bool init() noexcept
+    // 灯数非法返回 InvalidArgument。
+    [[nodiscard]] core::Status init() noexcept
     {
         if (!pattern_.is_valid())
         {
-            return false;
+            return {core::StatusCode::InvalidArgument, core::Source::Device};
         }
 
         sequence_length_ = static_cast<std::uint16_t>(pattern_.bit_count() + RESET_PULSES);
         clear();
-        return true;
+        return core::Ok;
     }
 
     // 编码并阻塞发送一帧,包含帧尾复位低电平。
-    bool show(std::uint32_t timeout_ms = 5U) noexcept
+    // init 未成功返回 NotInitialized;否则原样返回 PWM 发送状态。
+    [[nodiscard]] core::Status show(core::Duration timeout = core::ms{5}) noexcept
     {
         if (sequence_length_ == 0U)
         {
-            return false;
+            return {core::StatusCode::NotInitialized, core::Source::Device};
         }
 
         encode();
-        return pwm_.write_stream(std::span<const float>{ratios_, sequence_length_},
-                                 core::ms{timeout_ms}).is_ok();
+        return pwm_.write_stream(std::span<const float>{ratios_, sequence_length_}, timeout);
     }
 
     void set_pixel(std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept
