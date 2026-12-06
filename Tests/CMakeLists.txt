@@ -72,6 +72,12 @@ add_executable(unimux_module_tests Module/module_tests.cpp)
 target_link_libraries(unimux_module_tests PRIVATE unimux_module)
 unimux_test(unimux_module_tests)
 
+# 主机 OS 桩后端:验证 System 的运行时零件能在主机上跑。
+# 不编 Support/assert_stub.cpp:本目标已经链接 unimux_core,两者都定义断言处理器会重复。
+add_executable(unimux_runtime_tests Runtime/runtime_tests.cpp)
+target_link_libraries(unimux_runtime_tests PRIVATE unimux_system_host)
+unimux_test(unimux_runtime_tests)
+
 # 编译探针:捕获超过内联负载的 Callback 必须编译失败。
 # 这个目标不参与常规构建,只有 ctest 会主动拉起来;它构建失败才算通过。
 add_executable(unimux_callback_overflow_probe EXCLUDE_FROM_ALL Core/callback_overflow_probe.cpp)

@@ -10,7 +10,7 @@ OS 适配层与执行统计。上层代码只使用这里的接口,不直接调�
 UNIMUX_OS_SEM_STORAGE / UNIMUX_OS_MUTEX_STORAGE / UNIMUX_OS_TASK_STORAGE
 ```
 
-后端源文件各自实现,CMake 只编一个。当前只提供 FreeRTOS(`src/system/os/freertos/rtos.cpp`)。所有后端必须遵守同一套语义:
+后端源文件各自实现,CMake 只编一个。当前提供 FreeRTOS(`src/system/os/freertos/rtos.cpp`)与主机桩后端(`src/system/os/host/host_os.cpp`)。所有后端必须遵守同一套语义:
 
 | 语义 | 约定 |
 |---|---|
@@ -144,7 +144,22 @@ for (;;)
 - `TaskMonitor` 不做动态分配,最多 8 个任务;需要更多时改 `MAX_TASKS`。
 - 统计本身在任务里执行,不屏蔽中断,开销是几次整数运算。
 
-## 7. 验证
+## 7. 主机桩后端
+
+`unimux_system_host` 用 `std::thread` 实现任务,用可注入的时钟驱动全部等待类调用,只在主机工具链下构建。控制面在 [include/unimux/system/os/host/host_os.hpp](../../include/unimux/system/os/host/host_os.hpp):
+
+```cpp
+host::use_manual_clock(core::TimePoint{});   // now() 只由 advance() 推进
+host::advance(core::ms{10});                 // 推进时钟并唤醒到期的等待者
+host::wait_for_blocked(mark + 1U);           // 等到下一次阻塞发生,替代 sleep
+host::join_all();                            // 等所有已启动任务结束
+```
+
+- `os.hpp` 的 `Task` 入口是 `void()`,没有让出点,所以主机后端用线程而不是协作式调度。
+- `block_count()` 单调递增:测试先记标记,再 `wait_for_blocked()`,断言不依赖真实时间。
+- `PeriodicTimer` 直接用微秒当 tick,`period()` 原样往返;落后时不追帧,下一次 `wait()` 立刻返回。
+
+## 8. 验证
 
 - 主机测试覆盖 `TaskMonitor` 的周期、耗时、超时计数和下标越界。
 - RTOS 接口只在固件工程编译(`unimux_system_freertos`),主机测试不依赖 FreeRTOS。

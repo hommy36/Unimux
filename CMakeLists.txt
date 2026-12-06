@@ -101,6 +101,24 @@ if(TARGET FreeRTOS)
     set_target_properties(unimux_system_freertos PROPERTIES EXPORT_NAME system_freertos)
 endif()
 
+# 主机 OS 桩后端:让看门狗、Runtime 这些 System 零件能在主机上验证。
+# 只在主机工具链下构建:任务用 std::thread 实现,交叉编译的固件工程不需要。
+if(NOT CMAKE_CROSSCOMPILING)
+    find_package(Threads REQUIRED)
+    add_library(unimux_system_host STATIC
+            src/system/os/host/host_os.cpp
+    )
+    target_link_libraries(unimux_system_host PUBLIC unimux_system Threads::Threads)
+    target_compile_definitions(unimux_system_host
+            PUBLIC
+            UNIMUX_OS_HOST
+            UNIMUX_OS_SEM_STORAGE=128
+            UNIMUX_OS_MUTEX_STORAGE=128
+            UNIMUX_OS_TASK_STORAGE=128
+    )
+    add_library(unimux::system_host ALIAS unimux_system_host)
+endif()
+
 # 新 Pal 层:Ports 是平台无关契约,STM32 是对应实现。
 # Ports 只依赖 Core;STM32 实现允许使用 CMSIS/HAL,但不认识 Device 和业务类型。
 add_library(unimux_pal_ports INTERFACE)
