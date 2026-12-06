@@ -133,6 +133,12 @@ STM32SPI::STM32SPI(SPI_HandleTypeDef &handle) noexcept
     : handle_{handle}
 {
     const InterruptMask mask;
+    // 同一个 HAL 句柄只能包装一次:第二个实例拿不到槽位,完成回调也只会派给先注册的那个,
+    // 两个对象抢同一个外设只会互相踩状态。slot_ 保持无效,所有接口明确失败(见 is_ready)。
+    if (find(&handle_) != nullptr)
+    {
+        return;
+    }
     for (std::size_t index = 0U; index < MAX_INSTANCES; ++index)
     {
         if (registry[index] == nullptr)
@@ -170,7 +176,8 @@ STM32SPI::~STM32SPI() noexcept
 */
 bool STM32SPI::is_ready() const noexcept
 {
-    return handle_.Instance != nullptr;
+    // 句柄被别的实例先注册走(或注册表已满)时本对象没有槽位:不能让它再驱动同一个外设
+    return handle_.Instance != nullptr && slot_ < MAX_INSTANCES;
 }
 
 /**

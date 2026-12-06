@@ -131,6 +131,12 @@ STM32I2C::STM32I2C(I2C_HandleTypeDef &handle) noexcept
     : handle_{handle}
 {
     const InterruptMask mask;
+    // 同一个 HAL 句柄只能包装一次:第二个实例拿不到槽位,完成回调也只会派给先注册的那个,
+    // 两个对象抢同一个外设只会互相踩状态。slot_ 保持无效,所有接口明确失败(见 check_request)。
+    if (find(&handle_) != nullptr)
+    {
+        return;
+    }
     for (std::size_t index = 0U; index < MAX_INSTANCES; ++index)
     {
         if (registry[index] == nullptr)
@@ -173,6 +179,11 @@ core::Status STM32I2C::check_request(std::uint8_t address) const noexcept
     using core::Source;
     using core::StatusCode;
 
+    // 句柄被别的实例先注册走(或注册表已满)时本对象没有槽位:不能让它再驱动同一个外设
+    if (slot_ >= MAX_INSTANCES)
+    {
+        return {StatusCode::NotInitialized, Source::Pal};
+    }
     if (handle_.Instance == nullptr || address > 0x7FU)
     {
         return {StatusCode::InvalidArgument, Source::Pal};
@@ -489,7 +500,12 @@ core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback)
     using core::Source;
     using core::StatusCode;
 
-    if (handle_.Instance == nullptr || request.address > 0x7FU || slot_ >= MAX_INSTANCES)
+    // 句柄被别的实例先注册走(或注册表已满)时本对象没有槽位:与阻塞接口一致报未初始化
+    if (slot_ >= MAX_INSTANCES)
+    {
+        return {StatusCode::NotInitialized, Source::Pal};
+    }
+    if (handle_.Instance == nullptr || request.address > 0x7FU)
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }

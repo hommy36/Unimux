@@ -57,6 +57,13 @@ core::Status error_from_hal(const hal_i2c_handle_t &bus, hal_status_t status) no
 STM32I2C::STM32I2C(hal_i2c_handle_t &bus, Reinitialize reinitialize) noexcept
     : bus_{bus}, reinitialize_{reinitialize}
 {
+    // 同一个 HAL 句柄只能包装一次:先查重再注册回调。重复注册会把先注册实例的回调覆盖掉
+    // (派发按句柄查表,永远只找得到第一个),两个对象还会抢同一个外设。
+    // slot_ 保持无效,所有接口明确失败(见 check_request)。
+    if (find(&bus_) != nullptr)
+    {
+        return;
+    }
     // HAL 回调只在构造时注册一次。以前每次 submit() 都注册一遍(这里要注册 5 个),
     // 那等于每次传输都在 HAL 层做多次 __HAL_LOCK;submit 允许在中断里调用之后,
     // 这个开销就落到了 ISR 里,必须搬出来。
@@ -122,6 +129,12 @@ core::Status STM32I2C::check_request(std::uint8_t address) const noexcept
     using core::Source;
     using core::StatusCode;
 
+    // 句柄被别的实例先注册走(或注册表已满)时本对象没有槽位:不能让它再驱动同一个外设,
+    // 更不能用无效槽号去索引 DMA 暂存区。
+    if (slot_ >= MAX_INSTANCES)
+    {
+        return {StatusCode::NotInitialized, Source::Pal};
+    }
     if (address > 0x7FU || HAL_I2C_GetState(&bus_) == HAL_I2C_STATE_RESET)
     {
         return {StatusCode::InvalidArgument, Source::Pal};

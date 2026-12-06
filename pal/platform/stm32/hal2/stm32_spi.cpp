@@ -80,6 +80,13 @@ core::Status error_from_hal(hal_status_t status) noexcept
 
 STM32SPI::STM32SPI(hal_spi_handle_t &spi, pal::GPIO &gpio) noexcept : spi_{spi}, gpio_{gpio}
 {
+    // 同一个 HAL 句柄只能包装一次:先查重再注册回调。重复注册会把先注册实例的回调覆盖掉
+    // (派发按句柄查表,永远只找得到第一个),两个对象还会抢同一个外设。
+    // slot_ 保持无效,所有接口明确失败(见 is_ready)。
+    if (find(&spi_) != nullptr)
+    {
+        return;
+    }
     // HAL 回调只在构造时注册一次。以前每个 submit() 都注册一遍,等于每次传输
     // 都在 HAL 层做一次 __HAL_LOCK;submit 允许在中断里调用之后,这个开销就落到
     // 了 ISR 里,必须搬出来。注册失败的实例不能再发异步事务(见 submit)。
@@ -134,7 +141,8 @@ STM32SPI *STM32SPI::find(hal_spi_handle_t *handle) noexcept
 
 bool STM32SPI::is_ready() const noexcept
 {
-    return HAL_SPI_GetState(&spi_) != HAL_SPI_STATE_RESET &&
+    // 句柄被别的实例先注册走(或注册表已满)时本对象没有槽位:不能让它再驱动同一个外设
+    return slot_ < MAX_INSTANCES && HAL_SPI_GetState(&spi_) != HAL_SPI_STATE_RESET &&
            HAL_SPI_GetDataWidth(&spi_) == HAL_SPI_DATA_WIDTH_8_BIT;
 }
 
