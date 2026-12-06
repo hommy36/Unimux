@@ -171,6 +171,12 @@ void test_step()
     CHECK(!attitude.state().is_valid);
     CHECK(near(attitude.state().euler.yaw_rad, 1.0f, 1e-3f));
 
+    // 样本有效但这一拍没有新陀螺:不推进滤波器,报 NotReady 而不是来源出错
+    device::MotionSample no_gyro = make_sample(now, 1.0f);
+    no_gyro.fresh = device::MotionChannels::Accel;
+    CHECK_EQ(attitude.update(no_gyro).code, core::StatusCode::NotReady);
+    CHECK(near(attitude.state().euler.yaw_rad, 1.0f, 1e-3f));
+
     // 无效样本不推进滤波器
     device::MotionSample invalid{};
     CHECK_EQ(attitude.update(invalid).code, core::StatusCode::InvalidArgument);

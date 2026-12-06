@@ -1082,12 +1082,13 @@ public:
         }
         device::TimedAxis<core::uT> reading{};
         reading.value[1] = core::uT{ut_y_};
-        reading.timestamp = now;
+        reading.timestamp = now + offset;
         return reading;
     }
 
     int reads{0};
     bool enabled{true};
+    core::Duration offset{};    // 让磁力计时间戳比陀螺新,验证样本时间戳取陀螺
 
 private:
     float ut_y_{21.0f};
@@ -1407,14 +1408,36 @@ void test_motion_collector()
         CHECK(std::fabs(collector.sample().mag[1].ut - 21.0f) < 1e-6f);
     }
 
-    // 只有磁力计:没有陀螺就没有可积分的姿态,is_valid 必须为 false
+    // 只有磁力计:结构可用,但没有陀螺就无法积分姿态 —— 由 fresh 表达,不是 is_valid
     {
         FakeMagSource mag;
         device::MotionCollector collector;
         CHECK(collector.add(mag).is_ok());
-        CHECK(collector.poll(core::TimePoint{core::ms{100}}).is_ok());
-        CHECK(!collector.sample().is_valid);
+        const core::TimePoint t0{core::ms{100}};
+        CHECK(collector.poll(t0).is_ok());
+        CHECK(collector.sample().is_valid);
         CHECK(device::has(collector.sample().fresh, MotionChannels::Mag));
+        CHECK(!device::has(collector.sample().fresh, MotionChannels::Gyro));
+        // 陀螺缺失时时间戳退化为最新通道
+        CHECK_EQ(collector.sample().timestamp, t0);
+    }
+
+    // 时间戳代表陀螺:磁力计更新时样本时间戳仍取陀螺,否则姿态状态会显得
+    // 比它实际积分的数据更新,过期判断偏晚
+    {
+        FakeImuSource imu{9.81f, 1.5f};
+        FakeMagSource mag;
+        mag.offset = core::ms{20};
+        device::MotionCollector collector;
+        CHECK(collector.add(imu).is_ok());
+        CHECK(collector.add(mag).is_ok());
+
+        const core::TimePoint t0{core::ms{100}};
+        CHECK(collector.poll(t0).is_ok());
+        const device::MotionSample &s = collector.sample();
+        CHECK(device::has(s.fresh, MotionChannels::Gyro));
+        CHECK(device::has(s.fresh, MotionChannels::Mag));
+        CHECK_EQ(s.timestamp, t0);    // 陀螺时刻,不是磁力计的 t0 + 20 ms
     }
 
     // 什么源都没有:NotReady,不假装有效

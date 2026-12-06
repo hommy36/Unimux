@@ -232,9 +232,12 @@ core::Status MotionCollector::poll(core::TimePoint now) noexcept
     }
 
     sample_.fresh = fresh;
-    sample_.timestamp = newest;
-    // 姿态积分的最低要求是角速度有新鲜数据;没有它就无法推进滤波器
-    sample_.is_valid = has(fresh, MotionChannels::Gyro);
+    // 时间戳代表陀螺的年龄:姿态按陀螺积分,取三通道里最新的那个会让状态显得
+    // 比它实际积分的数据更新,过期判断随之偏晚。陀螺缺失时退化为 newest。
+    sample_.timestamp = has_gyro_ ? gyro_.timestamp : newest;
+    // is_valid 只说「结构可用」:至少有一个通道读到过值。新鲜度由 fresh 表达,
+    // 两者混在一起会让上层把「这一拍没有新陀螺」当成来源出错。
+    sample_.is_valid = has_accel_ || has_gyro_ || has_mag_;
 
     return fresh == MotionChannels::None ? core::Status{core::StatusCode::NotReady,
                                                      core::Source::Device}

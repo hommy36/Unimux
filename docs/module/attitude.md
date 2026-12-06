@@ -49,6 +49,10 @@ public:
 的队列把样本从采集任务交到控制任务),姿态模块只消费样本,
 因此可以脱离具体芯片和任务拓扑单独测试。
 
+`MotionCollector` 的样本只要读到过任一通道就 `is_valid == true`,所以「这一拍没有新陀螺」
+走的是 `NotReady` 而不是 `InvalidArgument`;`InvalidArgument` 只留给来源本身出错
+(驱动读失败、从未读到数据)。
+
 ## 2. 为什么默认 VQF
 
 双摩擦轮以略不同的转速旋转时,两路 ~100 Hz 振动在 IMU 上叠加。Mahony 和 ESKF

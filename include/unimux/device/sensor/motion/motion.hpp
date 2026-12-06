@@ -95,6 +95,12 @@ struct MotionSample
      */
     MotionChannels fresh{MotionChannels::Accel | MotionChannels::Gyro};
 
+    /**
+     * @brief 样本结构可用
+     * @note 语义是「至少有一个通道读到过值」,与 fresh 正交:fresh 说「这一拍新到」,
+     *       is_valid 说「这份数据存在」。驱动读失败或从未读到数据时为 false。
+     *       上层据此区分「来源出错」与「这一拍没有新数据」,两者不能混为一谈。
+     */
     bool is_valid{false};
 };
 
