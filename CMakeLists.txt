@@ -43,9 +43,16 @@ set(UNIMUX_INCLUDE_ROOT
 # 新 core 层:不依赖 HAL/FreeRTOS,也不 link 任何平台 target。
 add_library(unimux_core STATIC
         src/core/assert.cpp
+        src/core/log.cpp
 )
 target_include_directories(unimux_core PUBLIC ${UNIMUX_INCLUDE_ROOT})
 add_library(unimux::core ALIAS unimux_core)
+
+# 编译期日志等级:0=None,1=Error,2=Warn,3=Info,4=Debug,5=Trace。
+# 必须 PUBLIC:头文件用 if constexpr 做门控,消费方与库要用同一个等级;
+# 等级为 0 时 UNIMUX_LOG 整条被去掉,log_write 也不提供定义。
+set(UNIMUX_LOG_LEVEL "3" CACHE STRING "编译期日志等级:0=None 1=Error 2=Warn 3=Info 4=Debug 5=Trace")
+target_compile_definitions(unimux_core PUBLIC UNIMUX_LOG_LEVEL=${UNIMUX_LOG_LEVEL})
 # ALIAS 不能 install/export;导出名靠 EXPORT_NAME 变成 unimux::core。
 set_target_properties(unimux_core PROPERTIES EXPORT_NAME core)
 if(UNIMUX_STM32_BACKEND STREQUAL "HAL2" AND CMAKE_CXX_COMPILER_FORCED

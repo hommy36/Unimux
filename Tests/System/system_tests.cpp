@@ -4,12 +4,17 @@
 #include "unimux/system/communication/snapshot.hpp"
 #include "unimux/system/diagnostics/task_monitor.hpp"
 #include "unimux/system/health/health_service.hpp"
+#include "unimux/system/params/param_store.hpp"
 #include "unimux/system/sampling/sample_service.hpp"
 #include "unimux/system/watchdog_supervisor.hpp"
 #include "test_check.hpp"
 
 #include <chrono>
 #include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <limits>
 #include <mutex>
 #include <thread>
 
@@ -604,6 +609,187 @@ void test_health_fault_callback()
     CHECK_EQ(faults.calls, 2U);
 }
 
+// ---------- 参数仓库 ----------
+
+class FakeFlash final : public unimux::pal::FlashPort
+{
+public:
+    static constexpr std::size_t SIZE = 1024U;
+    static constexpr std::size_t ERASE_UNIT = 256U;
+    static constexpr std::size_t WRITE_UNIT = 8U;
+
+    FakeFlash() noexcept
+    {
+        std::memset(storage_, 0xFF, sizeof(storage_));
+    }
+
+    unimux::core::Status erase(std::size_t offset, std::size_t size) noexcept override
+    {
+        if (offset % ERASE_UNIT != 0U || size % ERASE_UNIT != 0U || offset + size > SIZE)
+        {
+            return {unimux::core::StatusCode::OutOfRange, unimux::core::Source::Pal};
+        }
+        std::memset(storage_ + offset, 0xFF, size);
+        return unimux::core::Ok;
+    }
+
+    unimux::core::Status write(std::size_t offset, const std::uint8_t *data,
+                               std::size_t size) noexcept override
+    {
+        if (offset % WRITE_UNIT != 0U || size % WRITE_UNIT != 0U || offset + size > SIZE)
+        {
+            return {unimux::core::StatusCode::OutOfRange, unimux::core::Source::Pal};
+        }
+        std::memcpy(storage_ + offset, data, size);
+        return unimux::core::Ok;
+    }
+
+    unimux::core::Status read(std::size_t offset, std::uint8_t *data,
+                              std::size_t size) const noexcept override
+    {
+        if (offset % WRITE_UNIT != 0U || size % WRITE_UNIT != 0U || offset + size > SIZE)
+        {
+            return {unimux::core::StatusCode::OutOfRange, unimux::core::Source::Pal};
+        }
+        std::memcpy(data, storage_ + offset, size);
+        return unimux::core::Ok;
+    }
+
+    unimux::core::Result<unimux::pal::EraseUnit> erase_unit_at(std::size_t offset) const noexcept override
+    {
+        if (offset >= SIZE)
+        {
+            return {unimux::core::StatusCode::OutOfRange, unimux::core::Source::Pal};
+        }
+        return unimux::pal::EraseUnit{(offset / ERASE_UNIT) * ERASE_UNIT, ERASE_UNIT};
+    }
+
+    std::size_t write_unit() const noexcept override
+    {
+        return WRITE_UNIT;
+    }
+
+    std::size_t size() const noexcept override
+    {
+        return SIZE;
+    }
+
+    std::uint8_t storage_[SIZE]{};
+};
+
+void test_param_store()
+{
+    using unimux::core::StatusCode;
+
+    float kp = 1.0F;
+    float limit = 10.0F;
+    float bias = 0.0F;
+
+    ParamStore store;
+
+    // 缺项与非法范围被拒绝,不占表
+    CHECK(store.add(Param<float>{nullptr, &kp, 0.0F, 1.0F}).status().code ==
+          StatusCode::InvalidArgument);
+    CHECK(store.add(Param<float>{"", &kp, 0.0F, 1.0F}).status().code ==
+          StatusCode::InvalidArgument);
+    CHECK(store.add(Param<float>{"kp", nullptr, 0.0F, 1.0F}).status().code ==
+          StatusCode::InvalidArgument);
+    CHECK(store.add(Param<float>{"kp", &kp, 2.0F, 1.0F}).status().code ==
+          StatusCode::InvalidArgument);
+    CHECK_EQ(store.count(), 0U);
+
+    const auto kp_index = store.add(Param<float>{"kp", &kp, 0.0F, 5.0F});
+    const auto limit_index = store.add(Param<float>{"limit", &limit, -20.0F, 20.0F});
+    const auto bias_index = store.add(Param<float>{"bias", &bias, -1.0F, 1.0F});
+    CHECK(kp_index.is_ok());
+    CHECK(limit_index.is_ok());
+    CHECK(bias_index.is_ok());
+    CHECK_EQ(store.count(), 3U);
+
+    // 名字重复与非 float 类型
+    CHECK(store.add(Param<float>{"kp", &kp, 0.0F, 5.0F}).status().code == StatusCode::Busy);
+    std::int32_t counter = 0;
+    CHECK(store.add(Param<std::int32_t>{"counter", &counter, 0, 10}).status().code ==
+          StatusCode::Unsupported);
+
+    CHECK_EQ(store.find("limit").value(), 1U);
+    CHECK(store.find("missing").status().code == StatusCode::OutOfRange);
+    CHECK(std::string_view{store.name(0U)} == "kp");
+    CHECK(store.name(ParamStore::MAX_PARAMS) == nullptr);
+
+    // 写入直接改到真实变量,越界值被钳位
+    CHECK(store.set_float(kp_index.value(), 3.5F).is_ok());
+    CHECK_EQ(kp, 3.5F);
+    CHECK(store.set_float(kp_index.value(), 99.0F).is_ok());
+    CHECK_EQ(kp, 5.0F);
+    CHECK(store.set_float(limit_index.value(), -99.0F).is_ok());
+    CHECK_EQ(limit, -20.0F);
+    CHECK(store.set_float(bias_index.value(), 0.25F).is_ok());
+    CHECK_EQ(bias, 0.25F);
+
+    CHECK(store.set_float(ParamStore::MAX_PARAMS, 1.0F).code == StatusCode::OutOfRange);
+    CHECK(store.set_float(kp_index.value(), std::numeric_limits<float>::quiet_NaN()).code ==
+          StatusCode::InvalidArgument);
+    CHECK(store.get_float(ParamStore::MAX_PARAMS).status().code == StatusCode::OutOfRange);
+    CHECK_EQ(store.get_float(kp_index.value()).value(), 5.0F);
+
+    FakeFlash flash;
+
+    // 空白 Flash 里没有镜像
+    CHECK(store.load(flash, 0U).code == StatusCode::NotReady);
+    // offset 必须是擦除单元的起点
+    CHECK(store.save(flash, 4U).code == StatusCode::InvalidArgument);
+    CHECK(store.save(flash, FakeFlash::SIZE).code == StatusCode::OutOfRange);
+    CHECK(store.save(flash, 0U).is_ok());
+
+    // 断电重启:值改掉再从 Flash 恢复
+    kp = 0.0F;
+    limit = 0.0F;
+    bias = 0.0F;
+    CHECK(store.load(flash, 0U).is_ok());
+    CHECK_EQ(kp, 5.0F);
+    CHECK_EQ(limit, -20.0F);
+    CHECK_EQ(bias, 0.25F);
+
+    // 镜像被改坏:校验和不符,不动变量
+    kp = 1.0F;
+    flash.storage_[ParamStore::HEADER_BYTES + 5U] ^= 0xFFU;
+    CHECK(store.load(flash, 0U).code == StatusCode::ChecksumError);
+    CHECK_EQ(kp, 1.0F);
+
+    // 名字对不上:整幅拒绝,一条都不恢复
+    CHECK(store.save(flash, 0U).is_ok());
+    ParamStore renamed;
+    float other = 0.0F;
+    CHECK(renamed.add(Param<float>{"kp_renamed", &other, 0.0F, 5.0F}).is_ok());
+    CHECK(renamed.add(Param<float>{"limit", &other, -20.0F, 20.0F}).is_ok());
+    CHECK(renamed.add(Param<float>{"bias", &other, -1.0F, 1.0F}).is_ok());
+    CHECK(renamed.load(flash, 0U).code == StatusCode::InvalidArgument);
+    CHECK_EQ(other, 0.0F);
+
+    // 条目数对不上同样拒绝
+    ParamStore fewer;
+    CHECK(fewer.add(Param<float>{"kp", &other, 0.0F, 5.0F}).is_ok());
+    CHECK(fewer.load(flash, 0U).code == StatusCode::InvalidArgument);
+    CHECK_EQ(other, 0.0F);
+
+    // 表满
+    ParamStore full;
+    static char names[ParamStore::MAX_PARAMS][8]{};
+    float shared = 0.0F;
+    for (std::size_t index = 0U; index < ParamStore::MAX_PARAMS; ++index)
+    {
+        std::snprintf(names[index], sizeof(names[index]), "p%u", static_cast<unsigned>(index));
+        CHECK(full.add(Param<float>{names[index], &shared, -1.0F, 1.0F}).is_ok());
+    }
+    CHECK(full.add(Param<float>{"overflow", &shared, -1.0F, 1.0F}).status().code ==
+          StatusCode::Overflow);
+
+    store.reset();
+    CHECK_EQ(store.count(), 0U);
+    CHECK(store.name(0U) == nullptr);
+}
+
 int main()
 {
     TEST_SECTION("snapshot");
@@ -622,5 +808,7 @@ int main()
     test_task_monitor();
     TEST_SECTION("watchdog_supervisor");
     test_watchdog_supervisor();
+    TEST_SECTION("param_store");
+    test_param_store();
     return thmtest::summary();
 }

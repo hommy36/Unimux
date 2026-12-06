@@ -9,6 +9,7 @@ Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知
 | `include/unimux/core/status.hpp` | 错误码、来源、`Status`、`Ok` | [status.md](Docs/status.md) |
 | `include/unimux/core/result.hpp` | 带值返回的 `Result<T>`、`UNIMUX_TRY`、`UNIMUX_TRY_ASSIGN` | [result.md](Docs/result.md) |
 | `include/unimux/core/assert.hpp` `src/core/assert.cpp` | 契约断言与停机入口 | [assert.md](Docs/assert.md) |
+| `include/unimux/core/log.hpp` `src/core/log.cpp` | 编译期等级门控的日志出口 `LogLevel` / `LogSink` / `UNIMUX_LOG` | [log.md](Docs/log.md) |
 | `include/unimux/core/bytes.hpp` | 只读字节视图 `ByteView` | [bytes.md](Docs/bytes.md) |
 | `include/unimux/core/time.hpp` | 单调时钟标签、时间点与时长 | [time.md](Docs/time.md) |
 | `include/unimux/core/units.hpp` | 边界用物理量与换算 | [units.md](Docs/units.md) |

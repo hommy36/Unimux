@@ -67,6 +67,15 @@ unimux_test(unimux_system_tests)
 
 # 使用正式库目标验证设备可独立于 STM32 HAL 构建。
 add_subdirectory(.. unimux)
+
+# 日志:编译期等级门控与 sink 分发。
+add_executable(unimux_log_tests
+        Core/log_tests.cpp
+        Support/assert_stub_linked.cpp
+)
+target_link_libraries(unimux_log_tests PRIVATE unimux_core)
+unimux_test(unimux_log_tests)
+
 add_executable(unimux_device_tests
         Device/device_tests.cpp
         Support/assert_stub_linked.cpp
