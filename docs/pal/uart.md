@@ -108,8 +108,8 @@ public:
 - 默认逐字节中断收发。`UARTMode::DMA` 的接收使用 128 字节 DMA 缓冲区；HAL1 在 F4/H7 上使用经典 DMA Normal，在 H5/U5 上使用 GPDMA direct（外设固定、内存递增、字节宽度），HAL2 在 C5 上使用 GPDMA direct。发送用 `HAL_UART_Transmit_DMA`。两种模式都写同一个 256 字节软件环形缓冲区，满时覆盖最旧字节。
 - `read` / `peek` / `consume_to` / `read_available` 期间短暂关闭中断,避免正在拷贝的字节被覆盖。
 - 发送是 3 槽环形队列,每槽 128 字节。`write` 在临界区内完成"查忙 + 入队 + 启动",所以任务和中断同时发送也不会抢 HAL 的锁;有 `hdmatx` 时用 DMA,否则用中断。每次发送完成中断出队并接着启动下一帧。单帧超过 128 字节返回 `OutOfRange`,由上层拆包。
-- `write_blocking` 先等在队帧发完再直接 `HAL_UART_Transmit`,不经过队列。`timeout` 为 0 表示不等待。
-- 启动发送失败的那一帧会被丢弃,`tx_drop_count()` 累计次数,用于排查偶发少帧。
+- `write_blocking` 先等在队帧发完再直接 `HAL_UART_Transmit`,不经过队列;它与 `write()` 不能并发调用:等待在队帧与直接发送之间没有临界区,另一个任务此时 `write()` 会抢同一个 HAL 句柄。`timeout` 为 0 表示不等待。
+- 启动发送失败的那一帧会被丢弃,`tx_drop_count()` 累计次数,用于排查偶发少帧;发送完成中断会继续排空队列里剩下的帧,不会因为一次启动失败而停摆。
 - 中断里重挂接收失败时接收会停下,`is_running()` 变 `false`、`rx_restart_fail_count()` 累加;任务侧用这两个接口区分"接收已停"和"暂时没数据"。
 - 收发互不阻塞:HAL 的 `gState` 管发送、`RxState` 管接收,发送队列运行时接收照常进行。
 

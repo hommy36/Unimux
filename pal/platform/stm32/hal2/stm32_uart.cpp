@@ -355,10 +355,11 @@ void STM32UART::tx_event(hal_uart_handle_t *uart) noexcept
         }
         self->tx_head_ = static_cast<std::uint8_t>((self->tx_head_ + 1U) % TX_SLOTS);
         --self->tx_count_;
-        if (self->tx_count_ != 0U)
+        // 启动下一帧要和任务侧的 write() 串行,所以留在临界区里。
+        // 启动失败时 start_tx() 已丢掉队头帧:继续试剩下的,否则队列非空却没有在途发送,
+        // 也不会再有完成中断,队列会永久停摆。TX_SLOTS 是上界,不会在中断里死循环。
+        while (self->tx_count_ != 0U && !self->start_tx().is_ok())
         {
-            // 启动下一帧要和任务侧的 write() 串行,所以留在临界区里。
-            (void)self->start_tx();
         }
         hook = self->event_hook_;
     }
@@ -395,7 +396,7 @@ core::Status STM32UART::start_tx() noexcept
 
     if (status != HAL_OK)
     {
-        // 启动失败这一帧不会再有完成中断，直接丢弃，否则队列永远卡在队头。
+        // 启动失败这一帧不会再有完成中断，直接丢弃，否则队列永远卡在队头;只丢这一帧,调用方必须继续排空剩余帧。
         tx_head_ = static_cast<std::uint8_t>((tx_head_ + 1U) % TX_SLOTS);
         --tx_count_;
         tx_drop_count_ = tx_drop_count_ + 1U;

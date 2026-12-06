@@ -459,7 +459,7 @@ core::Status STM32UART::start_tx() noexcept
                                          : HAL_UART_Transmit_IT(&handle_, buffer, length);
     if (status != HAL_OK)
     {
-        // 启动失败这一帧不会再有完成中断,直接丢弃,否则队列永远卡在队头
+        // 启动失败这一帧不会再有完成中断,直接丢弃,否则队列永远卡在队头;只丢这一帧,调用方必须继续排空剩余帧
         const InterruptMask mask;
         tx_head_ = static_cast<std::uint8_t>((tx_head_ + 1U) % TX_SLOTS);
         --tx_count_;
@@ -485,10 +485,11 @@ void STM32UART::on_tx() noexcept
         }
         tx_head_ = static_cast<std::uint8_t>((tx_head_ + 1U) % TX_SLOTS);
         --tx_count_;
-        if (tx_count_ != 0U)
+        // HAL 在调用本回调前已把 gState 置回 READY,这里可以接着启动下一帧。
+        // 启动失败时 start_tx() 已丢掉队头帧:继续试剩下的,否则队列非空却没有在途发送,
+        // 也不会再有完成中断,队列会永久停摆。TX_SLOTS 是上界,不会在中断里死循环。
+        while (tx_count_ != 0U && !start_tx().is_ok())
         {
-            // HAL 在调用本回调前已把 gState 置回 READY,这里可以接着启动下一帧
-            (void)start_tx();
         }
     }
     // 发送完成:通知钩子
