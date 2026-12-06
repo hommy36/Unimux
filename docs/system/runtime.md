@@ -148,6 +148,7 @@ if (health.is_ok())
 ```
 
 - 时间戳由调用方提供,统一是 `core::TimePoint`(微秒);用 pal 的 `Clock::now()` 或 `system::now()`。
+- `system::now()` 在 FreeRTOS 后端把 32 位 tick 扩展成 64 位(1 kHz 下原始计数 49.7 天回绕),所以至少每 49.7 天要有一次调用;监督任务每拍都调,实际不会漏。
 - 超过周期 1.5 倍记一次 `overruns`,过滤单 tick 抖动;阈值是编译期常量,便于统一调整。
 - `max_interval` / `max_duration` 是上电以来的峰值,`reset()` 后重新统计。
 - `TaskMonitor` 不做动态分配,最多 8 个任务;需要更多时改 `MAX_TASKS`。

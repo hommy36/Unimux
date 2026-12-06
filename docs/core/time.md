@@ -75,6 +75,6 @@ const TimePoint t1 = t0 + std::chrono::milliseconds{5};
 
 ## 常见错误
 
-- 用 `int` 或 `uint32_t` 存毫秒计数，处理回绕时出错。`TimePoint` 是 64 位，回绕周期远超设备寿命
+- 用 `int` 或 `uint32_t` 存毫秒计数，处理回绕时出错。`TimePoint` 本身是 64 位微秒，不会回绕；回绕风险在**来源**：32 位计数必须扩展成 64 位，且扩展要求调用足够频繁（FreeRTOS 后端在 1 kHz 下要求至少每 49.7 天调用一次 `system::now()`）
 - 在 Core 或算法里调用系统时钟，破坏可测试性
 - 用 `TimePoint{}` 表示无效，导致"上电时的数据"看起来一直新鲜

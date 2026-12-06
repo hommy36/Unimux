@@ -57,11 +57,45 @@ core::Duration from_ticks(std::uint32_t ticks) noexcept
     return core::Duration{static_cast<std::int64_t>(
         (static_cast<std::uint64_t>(ticks) * 1'000'000U) / configTICK_RATE_HZ)};
 }
+
+// 64 位 tick 换算成微秒。先取整秒再换算余数,避免 ticks * 1e6 在 64 位里溢出。
+core::Duration from_ticks64(std::uint64_t ticks) noexcept
+{
+    const std::uint64_t hz = configTICK_RATE_HZ;
+    const std::uint64_t seconds = ticks / hz;
+    const std::uint64_t remainder = ticks % hz;
+    return core::Duration{static_cast<std::int64_t>(
+        seconds * 1'000'000U + remainder * 1'000'000U / hz)};
+}
+
+// 32 位 tick 在 1 kHz 下 49.7 天回绕,直接用会让时间基跳回 0,所有超时判断失效。
+// 本版本(V10.3.1)没有 xTaskGetTickCount64(),这里自己把计数扩展成 64 位:
+// 读计数、比较、写回三步必须互斥,否则两个调用者会重复计或漏计一次回绕。
+// 用 portSET_INTERRUPT_MASK_FROM_ISR() 而不是 taskENTER_CRITICAL():后者在中断里
+// 不安全,而 now() 允许在中断里被调用。Cortex-M 上 TickType_t 是 32 位,读计数本身
+// 是原子的,掩码只为保护这三步。
+// 扩展要求调用间隔小于一个回绕周期:至少每 49.7 天要有一次 now()。
+std::uint32_t last_ticks_{0U};
+std::uint32_t wrap_count_{0U};
+
+std::uint64_t total_ticks() noexcept
+{
+    const auto saved = portSET_INTERRUPT_MASK_FROM_ISR();
+    const std::uint32_t ticks = static_cast<std::uint32_t>(xTaskGetTickCount());
+    if (ticks < last_ticks_)
+    {
+        ++wrap_count_;
+    }
+    last_ticks_ = ticks;
+    const std::uint64_t total = (static_cast<std::uint64_t>(wrap_count_) << 32U) | ticks;
+    portCLEAR_INTERRUPT_MASK_FROM_ISR(saved);
+    return total;
+}
 }    // namespace
 
 core::TimePoint now() noexcept
 {
-    return core::TimePoint{from_ticks(static_cast<std::uint32_t>(xTaskGetTickCount()))};
+    return core::TimePoint{from_ticks64(total_ticks())};
 }
 
 void delay(core::Duration duration) noexcept
