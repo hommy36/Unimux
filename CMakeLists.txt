@@ -2,7 +2,7 @@
 # 业务无关;HAL 头文件、芯片宏(STM32H723xx)、FreeRTOS 头均由 app 的 stm32cubemx 接口提供。
 # 源文件显式列出而不用 GLOB:新增文件必须改这里,IDE 代码模型才能感知变化。
 # 单一 include 根:头文件在 include/unimux/<层>/,源文件在 src/<层>/;库内 include 一律写
-# "unimux/<层>/..."。legacy/ 不在任何 include 根下,旧 C 算法不可能被误 include。
+# "unimux/<层>/..."。
 
 if(MSVC)
     add_compile_options(/utf-8)
