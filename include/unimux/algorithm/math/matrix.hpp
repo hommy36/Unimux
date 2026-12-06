@@ -1,5 +1,5 @@
 #pragma once
-#include "assert.hpp"
+#include "unimux/core/assert.hpp"
 #include <array>
 #include <cmath>
 #include <cstddef>

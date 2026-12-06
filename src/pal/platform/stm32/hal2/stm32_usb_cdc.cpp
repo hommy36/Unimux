@@ -12,8 +12,8 @@ last update: 2026-12-04
  * @brief 提供 STM32 HAL2 USB CDC 虚拟串口 端口的具体实现。
 ================================================================================
  */
-#include "Platform/STM32/Hal2/stm32_usb_cdc.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_usb_cdc.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include "stm32_hal.h"
 #include <array>
 #include <cstring>

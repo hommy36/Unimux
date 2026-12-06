@@ -13,9 +13,9 @@ last update: 2026-11-27
 ================================================================================
  */
 #pragma once
-#include "Ports/can.hpp"
-#include "Platform/STM32/Hal1/stm32_hal.hpp"
-#include "ring_buffer.hpp"
+#include "unimux/pal/ports/can.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_hal.hpp"
+#include "unimux/core/ring_buffer.hpp"
 #include <cstddef>
 #include <cstdint>
 

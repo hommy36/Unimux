@@ -1,4 +1,4 @@
-#include "Actuator/Motor/damiao_motor.hpp"
+#include "unimux/device/actuator/motor/damiao_motor.hpp"
 
 #include <cmath>
 #include <cstddef>

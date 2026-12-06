@@ -1,7 +1,7 @@
 #pragma once
-#include "assert.hpp"
-#include "math.hpp"
-#include "vec3.hpp"
+#include "unimux/core/assert.hpp"
+#include "unimux/algorithm/math/math.hpp"
+#include "unimux/algorithm/math/vec3.hpp"
 #include <cmath>
 #include <limits>
 

@@ -1,8 +1,8 @@
 #pragma once
-#include "status.hpp"
-#include "time.hpp"
-#include "units.hpp"
-#include "Ports/uart.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/core/units.hpp"
+#include "unimux/pal/ports/uart.hpp"
 #include <cstdint>
 
 namespace unimux::device

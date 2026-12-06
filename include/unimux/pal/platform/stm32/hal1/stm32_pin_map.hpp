@@ -13,8 +13,8 @@ last update: 2026-12-03
 ================================================================================
  */
 #pragma once
-#include "Platform/STM32/Hal1/stm32_hal.hpp"
-#include "Platform/STM32/stm32_pin_codec.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_hal.hpp"
+#include "unimux/pal/platform/stm32/stm32_pin_codec.hpp"
 
 // 经典 HAL 的引脚换算，Pin 编码 -> 端口寄存器基址
 namespace unimux::pal::stm32::detail

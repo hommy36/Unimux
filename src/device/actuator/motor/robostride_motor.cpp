@@ -1,4 +1,4 @@
-#include "Actuator/Motor/robostride_motor.hpp"
+#include "unimux/device/actuator/motor/robostride_motor.hpp"
 
 #include <cstddef>
 

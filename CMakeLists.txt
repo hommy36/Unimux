@@ -1,7 +1,8 @@
 # unimux 平台库:Core / Algorithm / Pal。
 # 业务无关;HAL 头文件、芯片宏(STM32H723xx)、FreeRTOS 头均由 app 的 stm32cubemx 接口提供。
 # 源文件显式列出而不用 GLOB:新增文件必须改这里,IDE 代码模型才能感知变化。
-# 旧 thm 目标(Pal/Inc、Pal/Src、Device、旧 Algorithm)已移除,不再编译。
+# 单一 include 根:头文件在 include/unimux/<层>/,源文件在 src/<层>/;库内 include 一律写
+# "unimux/<层>/..."。legacy/ 不在任何 include 根下,旧 C 算法不可能被误 include。
 
 if(MSVC)
     add_compile_options(/utf-8)
@@ -12,9 +13,9 @@ endif()
 # 真正硬拦异常的是 GCC/Clang 与 ARM 侧 chips_hal/verify 矩阵;RTTI 两侧都能硬拦。
 option(UNIMUX_NO_EXCEPTIONS "禁用异常与 RTTI(-fno-exceptions -fno-rtti / /GR- /EHs-c-)" ON)
 
-# 版本号以 Core/version.hpp 为唯一真相源:CMake 只读不写,不在 build 目录生成头文件。
+# 版本号以 include/unimux/core/version.hpp 为唯一真相源:CMake 只读不写,不在 build 目录生成头文件。
 # 放在所有 target 之前,HAL2 分支的早退 return() 之后仍然拿得到这些变量。
-file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/Core/version.hpp" _unimux_version_lines
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/include/unimux/core/version.hpp" _unimux_version_lines
      REGEX "#define UNIMUX_VERSION_(MAJOR|MINOR|PATCH) ")
 foreach(_line IN LISTS _unimux_version_lines)
     string(REGEX MATCH "[0-9]+" _num "${_line}")
@@ -28,11 +29,14 @@ foreach(_line IN LISTS _unimux_version_lines)
 endforeach()
 set(UNIMUX_VERSION "${UNIMUX_VERSION_MAJOR}.${UNIMUX_VERSION_MINOR}.${UNIMUX_VERSION_PATCH}")
 
+# 所有层共用同一个 include 根;CMake 对重复的 include 目录去重,消费方只拿到一个。
+set(UNIMUX_INCLUDE_ROOT $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+
 # 新 core 层:不依赖 HAL/FreeRTOS,也不 link 任何平台 target。
 add_library(unimux_core STATIC
-        Core/assert.cpp
+        src/core/assert.cpp
 )
-target_include_directories(unimux_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Core)
+target_include_directories(unimux_core PUBLIC ${UNIMUX_INCLUDE_ROOT})
 if(UNIMUX_STM32_BACKEND STREQUAL "HAL2" AND CMAKE_CXX_COMPILER_FORCED
    AND NOT CMAKE_CXX_COMPILE_FEATURES AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     # CubeMX2 skips CMake's compiler-feature probe. Keep the generated toolchain
@@ -57,18 +61,18 @@ endif()
 # 新 algorithm 层:纯计算,只依赖 core。目前全是头文件,用 INTERFACE。
 add_library(unimux_algorithm INTERFACE)
 target_link_libraries(unimux_algorithm INTERFACE unimux_core)
-target_include_directories(unimux_algorithm INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Algorithm)
+target_include_directories(unimux_algorithm INTERFACE ${UNIMUX_INCLUDE_ROOT})
 
 # 新 system 层:快照、队列、采样调度、故障汇总、诊断,只依赖 core。
 # 数据通道不绑定 RTOS,可以在主机上验证;FreeRTOS 适配单独成库。
 add_library(unimux_system INTERFACE)
 target_link_libraries(unimux_system INTERFACE unimux_core)
-target_include_directories(unimux_system INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/System)
+target_include_directories(unimux_system INTERFACE ${UNIMUX_INCLUDE_ROOT})
 
 # 只有工程提供 FreeRTOS target 时才构建 RTOS 适配层。
 if(TARGET FreeRTOS)
     add_library(unimux_system_freertos STATIC
-            System/OS/FreeRTOS/rtos.cpp
+            src/system/os/freertos/rtos.cpp
     )
     target_link_libraries(unimux_system_freertos PUBLIC unimux_system FreeRTOS)
     target_compile_definitions(unimux_system_freertos
@@ -84,34 +88,34 @@ endif()
 # Ports 只依赖 Core;STM32 实现允许使用 CMSIS/HAL,但不认识 Device 和业务类型。
 add_library(unimux_pal_ports INTERFACE)
 target_link_libraries(unimux_pal_ports INTERFACE unimux_core)
-target_include_directories(unimux_pal_ports INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Pal)
+target_include_directories(unimux_pal_ports INTERFACE ${UNIMUX_INCLUDE_ROOT})
 
 # Device 层:芯片驱动,只依赖 Core 与 Pal 端口,不依赖具体平台实现。
 add_library(unimux_device STATIC
-        Device/Sensor/Motion/motion_collector.cpp
-        Device/Sensor/Motion/bmi088.cpp
-        Device/Sensor/Motion/icm45686.cpp
-        Device/Sensor/Distance/tof_sense.cpp
-        Device/Sensor/Power/xd_power_meter.cpp
-        Device/Sensor/Input/rc.cpp
-        Device/Actuator/Motor/dji_motor.cpp
-        Device/Actuator/Motor/damiao_motor.cpp
-        Device/Actuator/Motor/robostride_motor.cpp
-        Device/Actuator/Motor/unitree_servo.cpp
-        Device/Bridge/mcp25625.cpp
-        Device/Link/can_router.cpp
-        Device/Link/vofa.cpp
+        src/device/sensor/motion/motion_collector.cpp
+        src/device/sensor/motion/bmi088.cpp
+        src/device/sensor/motion/icm45686.cpp
+        src/device/sensor/distance/tof_sense.cpp
+        src/device/sensor/power/xd_power_meter.cpp
+        src/device/sensor/input/rc.cpp
+        src/device/actuator/motor/dji_motor.cpp
+        src/device/actuator/motor/damiao_motor.cpp
+        src/device/actuator/motor/robostride_motor.cpp
+        src/device/actuator/motor/unitree_servo.cpp
+        src/device/bridge/mcp25625.cpp
+        src/device/link/can_router.cpp
+        src/device/link/vofa.cpp
 )
 target_link_libraries(unimux_device PUBLIC unimux_pal_ports)
-target_include_directories(unimux_device PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Device)
+target_include_directories(unimux_device PUBLIC ${UNIMUX_INCLUDE_ROOT})
 
 # Module 层:设备与算法的功能组合,不持有设备资源,不建任务。
 add_library(unimux_module STATIC
-        Module/Attitude/attitude.cpp
-        Module/Actuator/actuator.cpp
+        src/module/attitude/attitude.cpp
+        src/module/actuator/actuator.cpp
 )
 target_link_libraries(unimux_module PUBLIC unimux_algorithm unimux_device)
-target_include_directories(unimux_module PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Module)
+target_include_directories(unimux_module PUBLIC ${UNIMUX_INCLUDE_ROOT})
 target_compile_features(unimux_module PUBLIC cxx_std_20)
 
 # 主机工程可使用平台无关目标，HAL 后端由板卡工程提供。
@@ -119,20 +123,20 @@ if(UNIMUX_STM32_BACKEND STREQUAL "HAL2")
     # CubeMX2 puts board includes and definitions directly on the firmware target.
     add_library(unimux_pal_stm32 INTERFACE)
     target_sources(unimux_pal_stm32 INTERFACE
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/stm32_clock.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_adc.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_exti.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_fdcan.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_flash.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_gpio.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_i2c.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_pwm.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_spi.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_uart.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_watchdog.cpp)
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/stm32_clock.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_adc.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_exti.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_fdcan.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_flash.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_gpio.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_i2c.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_pwm.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_spi.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_uart.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_watchdog.cpp)
     target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_C5 UNIMUX_HAL2)
     if(UNIMUX_STM32_USB_CDC)
-        target_sources(unimux_pal_stm32 INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal2/stm32_usb_cdc.cpp)
+        target_sources(unimux_pal_stm32 INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_usb_cdc.cpp)
         target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_USB_CDC)
     endif()
     target_link_libraries(unimux_pal_stm32 INTERFACE unimux_pal_ports)
@@ -146,19 +150,19 @@ elseif(NOT TARGET stm32cubemx)
 endif()
 
 add_library(unimux_pal_stm32_hal1 STATIC
-        Pal/Platform/STM32/Hal1/stm32_adc.cpp
-        Pal/Platform/STM32/Hal1/stm32_bxcan.cpp
-        Pal/Platform/STM32/Hal1/stm32_fdcan.cpp
-        Pal/Platform/STM32/Hal1/stm32_flash.cpp
-        Pal/Platform/STM32/stm32_clock.cpp
-        Pal/Platform/STM32/Hal1/stm32_exti.cpp
-        Pal/Platform/STM32/Hal1/stm32_gpio.cpp
-        Pal/Platform/STM32/Hal1/stm32_i2c.cpp
-        Pal/Platform/STM32/Hal1/stm32_pwm.cpp
-        Pal/Platform/STM32/Hal1/stm32_spi.cpp
-        Pal/Platform/STM32/Hal1/stm32_uart.cpp
-        Pal/Platform/STM32/Hal1/stm32_timer.cpp
-        Pal/Platform/STM32/Hal1/stm32_watchdog.cpp
+        src/pal/platform/stm32/hal1/stm32_adc.cpp
+        src/pal/platform/stm32/hal1/stm32_bxcan.cpp
+        src/pal/platform/stm32/hal1/stm32_fdcan.cpp
+        src/pal/platform/stm32/hal1/stm32_flash.cpp
+        src/pal/platform/stm32/stm32_clock.cpp
+        src/pal/platform/stm32/hal1/stm32_exti.cpp
+        src/pal/platform/stm32/hal1/stm32_gpio.cpp
+        src/pal/platform/stm32/hal1/stm32_i2c.cpp
+        src/pal/platform/stm32/hal1/stm32_pwm.cpp
+        src/pal/platform/stm32/hal1/stm32_spi.cpp
+        src/pal/platform/stm32/hal1/stm32_uart.cpp
+        src/pal/platform/stm32/hal1/stm32_timer.cpp
+        src/pal/platform/stm32/hal1/stm32_watchdog.cpp
 )
 target_link_libraries(unimux_pal_stm32_hal1 PUBLIC unimux_pal_ports stm32cubemx)
 target_compile_features(unimux_pal_stm32_hal1 PUBLIC cxx_std_20)
@@ -166,7 +170,7 @@ target_compile_features(unimux_pal_stm32_hal1 PUBLIC cxx_std_20)
 target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_HAL1)
 # USB CDC 后端依赖工程的 USB 设备栈(usbd_cdc.h),没启用就不编、不暴露别名。
 if(UNIMUX_STM32_USB_CDC)
-    target_sources(unimux_pal_stm32_hal1 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Pal/Platform/STM32/Hal1/stm32_usb_cdc.cpp)
+    target_sources(unimux_pal_stm32_hal1 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal1/stm32_usb_cdc.cpp)
     target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_STM32_USB_CDC)
 endif()
 

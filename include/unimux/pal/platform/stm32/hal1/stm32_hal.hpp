@@ -13,7 +13,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "Platform/STM32/stm32_series.hpp"
+#include "unimux/pal/platform/stm32/stm32_series.hpp"
 
 // 系列对应的 HAL 头文件
 #if defined(UNIMUX_STM32_H7)

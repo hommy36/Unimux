@@ -13,8 +13,8 @@ last update: 2026-11-28
 ================================================================================
  */
 #pragma once
-#include "status.hpp"
-#include "time.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <span>

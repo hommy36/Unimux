@@ -13,7 +13,7 @@ last update: 2026-12-01
  * @brief 提供 MCP25625 CAN 控制器的具体实现。
 ================================================================================
  */
-#include "Bridge/mcp25625.hpp"
+#include "unimux/device/bridge/mcp25625.hpp"
 
 #include <cstring>
 

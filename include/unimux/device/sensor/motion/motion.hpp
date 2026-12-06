@@ -1,7 +1,7 @@
 #pragma once
-#include "result.hpp"
-#include "time.hpp"
-#include "units.hpp"
+#include "unimux/core/result.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/core/units.hpp"
 #include <array>
 #include <cstdint>
 

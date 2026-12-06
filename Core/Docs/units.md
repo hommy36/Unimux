@@ -80,7 +80,7 @@ pid_.update(target_radps - w, dt);                       // 算法内部用 floa
 motor_.set_speed(to_rpm(Radps{output}));
 ```
 
-现在的边界实际长这样（`Device/Actuator/Motor/motor.hpp`）：
+现在的边界实际长这样（`include/unimux/device/actuator/motor/motor.hpp`）：
 
 ```cpp
 struct MotorFeedback {

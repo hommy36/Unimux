@@ -12,9 +12,9 @@ last update: 2026-12-04
  * @brief 提供 STM32 HAL1 USB CDC 虚拟串口的接口。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_usb_cdc.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
-#include "Platform/STM32/Hal1/stm32_usb_cdc_hook.h"
+#include "unimux/pal/platform/stm32/hal1/stm32_usb_cdc.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_usb_cdc_hook.h"
 #include <cstring>
 
 namespace unimux::pal::stm32

@@ -12,10 +12,10 @@ last update: 2026-11-28
  * @brief 提供 STM32 HAL1 的 ADCPort 端口实现。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_adc.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
-#include "assert.hpp"
-#include "status.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_adc.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
+#include "unimux/core/assert.hpp"
+#include "unimux/core/status.hpp"
 #include <algorithm>
 
 #if defined(HAL_ADC_MODULE_ENABLED)

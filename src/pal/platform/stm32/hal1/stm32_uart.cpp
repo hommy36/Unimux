@@ -12,8 +12,8 @@ last update: 2026-12-04
  * @brief 提供 STM32 HAL1 串口传输的接口。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_uart.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_uart.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <cstring>
 
 namespace

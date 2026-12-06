@@ -4,13 +4,13 @@ OS 适配层与执行统计。上层代码只使用这里的接口,不直接调�
 
 ## 0. 跨 OS 的公共接口
 
-公共头是 [OS/os.hpp](../OS/os.hpp),内部不出现任何 RTOS 类型:信号量、互斥量、任务的内部存储都是 `alignas(std::max_align_t)` 的字节数组,实际句柄是 `void*`。每类对象的存储尺寸由构建宏给出,后端在编译期用 `static_assert` 确认放得下:
+公共头是 [include/unimux/system/os/os.hpp](../../include/unimux/system/os/os.hpp),内部不出现任何 RTOS 类型:信号量、互斥量、任务的内部存储都是 `alignas(std::max_align_t)` 的字节数组,实际句柄是 `void*`。每类对象的存储尺寸由构建宏给出,后端在编译期用 `static_assert` 确认放得下:
 
 ```text
 UNIMUX_OS_SEM_STORAGE / UNIMUX_OS_MUTEX_STORAGE / UNIMUX_OS_TASK_STORAGE
 ```
 
-后端源文件各自实现,CMake 只编一个。当前只提供 FreeRTOS(`OS/FreeRTOS/rtos.cpp`)。所有后端必须遵守同一套语义:
+后端源文件各自实现,CMake 只编一个。当前只提供 FreeRTOS(`src/system/os/freertos/rtos.cpp`)。所有后端必须遵守同一套语义:
 
 | 语义 | 约定 |
 |---|---|
@@ -148,5 +148,5 @@ for (;;)
 
 - 主机测试覆盖 `TaskMonitor` 的周期、耗时、超时计数和下标越界。
 - RTOS 接口只在固件工程编译(`unimux_system_freertos`),主机测试不依赖 FreeRTOS。
-- 新增后端时,只需按 `OS/os.hpp` 的语义实现一份 `.cpp`,并在 CMake 里提供四个存储/选择宏。
+- 新增后端时,只需按 `include/unimux/system/os/os.hpp` 的语义实现一份 `.cpp`,并在 CMake 里提供四个存储/选择宏。
 - 板上验证:1 kHz 任务连续运行 10 分钟,`overruns` 不增长;人为插入 2 ms 忙等,`overruns` 增加一次。

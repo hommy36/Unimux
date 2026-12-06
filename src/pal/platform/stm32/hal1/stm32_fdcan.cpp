@@ -12,8 +12,8 @@ last update: 2026-11-27
  * @brief 提供 STM32 HAL1 FDCAN 的具体实现。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_fdcan.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_fdcan.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <algorithm>
 #include <optional>
 

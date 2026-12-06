@@ -1,7 +1,7 @@
 #pragma once
-#include "Signal/Filter/low_pass.hpp"
-#include "Math/math.hpp"
-#include "assert.hpp"
+#include "unimux/algorithm/signal/filter/low_pass.hpp"
+#include "unimux/algorithm/math/math.hpp"
+#include "unimux/core/assert.hpp"
 #include <cmath>
 #include <limits>
 #include <optional>

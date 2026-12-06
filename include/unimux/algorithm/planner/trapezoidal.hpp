@@ -1,6 +1,6 @@
 #pragma once
-#include "Planner/motion.hpp"
-#include "assert.hpp"
+#include "unimux/algorithm/planner/motion.hpp"
+#include "unimux/core/assert.hpp"
 
 #include <cmath>
 #include <limits>

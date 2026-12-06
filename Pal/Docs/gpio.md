@@ -29,7 +29,7 @@ using Pin = std::uint16_t;   // 编码由后端定义
 上层只透传 ID，不解释位含义。STM32 后端把 ID 编码为 `(端口序号 << 4) | 引脚号`，解码时校验范围，并提供与原理图同名的常量：
 
 ```cpp
-#include "Platform/STM32/stm32_pin_codec.hpp"
+#include "unimux/pal/platform/stm32/stm32_pin_codec.hpp"
 
 gpio.write(unimux::pal::stm32::PC15, true);   // 使能 5V
 ```
@@ -65,7 +65,7 @@ gpio.write(unimux::pal::stm32::PC15, true);   // 使能 5V
 ## 7. 用法
 
 ```cpp
-#include "Ports/gpio.hpp"
+#include "unimux/pal/ports/gpio.hpp"
 
 class StatusLed
 {

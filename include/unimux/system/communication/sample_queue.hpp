@@ -1,5 +1,5 @@
 #pragma once
-#include "ring_buffer.hpp"
+#include "unimux/core/ring_buffer.hpp"
 #include <atomic>
 #include <cstddef>
 #include <cstdint>

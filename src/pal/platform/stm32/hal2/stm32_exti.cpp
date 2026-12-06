@@ -12,10 +12,10 @@ last update: 2026-12-04
  * @brief 提供 STM32 HAL2 EXTI 端口的具体实现。
 ================================================================================
  */
-#include "Platform/STM32/Hal2/stm32_exti.hpp"
-#include "Platform/STM32/Hal2/stm32_gpio.hpp"
-#include "Platform/STM32/Hal2/stm32_pin_map.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_exti.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_gpio.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_pin_map.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <algorithm>
 
 #if USE_HAL_EXTI_MODULE && USE_HAL_GPIO_MODULE && USE_HAL_EXTI_REGISTER_CALLBACKS && \

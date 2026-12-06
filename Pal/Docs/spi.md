@@ -67,7 +67,7 @@ protected:
 调用方用公开的 `write` / `read` / `write_read`，不直接调 `transfer`。
 
 ```cpp
-#include "Platform/platform.hpp"
+#include "unimux/pal/platform/platform.hpp"
 
 platform::SPI spi1{hspi1, gpio};
 

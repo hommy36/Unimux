@@ -1,5 +1,5 @@
 #pragma once
-#include "Planner/motion.hpp"
+#include "unimux/algorithm/planner/motion.hpp"
 
 #include <cmath>
 #include <limits>

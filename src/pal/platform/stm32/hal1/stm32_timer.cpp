@@ -12,8 +12,8 @@ last update: 2026-12-05
  * @brief 提供 STM32 HAL1 硬件定时器周期中断的具体实现。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_timer.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_timer.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 
 #if defined(HAL_TIM_MODULE_ENABLED)
 

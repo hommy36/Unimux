@@ -1,5 +1,5 @@
-#include "Actuator/Motor/dji_motor.hpp"
-#include "units.hpp"
+#include "unimux/device/actuator/motor/dji_motor.hpp"
+#include "unimux/core/units.hpp"
 
 #include <cstring>
 

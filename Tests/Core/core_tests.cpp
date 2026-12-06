@@ -1,15 +1,15 @@
 // Core 层验证:尺寸与不变量在编译期检查,行为在运行期检查。
-#include "bytes.hpp"
-#include "callback.hpp"
-#include "event_hook.hpp"
-#include "latest_value.hpp"
-#include "lockable.hpp"
-#include "result.hpp"
-#include "ring_buffer.hpp"
-#include "status.hpp"
+#include "unimux/core/bytes.hpp"
+#include "unimux/core/callback.hpp"
+#include "unimux/core/event_hook.hpp"
+#include "unimux/core/latest_value.hpp"
+#include "unimux/core/lockable.hpp"
+#include "unimux/core/result.hpp"
+#include "unimux/core/ring_buffer.hpp"
+#include "unimux/core/status.hpp"
 #include "test_check.hpp"
-#include "time.hpp"
-#include "units.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/core/units.hpp"
 
 #include <atomic>
 #include <chrono>

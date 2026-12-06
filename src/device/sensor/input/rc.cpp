@@ -1,4 +1,4 @@
-#include "Sensor/Input/rc.hpp"
+#include "unimux/device/sensor/input/rc.hpp"
 
 namespace unimux::device
 {

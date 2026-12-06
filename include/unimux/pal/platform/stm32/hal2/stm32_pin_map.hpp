@@ -13,8 +13,8 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "Platform/STM32/Hal2/stm32_hal.hpp"
-#include "Platform/STM32/stm32_pin_codec.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_hal.hpp"
+#include "unimux/pal/platform/stm32/stm32_pin_codec.hpp"
 
 #if USE_HAL_GPIO_MODULE
 namespace unimux::pal::stm32::detail

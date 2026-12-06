@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Math/matrix.hpp"
+#include "unimux/algorithm/math/matrix.hpp"
 
 #include <cstddef>
 #include <type_traits>

@@ -6,7 +6,7 @@
  *       中断里。要串行化共享总线的调用方自己持一个 Lockable,用 LockGuard 包住事务。
  */
 #pragma once
-#include "time.hpp"
+#include "unimux/core/time.hpp"
 
 namespace unimux::core
 {

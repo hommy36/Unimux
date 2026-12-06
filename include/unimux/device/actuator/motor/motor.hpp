@@ -1,6 +1,6 @@
 #pragma once
-#include "time.hpp"
-#include "units.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/core/units.hpp"
 #include <cstdint>
 
 namespace unimux::device

@@ -13,8 +13,8 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "Ports/clock.hpp"
-#include "status.hpp"
+#include "unimux/pal/ports/clock.hpp"
+#include "unimux/core/status.hpp"
 #include <cstdint>
 
 namespace unimux::pal::stm32

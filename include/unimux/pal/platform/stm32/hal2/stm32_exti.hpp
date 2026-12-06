@@ -13,8 +13,8 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "Ports/exti.hpp"
-#include "Platform/STM32/Hal2/stm32_hal.hpp"
+#include "unimux/pal/ports/exti.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_hal.hpp"
 #include <array>
 #include <span>
 

@@ -12,9 +12,9 @@ last update: 2026-12-04
  * @brief 提供 STM32 HAL1 SPI 传输的接口。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_spi.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
-#include "Platform/STM32/Hal1/stm32_pin_map.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_spi.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_pin_map.hpp"
 #include <cstring>
 
 namespace unimux::pal::stm32

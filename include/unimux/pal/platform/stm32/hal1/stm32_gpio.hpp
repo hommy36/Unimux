@@ -14,7 +14,7 @@ last update: 2026-12-01
 ================================================================================
  */
 #pragma once
-#include "Platform/STM32/stm32_pin_codec.hpp"
+#include "unimux/pal/platform/stm32/stm32_pin_codec.hpp"
 
 namespace unimux::pal::stm32
 {

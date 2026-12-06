@@ -1,5 +1,5 @@
 #pragma once
-#include "bytes.hpp"
+#include "unimux/core/bytes.hpp"
 #include <cstdint>
 
 // CRC 校验。参数模型由调用方给出,常用模型在文件末尾提供具名函数。

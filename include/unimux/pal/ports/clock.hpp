@@ -13,8 +13,8 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "status.hpp"
-#include "time.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
 #include <cstdint>
 
 // 单调时钟端口:提供上电后的时间与短延时。

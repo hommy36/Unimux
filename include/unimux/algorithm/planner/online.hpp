@@ -1,7 +1,7 @@
 #pragma once
-#include "Planner/motion.hpp"
-#include "Planner/trapezoidal.hpp"
-#include "assert.hpp"
+#include "unimux/algorithm/planner/motion.hpp"
+#include "unimux/algorithm/planner/trapezoidal.hpp"
+#include "unimux/core/assert.hpp"
 
 #include <cmath>
 #include <concepts>

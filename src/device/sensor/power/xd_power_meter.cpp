@@ -1,4 +1,4 @@
-#include "Sensor/Power/xd_power_meter.hpp"
+#include "unimux/device/sensor/power/xd_power_meter.hpp"
 
 namespace unimux::device
 {

@@ -1,9 +1,9 @@
 #pragma once
-#include "Signal/Filter/biquad.hpp"
-#include "Math/math.hpp"
-#include "assert.hpp"
-#include "high_pass.hpp"
-#include "low_pass.hpp"
+#include "unimux/algorithm/signal/filter/biquad.hpp"
+#include "unimux/algorithm/math/math.hpp"
+#include "unimux/core/assert.hpp"
+#include "unimux/algorithm/signal/filter/high_pass.hpp"
+#include "unimux/algorithm/signal/filter/low_pass.hpp"
 
 #include <cmath>
 

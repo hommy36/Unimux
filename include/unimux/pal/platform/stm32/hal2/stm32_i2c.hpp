@@ -13,8 +13,8 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "Ports/i2c.hpp"
-#include "Platform/STM32/Hal2/stm32_hal.hpp"
+#include "unimux/pal/ports/i2c.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_hal.hpp"
 #include <cstddef>
 #include <cstdint>
 

@@ -13,7 +13,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "Ports/uart.hpp"
+#include "unimux/pal/ports/uart.hpp"
 #include "ux_api.h"
 #include "ux_device_class_cdc_acm.h"
 #include <array>

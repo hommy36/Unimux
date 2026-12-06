@@ -1,8 +1,8 @@
 #pragma once
-#include "Math/math.hpp"
-#include "Math/quaternion.hpp"
-#include "Math/vec3.hpp"
-#include "assert.hpp"
+#include "unimux/algorithm/math/math.hpp"
+#include "unimux/algorithm/math/quaternion.hpp"
+#include "unimux/algorithm/math/vec3.hpp"
+#include "unimux/core/assert.hpp"
 
 #include <cmath>
 

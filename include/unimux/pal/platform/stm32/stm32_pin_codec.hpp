@@ -15,7 +15,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "Ports/gpio.hpp"
+#include "unimux/pal/ports/gpio.hpp"
 #include <cstdint>
 
 namespace unimux::pal::stm32

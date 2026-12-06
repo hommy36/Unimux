@@ -13,7 +13,7 @@ last update: 2026-12-05
 ================================================================================
  */
 #pragma once
-#include "Platform/STM32/stm32_series.hpp"
+#include "unimux/pal/platform/stm32/stm32_series.hpp"
 #include <cstdint>
 
 namespace unimux::pal::stm32

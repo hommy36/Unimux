@@ -1,5 +1,5 @@
 #pragma once
-#include "bytes.hpp"
+#include "unimux/core/bytes.hpp"
 #include <cstdint>
 
 // 8 位和校验:累加和与异或校验。适合短帧,检错能力弱于 CRC。

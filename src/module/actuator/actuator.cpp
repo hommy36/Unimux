@@ -1,7 +1,7 @@
-#include "Actuator/actuator.hpp"
+#include "unimux/module/actuator/actuator.hpp"
 
-#include "Math/math.hpp"
-#include "assert.hpp"
+#include "unimux/algorithm/math/math.hpp"
+#include "unimux/core/assert.hpp"
 
 #include <cmath>
 

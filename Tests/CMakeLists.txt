@@ -12,11 +12,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(UNIMUX_SUPPORT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/Support)
-set(UNIMUX_CORE_INC ${CMAKE_CURRENT_SOURCE_DIR}/../Core)
-set(UNIMUX_ALGO_INC ${CMAKE_CURRENT_SOURCE_DIR}/../Algorithm)
+# 库内 include 一律写 "unimux/<层>/...",所以测试只需要 include/ 这一个根。
+set(UNIMUX_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../include)
 
 function(unimux_test target)
-    target_include_directories(${target} PRIVATE ${UNIMUX_SUPPORT_DIR} ${UNIMUX_CORE_INC} ${UNIMUX_ALGO_INC})
+    target_include_directories(${target} PRIVATE ${UNIMUX_SUPPORT_DIR} ${UNIMUX_INCLUDE_DIR})
     if (MSVC)
         # 源码含中文注释,按 UTF-8 解析,避免代码页 936 下被误读
         target_compile_options(${target} PRIVATE /utf-8 /W4)
@@ -44,7 +44,6 @@ add_executable(unimux_system_tests
         System/system_tests.cpp
         Support/assert_stub.cpp
 )
-target_include_directories(unimux_system_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../System)
 unimux_test(unimux_system_tests)
 
 # 使用正式库目标验证设备可独立于 STM32 HAL 构建。
@@ -61,7 +60,7 @@ unimux_test(unimux_module_tests)
 # 编译探针:捕获超过内联负载的 Callback 必须编译失败。
 # 这个目标不参与常规构建,只有 ctest 会主动拉起来;它构建失败才算通过。
 add_executable(unimux_callback_overflow_probe EXCLUDE_FROM_ALL Core/callback_overflow_probe.cpp)
-target_include_directories(unimux_callback_overflow_probe PRIVATE ${UNIMUX_CORE_INC})
+target_include_directories(unimux_callback_overflow_probe PRIVATE ${UNIMUX_INCLUDE_DIR})
 if (MSVC)
     target_compile_options(unimux_callback_overflow_probe PRIVATE /utf-8)
 else()

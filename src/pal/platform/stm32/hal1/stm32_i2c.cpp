@@ -13,10 +13,10 @@ last update: 2026-12-03
  * @note 阻塞接口走 HAL 轮询,异步接口走 DMA;同一总线上的并发由内部状态机串行化。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_i2c.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
-#include "time.hpp"
-#include "status.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_i2c.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/core/status.hpp"
 #include <cstdint>
 #include <cstring>
 

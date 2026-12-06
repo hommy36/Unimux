@@ -1,6 +1,6 @@
 # STM32 平台入口
 
-应用的板级装配包含 `Platform/platform.hpp`，并链接 `unimux_pal_stm32`。CMake 将平台和芯片系列宏随目标传给使用方。公共端口由 `unimux_pal_ports` 提供。
+应用的板级装配包含 `include/unimux/pal/platform/platform.hpp`，并链接 `unimux_pal_stm32`。CMake 将平台和芯片系列宏随目标传给使用方。公共端口由 `unimux_pal_ports` 提供。
 
 板级装配持有后端对象，通过构造函数把所需端口传给 Device。平台头提供 `Clock`、`GPIO`、`EXTIPort`、`CAN`、`UART`、`Watchdog`、`Timer` 等后端类型别名，以及统一的 `UARTMode`。
 
@@ -20,13 +20,13 @@
 
 因此移植时只改**构建宏和板级装配**，Device/Module 代码不变。这和 LibXR 的做法一致：应用代码只持有抽象接口的引用，板级代码负责 `STM32UART{&huart1, ...}` 这类具体构造。
 
-后端引脚映射在 `Hal1/stm32_pin_map.hpp` / `Hal2/stm32_pin_map.hpp`，公共 Pin 编码/解码在 `Platform/STM32/stm32_pin_codec.hpp`。
+后端引脚映射在 `include/unimux/pal/platform/stm32/hal1/stm32_pin_map.hpp` / `include/unimux/pal/platform/stm32/hal2/stm32_pin_map.hpp`，公共 Pin 编码/解码在 `include/unimux/pal/platform/stm32/stm32_pin_codec.hpp`。
 
 配置相关的能力（CAN FD 是否启用、PWM 流式 DMA 是否配置）由板级代码按实际配置直接使用，失败时以 `send()` / `write_stream()` 返回的 `Status` 为准；模块级能力仍由 `#if` 别名判断。库不额外提供 `supports_*` 运行时查询接口。
 
 别名块之前会 `#undef` 掉 `CAN` / `SPI` / `UART` / `FDCAN` / `I2C`:f0 / f3 / l4 的设备头把 `CAN` 定义成外设基址宏,不清掉的话 `platform::CAN` 在这三族直接编不过。
 
-`UARTMode` 定义在 `Pal/Ports/uart.hpp`，只有 `Interrupt` 和 `DMA` 两个取值，表达"字节由谁搬运"；两个后端的 `DMA` 都使用 direct/normal DMA + IDLE 重挂：Hal1 在 F4/H7 用经典 DMA Normal，在 H5/U5 用 GPDMA direct；Hal2 在 C5 用 GPDMA direct。
+`UARTMode` 定义在 `include/unimux/pal/ports/uart.hpp`，只有 `Interrupt` 和 `DMA` 两个取值，表达"字节由谁搬运"；两个后端的 `DMA` 都使用 direct/normal DMA + IDLE 重挂：Hal1 在 F4/H7 用经典 DMA Normal，在 H5/U5 用 GPDMA direct；Hal2 在 C5 用 GPDMA direct。
 
 ```cpp
 namespace platform = unimux::pal::platform;

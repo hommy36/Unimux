@@ -1,6 +1,6 @@
 #pragma once
-#include "ring_buffer.hpp"
-#include "status.hpp"
+#include "unimux/core/ring_buffer.hpp"
+#include "unimux/core/status.hpp"
 #include <atomic>
 #include <cstddef>
 #include <cstdint>

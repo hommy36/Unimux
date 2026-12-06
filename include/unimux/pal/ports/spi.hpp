@@ -13,10 +13,10 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "callback.hpp"
-#include "Ports/gpio.hpp"
-#include "time.hpp"
-#include "status.hpp"
+#include "unimux/core/callback.hpp"
+#include "unimux/pal/ports/gpio.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/core/status.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <span>

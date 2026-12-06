@@ -1,4 +1,4 @@
-#include "Sensor/Motion/motion_collector.hpp"
+#include "unimux/device/sensor/motion/motion_collector.hpp"
 
 namespace unimux::device
 {

@@ -12,9 +12,9 @@ last update: 2026-12-04
  * @brief 提供 STM32 HAL2 SPI 端口的具体实现。
 ================================================================================
  */
-#include "Platform/STM32/Hal2/stm32_spi.hpp"
-#include "Platform/STM32/Hal2/stm32_pin_map.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_spi.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_pin_map.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <algorithm>
 #include <cstring>
 

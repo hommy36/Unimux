@@ -6,32 +6,32 @@
 
 | 文件 | 内容 | 详细说明 |
 |---|---|---|
-| `Math/math.hpp` | 角度归约、限幅、插值、死区、容差常量 | [Docs/math.md](Docs/math.md) |
-| `Math/vec3.hpp` | 三维向量 | [Docs/vec3.md](Docs/vec3.md) |
-| `Math/quaternion.hpp` | 四元数、欧拉角互转 | [Docs/quaternion.md](Docs/quaternion.md) |
-| `Math/matrix.hpp` | 定长矩阵、行列式、逆、LU/Cholesky 求解 | [Docs/matrix.md](Docs/matrix.md) |
-| `Checksum/crc.hpp` | CRC-8 / CRC-16,模型可配置 | [Docs/crc.md](Docs/crc.md) |
-| `Checksum/sum.hpp` | 累加和、异或校验 | [Docs/sum.md](Docs/sum.md) |
-| `Checksum/parity.hpp` | 奇偶校验位 | [Docs/parity.md](Docs/parity.md) |
-| `Signal/Filter/biquad.hpp` | 通用二阶节，DF-II Transposed | [Docs/biquad.md](Docs/biquad.md) |
-| `Signal/Filter/low_pass.hpp` | 一阶、巴特沃斯二阶、切比雪夫二阶低通 | [Docs/low_pass.md](Docs/low_pass.md) |
-| `Signal/Filter/high_pass.hpp` | 一阶、巴特沃斯二阶高通 | [Docs/high_pass.md](Docs/high_pass.md) |
-| `Signal/Filter/band_pass.hpp` | 一阶与二阶带通 | [Docs/band_pass.md](Docs/band_pass.md) |
-| `Signal/Filter/notch.hpp` | 二阶陷波 | [Docs/notch.md](Docs/notch.md) |
-| `Signal/accel_gate.hpp` | 加速度模长门控,12° 等效倾角 + 迟滞 | [Docs/accel_gate.md](Docs/accel_gate.md) |
-| `Controller/pid.hpp` | 位置式 PID | [Docs/pid.md](Docs/pid.md) |
-| `Planner/motion.hpp` | 一维运动状态、约束、求解状态、分段恒 jerk 内核、限变化率 | [Docs/motion.md](Docs/motion.md) |
-| `Planner/trapezoidal.hpp` | 加速度受限点到点,支持初速与刹停 | [Docs/trapezoidal.md](Docs/trapezoidal.md) |
-| `Planner/s_curve.hpp` | 七段有界 jerk 轨迹与刹停 | [Docs/s_curve.md](Docs/s_curve.md) |
-| `Planner/quintic.hpp` | 五次多项式边界插值 | [Docs/quintic.md](Docs/quintic.md) |
-| `Planner/online.hpp` | 轨迹播放与在线重规划 | [Docs/online.md](Docs/online.md) |
-| `Statistics/full.hpp` | Welford 全历史统计 | [Docs/full.md](Docs/full.md) |
-| `Statistics/fade.hpp` | 指数遗忘统计 | [Docs/fade.md](Docs/fade.md) |
-| `Statistics/window.hpp` | 固定长度滑窗统计 | [Docs/window.md](Docs/window.md) |
-| `Estimation/Filter/kalman.hpp` | 线性 Kalman,Joseph 形式 | [Docs/kalman.md](Docs/kalman.md) |
-| `Estimation/Filter/attitude_eskf.hpp` | 姿态 ESKF,6 维误差,Z 零偏可关 | [Docs/attitude_eskf.md](Docs/attitude_eskf.md) |
-| `Estimation/Filter/vqf.hpp` | VQF 姿态滤波器,6D/9D,含零偏与磁干扰处理 | [Docs/vqf.md](Docs/vqf.md) |
-| `Estimation/Observer/mahony.hpp` | Mahony 姿态观测器,6/9 轴 | [Docs/mahony.md](Docs/mahony.md) |
+| `include/unimux/algorithm/math/math.hpp` | 角度归约、限幅、插值、死区、容差常量 | [Docs/math.md](Docs/math.md) |
+| `include/unimux/algorithm/math/vec3.hpp` | 三维向量 | [Docs/vec3.md](Docs/vec3.md) |
+| `include/unimux/algorithm/math/quaternion.hpp` | 四元数、欧拉角互转 | [Docs/quaternion.md](Docs/quaternion.md) |
+| `include/unimux/algorithm/math/matrix.hpp` | 定长矩阵、行列式、逆、LU/Cholesky 求解 | [Docs/matrix.md](Docs/matrix.md) |
+| `include/unimux/algorithm/checksum/crc.hpp` | CRC-8 / CRC-16,模型可配置 | [Docs/crc.md](Docs/crc.md) |
+| `include/unimux/algorithm/checksum/sum.hpp` | 累加和、异或校验 | [Docs/sum.md](Docs/sum.md) |
+| `include/unimux/algorithm/checksum/parity.hpp` | 奇偶校验位 | [Docs/parity.md](Docs/parity.md) |
+| `include/unimux/algorithm/signal/filter/biquad.hpp` | 通用二阶节，DF-II Transposed | [Docs/biquad.md](Docs/biquad.md) |
+| `include/unimux/algorithm/signal/filter/low_pass.hpp` | 一阶、巴特沃斯二阶、切比雪夫二阶低通 | [Docs/low_pass.md](Docs/low_pass.md) |
+| `include/unimux/algorithm/signal/filter/high_pass.hpp` | 一阶、巴特沃斯二阶高通 | [Docs/high_pass.md](Docs/high_pass.md) |
+| `include/unimux/algorithm/signal/filter/band_pass.hpp` | 一阶与二阶带通 | [Docs/band_pass.md](Docs/band_pass.md) |
+| `include/unimux/algorithm/signal/filter/notch.hpp` | 二阶陷波 | [Docs/notch.md](Docs/notch.md) |
+| `include/unimux/algorithm/signal/accel_gate.hpp` | 加速度模长门控,12° 等效倾角 + 迟滞 | [Docs/accel_gate.md](Docs/accel_gate.md) |
+| `include/unimux/algorithm/controller/pid.hpp` | 位置式 PID | [Docs/pid.md](Docs/pid.md) |
+| `include/unimux/algorithm/planner/motion.hpp` | 一维运动状态、约束、求解状态、分段恒 jerk 内核、限变化率 | [Docs/motion.md](Docs/motion.md) |
+| `include/unimux/algorithm/planner/trapezoidal.hpp` | 加速度受限点到点,支持初速与刹停 | [Docs/trapezoidal.md](Docs/trapezoidal.md) |
+| `include/unimux/algorithm/planner/s_curve.hpp` | 七段有界 jerk 轨迹与刹停 | [Docs/s_curve.md](Docs/s_curve.md) |
+| `include/unimux/algorithm/planner/quintic.hpp` | 五次多项式边界插值 | [Docs/quintic.md](Docs/quintic.md) |
+| `include/unimux/algorithm/planner/online.hpp` | 轨迹播放与在线重规划 | [Docs/online.md](Docs/online.md) |
+| `include/unimux/algorithm/statistics/full.hpp` | Welford 全历史统计 | [Docs/full.md](Docs/full.md) |
+| `include/unimux/algorithm/statistics/fade.hpp` | 指数遗忘统计 | [Docs/fade.md](Docs/fade.md) |
+| `include/unimux/algorithm/statistics/window.hpp` | 固定长度滑窗统计 | [Docs/window.md](Docs/window.md) |
+| `include/unimux/algorithm/estimation/filter/kalman.hpp` | 线性 Kalman,Joseph 形式 | [Docs/kalman.md](Docs/kalman.md) |
+| `include/unimux/algorithm/estimation/filter/attitude_eskf.hpp` | 姿态 ESKF,6 维误差,Z 零偏可关 | [Docs/attitude_eskf.md](Docs/attitude_eskf.md) |
+| `include/unimux/algorithm/estimation/filter/vqf.hpp` | VQF 姿态滤波器,6D/9D,含零偏与磁干扰处理 | [Docs/vqf.md](Docs/vqf.md) |
+| `include/unimux/algorithm/estimation/observer/mahony.hpp` | Mahony 姿态观测器,6/9 轴 | [Docs/mahony.md](Docs/mahony.md) |
 
 ## 后续模块
 

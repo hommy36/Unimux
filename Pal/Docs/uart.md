@@ -104,7 +104,7 @@ public:
 
 - 接收的启停通过端口契约表达:覆写 `pal::UARTPort` 的 `start()` 使能接收中断,`stop()` 关闭接收中断;发送不需要显式启动,`write()` 自己启动。
 - 构造函数把实例登记到内部表,`HAL_UART_RxCpltCallback` / `HAL_UART_TxCpltCallback` / `HAL_UART_ErrorCallback` 按句柄分发,分发入口是 `dispatch_*` 静态函数。
-- `UARTMode` 定义在 `Pal/Ports/uart.hpp`,只有 `Interrupt` 和 `DMA` 两个取值,表达"字节由谁搬运",收发都按它选择。两个后端的 `DMA` 都使用 **direct/normal** 模式：启动一次 `ReceiveToIdle_DMA`，在 IDLE/TC 中断里复制本次收到的字节并重新挂载。
+- `UARTMode` 定义在 `include/unimux/pal/ports/uart.hpp`,只有 `Interrupt` 和 `DMA` 两个取值,表达"字节由谁搬运",收发都按它选择。两个后端的 `DMA` 都使用 **direct/normal** 模式：启动一次 `ReceiveToIdle_DMA`，在 IDLE/TC 中断里复制本次收到的字节并重新挂载。
 - 默认逐字节中断收发。`UARTMode::DMA` 的接收使用 128 字节 DMA 缓冲区；HAL1 在 F4/H7 上使用经典 DMA Normal，在 H5/U5 上使用 GPDMA direct（外设固定、内存递增、字节宽度），HAL2 在 C5 上使用 GPDMA direct。发送用 `HAL_UART_Transmit_DMA`。两种模式都写同一个 256 字节软件环形缓冲区，满时覆盖最旧字节。
 - `read` / `peek` / `consume_to` / `read_available` 期间短暂关闭中断,避免正在拷贝的字节被覆盖。
 - 发送是 3 槽环形队列,每槽 128 字节。`write` 在临界区内完成"查忙 + 入队 + 启动",所以任务和中断同时发送也不会抢 HAL 的锁;有 `hdmatx` 时用 DMA,否则用中断。每次发送完成中断出队并接着启动下一帧。单帧超过 128 字节返回 `OutOfRange`,由上层拆包。

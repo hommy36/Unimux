@@ -12,7 +12,7 @@ last update: 2026-11-28
  * @brief 提供失败处理入口 assert_fail。
 ================================================================================
  */
-#include "assert.hpp"
+#include "unimux/core/assert.hpp"
 #include <cstdlib>
 
 /**

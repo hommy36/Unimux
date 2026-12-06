@@ -12,8 +12,8 @@ last update: 2026-12-05
  * @brief 提供 STM32 HAL2 独立看门狗(IWDG)的端口实现。
 ================================================================================
  */
-#include "Platform/STM32/Hal2/stm32_watchdog.hpp"
-#include "Platform/STM32/Hal2/stm32_hal.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_watchdog.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_hal.hpp"
 #include "stm32c5xx_ll_iwdg.h"
 #include <cstdint>
 

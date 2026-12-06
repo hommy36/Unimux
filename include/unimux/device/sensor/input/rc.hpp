@@ -1,6 +1,6 @@
 #pragma once
-#include "time.hpp"
-#include "Ports/uart.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/pal/ports/uart.hpp"
 #include <cstdint>
 
 namespace unimux::device

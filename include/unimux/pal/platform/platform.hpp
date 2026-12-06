@@ -20,9 +20,9 @@ last update: 2026-12-04
 #error "UNIMUX_HAL1 和 UNIMUX_HAL2 只能选一个"
 #endif
 #if defined(UNIMUX_HAL2)
-#include "Platform/STM32/platform_hal2.hpp"
+#include "unimux/pal/platform/stm32/platform_hal2.hpp"
 #elif defined(UNIMUX_HAL1)
-#include "Platform/STM32/platform_hal1.hpp"
+#include "unimux/pal/platform/stm32/platform_hal1.hpp"
 #else
 #error "未选择平台:定义 UNIMUX_HAL1 或 UNIMUX_HAL2"
 #endif

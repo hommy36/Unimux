@@ -1,10 +1,10 @@
 #pragma once
 
-#include "Estimation/Filter/vqf.hpp"
-#include "Math/quaternion.hpp"
-#include "Sensor/Motion/motion.hpp"
-#include "status.hpp"
-#include "time.hpp"
+#include "unimux/algorithm/estimation/filter/vqf.hpp"
+#include "unimux/algorithm/math/quaternion.hpp"
+#include "unimux/device/sensor/motion/motion.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
 
 #include <array>
 #include <chrono>

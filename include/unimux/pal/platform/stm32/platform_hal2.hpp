@@ -13,19 +13,19 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "Platform/STM32/Hal2/stm32_adc.hpp"
-#include "Platform/STM32/Hal2/stm32_exti.hpp"
-#include "Platform/STM32/Hal2/stm32_fdcan.hpp"
-#include "Platform/STM32/Hal2/stm32_flash.hpp"
-#include "Platform/STM32/Hal2/stm32_gpio.hpp"
-#include "Platform/STM32/Hal2/stm32_i2c.hpp"
-#include "Platform/STM32/Hal2/stm32_pwm.hpp"
-#include "Platform/STM32/Hal2/stm32_spi.hpp"
-#include "Platform/STM32/Hal2/stm32_uart.hpp"
-#include "Platform/STM32/Hal2/stm32_watchdog.hpp"
-#include "Platform/STM32/stm32_clock.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_adc.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_exti.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_fdcan.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_flash.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_gpio.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_i2c.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_pwm.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_spi.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_uart.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_watchdog.hpp"
+#include "unimux/pal/platform/stm32/stm32_clock.hpp"
 #if defined(UNIMUX_STM32_USB_CDC)
-#include "Platform/STM32/Hal2/stm32_usb_cdc.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_usb_cdc.hpp"
 #endif
 
 // 与 Hal1 同构的宏清理:外设基址宏(某些家族把 CAN 定义成宏)会和下面的 using 撞名。

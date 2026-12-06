@@ -1,8 +1,8 @@
 #pragma once
-#include "status.hpp"
-#include "time.hpp"
-#include "Ports/pwm.hpp"
-#include "Ports/spi.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/pal/ports/pwm.hpp"
+#include "unimux/pal/ports/spi.hpp"
 #include <cstdint>
 #include <span>
 

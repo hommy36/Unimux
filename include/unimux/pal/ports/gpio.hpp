@@ -14,8 +14,8 @@ last update: 2026-12-01
 ================================================================================
  */
 #pragma once
-#include "result.hpp"
-#include "status.hpp"
+#include "unimux/core/result.hpp"
+#include "unimux/core/status.hpp"
 #include <cstdint>
 
 namespace unimux::pal

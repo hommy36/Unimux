@@ -13,7 +13,7 @@ last update: 2026-12-01
  * @brief 提供 BMI088 惯性传感器的具体实现。
 ================================================================================
  */
-#include "Sensor/Motion/bmi088.hpp"
+#include "unimux/device/sensor/motion/bmi088.hpp"
 
 namespace unimux::device
 {

@@ -13,8 +13,8 @@ last update: 2026-12-01
  * @brief 提供 ICM45686 惯性传感器的具体实现。
 ================================================================================
  */
-#include "Sensor/Motion/icm45686.hpp"
-#include "units.hpp"
+#include "unimux/device/sensor/motion/icm45686.hpp"
+#include "unimux/core/units.hpp"
 
 namespace unimux::device
 {

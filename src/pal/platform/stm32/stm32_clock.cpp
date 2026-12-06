@@ -12,12 +12,12 @@ last update: 2026-12-04
  * @brief 提供基于 DWT 的 STM32 单调时钟实现。
 ================================================================================
  */
-#include "Platform/STM32/stm32_clock.hpp"
-#include "Platform/STM32/stm32_series.hpp"
-#include "Platform/STM32/stm32_dwt.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
-#include "assert.hpp"
-#include "status.hpp"
+#include "unimux/pal/platform/stm32/stm32_clock.hpp"
+#include "unimux/pal/platform/stm32/stm32_series.hpp"
+#include "unimux/pal/platform/stm32/stm32_dwt.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
+#include "unimux/core/assert.hpp"
+#include "unimux/core/status.hpp"
 
 namespace unimux::pal::stm32
 {

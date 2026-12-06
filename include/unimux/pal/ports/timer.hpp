@@ -6,9 +6,9 @@
  *       自己去摸 TIM。不上 RTOS 的裸机工程也用它做周期基准。
  */
 #pragma once
-#include "callback.hpp"
-#include "status.hpp"
-#include "time.hpp"
+#include "unimux/core/callback.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
 
 namespace unimux::pal
 {

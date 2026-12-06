@@ -1,6 +1,6 @@
 #pragma once
-#include "time.hpp"
-#include "Ports/can.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/pal/ports/can.hpp"
 #include <cstdint>
 
 namespace unimux::device

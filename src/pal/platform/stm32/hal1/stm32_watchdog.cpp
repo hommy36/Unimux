@@ -12,7 +12,7 @@ last update: 2026-12-05
  * @brief 提供 STM32 HAL1 独立看门狗(IWDG)的具体实现。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_watchdog.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_watchdog.hpp"
 #include <cstdint>
 
 #if defined(HAL_IWDG_MODULE_ENABLED)

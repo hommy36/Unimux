@@ -13,9 +13,9 @@ last update: 2026-12-03
 ================================================================================
  */
 #pragma once
-#include "Ports/pwm.hpp"
-#include "Platform/STM32/Hal1/stm32_hal.hpp"
-#include "time.hpp"
+#include "unimux/pal/ports/pwm.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_hal.hpp"
+#include "unimux/core/time.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <span>

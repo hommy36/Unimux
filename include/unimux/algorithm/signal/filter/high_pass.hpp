@@ -1,7 +1,7 @@
 #pragma once
-#include "Signal/Filter/biquad.hpp"
-#include "Math/math.hpp"
-#include "assert.hpp"
+#include "unimux/algorithm/signal/filter/biquad.hpp"
+#include "unimux/algorithm/math/math.hpp"
+#include "unimux/core/assert.hpp"
 #include <cmath>
 
 // 高通滤波器集合:

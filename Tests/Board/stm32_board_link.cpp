@@ -1,10 +1,10 @@
 // 由链接器保留此函数以检查应用侧的头文件与链接，不在固件启动时运行。
-#include "Platform/platform.hpp"
-#include "Communication/snapshot.hpp"
-#include "Actuator/Motor/dji_motor.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
-#include "OS/os.hpp"
-#include "Planner/online.hpp"
+#include "unimux/pal/platform/platform.hpp"
+#include "unimux/system/communication/snapshot.hpp"
+#include "unimux/device/actuator/motor/dji_motor.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
+#include "unimux/system/os/os.hpp"
+#include "unimux/algorithm/planner/online.hpp"
 #include <cstdint>
 
 extern "C" void unimux_board_link_check(FDCAN_HandleTypeDef &fdcan, UART_HandleTypeDef &uart)

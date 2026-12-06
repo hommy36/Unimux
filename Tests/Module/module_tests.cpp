@@ -3,10 +3,10 @@
 //   2) 双摩擦轮双音振动下的假姿态对比:同一个加速度序列分别喂给 Mahony、ESKF、VQF,
 //      量 0.3 Hz 差频处的俯仰幅度。这条是选 VQF 的依据,不是精度基准。
 //   3) 执行器的速度环/位置环与失效路径。
-#include "Actuator/actuator.hpp"
-#include "Attitude/attitude.hpp"
-#include "Estimation/Filter/attitude_eskf.hpp"
-#include "Estimation/Observer/mahony.hpp"
+#include "unimux/module/actuator/actuator.hpp"
+#include "unimux/module/attitude/attitude.hpp"
+#include "unimux/algorithm/estimation/filter/attitude_eskf.hpp"
+#include "unimux/algorithm/estimation/observer/mahony.hpp"
 #include "test_check.hpp"
 
 #include <cmath>

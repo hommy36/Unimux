@@ -13,9 +13,9 @@ last update: 2026-12-01
  * @brief 提供 STM32 HAL1 GPIO 的具体实现。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_gpio.hpp"
-#include "Platform/STM32/Hal1/stm32_pin_map.hpp"
-#include "assert.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_gpio.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_pin_map.hpp"
+#include "unimux/core/assert.hpp"
 
 namespace unimux::pal::stm32
 {

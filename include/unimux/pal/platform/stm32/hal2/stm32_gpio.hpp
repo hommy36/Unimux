@@ -14,8 +14,8 @@ last update: 2026-12-01
 ================================================================================
  */
 #pragma once
-#include "Ports/gpio.hpp"
-#include "Platform/STM32/Hal2/stm32_hal.hpp"
+#include "unimux/pal/ports/gpio.hpp"
+#include "unimux/pal/platform/stm32/hal2/stm32_hal.hpp"
 
 #if USE_HAL_GPIO_MODULE
 namespace unimux::pal::stm32

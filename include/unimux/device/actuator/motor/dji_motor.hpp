@@ -1,8 +1,8 @@
 #pragma once
-#include "status.hpp"
-#include "time.hpp"
-#include "Actuator/Motor/motor.hpp"
-#include "Ports/can.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/device/actuator/motor/motor.hpp"
+#include "unimux/pal/ports/can.hpp"
 #include <cstddef>
 #include <cstdint>
 

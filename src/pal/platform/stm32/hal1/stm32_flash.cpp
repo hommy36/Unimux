@@ -12,8 +12,8 @@ last update: 2026-12-1
  * @brief 提供 STM32 HAL1 FLASH 的具体实现。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_flash.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_flash.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <cstdint>
 #include <cstring>
 

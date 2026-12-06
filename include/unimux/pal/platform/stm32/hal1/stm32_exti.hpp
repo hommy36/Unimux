@@ -13,7 +13,7 @@ last update: 2026-11-27
 ================================================================================
  */
 #pragma once
-#include "Ports/exti.hpp"
+#include "unimux/pal/ports/exti.hpp"
 #include <cstdint>
 
 namespace unimux::pal::stm32

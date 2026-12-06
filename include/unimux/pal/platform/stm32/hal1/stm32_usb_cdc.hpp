@@ -13,9 +13,9 @@ last update: 2026-12-04
 ================================================================================
  */
 #pragma once
-#include "Ports/uart.hpp"
-#include "Platform/STM32/Hal1/stm32_hal.hpp"
-#include "ring_buffer.hpp"
+#include "unimux/pal/ports/uart.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_hal.hpp"
+#include "unimux/core/ring_buffer.hpp"
 #include "usbd_cdc.h"
 #include <cstddef>
 #include <cstdint>

@@ -5,8 +5,8 @@
  *       没有 has_expired():「是否已到期」只有窗口看门狗这类硬件能回答。
  */
 #pragma once
-#include "status.hpp"
-#include "time.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
 
 namespace unimux::pal
 {

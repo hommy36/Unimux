@@ -13,8 +13,8 @@ last update: 2026-12-1
 ================================================================================
  */
 #pragma once
-#include "Ports/flash.hpp"
-#include "Platform/STM32/Hal1/stm32_hal.hpp"
+#include "unimux/pal/ports/flash.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_hal.hpp"
 #include <cstddef>
 #include <cstdint>
 

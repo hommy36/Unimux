@@ -12,8 +12,8 @@ last update: 2026-12-03
  * @brief 提供 STM32 HAL1 PWM 输出的接口。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_pwm.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_pwm.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <cmath>
 
 namespace unimux::pal::stm32

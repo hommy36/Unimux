@@ -1,6 +1,6 @@
-#include "Sensor/Distance/tof_sense.hpp"
+#include "unimux/device/sensor/distance/tof_sense.hpp"
 
-#include "assert.hpp"
+#include "unimux/core/assert.hpp"
 
 #include <cmath>
 #include <cstddef>

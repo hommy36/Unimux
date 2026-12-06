@@ -1,6 +1,6 @@
 #pragma once
-#include "Ports/uart.hpp"
-#include "status.hpp"
+#include "unimux/pal/ports/uart.hpp"
+#include "unimux/core/status.hpp"
 #include <cstddef>
 #include <cstdint>
 

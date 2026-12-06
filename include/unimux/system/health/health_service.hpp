@@ -1,9 +1,9 @@
 #pragma once
 
-#include "callback.hpp"
-#include "result.hpp"
-#include "status.hpp"
-#include "time.hpp"
+#include "unimux/core/callback.hpp"
+#include "unimux/core/result.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
 
 #include <cstddef>
 #include <cstdint>

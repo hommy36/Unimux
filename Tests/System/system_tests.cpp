@@ -1,10 +1,10 @@
 // System 层验证:快照、样本队列、命令队列、采样调度和任务统计的语义。
-#include "Communication/command_queue.hpp"
-#include "Communication/sample_queue.hpp"
-#include "Communication/snapshot.hpp"
-#include "Diagnostics/task_monitor.hpp"
-#include "Health/health_service.hpp"
-#include "Sampling/sample_service.hpp"
+#include "unimux/system/communication/command_queue.hpp"
+#include "unimux/system/communication/sample_queue.hpp"
+#include "unimux/system/communication/snapshot.hpp"
+#include "unimux/system/diagnostics/task_monitor.hpp"
+#include "unimux/system/health/health_service.hpp"
+#include "unimux/system/sampling/sample_service.hpp"
 #include "test_check.hpp"
 
 #include <chrono>

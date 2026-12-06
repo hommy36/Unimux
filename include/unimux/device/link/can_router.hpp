@@ -1,8 +1,8 @@
 #pragma once
-#include "callback.hpp"
-#include "Ports/can.hpp"
-#include "result.hpp"
-#include "status.hpp"
+#include "unimux/core/callback.hpp"
+#include "unimux/pal/ports/can.hpp"
+#include "unimux/core/result.hpp"
+#include "unimux/core/status.hpp"
 #include <cstddef>
 #include <cstdint>
 

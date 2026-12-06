@@ -13,8 +13,8 @@ last update: 2026-12-05
 ================================================================================
  */
 #pragma once
-#include "Ports/timer.hpp"
-#include "Platform/STM32/Hal1/stm32_hal.hpp"
+#include "unimux/pal/ports/timer.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_hal.hpp"
 #include <cstdint>
 
 // HAL 没有打开 TIM 模块时不提供该实现。

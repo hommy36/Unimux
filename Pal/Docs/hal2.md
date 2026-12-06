@@ -2,7 +2,7 @@
 
 C593 后端使用 CubeMX2 工程自带的 CMSIS、STM32C5 HAL2 和板级初始化。完成板级初始化后，由装配对象持有驱动，通过 `Pal/Ports` 把端口传给 Device。
 
-`Platform/STM32/Hal2/` 和 `Platform/STM32/Hal1/` 都按外设配对组织源码，类型同处 `unimux::pal::stm32`，平台别名同处 `Platform/STM32/platform_hal2.hpp` 与 `platform_hal1.hpp`。例如，两代 FDCAN 实现均位于各自的 `stm32_fdcan.hpp/.cpp`。SPI 和 I²C 的同步传输、DMA 收发和回调分别集中到各自的驱动。应用继续包含 `Platform/platform.hpp`，通过 `platform::CAN`、`platform::SPI` 等名称装配设备。`UARTMode` 由 `Pal/Ports/uart.hpp` 统一定义，两个后端共享同一套取值。共用的 DWT 时钟位于 `Platform/STM32/`，USBX CDC 适配位于 `Platform/STM32/Hal2/stm32_usb_cdc.*`，与 HAL1 的 ST USB Device 适配在 `Platform/STM32/Hal1/` 对应。
+`Platform/STM32/Hal2/` 和 `Platform/STM32/Hal1/` 都按外设配对组织源码，类型同处 `unimux::pal::stm32`，平台别名同处 `include/unimux/pal/platform/stm32/platform_hal2.hpp` 与 `include/unimux/pal/platform/stm32/platform_hal1.hpp`。例如，两代 FDCAN 实现均位于各自的 `stm32_fdcan.hpp/.cpp`。SPI 和 I²C 的同步传输、DMA 收发和回调分别集中到各自的驱动。应用继续包含 `include/unimux/pal/platform/platform.hpp`，通过 `platform::CAN`、`platform::SPI` 等名称装配设备。`UARTMode` 由 `include/unimux/pal/ports/uart.hpp` 统一定义，两个后端共享同一套取值。共用的 DWT 时钟位于 `Platform/STM32/`，USBX CDC 适配位于 `Platform/STM32/Hal2/stm32_usb_cdc.*`，与 HAL1 的 ST USB Device 适配在 `Platform/STM32/Hal1/` 对应。
 
 ## CMake 接入
 
@@ -20,7 +20,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME} unimux_pal_stm32 unimux_device)
 ## 板级装配
 
 ```cpp
-#include "Platform/platform.hpp"
+#include "unimux/pal/platform/platform.hpp"
 #include "mx_usart1.h"
 
 namespace platform = unimux::pal::platform;

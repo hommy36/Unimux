@@ -1,6 +1,6 @@
 #pragma once
-#include "assert.hpp"
-#include "math.hpp"
+#include "unimux/core/assert.hpp"
+#include "unimux/algorithm/math/math.hpp"
 #include <cmath>
 #include <limits>
 

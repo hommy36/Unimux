@@ -1,10 +1,10 @@
 #pragma once
-#include "result.hpp"
-#include "status.hpp"
-#include "Ports/can.hpp"
-#include "Ports/clock.hpp"
-#include "Ports/gpio.hpp"
-#include "Ports/spi.hpp"
+#include "unimux/core/result.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/pal/ports/can.hpp"
+#include "unimux/pal/ports/clock.hpp"
+#include "unimux/pal/ports/gpio.hpp"
+#include "unimux/pal/ports/spi.hpp"
 #include <cstdint>
 
 namespace unimux::device

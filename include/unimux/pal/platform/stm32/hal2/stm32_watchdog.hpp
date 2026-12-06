@@ -13,7 +13,7 @@ last update: 2026-12-05
 ================================================================================
  */
 #pragma once
-#include "Ports/watchdog.hpp"
+#include "unimux/pal/ports/watchdog.hpp"
 #include <cstdint>
 
 namespace unimux::pal::stm32

@@ -13,9 +13,9 @@ last update: 2026-11-28
 ================================================================================
  */
 #pragma once
-#include "callback.hpp"
-#include "gpio.hpp"
-#include "status.hpp"
+#include "unimux/core/callback.hpp"
+#include "unimux/pal/ports/gpio.hpp"
+#include "unimux/core/status.hpp"
 #include <cstdint>
 
 namespace unimux::pal

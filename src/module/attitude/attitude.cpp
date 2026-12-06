@@ -1,6 +1,6 @@
-#include "Attitude/attitude.hpp"
+#include "unimux/module/attitude/attitude.hpp"
 
-#include "assert.hpp"
+#include "unimux/core/assert.hpp"
 
 #include <cmath>
 

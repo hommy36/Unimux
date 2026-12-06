@@ -1,7 +1,7 @@
 // 编译探针:捕获超过内联负载时必须编译失败。
 // 本文件不参与常规构建,只有 ctest 的 callback_overflow_probe 会拉起来;
 // 它「编译失败」才说明约束生效,详见 Tests/CMakeLists.txt 末尾。
-#include "callback.hpp"
+#include "unimux/core/callback.hpp"
 
 namespace
 {

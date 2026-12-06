@@ -13,24 +13,24 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(Filter_Probe
         Filter_Probe.cpp
-        ../Host/arm_math.cpp                                   # CMSIS-DSP 的 host 桩
-        ../../Algorithm/AHRS/6D_ESKF/Src/AHRS_6D_ESKF.cpp
-        ../../Algorithm/AHRS/Mahony/Src/AHRS_Mahony.cpp
-        ../../Algorithm/AHRS/QuaternionEKF/Src/AHRS_QuaternionEKF.cpp
-        ../../Algorithm/AHRS/VQF/Src/AHRS_VQF.cpp
-        ../../Algorithm/Src/KalmanFilter.cpp
-        ../../Algorithm/Src/QuaternionMath.cpp
+        ../tests_host/arm_math.cpp                                   # CMSIS-DSP 的 host 桩
+        ../algorithm/ahrs/6D_ESKF/Src/AHRS_6D_ESKF.cpp
+        ../algorithm/ahrs/Mahony/Src/AHRS_Mahony.cpp
+        ../algorithm/ahrs/QuaternionEKF/Src/AHRS_QuaternionEKF.cpp
+        ../algorithm/ahrs/VQF/Src/AHRS_VQF.cpp
+        ../algorithm/src/KalmanFilter.cpp
+        ../algorithm/src/QuaternionMath.cpp
 )
 
 target_include_directories(Filter_Probe PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ../Host
-        ../../Algorithm/Inc
-        ../../Algorithm/AHRS/Inc
-        ../../Algorithm/AHRS/6D_ESKF/Inc
-        ../../Algorithm/AHRS/Mahony/Inc
-        ../../Algorithm/AHRS/QuaternionEKF/Inc
-        ../../Algorithm/AHRS/VQF/Inc
+        ../tests_host
+        ../algorithm/inc
+        ../algorithm/ahrs/Inc
+        ../algorithm/ahrs/6D_ESKF/Inc
+        ../algorithm/ahrs/Mahony/Inc
+        ../algorithm/ahrs/QuaternionEKF/Inc
+        ../algorithm/ahrs/VQF/Inc
 )
 
 target_compile_definitions(Filter_Probe PRIVATE _USE_MATH_DEFINES)

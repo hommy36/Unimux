@@ -14,8 +14,8 @@ last update: 2026-11-27
  * @note 如果遇到发送失败，请尝试改为 HAL_CAN_GetTxMailboxesFreeLevel(&handle_) > 1U。
 ================================================================================
  */
-#include "Platform/STM32/Hal1/stm32_bxcan.hpp"
-#include "Platform/STM32/stm32_interrupt.hpp"
+#include "unimux/pal/platform/stm32/hal1/stm32_bxcan.hpp"
+#include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <algorithm>
 
 #if defined(CAN1) && !defined(FDCAN1)

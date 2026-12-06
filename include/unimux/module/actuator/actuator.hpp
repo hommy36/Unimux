@@ -1,9 +1,9 @@
 #pragma once
 
-#include "Controller/pid.hpp"
-#include "Actuator/Motor/motor.hpp"
-#include "status.hpp"
-#include "time.hpp"
+#include "unimux/algorithm/controller/pid.hpp"
+#include "unimux/device/actuator/motor/motor.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
 
 #include <chrono>
 #include <cstdint>
