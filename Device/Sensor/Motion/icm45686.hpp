@@ -151,8 +151,8 @@ private:
     [[nodiscard]] bool submit_locked() noexcept;
     // 使能/关闭 INT1 的数据就绪输出。板级给了 drdy_control 就用它,否则写内建寄存器。
     [[nodiscard]] core::Status enable_drdy(bool enable) noexcept;
-    static void on_drdy(void *context, bool in_isr) noexcept;
-    static void on_complete(void *context, bool in_isr, core::Status status) noexcept;
+    void on_drdy(bool in_isr) noexcept;
+    void on_complete(bool in_isr, core::Status status) noexcept;
 
     // 把原始突发换算成样本
     [[nodiscard]] MotionSample to_sample(const std::array<std::uint8_t, BURST_SIZE> &raw,

@@ -165,9 +165,9 @@ private:
     [[nodiscard]] core::Status enable_accel_drdy(bool enable) noexcept;
     [[nodiscard]] core::Status enable_gyro_drdy(bool enable) noexcept;
     [[nodiscard]] bool submit_locked(InFlight which) noexcept;
-    static void on_accel_drdy(void *context, bool in_isr) noexcept;
-    static void on_gyro_drdy(void *context, bool in_isr) noexcept;
-    static void on_complete(void *context, bool in_isr, core::Status status) noexcept;
+    void on_accel_drdy(bool in_isr) noexcept;
+    void on_gyro_drdy(bool in_isr) noexcept;
+    void on_complete(bool in_isr, core::Status status) noexcept;
 
     pal::SPIPort &spi_;
     pal::GPIO &gpio_;

@@ -25,7 +25,7 @@ namespace unimux::device
 class MotionCollector
 {
 public:
-    static constexpr std::size_t kMaxSources = 4;
+    static constexpr std::size_t MAX_SOURCES = 4;
 
     struct Config
     {
@@ -110,10 +110,10 @@ private:
 
     Config config_{};
 
-    MotionChannelSource *sources_[kMaxSources]{};
+    MotionChannelSource *sources_[MAX_SOURCES]{};
     std::size_t source_count_{0U};
 
-    SourceAdapter adapters_[kMaxSources]{};
+    SourceAdapter adapters_[MAX_SOURCES]{};
     std::size_t adapter_count_{0U};
 
     // 每通道:值 + 采样时刻 + 是否拿到过

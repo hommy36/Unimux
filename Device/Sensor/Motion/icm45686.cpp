@@ -274,8 +274,10 @@ bool ICM45686::is_async() const noexcept
 bool ICM45686::submit_locked() noexcept
 {
     const pal::SPISegment segment{tx_.data(), tx_.size(), rx_.data(), rx_.size()};
-    const core::Status status = spi_.submit(pal::SPIRequest{&cs_, {&segment, 1U}},
-                                            pal::SPICompletion{&ICM45686::on_complete, this});
+    const core::Status status = spi_.submit(
+        pal::SPIRequest{&cs_, {&segment, 1U}},
+        pal::SPICompletion{[this](bool in_isr, core::Status result) noexcept
+                           { on_complete(in_isr, result); }});
     if (!status.is_ok())
     {
         return false;
@@ -329,8 +331,9 @@ core::Status ICM45686::start() noexcept
         return enabled;
     }
 
-    const core::Status attached = exti_->attach(config_.drdy, pal::Edge::Rising, pal::PinPull::None,
-                                                pal::EXTICallback{&ICM45686::on_drdy, this});
+    const core::Status attached = exti_->attach(
+        config_.drdy, pal::Edge::Rising, pal::PinPull::None,
+        pal::EXTICallback{[this](bool in_isr) noexcept { on_drdy(in_isr); }});
     if (!attached.is_ok())
     {
         (void)enable_drdy(false);
@@ -365,45 +368,41 @@ core::Status ICM45686::stop() noexcept
     return core::Ok;
 }
 
-void ICM45686::on_drdy(void *context, bool in_isr) noexcept
+void ICM45686::on_drdy(bool) noexcept
 {
-    (void)in_isr;
-    auto *self = static_cast<ICM45686 *>(context);
-
     // 采样时刻取 DRDY 边沿,不是 DMA 完成时刻:完成时刻含传输时长和中断排队抖动。
-    self->drdy_stamp_ = self->clock_.now();
+    drdy_stamp_ = clock_.now();
 
     // 上一帧还在途:这次 DRDY 的数据只能丢,但计数,便于判断总线是否过载
-    if (self->in_flight_.exchange(true, std::memory_order_acq_rel))
+    if (in_flight_.exchange(true, std::memory_order_acq_rel))
     {
-        self->dropped_count_.fetch_add(1U);
+        dropped_count_.fetch_add(1U);
         return;
     }
-    if (!self->submit_locked())
+    if (!submit_locked())
     {
-        self->in_flight_.store(false, std::memory_order_release);
-        self->error_count_.fetch_add(1U);
+        in_flight_.store(false, std::memory_order_release);
+        error_count_.fetch_add(1U);
     }
 }
 
-void ICM45686::on_complete(void *context, bool in_isr, core::Status status) noexcept
+void ICM45686::on_complete(bool in_isr, core::Status status) noexcept
 {
-    auto *self = static_cast<ICM45686 *>(context);
-    self->in_flight_.store(false, std::memory_order_release);
+    in_flight_.store(false, std::memory_order_release);
 
     if (!status.is_ok())
     {
-        self->error_count_.fetch_add(1U);
+        error_count_.fetch_add(1U);
         return;
     }
 
     Pending pending{};
     // rx_[0] 是读命令期间的填充字节,数据从 rx_[1] 开始
-    std::copy_n(self->rx_.begin() + 1, BURST_SIZE, pending.raw.begin());
-    pending.stamp = self->drdy_stamp_;
-    self->latest_.publish(pending);
-    self->frame_count_.fetch_add(1U);
-    self->event_hook_.fire(in_isr);
+    std::copy_n(rx_.begin() + 1, BURST_SIZE, pending.raw.begin());
+    pending.stamp = drdy_stamp_;
+    latest_.publish(pending);
+    frame_count_.fetch_add(1U);
+    event_hook_.fire(in_isr);
 }
 
 bool ICM45686::is_initialized() const noexcept

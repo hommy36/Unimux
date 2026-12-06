@@ -44,7 +44,7 @@ public:
     // 返回 true 表示当前故障。
     using CheckFunction = core::Callback<bool(core::TimePoint)>;
 
-    // 故障字最多 32 位;超过上限的注册会被拒绝。
+    // 故障字是 32 位;当前注册上限 8,余量留给后续扩容。
     static constexpr std::size_t MAX_SOURCES = 8U;
 
     // 返回故障源下标。空回调、空名字或负去抖时间返回 InvalidArgument,表已满返回 Overflow。

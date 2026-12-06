@@ -93,7 +93,7 @@ MotionCollector::MotionCollector(const Config &config) noexcept : config_{config
 
 core::Result<std::size_t> MotionCollector::add(MotionChannelSource &source) noexcept
 {
-    if (source_count_ >= kMaxSources)
+    if (source_count_ >= MAX_SOURCES)
     {
         return {core::StatusCode::Overflow, core::Source::Device};
     }
@@ -103,7 +103,7 @@ core::Result<std::size_t> MotionCollector::add(MotionChannelSource &source) noex
 
 core::Result<std::size_t> MotionCollector::add(MotionSource &source) noexcept
 {
-    if (adapter_count_ >= kMaxSources)
+    if (adapter_count_ >= MAX_SOURCES)
     {
         return {core::StatusCode::Overflow, core::Source::Device};
     }

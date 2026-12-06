@@ -444,8 +444,10 @@ bool BMI088::submit_locked(InFlight which) noexcept
         cs = &gyro_cs_;
     }
 
-    const core::Status status = spi_.submit(pal::SPIRequest{cs, {&segment, 1U}},
-                                            pal::SPICompletion{&BMI088::on_complete, this});
+    const core::Status status = spi_.submit(
+        pal::SPIRequest{cs, {&segment, 1U}},
+        pal::SPICompletion{[this](bool in_isr, core::Status result) noexcept
+                           { on_complete(in_isr, result); }});
     return status.is_ok();
 }
 
@@ -574,7 +576,8 @@ core::Status BMI088::start() noexcept
     if (want_accel)
     {
         attached = exti_->attach(config_.accel_drdy, pal::Edge::Rising, pal::PinPull::None,
-                                 pal::EXTICallback{&BMI088::on_accel_drdy, this});
+                                 pal::EXTICallback{[this](bool in_isr) noexcept
+                                                   { on_accel_drdy(in_isr); }});
         if (!attached.is_ok())
         {
             if (want_gyro)
@@ -588,7 +591,8 @@ core::Status BMI088::start() noexcept
     if (want_gyro)
     {
         attached = exti_->attach(config_.gyro_drdy, pal::Edge::Rising, pal::PinPull::None,
-                                 pal::EXTICallback{&BMI088::on_gyro_drdy, this});
+                                 pal::EXTICallback{[this](bool in_isr) noexcept
+                                                   { on_gyro_drdy(in_isr); }});
         if (!attached.is_ok())
         {
             if (want_accel)
@@ -636,35 +640,30 @@ core::Status BMI088::stop() noexcept
     return core::Ok;
 }
 
-void BMI088::on_accel_drdy(void *context, bool in_isr) noexcept
+void BMI088::on_accel_drdy(bool) noexcept
 {
-    (void)in_isr;
-    auto *self = static_cast<BMI088 *>(context);
-    self->accel_stamp_ = self->clock_.now();
-    if (self->accel_wanted_.exchange(true, std::memory_order_acq_rel))
+    accel_stamp_ = clock_.now();
+    if (accel_wanted_.exchange(true, std::memory_order_acq_rel))
     {
         // 上一次挂起的还没发出去,这次的边沿信息被覆盖
-        self->dropped_count_.fetch_add(1U);
+        dropped_count_.fetch_add(1U);
     }
-    self->service();
+    service();
 }
 
-void BMI088::on_gyro_drdy(void *context, bool in_isr) noexcept
+void BMI088::on_gyro_drdy(bool) noexcept
 {
-    (void)in_isr;
-    auto *self = static_cast<BMI088 *>(context);
-    self->gyro_stamp_ = self->clock_.now();
-    if (self->gyro_wanted_.exchange(true, std::memory_order_acq_rel))
+    gyro_stamp_ = clock_.now();
+    if (gyro_wanted_.exchange(true, std::memory_order_acq_rel))
     {
-        self->dropped_count_.fetch_add(1U);
+        dropped_count_.fetch_add(1U);
     }
-    self->service();
+    service();
 }
 
-void BMI088::on_complete(void *context, bool in_isr, core::Status status) noexcept
+void BMI088::on_complete(bool in_isr, core::Status status) noexcept
 {
-    auto *self = static_cast<BMI088 *>(context);
-    const InFlight which = self->in_flight_.exchange(InFlight::None, std::memory_order_acq_rel);
+    const InFlight which = in_flight_.exchange(InFlight::None, std::memory_order_acq_rel);
 
     if (status.is_ok())
     {
@@ -672,29 +671,29 @@ void BMI088::on_complete(void *context, bool in_isr, core::Status status) noexce
         {
             ChannelSlot slot{};
             // 加速度计读事务有两个填充字节:命令 + 等待
-            std::copy_n(self->accel_rx_.begin() + 2, slot.raw.size(), slot.raw.begin());
-            slot.stamp = self->accel_stamp_;
-            self->accel_latest_.publish(slot);
-            self->frame_count_.fetch_add(1U);
+            std::copy_n(accel_rx_.begin() + 2, slot.raw.size(), slot.raw.begin());
+            slot.stamp = accel_stamp_;
+            accel_latest_.publish(slot);
+            frame_count_.fetch_add(1U);
         }
         else if (which == InFlight::Gyro)
         {
             ChannelSlot slot{};
             // 陀螺仪读事务只有一个填充字节:命令
-            std::copy_n(self->gyro_rx_.begin() + 1, slot.raw.size(), slot.raw.begin());
-            slot.stamp = self->gyro_stamp_;
-            self->gyro_latest_.publish(slot);
-            self->frame_count_.fetch_add(1U);
+            std::copy_n(gyro_rx_.begin() + 1, slot.raw.size(), slot.raw.begin());
+            slot.stamp = gyro_stamp_;
+            gyro_latest_.publish(slot);
+            frame_count_.fetch_add(1U);
         }
-        self->event_hook_.fire(in_isr);
+        event_hook_.fire(in_isr);
     }
     else
     {
-        self->error_count_.fetch_add(1U);
+        error_count_.fetch_add(1U);
     }
 
     // 立刻补发另一路挂起的请求
-    self->service();
+    service();
 }
 
 core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noexcept

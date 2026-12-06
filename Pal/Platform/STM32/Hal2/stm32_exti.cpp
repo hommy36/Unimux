@@ -104,7 +104,7 @@ core::Status STM32EXTI::attach(Pin pin, Edge edge, PinPull pull, EXTICallback ca
     if (HAL_EXTI_Enable(line.handle, HAL_EXTI_MODE_INTERRUPT) != HAL_OK)
     {
         HAL_EXTI_SetUserData(line.handle, nullptr);
-        line.callback = EXTICallback{};
+        line.callback = nullptr;
         return {core::StatusCode::PlatformError, core::Source::Pal};
     }
     return core::Ok;
@@ -125,7 +125,7 @@ core::Status STM32EXTI::detach(Pin pin) noexcept
 
     HAL_EXTI_ClearPending(line.handle, HAL_EXTI_TRIGGER_RISING_FALLING);
     HAL_EXTI_SetUserData(line.handle, nullptr);
-    line.callback = EXTICallback{};
+    line.callback = nullptr;
     hal_gpio_config_t analog{};
     analog.mode = HAL_GPIO_MODE_ANALOG;
     if (HAL_GPIO_Init(detail::to_hal2_port(pin), detail::to_pin_mask(pin), &analog) != HAL_OK)

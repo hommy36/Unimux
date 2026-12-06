@@ -57,3 +57,20 @@ unimux_test(unimux_device_tests)
 add_executable(unimux_module_tests Module/module_tests.cpp)
 target_link_libraries(unimux_module_tests PRIVATE unimux_module)
 unimux_test(unimux_module_tests)
+
+# 编译探针:捕获超过内联负载的 Callback 必须编译失败。
+# 这个目标不参与常规构建,只有 ctest 会主动拉起来;它构建失败才算通过。
+add_executable(unimux_callback_overflow_probe EXCLUDE_FROM_ALL Core/callback_overflow_probe.cpp)
+target_include_directories(unimux_callback_overflow_probe PRIVATE ${UNIMUX_CORE_INC})
+if (MSVC)
+    target_compile_options(unimux_callback_overflow_probe PRIVATE /utf-8)
+else()
+    target_compile_options(unimux_callback_overflow_probe PRIVATE -Wall -Wextra)
+endif()
+
+add_test(NAME callback_overflow_probe
+         COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR}
+                 --target unimux_callback_overflow_probe --config $<CONFIG>)
+# 只要编译器报出 static_assert 就算通过;构建成功反而说明约束失效。
+set_tests_properties(callback_overflow_probe PROPERTIES
+        PASS_REGULAR_EXPRESSION "C2607|static assertion failed|static_assert")

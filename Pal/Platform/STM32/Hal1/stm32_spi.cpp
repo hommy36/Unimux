@@ -429,7 +429,7 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     {
         deselect_cs();
         const InterruptMask mask;
-        done_callback_ = SPICompletion{};
+        done_callback_ = nullptr;
         state_ = State::Idle;
         // HAL_BUSY 是外设被别的路径占着(例如并发的 abort),调用方退避重试即可;
         // 合成 PlatformError 会让「重试就好」和「硬件坏了」混成一个错误码。
@@ -479,7 +479,7 @@ core::Status STM32SPI::abort() noexcept
     {
         // 不管 HAL 成没成,本地状态都得回 Idle,否则这条总线再也用不了
         const InterruptMask mask;
-        done_callback_ = SPICompletion{};
+        done_callback_ = nullptr;
         state_ = State::Idle;
     }
 
@@ -524,7 +524,7 @@ void STM32SPI::finish_dma(core::Status status) noexcept
     {
         const InterruptMask mask;
         done_callback = done_callback_;
-        done_callback_ = SPICompletion{};
+        done_callback_ = nullptr;
         __DMB();
         state_ = State::Idle;
     }

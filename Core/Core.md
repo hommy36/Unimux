@@ -12,7 +12,7 @@ Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知
 | `bytes.hpp` | 只读字节视图 `ByteView` | [bytes.md](Docs/bytes.md) |
 | `time.hpp` | 单调时钟标签、时间点与时长 | [time.md](Docs/time.md) |
 | `units.hpp` | 边界用物理量与换算 | [units.md](Docs/units.md) |
-| `callback.hpp` | 非拥有回调,含可能从中断触发的 `noexcept` 变体(目标必须自身声明 noexcept,编译期 static_assert 拦住) | [callback.md](Docs/callback.md) |
+| `callback.hpp` | 非拥有回调:可调用对象入口(默认)与函数指针入口(函数指针 + 上下文);含可能从中断触发的 `noexcept` 变体(目标必须自身声明 noexcept,编译期 static_assert 拦住) | [callback.md](Docs/callback.md) |
 | `event_hook.hpp` | 平台无关的事件唤醒原语 `EventHook` 与裸机 `EventFlag` | [event_hook.md](Docs/event_hook.md) |
 | `ring_buffer.hpp` | 单生产者单消费者环形缓冲,满时覆盖最旧 | [ring_buffer.md](Docs/ring_buffer.md) |
 | `latest_value.hpp` | 单写者(中断)/单读者(任务)的最新值发布器,seqlock 实现,读者不关中断 | [latest_value.md](Docs/latest_value.md) |
@@ -43,7 +43,7 @@ ctest --test-dir build/tests -C Debug --output-on-failure
 
 ## 已知限制
 
-- `Callback` 不能解绑，只能重新赋值为空回调。
+- `Callback` 的可调用对象入口上限是 16 字节（64 位），且目标必须平凡可析构。
 - `Result<T>` 平铺存储，尺寸为 `sizeof(T) + sizeof(Status)`；值类型必须可默认构造。
 - 轮询类接口约定「暂时没有数据」返回 `StatusCode::NotReady`，与真实错误区分。
 - 断言在板上默认走到 `std::abort()`，安全停机由固件实现。

@@ -25,7 +25,7 @@ extern "C" void unimux_stm32c5_board_link_check()
     std::uint8_t buffer[4]{};
     (void)clock.init();
     (void)exti.attach(stm32::PA15, unimux::pal::Edge::Both, unimux::pal::PinPull::None,
-                      unimux::pal::EXTICallback{[](void *, bool) noexcept {}, nullptr});
+                      unimux::pal::EXTICallback{[](bool) noexcept {}});
     (void)uart.start_rx();
     (void)rc.poll(clock.now());
     // transfer 是 SPIPort 的 protected 方法,端口对外只有 write / read / write_read

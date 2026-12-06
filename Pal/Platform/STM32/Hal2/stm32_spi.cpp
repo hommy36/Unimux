@@ -365,7 +365,7 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     {
         write_cs(true);
         const InterruptMask lock;
-        done_callback_ = SPICompletion{};
+        done_callback_ = nullptr;
         state_ = State::Idle;
         return error_from_hal(dma_status);
     }
@@ -399,7 +399,7 @@ core::Status STM32SPI::abort() noexcept
     write_cs(true);
     {
         const InterruptMask lock;
-        done_callback_ = SPICompletion{};
+        done_callback_ = nullptr;
         state_ = State::Idle;
     }
     return status == HAL_OK
@@ -430,7 +430,7 @@ void STM32SPI::finish_dma(core::Status status) noexcept
     {
         const InterruptMask lock;
         callback = done_callback_;
-        done_callback_ = SPICompletion{};
+        done_callback_ = nullptr;
         __DMB();
         state_ = State::Idle;
     }

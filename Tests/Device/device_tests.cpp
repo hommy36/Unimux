@@ -32,6 +32,7 @@ last update: 2026-12-01
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <span>
 
 namespace

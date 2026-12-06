@@ -372,7 +372,7 @@ core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback)
     if (status != HAL_OK)
     {
         const InterruptMask lock;
-        done_callback_ = I2CCompletion{};
+        done_callback_ = nullptr;
         active_.rx = nullptr;
         state_ = State::Idle;
         return error_from_hal(bus_, status);
@@ -445,7 +445,7 @@ void STM32I2C::finish(core::Status status, bool notify) noexcept
         {
             callback = done_callback_;
         }
-        done_callback_ = I2CCompletion{};
+        done_callback_ = nullptr;
         active_.rx = nullptr;
         state_ = State::Idle;
     }

@@ -50,12 +50,12 @@ static_assert(sizeof(Rpm) == 4);
 static_assert(!std::is_convertible_v<float, Rpm>);
 static_assert(!std::is_convertible_v<Rpm, float>);
 
-// 两个指针:函数地址 + 上下文,与目标位宽无关
-static_assert(sizeof(Callback<void(int)>) == 2 * sizeof(void *));
-static_assert(sizeof(Callback<bool()>) == 2 * sizeof(void *));
+// 三个指针:分发入口 + 内联负载(函数指针与上下文),与目标位宽无关
+static_assert(sizeof(Callback<void(int)>) == 3 * sizeof(void *));
+static_assert(sizeof(Callback<bool()>) == 3 * sizeof(void *));
 
-// 可能从中断触发的回调与事件钩子同样是两个指针
-static_assert(sizeof(Callback<void(int) noexcept>) == 2 * sizeof(void *));
+// 可能从中断触发的回调与事件钩子同样是三个指针
+static_assert(sizeof(Callback<void(int) noexcept>) == 3 * sizeof(void *));
 static_assert(sizeof(EventHook) == 2 * sizeof(void *));
 
 // 两个特化共用一份实现:仍然可平凡复制,类型上仍然互不等价
@@ -217,6 +217,11 @@ struct Counter
     {
         return value > 0;
     }
+
+    static int doubled(int value)
+    {
+        return value * 2;
+    }
 };
 
 void test_callback()
@@ -241,6 +246,56 @@ void test_callback()
     const Callback<bool(int)> is_positive{&Counter::is_positive, &counter};
     CHECK(is_positive(1));
     CHECK(!is_positive(-1));
+
+    // 捕获 lambda:上下文直接进内联负载,不再写 static 跳板
+    Counter captured;
+    const Callback<void(int)> by_ref{[&captured](int value) { captured.total += value; }};
+    CHECK(by_ref.is_valid());
+    by_ref(3);
+    by_ref(4);
+    CHECK_EQ(captured.total, 7);
+
+    // 无捕获的普通函数指针也能直接绑,不需要凑一个 context
+    const Callback<int(int)> plain_fn{&Counter::doubled};
+    CHECK_EQ(plain_fn(21), 42);
+
+    // 拷贝后仍有效,捕获的引用保持共享
+    const Callback<void(int)> copy = by_ref;
+    copy(5);
+    CHECK_EQ(captured.total, 12);
+
+    // 两个指针的捕获正好占满内联负载
+    int left = 0;
+    int right = 0;
+    const Callback<void()> two_captures{[&left, &right] { ++left; ++right; }};
+    two_captures();
+    CHECK_EQ(left, 1);
+    CHECK_EQ(right, 1);
+
+    // reset 之后退化为空回调,调用既不崩溃也不改动目标
+    Callback<void(int)> resettable{[&captured](int value) { captured.total += value; }};
+    resettable(1);
+    CHECK_EQ(captured.total, 13);
+    resettable.reset();
+    CHECK(!resettable.is_valid());
+    CHECK(!resettable);
+    resettable(100);
+    CHECK_EQ(captured.total, 13);
+
+    // 重新绑定会覆盖旧目标
+    Counter other;
+    resettable = Callback<void(int)>{[&other](int value) { other.total += value; }};
+    CHECK(resettable.is_valid());
+    resettable(9);
+    CHECK_EQ(other.total, 9);
+    CHECK_EQ(captured.total, 13);
+
+    // = nullptr 解绑,与 reset() 等价
+    Callback<void(int)> unbindable{[&captured](int value) { captured.total += value; }};
+    unbindable = nullptr;
+    CHECK(!unbindable.is_valid());
+    unbindable(100);
+    CHECK_EQ(captured.total, 13);
 }
 
 // ---------- 可能从中断触发的回调 ----------
@@ -317,6 +372,30 @@ void test_callback_noexcept()
         [](void *context, bool) noexcept { ++*static_cast<unsigned *>(context); }, &hits};
     from_lambda(true);
     CHECK_EQ(hits, 1U);
+
+    // 带捕获的 noexcept lambda:目标自身声明 noexcept 就能绑
+    unsigned isr_capture = 0U;
+    const Callback<void(bool) noexcept> captured_isr{
+        [&isr_capture](bool in_isr) noexcept { isr_capture += in_isr ? 1U : 0U; }};
+    CHECK(captured_isr.is_valid());
+    captured_isr(true);
+    captured_isr(false);
+    CHECK_EQ(isr_capture, 1U);
+
+    // reset 之后退化为空回调
+    Callback<void(bool) noexcept> resettable_isr{[&isr_capture](bool) noexcept { ++isr_capture; }};
+    resettable_isr(true);
+    CHECK_EQ(isr_capture, 2U);
+    resettable_isr.reset();
+    CHECK(!resettable_isr.is_valid());
+    resettable_isr(true);
+    CHECK_EQ(isr_capture, 2U);
+
+    // noexcept 特化同样支持 = nullptr
+    resettable_isr = nullptr;
+    CHECK(!resettable_isr.is_valid());
+    resettable_isr(true);
+    CHECK_EQ(isr_capture, 2U);
 }
 
 // ---------- 事件钩子 ----------
