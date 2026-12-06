@@ -174,9 +174,7 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/unimuxConfig.cmake
 
 # 主机工程可使用平台无关目标，HAL 后端由板卡工程提供。
 if(UNIMUX_STM32_BACKEND STREQUAL "HAL2")
-    # CubeMX2 puts board includes and definitions directly on the firmware target.
-    add_library(unimux_pal_stm32 INTERFACE)
-    target_sources(unimux_pal_stm32 INTERFACE
+    set(UNIMUX_HAL2_SOURCES
             ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/stm32_clock.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_adc.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_exti.cpp
@@ -188,88 +186,106 @@ if(UNIMUX_STM32_BACKEND STREQUAL "HAL2")
             ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_spi.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_uart.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_watchdog.cpp)
-    target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_C5 UNIMUX_HAL2)
     if(UNIMUX_STM32_USB_CDC)
-        target_sources(unimux_pal_stm32 INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_usb_cdc.cpp)
-        target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_USB_CDC)
+        list(APPEND UNIMUX_HAL2_SOURCES
+                ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal2/stm32_usb_cdc.cpp)
     endif()
-    target_link_libraries(unimux_pal_stm32 INTERFACE unimux_pal_ports)
-    add_library(unimux::pal_stm32 ALIAS unimux_pal_stm32)
+    if(TARGET stm32cubemx)
+        # 工程提供 stm32cubemx target:SDK 头文件与芯片宏能挂到后端库上,
+        # 源码只编译一次,后端形状与 HAL1 一致。
+        add_library(unimux_pal_stm32_hal2 STATIC ${UNIMUX_HAL2_SOURCES})
+        target_link_libraries(unimux_pal_stm32_hal2 PUBLIC unimux_pal_ports stm32cubemx)
+        target_compile_definitions(unimux_pal_stm32_hal2 PUBLIC UNIMUX_STM32_C5 UNIMUX_HAL2)
+        if(UNIMUX_STM32_USB_CDC)
+            target_compile_definitions(unimux_pal_stm32_hal2 PUBLIC UNIMUX_STM32_USB_CDC)
+        endif()
+    else()
+        # CubeMX2 把 SDK 头文件、芯片宏与预包含文件挂在固件目标上,且不提供 stm32cubemx target:
+        # 源码只能留在消费方上下文里编译,否则找不到 SDK 头文件。
+        add_library(unimux_pal_stm32_hal2 INTERFACE)
+        target_sources(unimux_pal_stm32_hal2 INTERFACE ${UNIMUX_HAL2_SOURCES})
+        target_link_libraries(unimux_pal_stm32_hal2 INTERFACE unimux_pal_ports)
+        target_compile_definitions(unimux_pal_stm32_hal2 INTERFACE UNIMUX_STM32_C5 UNIMUX_HAL2)
+        if(UNIMUX_STM32_USB_CDC)
+            target_compile_definitions(unimux_pal_stm32_hal2 INTERFACE UNIMUX_STM32_USB_CDC)
+        endif()
+    endif()
+    set(UNIMUX_PAL_STM32_BACKEND unimux_pal_stm32_hal2)
     # Standalone libraries must match the firmware floating-point ABI as well.
     target_compile_options(unimux_core PUBLIC ${CPU_FLAGS})
-    return()
 elseif(UNIMUX_STM32_BACKEND AND NOT UNIMUX_STM32_BACKEND STREQUAL "HAL1")
     message(FATAL_ERROR "Unknown UNIMUX_STM32_BACKEND: ${UNIMUX_STM32_BACKEND}")
 elseif(NOT TARGET stm32cubemx)
     return()
-endif()
-
-add_library(unimux_pal_stm32_hal1 STATIC
-        src/pal/platform/stm32/hal1/stm32_adc.cpp
-        src/pal/platform/stm32/hal1/stm32_bxcan.cpp
-        src/pal/platform/stm32/hal1/stm32_fdcan.cpp
-        src/pal/platform/stm32/hal1/stm32_flash.cpp
-        src/pal/platform/stm32/stm32_clock.cpp
-        src/pal/platform/stm32/hal1/stm32_exti.cpp
-        src/pal/platform/stm32/hal1/stm32_gpio.cpp
-        src/pal/platform/stm32/hal1/stm32_i2c.cpp
-        src/pal/platform/stm32/hal1/stm32_pwm.cpp
-        src/pal/platform/stm32/hal1/stm32_spi.cpp
-        src/pal/platform/stm32/hal1/stm32_uart.cpp
-        src/pal/platform/stm32/hal1/stm32_timer.cpp
-        src/pal/platform/stm32/hal1/stm32_watchdog.cpp
-)
-target_link_libraries(unimux_pal_stm32_hal1 PUBLIC unimux_pal_ports stm32cubemx)
-target_compile_features(unimux_pal_stm32_hal1 PUBLIC cxx_std_20)
-# 使用方通过 platform.hpp 选择后端,不需要自己写宏。
-target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_HAL1)
-# USB CDC 后端依赖工程的 USB 设备栈(usbd_cdc.h),没启用就不编、不暴露别名。
-if(UNIMUX_STM32_USB_CDC)
-    target_sources(unimux_pal_stm32_hal1 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal1/stm32_usb_cdc.cpp)
-    target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_STM32_USB_CDC)
-endif()
-
-# 从 CubeMX 的设备宏推断芯片系列,实现文件不写死型号。
-get_target_property(UNIMUX_CUBE_DEFINITIONS stm32cubemx INTERFACE_COMPILE_DEFINITIONS)
-if(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32H7")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_H7)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32H5")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_H5)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32U5")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_U5)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F1")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_F1)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F2")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_F2)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F3")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_F3)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F4")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_F4)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F7")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_F7)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32G4")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_G4)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32L4")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_L4)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32L5")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_L5)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32L1")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_L1)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32L0")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_L0)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32G0")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_G0)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32U0")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_U0)
-elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F0")
-    set(UNIMUX_STM32_SERIES UNIMUX_STM32_F0)
 else()
-    message(FATAL_ERROR "无法从 stm32cubemx 的设备宏推断 STM32 系列: ${UNIMUX_CUBE_DEFINITIONS}")
+    add_library(unimux_pal_stm32_hal1 STATIC
+            src/pal/platform/stm32/hal1/stm32_adc.cpp
+            src/pal/platform/stm32/hal1/stm32_bxcan.cpp
+            src/pal/platform/stm32/hal1/stm32_fdcan.cpp
+            src/pal/platform/stm32/hal1/stm32_flash.cpp
+            src/pal/platform/stm32/stm32_clock.cpp
+            src/pal/platform/stm32/hal1/stm32_exti.cpp
+            src/pal/platform/stm32/hal1/stm32_gpio.cpp
+            src/pal/platform/stm32/hal1/stm32_i2c.cpp
+            src/pal/platform/stm32/hal1/stm32_pwm.cpp
+            src/pal/platform/stm32/hal1/stm32_spi.cpp
+            src/pal/platform/stm32/hal1/stm32_uart.cpp
+            src/pal/platform/stm32/hal1/stm32_timer.cpp
+            src/pal/platform/stm32/hal1/stm32_watchdog.cpp
+    )
+    target_link_libraries(unimux_pal_stm32_hal1 PUBLIC unimux_pal_ports stm32cubemx)
+    target_compile_features(unimux_pal_stm32_hal1 PUBLIC cxx_std_20)
+    # 使用方通过 platform.hpp 选择后端,不需要自己写宏。
+    target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_HAL1)
+    # USB CDC 后端依赖工程的 USB 设备栈(usbd_cdc.h),没启用就不编、不暴露别名。
+    if(UNIMUX_STM32_USB_CDC)
+        target_sources(unimux_pal_stm32_hal1 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/pal/platform/stm32/hal1/stm32_usb_cdc.cpp)
+        target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_STM32_USB_CDC)
+    endif()
+
+    # 从 CubeMX 的设备宏推断芯片系列,实现文件不写死型号。
+    get_target_property(UNIMUX_CUBE_DEFINITIONS stm32cubemx INTERFACE_COMPILE_DEFINITIONS)
+    if(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32H7")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_H7)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32H5")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_H5)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32U5")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_U5)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F1")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_F1)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F2")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_F2)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F3")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_F3)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F4")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_F4)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F7")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_F7)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32G4")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_G4)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32L4")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_L4)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32L5")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_L5)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32L1")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_L1)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32L0")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_L0)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32G0")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_G0)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32U0")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_U0)
+    elseif(UNIMUX_CUBE_DEFINITIONS MATCHES "STM32F0")
+        set(UNIMUX_STM32_SERIES UNIMUX_STM32_F0)
+    else()
+        message(FATAL_ERROR "无法从 stm32cubemx 的设备宏推断 STM32 系列: ${UNIMUX_CUBE_DEFINITIONS}")
+    endif()
+    target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC ${UNIMUX_STM32_SERIES})
+    set(UNIMUX_PAL_STM32_BACKEND unimux_pal_stm32_hal1)
 endif()
-target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC ${UNIMUX_STM32_SERIES})
 
 # 公开目标统一为 INTERFACE:消费方只链接 unimux_pal_stm32,
-# 不感知 HAL1 的 STATIC / HAL2 的 INTERFACE 差异。
+# 不感知后端是 HAL1 静态库、HAL2 静态库,还是 CubeMX2 下的 HAL2 INTERFACE 源文件。
 add_library(unimux_pal_stm32 INTERFACE)
-target_link_libraries(unimux_pal_stm32 INTERFACE unimux_pal_stm32_hal1)
+target_link_libraries(unimux_pal_stm32 INTERFACE ${UNIMUX_PAL_STM32_BACKEND})
 add_library(unimux::pal_stm32 ALIAS unimux_pal_stm32)

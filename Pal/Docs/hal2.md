@@ -15,7 +15,7 @@ add_subdirectory("${UNIMUX_DIR}" unimux)
 target_link_libraries(${CMAKE_PROJECT_NAME} unimux_pal_stm32 unimux_device)
 ```
 
-保留生成工程的 GCC preset、CPU_FLAGS 与组件列表。使用支持生成文件中 `$<QUOTE>` 表达式的 CMake 3.30 或更新版本。HAL2 源码随固件目标编译，直接继承 SDK 头文件、芯片宏和预包含文件。H723 工程继续通过已有的 `stm32cubemx` 目标选择 HAL1。
+保留生成工程的 GCC preset、CPU_FLAGS 与组件列表。使用支持生成文件中 `$<QUOTE>` 表达式的 CMake 3.30 或更新版本。HAL2 源码随固件目标编译，直接继承 SDK 头文件、芯片宏和预包含文件；工程若另外提供 `stm32cubemx` 目标，后端改为静态库 `unimux_pal_stm32_hal2`，源码只编译一次。H723 工程继续通过已有的 `stm32cubemx` 目标选择 HAL1。
 
 ## 板级装配
 

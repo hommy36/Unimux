@@ -44,7 +44,7 @@ USB CDC 后端（`include/unimux/pal/platform/stm32/hal1/stm32_usb_cdc.hpp、src
 ## 构建目标
 
 - `unimux_pal_ports`：INTERFACE，与其它层共用同一个 include 根 `include/`，因此写 `#include "unimux/pal/ports/clock.hpp"`。
-- `unimux_pal_stm32` 对消费方统一是 INTERFACE：HAL1 下转发到内部静态库 `unimux_pal_stm32_hal1`（链接 `stm32cubemx`），HAL2 下通过 INTERFACE 源文件继承 CubeMX2 固件目标的组件配置和 CPU 参数。消费方只链接 `unimux_pal_stm32`。
+- `unimux_pal_stm32` 对消费方统一是 INTERFACE，转发到后端库 `unimux_pal_stm32_hal1` 或 `unimux_pal_stm32_hal2`。HAL1 与提供 `stm32cubemx` 目标的 HAL2 工程把后端编成静态库，源码只编译一次；CubeMX2 工程不提供 `stm32cubemx` 目标，HAL2 源码仍随固件目标编译，继承其组件配置和 CPU 参数。消费方只链接 `unimux_pal_stm32`。
 
 ## 验证
 
