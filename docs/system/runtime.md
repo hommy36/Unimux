@@ -198,7 +198,7 @@ const core::Status status = runtime.start(watchdog, core::ms{100});
 - 栈从同一个栈池顺序切分,不经过堆;栈池不够时返回 `Overflow`。
 - `TimerSource::Hardware` 当前没有接入端口,登记即返回 `Unsupported`。
 - 停止是协作式的:`request_stop()` 置位并唤醒安全任务,各任务在下一个节拍退出。
-- 监督任务与安全任务不登记进看门狗表:它们自己卡死由硬件看门狗兜底。
+- 看门狗由监督任务首拍武装,不在 `start()` 里武装:武装后到第一次喂狗之间的初始化时间会算进超时。武装失败按 `Runtime::WATCHDOG_FAULT` 上报并且不喂狗;`watchdog_timeout` 必须不小于两个监督周期,否则 `start()` 返回 `InvalidArgument`。监督任务与安全任务不登记进看门狗表:它们自己卡死由硬件看门狗兜底。
 
 ## 9. 主机桩后端
 

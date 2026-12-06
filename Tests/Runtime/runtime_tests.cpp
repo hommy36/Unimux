@@ -236,6 +236,10 @@ class FakeWatchdog final : public unimux::pal::WatchdogPort
 public:
     [[nodiscard]] unimux::core::Status init(unimux::core::Duration) noexcept override
     {
+        if (fail_init.load())
+        {
+            return {unimux::core::StatusCode::PlatformError, unimux::core::Source::Pal};
+        }
         running_ = true;
         return unimux::core::Ok;
     }
@@ -257,6 +261,7 @@ public:
 
     std::atomic<int> kicks{0};
     std::atomic<bool> fail_kick{false};
+    std::atomic<bool> fail_init{false};
 
 private:
     bool running_{false};
@@ -357,6 +362,11 @@ void test_runtime_rejects()
     same_priority.priority = 5U;
     CHECK(strict.add_task(same_priority).is_ok());
     CHECK(strict.start(watchdog, milliseconds{50}).code == unimux::core::StatusCode::InvalidArgument);
+
+    // 看门狗超时必须留出一个完整监督节拍的余量
+    static Runtime<8192U> tight{runtime_config()};
+    CHECK(tight.add_task(valid).is_ok());
+    CHECK(tight.start(watchdog, milliseconds{1}).code == unimux::core::StatusCode::InvalidArgument);
 
     // 内置任务优先级超出后端上限同样拒绝
     static Runtime<8192U> over_range{
@@ -463,14 +473,15 @@ void test_runtime_overrun()
     CHECK(runtime.start(watchdog, milliseconds{100}).is_ok());
     host::wait_until_idle();
 
-    // t = 3 ms 起判超期;安全回调由安全任务异步执行,推进到它落地为止
+    // 报到基线在监督任务第一拍(t = 1 ms)取,t = 4 ms 起判超期;
+    // 安全回调由安全任务异步执行,推进到它落地为止
     for (int step = 0; step < 8 && log.calls.load() == 0; ++step)
     {
         step_clock(milliseconds{1});
     }
 
     CHECK_EQ(runs.load(), 0);
-    CHECK_EQ(watchdog.kicks.load(), 2);    // t = 1 ms、2 ms 仍在期限内
+    CHECK_EQ(watchdog.kicks.load(), 3);    // t = 1 ms、2 ms、3 ms 仍在期限内
     CHECK(log.calls.load() >= 1);
     CHECK_EQ(log.missed.load(), 1U);
     CHECK_EQ(log.faults.load(), 0U);
@@ -568,6 +579,42 @@ void test_runtime_watchdog_kick_failure()
     CHECK_EQ(host::running_tasks(), 0U);
 }
 
+// 看门狗武装失败按故障上报,并且不喂狗:没武装成功就不该假装在监督。
+void test_runtime_watchdog_arm_failure()
+{
+    host::use_manual_clock(TimePoint{});
+
+    static Runtime<8192U> runtime{runtime_config()};
+
+    std::atomic<int> runs{0};
+    CHECK(runtime.add_task({"control", milliseconds{10}, milliseconds{20}, 512U, 1U,
+                            TimerSource::Periodic,
+                            [&runs](TimePoint)
+                            {
+                                runs.fetch_add(1);
+                            }}).is_ok());
+
+    FakeWatchdog watchdog;
+    watchdog.fail_init.store(true);
+    SafeLog log;
+    bind_safe_log(runtime, log);
+
+    CHECK(runtime.start(watchdog, milliseconds{100}).is_ok());
+    host::wait_until_idle();
+
+    for (int step = 0; step < 8 && log.calls.load() == 0; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+
+    CHECK(log.calls.load() >= 1);
+    CHECK_EQ(log.faults.load(), Runtime<8192U>::WATCHDOG_FAULT);
+    CHECK_EQ(watchdog.kicks.load(), 0);
+
+    stop_runtime(runtime);
+    CHECK_EQ(host::running_tasks(), 0U);
+}
+
 int main()
 {
     TEST_SECTION("clock");
@@ -594,5 +641,7 @@ int main()
     test_runtime_health_fault();
     TEST_SECTION("runtime_watchdog_kick_failure");
     test_runtime_watchdog_kick_failure();
+    TEST_SECTION("runtime_watchdog_arm_failure");
+    test_runtime_watchdog_arm_failure();
     return thmtest::summary();
 }

@@ -33,7 +33,7 @@ last update: 2026-12-06
 //
 // 语义:
 //   - 业务任务只提供「每拍做什么」;周期等待、报到、耗时统计与停止都由 Runtime 负责。
-//   - 内置监督任务按 supervisor_period 推进采样、故障汇总与看门狗判定。
+//   - 内置监督任务按 supervisor_period 推进采样、故障汇总与看门狗判定,并在首拍武装看门狗。
 //   - 内置安全任务以最高优先级等故障与超期位图,真正执行安全动作。
 //   - 故障与超期只置位并唤醒安全任务,不在监督任务里直接做安全动作:
 //     监督任务被业务代码拖住时,安全动作仍然能抢占执行。
@@ -82,7 +82,7 @@ public:
     static constexpr std::size_t MAX_TASKS = TaskMonitor::MAX_TASKS;
 
     // Runtime 自用的故障位,占用故障字最高位:HealthService 只用低 MAX_SOURCES 位。
-    // 置位表示看门狗没喂上,硬件复位将至,安全任务必须立刻接管。
+    // 置位表示看门狗链路异常:没武装成功,或喂狗失败。安全任务必须立刻接管。
     static constexpr std::uint32_t WATCHDOG_FAULT = std::uint32_t{1U} << 31U;
 
     // 安全回调。故障字与超期位图分开传:两张表的位序各自独立,合在一起会互相覆盖。
@@ -156,10 +156,10 @@ public:
         return count_++;
     }
 
-    // 启动看门狗并拉起全部任务。
-    // 已启动返回 Busy;没有业务任务、配置缺项或安全任务优先级不够高返回 InvalidArgument;
-    // 内置任务优先级超出后端上限返回 OutOfRange;
-    // 栈池不够放内置任务返回 Overflow;看门狗或任务创建失败返回对应的状态。
+    // 拉起全部任务;看门狗由监督任务首拍武装,不在这里武装。
+    // 已启动返回 Busy;没有业务任务、配置缺项、安全任务优先级不够高,或看门狗超时不足两个
+    // 监督周期返回 InvalidArgument;内置任务优先级超出后端上限返回 OutOfRange;
+    // 栈池不够放内置任务返回 Overflow;任务创建失败返回对应的状态。
     [[nodiscard]] core::Status start(pal::WatchdogPort &watchdog, core::Duration watchdog_timeout) noexcept
     {
         using core::Source;
@@ -199,6 +199,12 @@ public:
         {
             return {StatusCode::OutOfRange, Source::System};
         }
+        // 看门狗由监督任务首拍武装,之后每 supervisor_period 喂一次:
+        // 超时必须留出一个完整节拍的余量,否则第一次喂狗之前就复位。
+        if (watchdog_timeout < config_.supervisor_period * 2)
+        {
+            return {StatusCode::InvalidArgument, Source::System};
+        }
 
         void *supervisor_stack = carve(config_.supervisor_stack_bytes);
         if (supervisor_stack == nullptr)
@@ -211,20 +217,11 @@ public:
             return {StatusCode::Overflow, Source::System};
         }
 
-        const core::Status initialized = watchdog.init(watchdog_timeout);
-        if (!initialized.is_ok())
-        {
-            return initialized;
-        }
+        // 看门狗不在这里武装:start() 通常在调度器启动前调用,武装后到监督任务第一次喂狗
+        // 之间的初始化时间会算进超时,慢一点就直接复位。武装改由监督任务首拍完成,
+        // 采样与报到基线也一并挪过去,见 run_supervisor()。
         watchdog_port_ = &watchdog;
-
-        const core::TimePoint now = system::now();
-        samples_.start(now);
-        // 注册之后先按同一时刻报到一次,否则监督任务第一拍就判定全员超期。
-        for (std::size_t index = 0U; index < count_; ++index)
-        {
-            watchdog_.heartbeat(index, now);
-        }
+        watchdog_timeout_ = watchdog_timeout;
 
         for (std::size_t index = 0U; index < count_; ++index)
         {
@@ -242,6 +239,9 @@ public:
         ::new (static_cast<void *>(task_storage_[SAFE_INDEX]))
             Task{"safe_state", {&Runtime::safe_trampoline, this},
                  safe_stack, config_.safe_stack_bytes, config_.safe_priority};
+
+        // 上一次失败留下的停止标志必须清掉,否则重试启动的任务会立刻退出。
+        stop_requested_.store(false);
 
         // 启动顺序:安全任务 → 监督任务 → 业务任务。
         core::Status status = task_at(SAFE_INDEX)->start();
@@ -399,9 +399,33 @@ private:
                 break;
             }
             const core::TimePoint now = system::now();
+            if (!baselined_)
+            {
+                // 基线必须在监督任务真正跑起来之后取:start() 拿到的时刻调度器还没启动,
+                // 拿它报到会让第一拍把全员判成超期,进而拒绝喂狗。
+                baselined_ = true;
+                samples_.start(now);
+                for (std::size_t index = 0U; index < count_; ++index)
+                {
+                    watchdog_.heartbeat(index, now);
+                }
+            }
             samples_.step(now);
             health_.update(now);
-            if (watchdog_port_ != nullptr)
+            if (watchdog_port_ != nullptr && !watchdog_armed_)
+            {
+                // 只有监督任务已经在跑、下一拍就会喂狗时才武装看门狗:武装之后没人喂狗
+                // 就等于硬件复位。失败按故障上报,下一拍继续尝试。
+                if (watchdog_port_->init(watchdog_timeout_).is_ok())
+                {
+                    watchdog_armed_ = true;
+                }
+                else
+                {
+                    raise_fault(WATCHDOG_FAULT);
+                }
+            }
+            if (watchdog_armed_)
             {
                 core::Status kick_status = core::Ok;
                 (void)watchdog_.update(now, *watchdog_port_, on_miss_, &kick_status);
@@ -452,6 +476,9 @@ private:
     HealthService health_;
     WatchdogSupervisor watchdog_;
     pal::WatchdogPort *watchdog_port_{nullptr};
+    core::Duration watchdog_timeout_{};
+    bool watchdog_armed_{false};
+    bool baselined_{false};
     std::atomic<std::uint32_t> pending_faults_{0U};
     std::atomic<std::uint32_t> pending_missed_{0U};
     std::atomic<bool> stop_requested_{false};
