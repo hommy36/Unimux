@@ -335,13 +335,15 @@ void test_vibration()
 
 // ---------- 执行器 ----------
 
+// version 默认 0,即装配层没填版本,Actuator 不做重复帧检查。
 device::MotorFeedback make_feedback(float position_rad, float velocity_radps,
-                                    core::TimePoint now)
+                                    core::TimePoint now, std::uint32_t version = 0U)
 {
     device::MotorFeedback feedback;
     feedback.position = core::Rad{position_rad};
     feedback.velocity = core::Radps{velocity_radps};
     feedback.timestamp = now;
+    feedback.version = version;
     feedback.is_valid = true;
     return feedback;
 }
@@ -516,6 +518,54 @@ void test_actuator_guards()
     CHECK(near(actuator.position_multi_turn().rad, 0.0f));
 }
 
+// 重复帧:控制周期短于反馈周期时同一帧会连续喂进来两次,
+// 再算一遍等于让积分项按同一段 dt 累加两次。
+void test_actuator_repeat_frame()
+{
+    TEST_SECTION("actuator/repeat-frame");
+
+    // kp = 0、ki = 1:输出就是积分值本身,每接受一拍加 1 x 10 x 0.001 = 0.01
+    module::ActuatorParams params;
+    params.mode = module::ActuatorMode::Velocity;
+    params.velocity_gains = {0.0f, 1.0f, 0.0f};
+    params.torque_limit = core::Nm{100.0f};
+    module::Actuator actuator{params};
+    module::ActuatorTarget target{};
+    target.velocity = core::Radps{10.0f};
+
+    const core::TimePoint now{std::chrono::milliseconds{100}};
+
+    CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now, 7U), now, core::ms{1}).is_ok());
+    CHECK(near(actuator.command().torque.nm, 0.01f));
+
+    // 同一版本再来一次:拒掉,命令保持上一拍的值
+    CHECK_EQ(actuator.update(target, make_feedback(0.0f, 0.0f, now, 7U), now, core::ms{1}).code,
+             core::StatusCode::NotReady);
+    CHECK(actuator.command().is_active);
+    CHECK(near(actuator.command().torque.nm, 0.01f));
+
+    // 版本推进:正常算,积分只累加了两次
+    CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now, 8U), now, core::ms{1}).is_ok());
+    CHECK(near(actuator.command().torque.nm, 0.02f));
+
+    // 超时的这一拍不消耗这一帧:同一版本在有效期内仍然按新帧处理
+    const core::TimePoint late = now + std::chrono::milliseconds{200};
+    CHECK_EQ(actuator.update(target, make_feedback(0.0f, 0.0f, now, 9U), late, core::ms{1}).code,
+             core::StatusCode::Timeout);
+    CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now, 9U), now, core::ms{1}).is_ok());
+    CHECK(near(actuator.command().torque.nm, 0.03f));
+
+    // version 为 0 表示装配层没填版本,不做重复帧检查
+    CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).is_ok());
+    CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).is_ok());
+    CHECK(near(actuator.command().torque.nm, 0.05f));
+
+    // reset 后版本记录一并清空,同一版本可以重新用
+    actuator.reset();
+    CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now, 9U), now, core::ms{1}).is_ok());
+    CHECK(near(actuator.command().torque.nm, 0.01f));
+}
+
 int main()
 {
     test_step();
@@ -526,5 +576,6 @@ int main()
     test_actuator_position();
     test_actuator_torque_and_mit();
     test_actuator_guards();
+    test_actuator_repeat_frame();
     return thmtest::summary();
 }

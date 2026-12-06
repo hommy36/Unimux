@@ -80,6 +80,7 @@ bool DJIMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
                                   config_.type.current_raw_max * direction};
     sample.temperature = core::Cel{static_cast<float>(frame.data[6])};
     sample.timestamp = now;
+    sample.version = feedback_version_ + 1U;
     sample.is_valid = true;
 
     state_ = sample;

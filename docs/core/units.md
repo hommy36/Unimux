@@ -89,6 +89,7 @@ struct MotorFeedback {
     core::Ampere current;
     core::Cel temperature;
     core::TimePoint timestamp;
+    std::uint32_t version;
     bool is_valid;
 };
 ```

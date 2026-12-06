@@ -43,7 +43,7 @@ public:
 
 | 成员 | 说明 |
 |---|---|
-| `update` | 推进一拍。反馈无效返回 `NotReady`，超过 `online_timeout` 返回 `Timeout`，`dt` 非法返回 `InvalidArgument`，计算结果非有限返回 `OutOfRange`；这些情况下命令为不输出 |
+| `update` | 推进一拍。反馈无效返回 `NotReady`，重复帧返回 `NotReady` 且命令保持上一拍的值，超过 `online_timeout` 返回 `Timeout`，`dt` 非法返回 `InvalidArgument`，计算结果非有限返回 `OutOfRange`；除重复帧外命令为不输出 |
 | `set_mode` | 切换模式,同时清积分,避免上一模式的积分带进新环路 |
 | `command` | 最近一次输出。`is_active == false` 时其余字段无意义 |
 | `position_multi_turn` | 从单圈反馈展开的多圈位置,0 为上电位置 |
@@ -102,7 +102,8 @@ if (status.is_ok())
 }
 else
 {
-    // NotReady 反馈无效,Timeout 反馈超时,InvalidArgument dt 非法,OutOfRange 计算结果非有限
+    // NotReady 反馈无效或这一拍没有新帧,Timeout 反馈超时,
+    // InvalidArgument dt 非法,OutOfRange 计算结果非有限
 }
 ```
 
@@ -112,7 +113,40 @@ Device 层只报单圈角(DJI 是 0~2π,其余多为 -π~π)。多圈是控制�
 放在这里统一做:相邻两帧取最短角差累加,跨零点不会跳一圈。
 `MotorFeedback.position` 因此不需要每个驱动各自维护多圈计数。
 
-## 5. 示例
+## 5. 重复帧
+
+控制周期短于反馈周期时，同一帧反馈会连续喂进 `update()` 两次。反馈本身没变，
+再算一遍等于让积分项按同一段 `dt` 累加两次，多圈展开也多走一次零位移。
+
+`MotorFeedback::version` 是反馈帧序号，每解出一帧新反馈加一。`update()` 记下上一拍
+用过的版本号，遇到相同版本直接返回 `NotReady`，不再进入控制律：
+
+- 命令保持上一拍的值不清空。重复帧不是故障，清零会让力矩在两帧之间掉一拍。
+- 版本号在这一拍真正进入控制律时才记下。超时或 `dt` 非法的这一拍不消耗这一帧，
+  下一拍拿到同一帧仍然按超时或 `dt` 非法上报，不会变成重复帧。
+- `version == 0` 表示装配层没有填版本，此时不做这项检查。
+- 只判相等不判大小，32 位回绕不影响判重。
+- `reset()` 一并清空版本记录。
+
+大疆的反馈结构就是 `MotorFeedback`，`DJIMotor::feed()` 自己填版本号。达妙、灵足、
+宇树的反馈是型号专属结构，装配层转换时要填 `version`：
+
+```cpp
+const device::DaMiaoMotorFeedback dm = motor.feedback();
+
+device::MotorFeedback sample{};
+sample.position = core::Rad{dm.position_rad};
+sample.velocity = core::Radps{dm.velocity_radps};
+sample.current = core::Ampere{dm.torque_nm};
+sample.temperature = core::Cel{dm.mos_temperature_c};
+sample.timestamp = dm.timestamp;
+sample.version = motor.feedback_version();    // 不填则不做重复帧检查
+sample.is_valid = dm.is_valid;
+
+const core::Status status = actuator.update(target, sample, now, dt);
+```
+
+## 6. 示例
 
 ```cpp
 unimux::module::ActuatorParams params;
@@ -136,7 +170,7 @@ if (status.is_ok())
 
 位置模式同理,把 `set_torque` 换成 `set_mit(...)` 即可让有板载 PD 的电机自己跟踪。
 
-## 6. 测试
+## 7. 测试
 
 `Tests/Module/module_tests.cpp` 用 J = 1 的简化对象验证:
 
@@ -144,3 +178,4 @@ if (status.is_ok())
 - 位置环 8 rad(跨多圈),7.999 rad 收敛
 - 单圈 6.0 → 6.28 → 0.2 展开成 6.48
 - 反馈超时、无效反馈、`dt = 0` 均不输出
+- 重复帧返回 `NotReady`、命令保持上一拍的值，积分项不多累加

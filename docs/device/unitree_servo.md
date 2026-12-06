@@ -81,6 +81,9 @@ public:
 
 驱动扫描 `FC EE` 帧头并校验 CRC,失败丢 1 字节重同步。故障码和警告码的位定义见说明书第十、十一节。
 
+装配层把它转成 `MotorFeedback` 喂给 `module::Actuator` 时,`version` 要填
+`feedback_version()`;不填则 Actuator 不做重复帧检查。
+
 ## 4. 典型用法
 
 ```cpp

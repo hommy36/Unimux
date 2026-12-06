@@ -63,6 +63,7 @@ public:
 | `velocity` | `core::Radps` | 已除以减速比,输出轴 |
 | `current` | `core::Ampere` | 电机电流 |
 | `temperature` | `core::Cel` | 电调温度 |
+| `version` | `std::uint32_t` | 反馈帧序号,每解出一帧加一,与 `feedback_version()` 相同 |
 
 ## 2. 反馈与命令
 

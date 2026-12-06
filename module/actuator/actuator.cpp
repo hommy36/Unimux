@@ -57,6 +57,12 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
         command_ = ActuatorCommand{};
         return {core::StatusCode::NotReady, core::Source::Module};
     }
+    // 重复帧:这一拍没有新反馈,再算一遍会让积分项按同一段 dt 累加两次。
+    // 命令保持上一拍的值,不清空。
+    if (feedback.version != 0U && feedback.version == last_feedback_version_)
+    {
+        return {core::StatusCode::NotReady, core::Source::Module};
+    }
     if (core::is_stale(feedback.timestamp, now, params_.online_timeout))
     {
         command_ = ActuatorCommand{};
@@ -69,6 +75,10 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
         command_ = ActuatorCommand{};
         return {core::StatusCode::InvalidArgument, core::Source::Module};
     }
+
+    // 版本号在这里才记下:超时或 dt 非法的这一拍不消耗这一帧,
+    // 下一拍拿到同一帧仍然按超时或 dt 非法上报,不会变成重复帧。
+    last_feedback_version_ = feedback.version;
 
     // 单圈角展开成多圈。DJI 给 0~2π,其余多为 -π~π,
     // 一律按最短角差累加,跨零点时不会跳一圈。
@@ -154,5 +164,6 @@ void Actuator::reset() noexcept
     position_multi_turn_rad_ = 0.0f;
     last_single_turn_rad_ = 0.0f;
     has_feedback_ = false;
+    last_feedback_version_ = 0U;
 }
 }    // namespace unimux::module

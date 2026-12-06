@@ -103,6 +103,9 @@ bit28~24 类型 2 | bit23~22 模式 | bit21~16 故障 | bit15~8 电机 ID | bit7
 
 ID 的 bit21~16 是故障位,bit23~22 是模式(0 复位 / 1 标定 / 2 运行)。
 
+装配层把它转成 `MotorFeedback` 喂给 `module::Actuator` 时,`version` 要填
+`feedback_version()`;不填则 Actuator 不做重复帧检查。
+
 ## 5. 典型用法
 
 ```cpp

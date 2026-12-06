@@ -64,6 +64,9 @@ MIT 帧固定 8 字节:
 
 位置、速度、力矩都用与命令相同的满量程反算,所以 `DaMiaoMotorConfig::type` 必须和电机上位机参数一致,尤其是速度上限。
 
+装配层把它转成 `MotorFeedback` 喂给 `module::Actuator` 时,`version` 要填
+`feedback_version()`;不填则 Actuator 不做重复帧检查。
+
 ## 4. 典型用法
 
 ```cpp

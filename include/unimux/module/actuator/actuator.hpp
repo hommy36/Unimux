@@ -97,6 +97,9 @@ public:
     // 推进一拍。反馈无效返回 NotReady,超过 online_timeout 返回 Timeout,
     // dt 非法返回 InvalidArgument,计算结果非有限返回 OutOfRange;
     // 这些情况下命令置为不输出。Coast 模式返回 Ok 但 is_active 为 false。
+    // 反馈的 version 与上一拍相同(这一拍没有新帧)时返回 NotReady,命令保持
+    // 上一拍的值不清空:重复帧不是故障,清零会让力矩在两帧之间掉一拍。
+    // version 为 0 表示装配层没填版本,不做这项检查。
     // dt 用 core::Duration 而不是 float:它和 target 里的量并排出现,
     // 裸 float 会让「1 ms 当 1 s 传」这类错误编译器一声不响。
     [[nodiscard]] core::Status update(const ActuatorTarget &target,
@@ -133,5 +136,6 @@ private:
     float position_multi_turn_rad_{0.0f};
     float last_single_turn_rad_{0.0f};
     bool has_feedback_{false};
+    std::uint32_t last_feedback_version_{0U};
 };
 }    // namespace unimux::module
