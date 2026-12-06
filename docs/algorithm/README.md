@@ -10,9 +10,7 @@
 | `include/unimux/algorithm/math/vec3.hpp` | 三维向量 | [vec3.md](vec3.md) |
 | `include/unimux/algorithm/math/quaternion.hpp` | 四元数、欧拉角互转 | [quaternion.md](quaternion.md) |
 | `include/unimux/algorithm/math/matrix.hpp` | 定长矩阵、行列式、逆、LU/Cholesky 求解 | [matrix.md](matrix.md) |
-| `include/unimux/algorithm/checksum/crc.hpp` | CRC-8 / CRC-16,模型可配置 | [crc.md](crc.md) |
-| `include/unimux/algorithm/checksum/sum.hpp` | 累加和、异或校验 | [sum.md](sum.md) |
-| `include/unimux/algorithm/checksum/parity.hpp` | 奇偶校验位 | [parity.md](parity.md) |
+| `include/unimux/algorithm/checksum/checksum.hpp` | 累加和、异或校验、奇偶校验位、CRC-8 / CRC-16 | [checksum.md](checksum.md) |
 | `include/unimux/algorithm/signal/filter/biquad.hpp` | 通用二阶节，DF-II Transposed | [biquad.md](biquad.md) |
 | `include/unimux/algorithm/signal/filter/low_pass.hpp` | 一阶、巴特沃斯二阶、切比雪夫二阶低通 | [low_pass.md](low_pass.md) |
 | `include/unimux/algorithm/signal/filter/high_pass.hpp` | 一阶、巴特沃斯二阶高通 | [high_pass.md](high_pass.md) |

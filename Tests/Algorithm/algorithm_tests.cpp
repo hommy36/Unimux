@@ -1,7 +1,5 @@
 // Math 层验证:通用函数、向量、四元数与现有 ZYX 约定对照。
-#include "unimux/algorithm/checksum/crc.hpp"
-#include "unimux/algorithm/checksum/parity.hpp"
-#include "unimux/algorithm/checksum/sum.hpp"
+#include "unimux/algorithm/checksum/checksum.hpp"
 #include "unimux/algorithm/controller/pid.hpp"
 #include "unimux/algorithm/estimation/filter/attitude_eskf.hpp"
 #include "unimux/algorithm/estimation/filter/kalman.hpp"
