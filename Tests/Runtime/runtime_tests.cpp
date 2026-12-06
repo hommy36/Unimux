@@ -333,6 +333,11 @@ void test_runtime_rejects()
     // 被拒绝的登记不占任务表
     CHECK_EQ(runtime.task_count(), 0U);
 
+    // 优先级超出后端上限:后端会静默钳位,Runtime 必须先拒绝
+    RuntimeTaskConfig too_high = valid;
+    too_high.priority = max_task_priority() + 1U;
+    CHECK(runtime.add_task(too_high).status().code == unimux::core::StatusCode::OutOfRange);
+
     CHECK(runtime.add_task(valid).is_ok());
     for (std::size_t index = runtime.task_count(); index < Runtime<8192U>::MAX_TASKS; ++index)
     {
@@ -352,6 +357,13 @@ void test_runtime_rejects()
     same_priority.priority = 5U;
     CHECK(strict.add_task(same_priority).is_ok());
     CHECK(strict.start(watchdog, milliseconds{50}).code == unimux::core::StatusCode::InvalidArgument);
+
+    // 内置任务优先级超出后端上限同样拒绝
+    static Runtime<8192U> over_range{
+        RuntimeConfig{milliseconds{1}, 2U, max_task_priority() + 1U, 512U, 512U,
+                      milliseconds{5}}};
+    CHECK(over_range.add_task(valid).is_ok());
+    CHECK(over_range.start(watchdog, milliseconds{50}).code == unimux::core::StatusCode::OutOfRange);
 
     // 启动后不能再登记,也不能重复启动
     static Runtime<8192U> started{runtime_config()};

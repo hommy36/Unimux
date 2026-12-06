@@ -106,7 +106,7 @@ public:
 
     // 返回任务下标,下标同时是 watchdog() 里对应条目的下标。
     // 已启动返回 Busy;硬件定时源返回 Unsupported;名字、空回调、非正周期/期限、零栈长返回
-    // InvalidArgument;任务表或栈池耗尽返回 Overflow。
+    // InvalidArgument;优先级超出后端上限返回 OutOfRange;任务表或栈池耗尽返回 Overflow。
     [[nodiscard]] core::Result<std::size_t> add_task(const RuntimeTaskConfig &config) noexcept
     {
         using core::Source;
@@ -126,6 +126,11 @@ public:
             config.stack_bytes == 0U)
         {
             return {StatusCode::InvalidArgument, Source::System};
+        }
+        // 后端会把超范围优先级静默钳位,先按上限拒绝,否则相对优先级关系会被架空。
+        if (config.priority > system::max_task_priority())
+        {
+            return {StatusCode::OutOfRange, Source::System};
         }
         if (count_ >= MAX_TASKS)
         {
@@ -153,6 +158,7 @@ public:
 
     // 启动看门狗并拉起全部任务。
     // 已启动返回 Busy;没有业务任务、配置缺项或安全任务优先级不够高返回 InvalidArgument;
+    // 内置任务优先级超出后端上限返回 OutOfRange;
     // 栈池不够放内置任务返回 Overflow;看门狗或任务创建失败返回对应的状态。
     [[nodiscard]] core::Status start(pal::WatchdogPort &watchdog, core::Duration watchdog_timeout) noexcept
     {
@@ -186,6 +192,12 @@ public:
             {
                 return {StatusCode::InvalidArgument, Source::System};
             }
+        }
+        // 内置任务同样受后端上限约束:越界会被静默钳位,「安全任务最高」随即失效。
+        const std::uint32_t max_priority = system::max_task_priority();
+        if (config_.supervisor_priority > max_priority || config_.safe_priority > max_priority)
+        {
+            return {StatusCode::OutOfRange, Source::System};
         }
 
         void *supervisor_stack = carve(config_.supervisor_stack_bytes);

@@ -69,6 +69,11 @@ void delay(core::Duration duration) noexcept
     vTaskDelay(to_ticks(duration));
 }
 
+std::uint32_t max_task_priority() noexcept
+{
+    return static_cast<std::uint32_t>(configMAX_PRIORITIES) - 1U;
+}
+
 CriticalSection::CriticalSection() noexcept
 {
     taskENTER_CRITICAL();

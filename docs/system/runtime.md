@@ -92,7 +92,7 @@ if (!status.is_ok())
 
 - 创建时静态分配,栈和控制块由调用方提供,生命周期必须覆盖任务。
 - `stack_bytes` 是**字节数**;FreeRTOS 后端内部除以 `sizeof(StackType_t)` 换算成深度。
-- `priority` 越大越紧急,超出 `configMAX_PRIORITIES` 时后端钳位到最大值。
+- `priority` 越大越紧急,超出 `configMAX_PRIORITIES` 时后端钳位到最大值;上限用 `system::max_task_priority()` 查询,需要保证优先级关系的调用方必须先按它校验。
 - 入口函数返回后自动删除任务并清空句柄，`is_started()` 随即变回 false；不会触发断言。
 - `start()` 只成功一次：已启动返回 `Busy`，入口、栈或栈长非法返回 `InvalidArgument`，后端建任务失败返回 `PlatformError`。
 - 任务数量、优先级、栈大小由固件 Task/Robot 层决定,本层不设默认值。
@@ -194,7 +194,7 @@ const core::Status status = runtime.start(watchdog, core::ms{100});
 - 故障与超期只置位并唤醒安全任务,不在监督任务里直接做安全动作:监督任务被业务代码拖住时,安全动作仍然能抢占执行。
 - 安全回调收到两个位图:健康故障字与看门狗超期位图。两张表的位序各自独立,合并成一个字会互相覆盖。
 - 喂狗失败按故障上报:故障字最高位 `Runtime::WATCHDOG_FAULT` 置位,安全任务立刻接管。
-- `start()` 之前必须完成全部登记;启动后再 `add_task()` 返回 `Busy`。
+- `start()` 之前必须完成全部登记;启动后再 `add_task()` 返回 `Busy`。优先级超出 `system::max_task_priority()` 时 `add_task()` 与 `start()` 返回 `OutOfRange`。
 - 栈从同一个栈池顺序切分,不经过堆;栈池不够时返回 `Overflow`。
 - `TimerSource::Hardware` 当前没有接入端口,登记即返回 `Unsupported`。
 - 停止是协作式的:`request_stop()` 置位并唤醒安全任务,各任务在下一个节拍退出。

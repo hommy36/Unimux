@@ -320,6 +320,13 @@ void delay(core::Duration duration) noexcept
                             { return false; });
 }
 
+// 主机后端用 std::thread,不调度优先级:给一个有限上界,让「安全任务最高」这类
+// 优先级不变量在主机测试里也能被校验。
+std::uint32_t max_task_priority() noexcept
+{
+    return 32U;
+}
+
 CriticalSection::CriticalSection() noexcept
 {
     g_critical_mutex.lock();

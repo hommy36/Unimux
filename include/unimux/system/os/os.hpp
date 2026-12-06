@@ -44,6 +44,10 @@ using TaskFunction = core::Callback<>;
 [[nodiscard]] core::TimePoint now() noexcept;
 void delay(core::Duration duration) noexcept;
 
+// 后端允许的最大任务优先级,数值越大越紧急。
+// 超出的优先级会被后端钳位,所以需要保证优先级关系的调用方必须先按这个上限校验。
+[[nodiscard]] std::uint32_t max_task_priority() noexcept;
+
 // 任务级临界区。后端自行决定屏蔽范围,但必须能同时覆盖任务和普通中断
 // 对同一份数据的访问。
 class CriticalSection
@@ -143,7 +147,8 @@ class Task
 {
 public:
     // stack 是栈区起始地址,stack_bytes 是栈字节数。
-    // priority 越大越紧急,超出后端允许范围时由后端钳位。
+    // priority 越大越紧急;上限由 max_task_priority() 给出,超出时后端钳位兜底,
+    // 调用方应先按上限校验,不要依赖钳位。
     Task(const char *name, TaskFunction function,
          void *stack, std::uint32_t stack_bytes, std::uint32_t priority) noexcept;
 
