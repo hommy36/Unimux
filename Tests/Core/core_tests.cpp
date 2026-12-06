@@ -2,6 +2,7 @@
 #include "bytes.hpp"
 #include "callback.hpp"
 #include "event_hook.hpp"
+#include "latest_value.hpp"
 #include "lockable.hpp"
 #include "result.hpp"
 #include "ring_buffer.hpp"
@@ -10,10 +11,12 @@
 #include "time.hpp"
 #include "units.hpp"
 
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <span>
+#include <thread>
 #include <type_traits>
 
 using namespace unimux::core;
@@ -519,6 +522,83 @@ void test_lockable()
     }
 }
 
+// ---------- LatestValue ----------
+
+struct LatestProbe
+{
+    std::uint32_t seq{0};
+    std::uint32_t check{0};    // 恒等于 ~seq,撕裂时两者对不上
+    std::uint32_t pad[4]{};
+};
+
+void test_latest_value()
+{
+    {
+        LatestValue<LatestProbe> latest;
+        CHECK_EQ(latest.version(), 0U);
+        CHECK_EQ(latest.read().seq, 0U);
+
+        latest.publish(LatestProbe{1U, ~1U, {}});
+        CHECK_EQ(latest.version(), 1U);
+        CHECK_EQ(latest.read().seq, 1U);
+
+        // 后发布的覆盖先发布的
+        latest.publish(LatestProbe{7U, ~7U, {}});
+        latest.publish(LatestProbe{9U, ~9U, {}});
+        CHECK_EQ(latest.version(), 3U);
+        const LatestProbe last = latest.read();
+        CHECK_EQ(last.seq, 9U);
+        CHECK_EQ(last.check, ~9U);
+    }
+
+    // 写者一帧都不写时,读者拿到的是默认值,不会死循环
+    {
+        struct Idle
+        {
+            std::uint32_t value{0xFFFFFFFFU};
+        };
+        LatestValue<Idle> latest;
+        (void)latest.read();
+        CHECK_EQ(latest.read().value, 0xFFFFFFFFU);
+        CHECK_EQ(latest.version(), 0U);
+    }
+
+    // 真并发:写者不停发布,读者校验每一份副本都是完整的一帧。
+    // seqlock 的全部价值就在这里——撕裂的数据会让 seq 与 ~seq 对不上。
+    {
+        LatestValue<LatestProbe> latest;
+        std::atomic<bool> stop{false};
+        std::atomic<std::uint32_t> bad{0};
+
+        std::thread writer{[&]
+                           {
+                               for (std::uint32_t i = 1U; i <= 200'000U; ++i)
+                               {
+                                   latest.publish(LatestProbe{i, ~i, {}});
+                               }
+                               stop.store(true, std::memory_order_release);
+                           }};
+
+        std::thread reader{[&]
+                           {
+                               while (!stop.load(std::memory_order_acquire))
+                               {
+                                   const LatestProbe probe = latest.read();
+                                   if (probe.seq != 0U && probe.check != ~probe.seq)
+                                   {
+                                       bad.fetch_add(1U, std::memory_order_relaxed);
+                                   }
+                               }
+                           }};
+
+        writer.join();
+        reader.join();
+        CHECK_EQ(bad.load(), 0U);
+        CHECK_EQ(latest.version(), 200'000U);
+        CHECK_EQ(latest.read().check, ~latest.read().seq);
+    }
+}
+
 int main()
 {
     TEST_SECTION("status");
@@ -538,5 +618,7 @@ int main()
     test_ring_buffer();
     TEST_SECTION("lockable");
     test_lockable();
+    TEST_SECTION("latest value");
+    test_latest_value();
     return thmtest::summary();
 }

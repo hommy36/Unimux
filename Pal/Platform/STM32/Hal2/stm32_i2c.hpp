@@ -77,6 +77,10 @@ private:
     Reinitialize reinitialize_;
     std::uint8_t slot_{0xFFU};
 
+    // HAL 回调的注册结果。构造时注册一次;失败则异步永远收不到完成通知,
+    // 于是 submit() 直接拒绝。弱符号回调路径不需要注册,恒为 true。
+    bool callbacks_ready_{true};
+
     volatile State state_{State::Idle};
     std::uint16_t address_{0U};
     I2CRequest active_{};

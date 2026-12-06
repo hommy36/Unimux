@@ -73,12 +73,14 @@ struct Mps2    // 米/秒^2
     float mps2{0.0f};
 };
 
-// 以标准重力加速度为单位的加速度(1 = 9.80665 m/s^2)。
-// 和 Mps2 是同一个量纲的两个单位,不是重复类型:加速度计量程(±12 g / ±16 g)、
-// 遥测和上位机配置习惯用 g,驱动内部算动力学用 m/s^2,边界上要能显式区分。
-struct Gravity
+struct Gravity    // 重力加速度 (g) 1g = 9.80665 m/s^2
 {
     float gravity{0.0f};
+};
+
+struct uT    // 微特斯拉 (μT)
+{
+    float ut{0.0f};
 };
 
 inline constexpr float PI = 3.14159265358979323846f;

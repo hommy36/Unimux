@@ -29,6 +29,13 @@ constexpr std::uint8_t ACC_RANGE = 0x41U;
 constexpr std::uint8_t ACC_PWR_CONF = 0x7CU;
 constexpr std::uint8_t ACC_PWR_CTRL = 0x7DU;
 constexpr std::uint8_t ACC_SOFTRESET = 0x7EU;
+// 数据就绪输出。寄存器与位定义取自可用的 THM_H7_RM_Framework 配置。
+constexpr std::uint8_t ACC_INT1_IO_CTRL = 0x53U;
+constexpr std::uint8_t ACC_INT_MAP_DATA = 0x58U;
+constexpr std::uint8_t ACC_INT1_IO_ENABLE = 0x08U;    // 使能 INT1 引脚
+constexpr std::uint8_t ACC_INT1_GPIO_PP = 0x00U;      // 推挽
+constexpr std::uint8_t ACC_INT1_GPIO_HIGH = 0x02U;    // 高有效,配上升沿
+constexpr std::uint8_t ACC_INT1_DRDY = 0x04U;         // 把 DRDY 映到 INT1
 
 // 陀螺仪寄存器
 constexpr std::uint8_t GYRO_CHIP_ID = 0x00U;
@@ -38,6 +45,13 @@ constexpr std::uint8_t GYRO_RANGE = 0x0FU;
 constexpr std::uint8_t GYRO_BANDWIDTH = 0x10U;
 constexpr std::uint8_t GYRO_LPM1 = 0x11U;
 constexpr std::uint8_t GYRO_SOFTRESET = 0x14U;
+constexpr std::uint8_t GYRO_CTRL = 0x15U;
+constexpr std::uint8_t GYRO_DRDY_ON = 0x80U;
+constexpr std::uint8_t GYRO_INT3_INT4_IO_CONF = 0x16U;
+constexpr std::uint8_t GYRO_INT3_INT4_IO_MAP = 0x18U;
+constexpr std::uint8_t GYRO_INT3_GPIO_PP = 0x00U;     // 推挽
+constexpr std::uint8_t GYRO_INT3_GPIO_HIGH = 0x01U;   // 高有效,配上升沿
+constexpr std::uint8_t GYRO_DRDY_IO_INT3 = 0x01U;     // 把 DRDY 映到 INT3
 
 constexpr std::uint8_t SOFT_RESET_VALUE = 0xB6U;
 constexpr std::uint8_t ACC_PWR_CTRL_ON = 0x04U;
@@ -105,7 +119,9 @@ float gyro_sensitivity(BMI088GyroRange range) noexcept
 }    // namespace
 
 BMI088::BMI088(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
-               const BMI088Config &config) noexcept
+               const BMI088Config &config, pal::EXTIPort *exti,
+               BMI088DrdyControl accel_drdy_control,
+               BMI088DrdyControl gyro_drdy_control) noexcept
     : spi_{spi},
       gpio_{gpio},
       clock_{clock},
@@ -113,8 +129,14 @@ BMI088::BMI088(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
       accel_cs_{gpio, config.accel_cs},
       gyro_cs_{gpio, config.gyro_cs},
       accel_sensitivity_{accel_sensitivity(config.accel_range)},
-      gyro_sensitivity_{gyro_sensitivity(config.gyro_range)}
+      gyro_sensitivity_{gyro_sensitivity(config.gyro_range)},
+      exti_{exti},
+      accel_drdy_control_{accel_drdy_control},
+      gyro_drdy_control_{gyro_drdy_control}
 {
+    // 突发读请求:加速度计要 1 个填充字节,陀螺仪不要
+    accel_tx_[0] = static_cast<std::uint8_t>(ACC_DATA | READ_BIT);
+    gyro_tx_[0] = static_cast<std::uint8_t>(GYRO_DATA | READ_BIT);
 }
 
 core::Status BMI088::init() noexcept
@@ -145,8 +167,9 @@ core::Status BMI088::init() noexcept
         return {StatusCode::PlatformError, Source::Device, STEP_INIT_GYRO};
     }
 
-    frame_count_ = 0U;
-    error_count_ = 0U;
+    frame_count_.store(0U);
+    error_count_.store(0U);
+    dropped_count_.store(0U);
     has_sample_ = false;
     is_initialized_ = true;
     return core::Ok;
@@ -162,22 +185,68 @@ core::Result<IMUSample> BMI088::read(core::TimePoint now) noexcept
         return {StatusCode::NotInitialized, Source::Device};
     }
 
+    // 中断触发模式:两路各自取最近一帧,只有拿到新数据才组帧。
+    // 两路的时间戳本来不同,这里取较新的那个;要独立时间戳请用 read_accel / read_gyro。
+    if (is_async())
+    {
+        const std::uint32_t accel_version = accel_latest_.version();
+        const std::uint32_t gyro_version = gyro_latest_.version();
+        const bool accel_new = accel_version != 0U && accel_version != accel_read_version_;
+        const bool gyro_new = gyro_version != 0U && gyro_version != gyro_read_version_;
+        if (!accel_new && !gyro_new)
+        {
+            return {StatusCode::NotReady, Source::Device};
+        }
+
+        IMUSample sample{};
+        sample.fresh = IMUChannels::None;
+        if (accel_new)
+        {
+            const ChannelSlot slot = accel_latest_.read();
+            for (std::size_t axis = 0U; axis < 3U; ++axis)
+            {
+                sample.accel[axis] = core::Mps2{
+                    static_cast<float>(decode_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
+            }
+            sample.timestamp = slot.stamp;
+            sample.fresh = sample.fresh | IMUChannels::Accel;
+            accel_read_version_ = accel_version;
+        }
+        if (gyro_new)
+        {
+            const ChannelSlot slot = gyro_latest_.read();
+            for (std::size_t axis = 0U; axis < 3U; ++axis)
+            {
+                sample.gyro[axis] = core::Radps{
+                    static_cast<float>(decode_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
+            }
+            sample.timestamp = slot.stamp > sample.timestamp ? slot.stamp : sample.timestamp;
+            sample.fresh = sample.fresh | IMUChannels::Gyro;
+            gyro_read_version_ = gyro_version;
+        }
+        sample.temperature = core::Cel{last_temperature_c_};
+        sample.is_valid = true;
+        last_sample_ = sample.timestamp;
+        has_sample_ = true;
+        return sample;
+    }
+
     std::uint8_t accel_raw[6]{};
     if (!read_accel_regs(ACC_DATA, accel_raw, sizeof(accel_raw)))
     {
-        ++error_count_;
+        error_count_.fetch_add(1U);
         return {StatusCode::PlatformError, Source::Device, STEP_READ_ACCEL};
     }
 
     std::uint8_t gyro_raw[6]{};
     if (!read_gyro_regs(GYRO_DATA, gyro_raw, sizeof(gyro_raw)))
     {
-        ++error_count_;
+        error_count_.fetch_add(1U);
         return {StatusCode::PlatformError, Source::Device, STEP_READ_GYRO};
     }
 
     // 温度变化慢,按帧数分频读取,失败不影响本帧数据。
-    if ((frame_count_ % TEMP_DIV) == 0U)
+    if ((frame_count_.load(std::memory_order_relaxed) % TEMP_DIV) == 0U)
     {
         std::uint8_t temperature_raw[2]{};
         if (read_accel_regs(ACC_TEMP, temperature_raw, sizeof(temperature_raw)))
@@ -193,7 +262,7 @@ core::Result<IMUSample> BMI088::read(core::TimePoint now) noexcept
         }
         else
         {
-            ++error_count_;
+            error_count_.fetch_add(1U);
         }
     }
 
@@ -209,7 +278,7 @@ core::Result<IMUSample> BMI088::read(core::TimePoint now) noexcept
     sample.timestamp = now;
     sample.is_valid = true;
 
-    ++frame_count_;
+    frame_count_.fetch_add(1U);
     last_sample_ = now;
     has_sample_ = true;
     return sample;
@@ -231,12 +300,12 @@ bool BMI088::is_initialized() const noexcept
 
 std::uint32_t BMI088::frame_count() const noexcept
 {
-    return frame_count_;
+    return frame_count_.load(std::memory_order_relaxed);
 }
 
 std::uint32_t BMI088::error_count() const noexcept
 {
-    return error_count_;
+    return error_count_.load(std::memory_order_relaxed);
 }
 
 bool BMI088::write_accel_reg(std::uint8_t reg, std::uint8_t value) noexcept
@@ -350,4 +419,370 @@ bool BMI088::init_gyro() noexcept
            write_gyro_reg(GYRO_BANDWIDTH, bandwidth) &&
            write_gyro_reg(GYRO_LPM1, GYRO_NORMAL_MODE);
 }
+
+// ---------- 中断触发 DMA ----------
+
+bool BMI088::is_async() const noexcept
+{
+    return started_.load(std::memory_order_acquire);
+}
+
+bool BMI088::submit_locked(InFlight which) noexcept
+{
+    pal::SPISegment segment{};
+    const pal::CSPin *cs = nullptr;
+    if (which == InFlight::Accel)
+    {
+        segment = pal::SPISegment{accel_tx_.data(), accel_tx_.size(), accel_rx_.data(),
+                                  accel_rx_.size()};
+        cs = &accel_cs_;
+    }
+    else
+    {
+        segment = pal::SPISegment{gyro_tx_.data(), gyro_tx_.size(), gyro_rx_.data(),
+                                  gyro_rx_.size()};
+        cs = &gyro_cs_;
+    }
+
+    const core::Status status = spi_.submit(pal::SPIRequest{cs, {&segment, 1U}},
+                                            pal::SPICompletion{&BMI088::on_complete, this});
+    return status.is_ok();
+}
+
+void BMI088::service() noexcept
+{
+    // 总线一次只允许一个异步事务;两路都想要时先发加速度计,陀螺仪挂起等回调补发。
+    if (in_flight_.load(std::memory_order_acquire) != InFlight::None)
+    {
+        return;
+    }
+
+    InFlight target = InFlight::None;
+    if (accel_wanted_.exchange(false, std::memory_order_acq_rel))
+    {
+        target = InFlight::Accel;
+    }
+    else if (gyro_wanted_.exchange(false, std::memory_order_acq_rel))
+    {
+        target = InFlight::Gyro;
+    }
+    if (target == InFlight::None)
+    {
+        return;
+    }
+
+    InFlight expected = InFlight::None;
+    if (!in_flight_.compare_exchange_strong(expected, target, std::memory_order_acq_rel))
+    {
+        return;
+    }
+    if (!submit_locked(target))
+    {
+        in_flight_.store(InFlight::None, std::memory_order_release);
+        error_count_.fetch_add(1U);
+    }
+}
+
+core::Status BMI088::enable_accel_drdy(bool enable) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (accel_drdy_control_.is_valid())
+    {
+        return accel_drdy_control_(enable);
+    }
+    // INT1: 使能 + 推挽 + 高有效;再把 DRDY 映到 INT1
+    const std::uint8_t io_ctrl =
+        enable ? static_cast<std::uint8_t>(ACC_INT1_IO_ENABLE | ACC_INT1_GPIO_PP |
+                                          ACC_INT1_GPIO_HIGH)
+               : 0x00U;
+    const std::uint8_t int_map = enable ? ACC_INT1_DRDY : 0x00U;
+    if (!write_accel_reg(ACC_INT1_IO_CTRL, io_ctrl) || !write_accel_reg(ACC_INT_MAP_DATA, int_map))
+    {
+        return {StatusCode::PlatformError, Source::Device};
+    }
+    return core::Ok;
+}
+
+core::Status BMI088::enable_gyro_drdy(bool enable) noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (gyro_drdy_control_.is_valid())
+    {
+        return gyro_drdy_control_(enable);
+    }
+    // DRDY 打开;INT3 推挽 + 高有效;再把 DRDY 映到 INT3
+    const std::uint8_t ctrl = enable ? GYRO_DRDY_ON : 0x00U;
+    const std::uint8_t io_conf =
+        enable ? static_cast<std::uint8_t>(GYRO_INT3_GPIO_PP | GYRO_INT3_GPIO_HIGH) : 0x00U;
+    const std::uint8_t int_map = enable ? GYRO_DRDY_IO_INT3 : 0x00U;
+    if (!write_gyro_reg(GYRO_CTRL, ctrl) || !write_gyro_reg(GYRO_INT3_INT4_IO_CONF, io_conf) ||
+        !write_gyro_reg(GYRO_INT3_INT4_IO_MAP, int_map))
+    {
+        return {StatusCode::PlatformError, Source::Device};
+    }
+    return core::Ok;
+}
+
+core::Status BMI088::start() noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (!is_initialized_)
+    {
+        return {StatusCode::NotInitialized, Source::Device};
+    }
+    if (exti_ == nullptr || (!config_.accel_drdy.is_valid() && !config_.gyro_drdy.is_valid()))
+    {
+        return {StatusCode::Unsupported, Source::Device};
+    }
+    if (started_.load(std::memory_order_acquire))
+    {
+        return core::Ok;
+    }
+
+    const bool want_accel = config_.accel_drdy.is_valid();
+    const bool want_gyro = config_.gyro_drdy.is_valid();
+
+    // 先让芯片开始拉 DRDY,再挂中断
+    if (want_accel)
+    {
+        const core::Status enabled = enable_accel_drdy(true);
+        if (!enabled.is_ok())
+        {
+            return enabled;
+        }
+    }
+    if (want_gyro)
+    {
+        const core::Status enabled = enable_gyro_drdy(true);
+        if (!enabled.is_ok())
+        {
+            if (want_accel)
+            {
+                (void)enable_accel_drdy(false);
+            }
+            return enabled;
+        }
+    }
+
+    core::Status attached = core::Ok;
+    if (want_accel)
+    {
+        attached = exti_->attach(config_.accel_drdy, pal::Edge::Rising, pal::PinPull::None,
+                                 pal::EXTICallback{&BMI088::on_accel_drdy, this});
+        if (!attached.is_ok())
+        {
+            if (want_gyro)
+            {
+                (void)enable_gyro_drdy(false);
+            }
+            (void)enable_accel_drdy(false);
+            return attached;
+        }
+    }
+    if (want_gyro)
+    {
+        attached = exti_->attach(config_.gyro_drdy, pal::Edge::Rising, pal::PinPull::None,
+                                 pal::EXTICallback{&BMI088::on_gyro_drdy, this});
+        if (!attached.is_ok())
+        {
+            if (want_accel)
+            {
+                (void)exti_->detach(config_.accel_drdy);
+                (void)enable_accel_drdy(false);
+            }
+            (void)enable_gyro_drdy(false);
+            return attached;
+        }
+    }
+
+    in_flight_.store(InFlight::None, std::memory_order_release);
+    started_.store(true, std::memory_order_release);
+    return core::Ok;
+}
+
+core::Status BMI088::stop() noexcept
+{
+    if (!started_.load(std::memory_order_acquire))
+    {
+        return core::Ok;
+    }
+    started_.store(false, std::memory_order_release);
+
+    if (exti_ != nullptr)
+    {
+        if (config_.accel_drdy.is_valid())
+        {
+            (void)exti_->detach(config_.accel_drdy);
+        }
+        if (config_.gyro_drdy.is_valid())
+        {
+            (void)exti_->detach(config_.gyro_drdy);
+        }
+    }
+    if (config_.accel_drdy.is_valid())
+    {
+        (void)enable_accel_drdy(false);
+    }
+    if (config_.gyro_drdy.is_valid())
+    {
+        (void)enable_gyro_drdy(false);
+    }
+    return core::Ok;
+}
+
+void BMI088::on_accel_drdy(void *context, bool in_isr) noexcept
+{
+    (void)in_isr;
+    auto *self = static_cast<BMI088 *>(context);
+    self->accel_stamp_ = self->clock_.now();
+    if (self->accel_wanted_.exchange(true, std::memory_order_acq_rel))
+    {
+        // 上一次挂起的还没发出去,这次的边沿信息被覆盖
+        self->dropped_count_.fetch_add(1U);
+    }
+    self->service();
+}
+
+void BMI088::on_gyro_drdy(void *context, bool in_isr) noexcept
+{
+    (void)in_isr;
+    auto *self = static_cast<BMI088 *>(context);
+    self->gyro_stamp_ = self->clock_.now();
+    if (self->gyro_wanted_.exchange(true, std::memory_order_acq_rel))
+    {
+        self->dropped_count_.fetch_add(1U);
+    }
+    self->service();
+}
+
+void BMI088::on_complete(void *context, bool in_isr, core::Status status) noexcept
+{
+    auto *self = static_cast<BMI088 *>(context);
+    const InFlight which = self->in_flight_.exchange(InFlight::None, std::memory_order_acq_rel);
+
+    if (status.is_ok())
+    {
+        if (which == InFlight::Accel)
+        {
+            ChannelSlot slot{};
+            // 加速度计读事务有两个填充字节:命令 + 等待
+            std::copy_n(self->accel_rx_.begin() + 2, slot.raw.size(), slot.raw.begin());
+            slot.stamp = self->accel_stamp_;
+            self->accel_latest_.publish(slot);
+            self->frame_count_.fetch_add(1U);
+        }
+        else if (which == InFlight::Gyro)
+        {
+            ChannelSlot slot{};
+            // 陀螺仪读事务只有一个填充字节:命令
+            std::copy_n(self->gyro_rx_.begin() + 1, slot.raw.size(), slot.raw.begin());
+            slot.stamp = self->gyro_stamp_;
+            self->gyro_latest_.publish(slot);
+            self->frame_count_.fetch_add(1U);
+        }
+        self->event_hook_.fire(in_isr);
+    }
+    else
+    {
+        self->error_count_.fetch_add(1U);
+    }
+
+    // 立刻补发另一路挂起的请求
+    self->service();
+}
+
+core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noexcept
+{
+    (void)now;
+    using core::Source;
+    using core::StatusCode;
+
+    if (is_async())
+    {
+        const std::uint32_t version = accel_latest_.version();
+        if (version == 0U || version == accel_read_version_)
+        {
+            return {StatusCode::NotReady, Source::Device};
+        }
+        accel_read_version_ = version;
+        const ChannelSlot slot = accel_latest_.read();
+        TimedAxis<core::Mps2> reading{};
+        for (std::size_t axis = 0U; axis < 3U; ++axis)
+        {
+            reading.value[axis] = core::Mps2{
+                static_cast<float>(decode_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
+        }
+        reading.timestamp = slot.stamp;
+        return reading;
+    }
+
+    // 阻塞模式:现场读一次
+    std::uint8_t raw[6]{};
+    if (!read_accel_regs(ACC_DATA, raw, sizeof(raw)))
+    {
+        error_count_.fetch_add(1U);
+        return {StatusCode::PlatformError, Source::Device};
+    }
+    TimedAxis<core::Mps2> reading{};
+    for (std::size_t axis = 0U; axis < 3U; ++axis)
+    {
+        reading.value[axis] =
+            core::Mps2{static_cast<float>(decode_le(&raw[axis * 2U])) * accel_sensitivity_};
+    }
+    reading.timestamp = last_sample_;
+    return reading;
+}
+
+core::Result<TimedAxis<core::Radps>> BMI088::read_gyro(core::TimePoint now) noexcept
+{
+    (void)now;
+    using core::Source;
+    using core::StatusCode;
+
+    if (is_async())
+    {
+        const std::uint32_t version = gyro_latest_.version();
+        if (version == 0U || version == gyro_read_version_)
+        {
+            return {StatusCode::NotReady, Source::Device};
+        }
+        gyro_read_version_ = version;
+        const ChannelSlot slot = gyro_latest_.read();
+        TimedAxis<core::Radps> reading{};
+        for (std::size_t axis = 0U; axis < 3U; ++axis)
+        {
+            reading.value[axis] = core::Radps{
+                static_cast<float>(decode_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
+        }
+        reading.timestamp = slot.stamp;
+        return reading;
+    }
+
+    std::uint8_t raw[6]{};
+    if (!read_gyro_regs(GYRO_DATA, raw, sizeof(raw)))
+    {
+        error_count_.fetch_add(1U);
+        return {StatusCode::PlatformError, Source::Device};
+    }
+    TimedAxis<core::Radps> reading{};
+    for (std::size_t axis = 0U; axis < 3U; ++axis)
+    {
+        reading.value[axis] =
+            core::Radps{static_cast<float>(decode_le(&raw[axis * 2U])) * gyro_sensitivity_};
+    }
+    reading.timestamp = last_sample_;
+    return reading;
+}
+
+std::uint32_t BMI088::dropped() const noexcept
+{
+    return dropped_count_.load(std::memory_order_relaxed);
+}
+
 }    // namespace unimux::device

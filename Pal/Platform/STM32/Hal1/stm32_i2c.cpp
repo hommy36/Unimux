@@ -162,7 +162,9 @@ STM32I2C::~STM32I2C() noexcept
 }
 
 /**
- * @brief 校验参数与调用上下文是否符合要求
+ * @brief 校验参数是否符合要求
+ * @note 只校验参数,不校验调用上下文——阻塞接口自己检查上下文,
+ *       这样 submit() 才能在中断里使用。
  * @param address 右对齐 7 位地址
  * @return core::Status Ok 表示可以继续
  */
@@ -174,10 +176,6 @@ core::Status STM32I2C::check_request(std::uint8_t address) const noexcept
     if (handle_.Instance == nullptr || address > 0x7FU)
     {
         return {StatusCode::InvalidArgument, Source::Pal};
-    }
-    if (is_blocking_forbidden_context())
-    {
-        return {StatusCode::InvalidContext, Source::Pal};
     }
     return core::Ok;
 }
@@ -246,6 +244,11 @@ core::Status STM32I2C::write(std::uint8_t address, const std::uint8_t *data,
     {
         return check_status;
     }
+    // 阻塞传输靠 HAL 内部的 HAL_GetTick() 计时;中断里 tick 可能冻结,超时永不退出。
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
+    }
     if (!can_start() || !claim(State::Blocking))    // 总线忙,或已被抢占
     {
         return {StatusCode::Busy, Source::Pal};
@@ -301,6 +304,11 @@ core::Status STM32I2C::read(std::uint8_t address, std::uint8_t *data,
     if (!check_status)
     {
         return check_status;
+    }
+    // 阻塞传输靠 HAL 内部的 HAL_GetTick() 计时;中断里 tick 可能冻结,超时永不退出。
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
     }
     if (!can_start() || !claim(State::Blocking))    // 总线忙,或已被抢占
     {
@@ -361,6 +369,11 @@ core::Status STM32I2C::write_read(std::uint8_t address, const std::uint8_t *tx,
     if (!check_status)
     {
         return check_status;
+    }
+    // 阻塞传输靠 HAL 内部的 HAL_GetTick() 计时;中断里 tick 可能冻结,超时永不退出。
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
     }
     if (!can_start() || !claim(State::Blocking))    // 总线忙,或已被抢占
     {
@@ -480,11 +493,10 @@ core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback)
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
-    // 提交只允许在任务上下文，回调里应改用信号量通知任务。
-    if (is_blocking_forbidden_context())
-    {
-        return {StatusCode::InvalidContext, Source::Pal};
-    }
+    // 允许在中断里提交:这条路径只有寄存器写入与 HAL_I2C_Master_*_DMA
+    // (HAL 内部判忙即返回,不自旋),没有 tick 等待。
+    // 也允许在完成回调里再提交——finish() 在 fire 用户回调之前已经把 state_ 归 Idle。
+    // 总线忙由 can_start()/claim() 返回 Busy 兜底。
 
     // 检查是否为纯写操作
     const bool is_write = request.rx == nullptr || request.rx_size == 0U;

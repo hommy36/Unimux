@@ -65,6 +65,11 @@ private:
     pal::GPIO &gpio_;
     std::uint8_t slot_{0xFFU};
 
+    // HAL 回调的注册结果。构造时注册一次;失败则异步永远收不到完成通知,
+    // 于是 submit() 直接拒绝,而不是发一个永远不回调的传输。
+    // 弱符号回调路径(USE_HAL_SPI_REGISTER_CALLBACKS=0)不需要注册,恒为 true。
+    bool callbacks_ready_{true};
+
     // 任务与中断共同访问，读写都在 PRIMASK 临界区或 volatile 下进行。
     volatile State state_{State::Idle};
 

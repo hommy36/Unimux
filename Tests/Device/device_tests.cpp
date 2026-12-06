@@ -20,8 +20,13 @@ last update: 2026-12-01
 #include "Motor/dji_motor.hpp"
 #include "Motor/robostride_motor.hpp"
 #include "Motor/unitree_servo.hpp"
+#include "Ports/exti.hpp"
 #include "Ports/flash.hpp"
 #include "Range/tof_sense.hpp"
+#include "Sensor/bmi088.hpp"
+#include "Sensor/icm45686.hpp"
+#include "Sensor/imu.hpp"
+#include "Sensor/imu_collector.hpp"
 #include "event_hook.hpp"
 #include "test_check.hpp"
 #include <algorithm>
@@ -775,6 +780,677 @@ void test_port_lifecycle()
     CHECK_EQ(unit.value().size, 0x100U);
     CHECK_EQ(unit.value().start, 0x1200U);
 }
+
+// ---------- IMU 驱动:寄存器文件 + 可手动完成的异步 SPI ----------
+
+// 片选指针 → 从机槽位;lead 是读事务里的填充字节数(ICM 1,BMI 加速度计 2,陀螺 1)。
+class FakeImuSpi final : public pal::SPIPort
+{
+public:
+    static constexpr std::size_t kMaxSlaves = 3U;
+
+    void add_slave(pal::Pin pin, std::size_t lead) noexcept
+    {
+        if (slave_count < kMaxSlaves)
+        {
+            slaves_[slave_count] = Slave{pin, lead};
+            ++slave_count;
+        }
+    }
+
+    std::uint8_t *regs_of(pal::Pin pin) noexcept
+    {
+        const int index = index_of(pin);
+        return index >= 0 ? regs_[index] : nullptr;
+    }
+
+    core::Status transfer(const pal::SPIRequest &request, core::Duration) noexcept override
+    {
+        using core::Source;
+        using core::StatusCode;
+
+        const int dev = index_of(request);
+        if (dev < 0 || request.segments.empty())
+        {
+            return {StatusCode::InvalidArgument, Source::Pal};
+        }
+        const pal::SPISegment &segment = request.segments.front();
+        if (segment.tx == nullptr || segment.tx_size == 0U)
+        {
+            return {StatusCode::InvalidArgument, Source::Pal};
+        }
+
+        const std::uint8_t head = segment.tx[0];
+        const std::uint8_t reg = static_cast<std::uint8_t>(head & 0x7FU);
+        if ((head & 0x80U) != 0U)    // 读
+        {
+            if (segment.rx == nullptr)
+            {
+                return {StatusCode::InvalidArgument, Source::Pal};
+            }
+            const std::size_t lead = slaves_[dev].lead;
+            for (std::size_t i = 0U; i + lead < segment.rx_size; ++i)
+            {
+                segment.rx[i + lead] = regs_[dev][static_cast<std::uint8_t>(reg + i)];
+            }
+            return core::Ok;
+        }
+
+        for (std::size_t i = 1U; i < segment.tx_size; ++i)
+        {
+            regs_[dev][static_cast<std::uint8_t>(reg + i - 1U)] = segment.tx[i];
+        }
+        return core::Ok;
+    }
+
+    core::Status submit(const pal::SPIRequest &request, pal::SPICompletion callback) noexcept override
+    {
+        using core::Source;
+        using core::StatusCode;
+
+        const int dev = index_of(request);
+        if (dev < 0 || request.segments.empty())
+        {
+            return {StatusCode::InvalidArgument, Source::Pal};
+        }
+        const pal::SPISegment &segment = request.segments.front();
+        if (segment.tx == nullptr || segment.rx == nullptr)
+        {
+            return {StatusCode::InvalidArgument, Source::Pal};
+        }
+        if (in_flight)
+        {
+            return {StatusCode::Busy, Source::Pal};
+        }
+        dev_ = dev;
+        reg_ = static_cast<std::uint8_t>(segment.tx[0] & 0x7FU);
+        rx_ = segment.rx;
+        rx_size_ = segment.rx_size;
+        callback_ = callback;
+        in_flight = true;
+        ++submit_count;
+        return core::Ok;
+    }
+
+    bool is_busy() const noexcept override
+    {
+        return in_flight;
+    }
+
+    // 测试驱动:模拟 DMA 完成,把寄存器内容搬进 rx
+    void complete(core::Status status = {}) noexcept
+    {
+        if (!in_flight)
+        {
+            return;
+        }
+        in_flight = false;
+        if (status.is_ok() && rx_ != nullptr && dev_ >= 0)
+        {
+            const std::size_t lead = slaves_[dev_].lead;
+            for (std::size_t i = 0U; i + lead < rx_size_; ++i)
+            {
+                rx_[i + lead] = regs_[dev_][static_cast<std::uint8_t>(reg_ + i)];
+            }
+        }
+        if (callback_.is_valid())
+        {
+            callback_(false, status);
+        }
+    }
+
+    int submit_count{0};
+    bool in_flight{false};
+
+private:
+    struct Slave
+    {
+        pal::Pin pin{};
+        std::size_t lead{0U};
+    };
+
+    [[nodiscard]] int index_of(pal::Pin pin) const noexcept
+    {
+        for (std::size_t i = 0U; i < slave_count; ++i)
+        {
+            if (slaves_[i].pin == pin)
+            {
+                return static_cast<int>(i);
+            }
+        }
+        return -1;
+    }
+
+    [[nodiscard]] int index_of(const pal::SPIRequest &request) const noexcept
+    {
+        if (request.cs == nullptr)
+        {
+            return -1;
+        }
+        return index_of(request.cs->pin());
+    }
+
+    Slave slaves_[kMaxSlaves]{};
+    std::size_t slave_count{0U};
+    std::uint8_t regs_[kMaxSlaves][256]{};
+
+    int dev_{-1};
+    std::uint8_t reg_{0U};
+    std::uint8_t *rx_{nullptr};
+    std::size_t rx_size_{0U};
+    pal::SPICompletion callback_{};
+};
+
+class FakeEXTI final : public pal::EXTIPort
+{
+public:
+    static constexpr std::size_t kMax = 4U;
+
+    core::Status attach(pal::Pin pin, pal::Edge, pal::PinPull,
+                        pal::EXTICallback callback) noexcept override
+    {
+        for (auto &slot : slots_)
+        {
+            if (slot.attached && slot.pin == pin)
+            {
+                slot.callback = callback;
+                return core::Ok;
+            }
+        }
+        for (auto &slot : slots_)
+        {
+            if (!slot.attached)
+            {
+                slot = Slot{pin, callback, true};
+                return core::Ok;
+            }
+        }
+        return {core::StatusCode::Overflow, core::Source::Pal};
+    }
+
+    core::Status detach(pal::Pin pin) noexcept override
+    {
+        for (auto &slot : slots_)
+        {
+            if (slot.attached && slot.pin == pin)
+            {
+                slot.attached = false;
+                slot.callback = pal::EXTICallback{};
+                return core::Ok;
+            }
+        }
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
+    }
+
+    [[nodiscard]] bool is_attached(pal::Pin pin) const noexcept
+    {
+        for (const auto &slot : slots_)
+        {
+            if (slot.attached && slot.pin == pin)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    [[nodiscard]] std::size_t attached_count() const noexcept
+    {
+        std::size_t count = 0U;
+        for (const auto &slot : slots_)
+        {
+            count += slot.attached ? 1U : 0U;
+        }
+        return count;
+    }
+
+    // 测试驱动:模拟某个引脚的中断边沿
+    void fire(pal::Pin pin, bool in_isr = true) noexcept
+    {
+        for (auto &slot : slots_)
+        {
+            if (slot.attached && slot.pin == pin)
+            {
+                slot.callback(in_isr);
+                return;
+            }
+        }
+    }
+
+private:
+    struct Slot
+    {
+        pal::Pin pin{};
+        pal::EXTICallback callback{};
+        bool attached{false};
+    };
+
+    Slot slots_[kMax]{};
+};
+
+// ---------- IMU 多源合并 ----------
+
+// 一体式:一次读全,记录被读了几次,用来验证收集器每拍只读一次。
+class FakeImuSource final : public device::IMUSource
+{
+public:
+    explicit FakeImuSource(float accel_x = 0.0f, float gyro_z = 0.0f) noexcept
+        : accel_x_{accel_x}, gyro_z_{gyro_z}
+    {
+    }
+
+    core::Result<device::IMUSample> read(core::TimePoint now) noexcept override
+    {
+        ++reads;
+        if (!ok)
+        {
+            return {core::StatusCode::PlatformError, core::Source::Device};
+        }
+        device::IMUSample sample{};
+        sample.accel[0] = core::Mps2{accel_x_};
+        sample.gyro[2] = core::Radps{gyro_z_};
+        sample.timestamp = now;
+        sample.fresh = device::IMUChannels::Accel | device::IMUChannels::Gyro;
+        sample.is_valid = true;
+        return sample;
+    }
+
+    bool is_online(core::TimePoint) const noexcept override
+    {
+        return ok;
+    }
+
+    int reads{0};
+    bool ok{true};
+
+private:
+    float accel_x_{0.0f};
+    float gyro_z_{0.0f};
+};
+
+// 分体式:只提供磁力计。
+class FakeMagSource final : public device::IMUChannelSource
+{
+public:
+    core::Result<device::TimedAxis<core::uT>> read_mag(core::TimePoint now) noexcept override
+    {
+        ++reads;
+        if (!enabled)
+        {
+            return {core::StatusCode::NotReady, core::Source::Device};
+        }
+        device::TimedAxis<core::uT> reading{};
+        reading.value[1] = core::uT{ut_y_};
+        reading.timestamp = now;
+        return reading;
+    }
+
+    int reads{0};
+    bool enabled{true};
+
+private:
+    float ut_y_{21.0f};
+};
+
+// ---------- ICM45686:中断触发 DMA ----------
+
+void test_icm45686_async()
+{
+    TEST_SECTION("ICM45686 async");
+    using device::IMUChannels;
+
+    // 时间点从毫秒构造;TimePoint 的 duration 构造是 explicit 的
+    const auto at = [](std::int32_t milliseconds) {
+        return core::TimePoint{core::ms{milliseconds}};
+    };
+
+    constexpr pal::Pin CS_PIN{0xA1U};
+    constexpr pal::Pin DRDY_PIN{0xB1U};
+
+    FakeImuSpi spi;
+    spi.add_slave(CS_PIN, 1U);    // ICM 读事务前有 1 个填充字节
+    std::uint8_t *regs = spi.regs_of(CS_PIN);
+    CHECK(regs != nullptr);
+    regs[0x72] = 0xE9U;    // WHO_AM_I
+    regs[0x19] = 0x80U;    // INT1_STATUS0: RESET_DONE
+
+    TestGPIO gpio;
+    TestClock clock;
+    FakeEXTI exti;
+
+    struct Hook
+    {
+        int calls{0};
+        bool enabled{false};
+    };
+    Hook hook{};
+    const device::ICM45686DrdyControl drdy_control{
+        [](void *context, bool enable) noexcept -> core::Status
+        {
+            auto *h = static_cast<Hook *>(context);
+            ++h->calls;
+            h->enabled = enable;
+            return core::Ok;
+        },
+        &hook};
+
+    device::ICM45686Config config{};
+    config.cs = CS_PIN;
+    config.drdy = DRDY_PIN;
+
+    device::ICM45686 imu{spi, gpio, clock, config, &exti, drdy_control};
+    CHECK(imu.init().is_ok());
+    CHECK(!imu.is_async());
+
+    CHECK(imu.start().is_ok());
+    CHECK(imu.is_async());
+    CHECK(exti.is_attached(DRDY_PIN));
+    CHECK_EQ(hook.calls, 1);
+    CHECK(hook.enabled);
+
+    // DRDY 边沿:记录采样时刻并发起一次异步读
+    clock.current = at(100);
+    exti.fire(DRDY_PIN);
+    CHECK_EQ(spi.submit_count, 1);
+    CHECK(spi.in_flight);
+
+    // 在途时又来 DRDY:本次数据丢弃并计数,不重复提交
+    exti.fire(DRDY_PIN);
+    CHECK_EQ(spi.submit_count, 1);
+    CHECK_EQ(imu.dropped(), 1U);
+
+    // 让 DMA 完成:rx 从寄存器文件里搬出来
+    regs[0x00] = 0x40U;    // accel x LSB
+    regs[0x01] = 0x00U;
+    spi.complete(core::Ok);
+    CHECK_EQ(imu.frame_count(), 1U);
+
+    const core::Result<device::IMUSample> first = imu.read(at(105));
+    CHECK(first.is_ok());
+    // 时间戳取 DRDY 边沿,不是完成时刻
+    CHECK_EQ(first.value().timestamp, at(100));
+    CHECK(device::has(first.value().fresh, IMUChannels::Gyro));
+    CHECK(device::has(first.value().fresh, IMUChannels::Accel));
+    CHECK(first.value().is_valid);
+
+    // 没有新帧:NotReady —— 不能拿同一帧反复积分
+    CHECK_EQ(imu.read(at(106)).status().code, core::StatusCode::NotReady);
+
+    // 再来一帧:可以继续读
+    clock.current = at(200);
+    exti.fire(DRDY_PIN);
+    spi.complete(core::Ok);
+    CHECK_EQ(imu.frame_count(), 2U);
+    const core::Result<device::IMUSample> second = imu.read(at(205));
+    CHECK(second.is_ok());
+    CHECK_EQ(second.value().timestamp, at(200));
+
+    // 传输失败:计错误,不发布新帧
+    clock.current = at(300);
+    exti.fire(DRDY_PIN);
+    spi.complete({core::StatusCode::PlatformError, core::Source::Pal});
+    CHECK_EQ(imu.error_count(), 1U);
+    CHECK_EQ(imu.frame_count(), 2U);
+    CHECK_EQ(imu.read(at(305)).status().code, core::StatusCode::NotReady);
+
+    // 停止:摘中断并关掉传感器的 DRDY 输出
+    CHECK(imu.stop().is_ok());
+    CHECK(!imu.is_async());
+    CHECK(!exti.is_attached(DRDY_PIN));
+    CHECK(!hook.enabled);
+    CHECK_EQ(hook.calls, 2);
+
+    // 没接 DRDY 的板子:start() 明确返回 Unsupported,阻塞读法仍然可用
+    device::ICM45686 blocking{spi, gpio, clock, config};
+    CHECK(blocking.init().is_ok());
+    CHECK_EQ(blocking.start().code, core::StatusCode::Unsupported);
+
+    // 板级不给回调时,驱动自己按手册写 DRDY 寄存器
+    regs[0x16] = 0x00U;
+    device::ICM45686 builtin{spi, gpio, clock, config, &exti};
+    CHECK(builtin.init().is_ok());
+    CHECK(builtin.start().is_ok());
+    CHECK_EQ(regs[0x16], 0x04U);    // INT1_CONFIG0: DRDY 使能
+    CHECK(builtin.stop().is_ok());
+    CHECK_EQ(regs[0x16], 0x00U);
+}
+
+// ---------- BMI088:双从机串行化的中断触发 DMA ----------
+
+void test_bmi088_async()
+{
+    TEST_SECTION("BMI088 async");
+    using device::IMUChannels;
+
+    constexpr pal::Pin ACCEL_CS{0xA1U};
+    constexpr pal::Pin GYRO_CS{0xA2U};
+    constexpr pal::Pin ACCEL_DRDY{0xB1U};
+    constexpr pal::Pin GYRO_DRDY{0xB2U};
+
+    const auto at = [](std::int32_t milliseconds) {
+        return core::TimePoint{core::ms{milliseconds}};
+    };
+
+    FakeImuSpi spi;
+    spi.add_slave(ACCEL_CS, 2U);    // 命令 + 等待字节
+    spi.add_slave(GYRO_CS, 1U);     // 只有命令字节
+    std::uint8_t *accel_regs = spi.regs_of(ACCEL_CS);
+    std::uint8_t *gyro_regs = spi.regs_of(GYRO_CS);
+    CHECK(accel_regs != nullptr);
+    CHECK(gyro_regs != nullptr);
+    accel_regs[0x00] = 0x1EU;    // 加速度计 CHIP_ID
+    gyro_regs[0x00] = 0x0FU;     // 陀螺仪 CHIP_ID
+
+    TestGPIO gpio;
+    TestClock clock;
+    FakeEXTI exti;
+
+    struct Hook
+    {
+        int accel_calls{0};
+        int gyro_calls{0};
+        bool accel_on{false};
+        bool gyro_on{false};
+    };
+    Hook hook{};
+    const device::BMI088DrdyControl accel_ctrl{
+        [](void *context, bool enable) noexcept -> core::Status
+        {
+            auto *h = static_cast<Hook *>(context);
+            ++h->accel_calls;
+            h->accel_on = enable;
+            return core::Ok;
+        },
+        &hook};
+    const device::BMI088DrdyControl gyro_ctrl{
+        [](void *context, bool enable) noexcept -> core::Status
+        {
+            auto *h = static_cast<Hook *>(context);
+            ++h->gyro_calls;
+            h->gyro_on = enable;
+            return core::Ok;
+        },
+        &hook};
+
+    device::BMI088Config config{};
+    config.accel_cs = ACCEL_CS;
+    config.gyro_cs = GYRO_CS;
+    config.accel_drdy = ACCEL_DRDY;
+    config.gyro_drdy = GYRO_DRDY;
+
+    device::BMI088 imu{spi, gpio, clock, config, &exti, accel_ctrl, gyro_ctrl};
+    CHECK(imu.init().is_ok());
+    CHECK(!imu.is_async());
+
+    CHECK(imu.start().is_ok());
+    CHECK(imu.is_async());
+    CHECK_EQ(exti.attached_count(), 2U);
+    CHECK(exti.is_attached(ACCEL_DRDY));
+    CHECK(exti.is_attached(GYRO_DRDY));
+    CHECK_EQ(hook.accel_calls, 1);
+    CHECK_EQ(hook.gyro_calls, 1);
+
+    // 两路几乎同时到:总线一次只允许一个异步事务,先发加速度计,陀螺仪挂起
+    clock.current = at(10);
+    exti.fire(ACCEL_DRDY);
+    CHECK_EQ(spi.submit_count, 1);
+    clock.current = at(11);
+    exti.fire(GYRO_DRDY);
+    CHECK_EQ(spi.submit_count, 1);
+
+    // 加速度计完成:发布本路,并立刻补发陀螺仪
+    accel_regs[0x12] = 0x10U;    // accel x LSB
+    accel_regs[0x13] = 0x00U;
+    spi.complete(core::Ok);
+    CHECK_EQ(spi.submit_count, 2);
+    CHECK(spi.in_flight);
+
+    // 陀螺仪完成
+    gyro_regs[0x02] = 0x20U;     // gyro x LSB
+    gyro_regs[0x03] = 0x00U;
+    spi.complete(core::Ok);
+    CHECK(!spi.in_flight);
+
+    // 两路各有自己的时间戳:加速计 10,陀螺仪 11
+    const core::Result<device::TimedAxis<core::Mps2>> accel = imu.read_accel(at(20));
+    CHECK(accel.is_ok());
+    CHECK_EQ(accel.value().timestamp, at(10));
+    CHECK(accel.value().value[0].mps2 > 0.0f);
+
+    const core::Result<device::TimedAxis<core::Radps>> gyro = imu.read_gyro(at(20));
+    CHECK(gyro.is_ok());
+    CHECK_EQ(gyro.value().timestamp, at(11));
+    CHECK(gyro.value().value[0].radps > 0.0f);
+
+    // 已消费过:不再重复给同一帧
+    CHECK_EQ(imu.read_accel(at(21)).status().code, core::StatusCode::NotReady);
+    CHECK_EQ(imu.read_gyro(at(21)).status().code, core::StatusCode::NotReady);
+    CHECK_EQ(imu.read(at(21)).status().code, core::StatusCode::NotReady);
+
+    // 在途时另一路连续来两次:第一次挂起,第二次覆盖挂起位,计入 dropped
+    clock.current = at(30);
+    exti.fire(ACCEL_DRDY);    // 立即提交
+    exti.fire(GYRO_DRDY);     // 总线忙,挂起
+    exti.fire(GYRO_DRDY);     // 挂起位已被占
+    CHECK_EQ(imu.dropped(), 1U);
+    spi.complete(core::Ok);   // 加速度计完成 → 补发陀螺仪
+    CHECK(spi.in_flight);
+    spi.complete(core::Ok);
+    CHECK(imu.read_accel(at(31)).is_ok());
+    CHECK(imu.read_gyro(at(31)).is_ok());
+
+    // 停止:两路都摘掉并关掉 DRDY 输出
+    CHECK(imu.stop().is_ok());
+    CHECK(!imu.is_async());
+    CHECK_EQ(exti.attached_count(), 0U);
+    CHECK(!hook.accel_on);
+    CHECK(!hook.gyro_on);
+
+    // 没接 DRDY:start() 返回 Unsupported
+    device::BMI088 blocking{spi, gpio, clock, config};
+    CHECK(blocking.init().is_ok());
+    CHECK_EQ(blocking.start().code, core::StatusCode::Unsupported);
+
+    // 板级不给回调时,驱动自己按手册写两片各自的 DRDY 寄存器
+    accel_regs[0x53U] = 0U;
+    accel_regs[0x58U] = 0U;
+    gyro_regs[0x15U] = 0U;
+    gyro_regs[0x18U] = 0U;
+    device::BMI088 builtin{spi, gpio, clock, config, &exti};
+    CHECK(builtin.init().is_ok());
+    CHECK(builtin.start().is_ok());
+    CHECK_EQ(accel_regs[0x53U], 0x0AU);    // INT1: 使能 + 推挽 + 高有效
+    CHECK_EQ(accel_regs[0x58U], 0x04U);    // DRDY -> INT1
+    CHECK_EQ(gyro_regs[0x15U], 0x80U);     // DRDY on
+    CHECK_EQ(gyro_regs[0x18U], 0x01U);     // DRDY -> INT3
+    CHECK(builtin.stop().is_ok());
+    CHECK_EQ(accel_regs[0x53U], 0x00U);
+    CHECK_EQ(gyro_regs[0x15U], 0x00U);
+}
+
+void test_imu_collector()
+{    using device::IMUChannels;
+
+    // 混合装配:一体式 + 独立磁力计
+    {
+        FakeImuSource imu{9.81f, 1.5f};
+        FakeMagSource mag;
+        device::IMUCollector collector;
+        CHECK(collector.add(imu).is_ok());
+        CHECK(collector.add(mag).is_ok());
+
+        const core::TimePoint t0{core::ms{100}};
+        CHECK(collector.poll(t0).is_ok());
+        // 一体式源每拍只读一次,哪怕收集器问了三个通道
+        CHECK_EQ(imu.reads, 1);
+        CHECK_EQ(mag.reads, 1);
+
+        const device::IMUSample &s = collector.sample();
+        CHECK(s.is_valid);
+        CHECK(device::has(s.fresh, IMUChannels::Accel));
+        CHECK(device::has(s.fresh, IMUChannels::Gyro));
+        CHECK(device::has(s.fresh, IMUChannels::Mag));
+        CHECK(std::fabs(s.gyro[2].radps - 1.5f) < 1e-6f);
+        CHECK(std::fabs(s.mag[1].ut - 21.0f) < 1e-6f);
+        CHECK_EQ(s.timestamp, t0);
+
+        // 磁力计掉线:超过 mag_stale 后只剩 Accel|Gyro,姿态所需的陀螺仍在
+        mag.enabled = false;
+        const core::TimePoint t1 = t0 + core::ms{300};
+        CHECK(collector.poll(t1).is_ok());
+        CHECK(imu.reads == 2);
+        CHECK(!device::has(collector.sample().fresh, IMUChannels::Mag));
+        CHECK(device::has(collector.sample().fresh, IMUChannels::Gyro));
+        CHECK(collector.sample().is_valid);
+        // 值保留,只是不再声称新鲜
+        CHECK(std::fabs(collector.sample().mag[1].ut - 21.0f) < 1e-6f);
+    }
+
+    // 只有磁力计:没有陀螺就没有可积分的姿态,is_valid 必须为 false
+    {
+        FakeMagSource mag;
+        device::IMUCollector collector;
+        CHECK(collector.add(mag).is_ok());
+        CHECK(collector.poll(core::TimePoint{core::ms{100}}).is_ok());
+        CHECK(!collector.sample().is_valid);
+        CHECK(device::has(collector.sample().fresh, IMUChannels::Mag));
+    }
+
+    // 什么源都没有:NotReady,不假装有效
+    {
+        device::IMUCollector collector;
+        CHECK_EQ(collector.poll(core::TimePoint{core::ms{100}}).code,
+                 core::StatusCode::NotReady);
+        CHECK(!collector.sample().is_valid);
+        CHECK_EQ(collector.sample().fresh, IMUChannels::None);
+    }
+
+    // 一体式源读失败:本拍没有新数据,返回 NotReady
+    {
+        FakeImuSource imu;
+        imu.ok = false;
+        device::IMUCollector collector;
+        CHECK(collector.add(imu).is_ok());
+        CHECK_EQ(collector.poll(core::TimePoint{core::ms{100}}).code,
+                 core::StatusCode::NotReady);
+        CHECK(!collector.sample().is_valid);
+    }
+
+    // 槽位用尽
+    {
+        FakeImuSource a;
+        FakeImuSource b;
+        FakeImuSource c;
+        FakeImuSource d;
+        FakeImuSource e;
+        device::IMUCollector collector;
+        CHECK(collector.add(a).is_ok());
+        CHECK(collector.add(b).is_ok());
+        CHECK(collector.add(c).is_ok());
+        CHECK(collector.add(d).is_ok());
+        CHECK_EQ(collector.add(e).status().code, core::StatusCode::Overflow);
+    }
+}
 }    // namespace
 
 void test_dji_torque()
@@ -922,6 +1598,12 @@ int main()
     test_can_event_model();
     TEST_SECTION("port lifecycle");
     test_port_lifecycle();
+    TEST_SECTION("IMU collector");
+    test_imu_collector();
+    TEST_SECTION("ICM45686 async");
+    test_icm45686_async();
+    TEST_SECTION("BMI088 async");
+    test_bmi088_async();
     TEST_SECTION("MCP25625");
     test_mcp25625();
     TEST_SECTION("WS2812");

@@ -7,7 +7,11 @@
 ```cpp
 struct AttitudeParams
 {
-    float sample_rate_hz{1000.0f};
+    // 三个通道各自的采样率,对应 VQF 的三个积分步长。
+    // 填传感器实际 ODR;采集频率必须 >= 最快通道 ODR,否则会丢样本。
+    float gyro_rate_hz{1000.0f};
+    float accel_rate_hz{1000.0f};
+    float mag_rate_hz{0.0f};      // 0 = 没有磁力计,只跑 6D
     algorithm::VQFParams vqf{};
     core::Duration online_timeout{std::chrono::milliseconds{20}};
 };
@@ -16,9 +20,10 @@ struct AttitudeState
 {
     algorithm::Quaternion quaternion;      // 机体系到导航系
     algorithm::EulerZYX euler;             // 同一姿态的 ZYX 欧拉角
-    algorithm::Vec3 gyro_bias_radps;       // VQF 在线零偏估计
+    std::array<core::Radps, 3> gyro_bias;  // VQF 在线零偏估计
     core::TimePoint timestamp;             // 最后一次成功更新的样本时间
     bool is_valid;
+    bool is_9d;                            // 偏航是否由磁力计修正过
 };
 
 class Attitude
@@ -35,7 +40,7 @@ public:
 
 | 成员 | 说明 |
 |---|---|
-| `update(sample)` | 消费一帧。样本无效返回 `InvalidArgument`，滤波器拒绝输入返回 `OutOfRange`，两种情况都不推进滤波器 |
+| `update(sample)` | 消费一帧。样本 `is_valid == false` 返回 `InvalidArgument`；本拍 `fresh` 里没有陀螺返回 `NotReady`（拿旧数据重复积分会让角度虚增）；滤波器拒绝输入返回 `OutOfRange` |
 | `expire(now)` | 每拍都要调;超过 `online_timeout` 没更新时把输出置为失效 |
 | `state()` | 当前姿态。失效后姿态保留,`is_valid` 置 false |
 | `reset()` | 姿态与滤波器状态一起回到初始值 |

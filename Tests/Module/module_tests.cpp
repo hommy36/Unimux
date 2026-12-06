@@ -181,6 +181,109 @@ void test_step()
     CHECK(near(attitude.state().quaternion.w, 1.0f));
 }
 
+// ---------- 磁力计:9D 语义与航向修正 ----------
+
+void test_attitude_magnetometer()
+{
+    TEST_SECTION("attitude/magnetometer");
+    using device::IMUChannels;
+
+    // 配了 mag_rate_hz,但没真的收到磁力计:输出必须诚实说「这是 6D」
+    {
+        module::AttitudeParams params;
+        params.mag_rate_hz = 100.0f;
+        module::Attitude attitude{params};
+        core::TimePoint now{};
+        for (int i = 0; i < 100; ++i)
+        {
+            now += std::chrono::microseconds{1000};
+            CHECK(attitude.update(make_sample(now, 0.0f)).is_ok());
+        }
+        CHECK(!attitude.state().is_9d);
+    }
+
+    // mag_rate_hz = 0 时,即使样本里有 mag 通道也不参与修正
+    {
+        module::Attitude attitude;    // mag_rate_hz 默认 0
+        core::TimePoint now{};
+        for (int i = 0; i < 100; ++i)
+        {
+            now += std::chrono::microseconds{1000};
+            device::IMUSample sample = make_sample(now, 0.0f);
+            sample.mag[0] = core::uT{20.0f};
+            sample.fresh = sample.fresh | IMUChannels::Mag;
+            CHECK(attitude.update(sample).is_ok());
+        }
+        CHECK(!attitude.state().is_9d);
+    }
+
+    // 本拍没有新陀螺:不推进,返回 NotReady(避免用旧数据重复积分)
+    {
+        module::Attitude attitude;
+        const core::TimePoint now{core::ms{100}};
+        device::IMUSample sample = make_sample(now, 0.0f);
+        sample.fresh = IMUChannels::Accel;
+        CHECK_EQ(attitude.update(sample).code, core::StatusCode::NotReady);
+    }
+
+    // 航向修正:持续陀螺偏置下,磁力计应当压住偏航漂移。
+    // 只比较「漂移量」,不断言绝对航向——VQF 的 9D 是把磁航向锚在
+    // 首次收到磁场时的那个朝向上,不是锚到绝对北,所以绝对角是后端约定的事。
+    struct Drift
+    {
+        float first;
+        float last;
+    };
+    auto run = [](bool with_mag)
+    {
+        module::AttitudeParams params;
+        params.vqf.tauMag = 0.5f;    // 默认 9 s 太慢,测试里压短
+        params.mag_rate_hz = with_mag ? 100.0f : 0.0f;
+        module::Attitude attitude{params};
+
+        core::TimePoint now{};
+        // 阶段 1:1 s 建立基线。陀螺有 0.2 rad/s 的恒定偏置(滤波器不知道)。
+        for (int i = 0; i < 1000; ++i)
+        {
+            now += std::chrono::microseconds{1000};
+            device::IMUSample sample = make_sample(now, 0.2f);
+            if (with_mag)
+            {
+                sample.mag[0] = core::uT{20.0f};
+                sample.fresh = sample.fresh | IMUChannels::Mag;
+            }
+            CHECK(attitude.update(sample).is_ok());
+        }
+        const float first = attitude.state().euler.yaw_rad;
+
+        // 阶段 2:同样的偏置再跑 5 s
+        for (int i = 0; i < 5000; ++i)
+        {
+            now += std::chrono::microseconds{1000};
+            device::IMUSample sample = make_sample(now, 0.2f);
+            if (with_mag)
+            {
+                sample.mag[0] = core::uT{20.0f};
+                sample.fresh = sample.fresh | IMUChannels::Mag;
+            }
+            CHECK(attitude.update(sample).is_ok());
+        }
+        return Drift{first, attitude.state().euler.yaw_rad};
+    };
+
+    const Drift plain = run(false);
+    const Drift with_mag = run(true);
+    const float drift_6d = std::fabs(plain.last - plain.first);
+    const float drift_9d = std::fabs(with_mag.last - with_mag.first);
+    std::printf("  yaw drift over 5 s @0.2 rad/s bias: 6D %.4f rad, 9D %.4f rad\n",
+                static_cast<double>(drift_6d), static_cast<double>(drift_9d));
+
+    // 6D 没有航向观测,偏置原样积分:0.2 rad/s × 5 s = 1.0 rad
+    CHECK(near(drift_6d, 1.0f, 0.1f));
+    // 9D 被磁力计压住,漂移应显著更小
+    CHECK(drift_9d < drift_6d * 0.5f);
+}
+
 // ---------- 倾角收敛 ----------
 
 // 静止倾斜 20°,横滚应为 0。验证 VQF 后端的倾角确实在跟重力,不是恒等输出。
@@ -416,6 +519,7 @@ void test_actuator_guards()
 int main()
 {
     test_step();
+    test_attitude_magnetometer();
     test_tilt();
     test_vibration();
     test_actuator_velocity();

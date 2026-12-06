@@ -110,6 +110,9 @@ public:
     /**
      * @brief 提交 I2C 请求
      * @note tx/rx 指向的缓冲在回调触发前必须保持有效,不得是栈上临时对象。
+     * @note 允许在中断里提交;总线上已有事务时返回 Busy,由调用方退避。
+     * @note 允许在完成回调里再提交下一次传输(链式提交)。后端必须保证调用回调
+     *       之前已经释放总线状态。
      * @param request I2C 请求
      * @param callback 完成回调
      * @return core::Status 状态

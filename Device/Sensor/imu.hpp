@@ -7,20 +7,90 @@
 
 namespace unimux::device
 {
-// 一次 IMU 采样。单位由字段类型携带,换算在驱动内完成。
-// 三轴用 std::array<强类型,3> 而不是 float[3]:加速度和陀螺仪形状相同,
-// 裸数组最容易在调用点传反,强类型能把这类错误挡在编译期。
+/**
+ * @brief 一帧采样里包含哪些通道
+ * @note 用位掩码而不是三个 bool:合并、判空、传给滤波器都是一次位运算。
+ */
+enum class IMUChannels : std::uint8_t
+{
+    None = 0,
+    Accel = 1,
+    Gyro = 2,
+    Mag = 4,
+};
+
+[[nodiscard]] constexpr IMUChannels operator|(IMUChannels a, IMUChannels b) noexcept
+{
+    return static_cast<IMUChannels>(static_cast<std::uint8_t>(a) | static_cast<std::uint8_t>(b));
+}
+
+[[nodiscard]] constexpr IMUChannels operator&(IMUChannels a, IMUChannels b) noexcept
+{
+    return static_cast<IMUChannels>(static_cast<std::uint8_t>(a) & static_cast<std::uint8_t>(b));
+}
+
+[[nodiscard]] constexpr IMUChannels operator~(IMUChannels a) noexcept
+{
+    return static_cast<IMUChannels>(~static_cast<std::uint8_t>(a));
+}
+
+/**
+ * @brief 判断集合里是否含某个通道
+ * @param set 集合
+ * @param what 要判断的通道
+ * @return true 含
+ * @return false 不含
+ */
+[[nodiscard]] constexpr bool has(IMUChannels set, IMUChannels what) noexcept
+{
+    return static_cast<std::uint8_t>(set & what) != 0U;
+}
+
+/**
+ * @brief 单个通道的一次读数
+ * @note 分体式传感器的各通道采样时刻不同,所以每个通道带自己的时间戳,
+ *       不能塞进一个共享的 IMUSample 由驱动自己拼。
+ * @tparam T 该通道的物理量类型
+ */
+template <class T>
+struct TimedAxis
+{
+    std::array<T, 3> value{};
+    core::TimePoint timestamp{};
+};
+
+/**
+ * @brief 一次 IMU 采样。单位由字段类型携带,换算在驱动内完成。
+ * @note 三轴用 std::array<强类型,3> 而不是 float[3]:加速度和陀螺仪形状相同,
+ *       裸数组最容易在调用点传反,强类型能把这类错误挡在编译期。
+ */
 struct IMUSample
 {
     std::array<core::Mps2, 3> accel{};
     std::array<core::Radps, 3> gyro{};
+    std::array<core::uT, 3> mag{};
     core::Cel temperature{};
     core::TimePoint timestamp{};
+
+    /**
+     * @brief 本次合并里「新到」的通道
+     * @note 语义是「这一次新读到的」,不是「曾经有过」。
+     *       这是让滤波器按各通道真实 ODR 更新的前提:磁力计 100 Hz + 采集 1 kHz 时,
+     *       900 次采集里 mag 不在 fresh 里,就不会被以 1 kHz 重复喂给姿态估计。
+     * @note 默认值正好覆盖一体式 6 轴驱动的行为,它们一行都不用改。
+     */
+    IMUChannels fresh{IMUChannels::Accel | IMUChannels::Gyro};
+
     bool is_valid{false};
 };
 
-// 旋转测量能力的最小接口。姿态估计只依赖它,不关心具体芯片。
-// init 不在这里:初始化参数是芯片专属的,由装配层直接操作具体驱动。
+/**
+ * @brief 一体式 IMU:一次总线事务读出多个通道
+ * @note 位置、加速度常在同一颗芯片里,一次事务给出的是**时间对齐**的一组读数,
+ *       拆成三次独立读反而破坏时间一致性并多付总线事务。所以这个接口保留。
+ * @note init / start 不在这里:初始化参数与数据就绪输出都是芯片专属的,
+ *       由装配层直接操作具体驱动。
+ */
 class IMUSource
 {
 public:
@@ -32,5 +102,53 @@ public:
 
     // 最近一帧是否在超时窗口内。
     [[nodiscard]] virtual bool is_online(core::TimePoint now) const noexcept = 0;
+};
+
+/**
+ * @brief 按通道读的 IMU 源:分体式装配用
+ * @note 一颗纯磁力计只覆写 read_mag,一颗纯陀螺只覆写 read_gyro,其余沿用默认实现。
+ *       这样「加速度、角速度、磁力计分别来自不同芯片」的形态才在框架里有位置。
+ * @note 默认返回 Unsupported,与 CANPort 的 send(FD) / receive_fd 是同一个风格:
+ *       没有那个能力的后端不必写空实现。
+ * @note 同步驱动(每次调用都发起一次总线事务)和异步驱动(读的是中断链路刚采到的
+ *       最新一帧)都实现这个接口;区别在各自实现里,调用方不需要区分。
+ */
+class IMUChannelSource
+{
+public:
+    virtual ~IMUChannelSource() = default;
+
+    /**
+     * @brief 读加速度
+     * @param now 当前时刻(异步驱动可能忽略,用它自己记的采样时刻)
+     * @return core::Result<TimedAxis<core::Mps2>> 成功时带三轴与采样时刻
+     */
+    [[nodiscard]] virtual core::Result<TimedAxis<core::Mps2>> read_accel(core::TimePoint now) noexcept
+    {
+        (void)now;
+        return {core::StatusCode::Unsupported, core::Source::Device};
+    }
+
+    /**
+     * @brief 读角速度
+     * @param now 当前时刻
+     * @return core::Result<TimedAxis<core::Radps>> 成功时带三轴与采样时刻
+     */
+    [[nodiscard]] virtual core::Result<TimedAxis<core::Radps>> read_gyro(core::TimePoint now) noexcept
+    {
+        (void)now;
+        return {core::StatusCode::Unsupported, core::Source::Device};
+    }
+
+    /**
+     * @brief 读磁力计
+     * @param now 当前时刻
+     * @return core::Result<TimedAxis<core::uT>> 成功时带三轴与采样时刻
+     */
+    [[nodiscard]] virtual core::Result<TimedAxis<core::uT>> read_mag(core::TimePoint now) noexcept
+    {
+        (void)now;
+        return {core::StatusCode::Unsupported, core::Source::Device};
+    }
 };
 }    // namespace unimux::device

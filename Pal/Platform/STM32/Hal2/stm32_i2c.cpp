@@ -57,6 +57,29 @@ core::Status error_from_hal(const hal_i2c_handle_t &bus, hal_status_t status) no
 STM32I2C::STM32I2C(hal_i2c_handle_t &bus, Reinitialize reinitialize) noexcept
     : bus_{bus}, reinitialize_{reinitialize}
 {
+    // HAL 回调只在构造时注册一次。以前每次 submit() 都注册一遍(这里要注册 5 个),
+    // 那等于每次传输都在 HAL 层做多次 __HAL_LOCK;submit 允许在中断里调用之后,
+    // 这个开销就落到了 ISR 里,必须搬出来。
+#if defined(USE_HAL_I2C_REGISTER_CALLBACKS) && (USE_HAL_I2C_REGISTER_CALLBACKS == 1)
+    const bool tx_ok = HAL_I2C_MASTER_RegisterTxCpltCallback(
+                           &bus_, [](hal_i2c_handle_t *handle) { dispatch_tx_complete(handle); }) ==
+                       HAL_OK;
+    const bool rx_ok = HAL_I2C_MASTER_RegisterRxCpltCallback(
+                           &bus_, [](hal_i2c_handle_t *handle) { dispatch_rx_complete(handle); }) ==
+                       HAL_OK;
+    const bool mem_rx_ok = HAL_I2C_MASTER_RegisterMemRxCpltCallback(
+                               &bus_,
+                               [](hal_i2c_handle_t *handle) { dispatch_mem_rx_complete(handle); }) ==
+                           HAL_OK;
+    const bool error_ok = HAL_I2C_RegisterErrorCallback(
+                              &bus_, [](hal_i2c_handle_t *handle) { dispatch_error(handle); }) ==
+                          HAL_OK;
+    const bool abort_ok = HAL_I2C_RegisterAbortCpltCallback(
+                              &bus_, [](hal_i2c_handle_t *handle) { dispatch_abort(handle); }) ==
+                          HAL_OK;
+    callbacks_ready_ = tx_ok && rx_ok && mem_rx_ok && error_ok && abort_ok;
+#endif
+
     const InterruptMask lock;
     for (std::size_t index = 0U; index < MAX_INSTANCES; ++index)
     {
@@ -103,10 +126,6 @@ core::Status STM32I2C::check_request(std::uint8_t address) const noexcept
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
-    if (is_blocking_forbidden_context())
-    {
-        return {StatusCode::InvalidContext, Source::Pal};
-    }
     return core::Ok;
 }
 
@@ -151,6 +170,12 @@ core::Status STM32I2C::write(std::uint8_t address, const std::uint8_t *data,
     {
         return request_status;
     }
+    // 阻塞传输靠 HAL 内部的 tick 计时;中断里 tick 可能冻结,超时永不退出。
+    // 上下文检查从 check_request() 移到这里,好让 submit() 也能在中断里用。
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
+    }
     if (!can_start() || !claim(State::Blocking))
     {
         return {StatusCode::Busy, Source::Pal};
@@ -177,6 +202,12 @@ core::Status STM32I2C::read(std::uint8_t address, std::uint8_t *data,
     if (!request_status)
     {
         return request_status;
+    }
+    // 阻塞传输靠 HAL 内部的 tick 计时;中断里 tick 可能冻结,超时永不退出。
+    // 上下文检查从 check_request() 移到这里,好让 submit() 也能在中断里用。
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
     }
     if (!can_start() || !claim(State::Blocking))
     {
@@ -214,6 +245,12 @@ core::Status STM32I2C::write_read(std::uint8_t address, const std::uint8_t *tx,
     if (!request_status)
     {
         return request_status;
+    }
+    // 阻塞传输靠 HAL 内部的 tick 计时;中断里 tick 可能冻结,超时永不退出。
+    // 上下文检查从 check_request() 移到这里,好让 submit() 也能在中断里用。
+    if (is_blocking_forbidden_context())
+    {
+        return {StatusCode::InvalidContext, Source::Pal};
     }
     if (!can_start() || !claim(State::Blocking))
     {
@@ -277,6 +314,15 @@ core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback)
     {
         return request_status;
     }
+    // 回调在构造时注册一次(见构造函数)。没注册成功就不要发:
+    // 异步永远等不到完成通知,发出去只会永久占用总线状态。
+    if (!callbacks_ready_)
+    {
+        return {StatusCode::PlatformError, Source::Pal};
+    }
+    // 允许在中断里提交:这条路径只有寄存器写入与 HAL_I2C_Master_*_DMA
+    // (HAL 内部判忙即返回,不自旋),没有 tick 等待。
+    // 也允许在完成回调里再提交——finish() 在 fire 用户回调之前已经把 state_ 归 Idle。
     if (!can_start() || !claim(State::Pending))
     {
         return {StatusCode::Busy, Source::Pal};
@@ -289,23 +335,6 @@ core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback)
         release_idle();
         return {StatusCode::Unsupported, Source::Pal};
     }
-
-#if defined(USE_HAL_I2C_REGISTER_CALLBACKS) && (USE_HAL_I2C_REGISTER_CALLBACKS == 1)
-    if (HAL_I2C_MASTER_RegisterTxCpltCallback(
-            &bus_, [](hal_i2c_handle_t *handle) { dispatch_tx_complete(handle); }) != HAL_OK ||
-        HAL_I2C_MASTER_RegisterRxCpltCallback(
-            &bus_, [](hal_i2c_handle_t *handle) { dispatch_rx_complete(handle); }) != HAL_OK ||
-        HAL_I2C_MASTER_RegisterMemRxCpltCallback(
-            &bus_, [](hal_i2c_handle_t *handle) { dispatch_mem_rx_complete(handle); }) != HAL_OK ||
-        HAL_I2C_RegisterErrorCallback(
-            &bus_, [](hal_i2c_handle_t *handle) { dispatch_error(handle); }) != HAL_OK ||
-        HAL_I2C_RegisterAbortCpltCallback(
-            &bus_, [](hal_i2c_handle_t *handle) { dispatch_abort(handle); }) != HAL_OK)
-    {
-        release_idle();
-        return {StatusCode::PlatformError, Source::Pal};
-    }
-#endif
 
     if (request.tx_size > 0U)
     {

@@ -80,6 +80,19 @@ core::Status error_from_hal(hal_status_t status) noexcept
 
 STM32SPI::STM32SPI(hal_spi_handle_t &spi, pal::GPIO &gpio) noexcept : spi_{spi}, gpio_{gpio}
 {
+    // HAL 回调只在构造时注册一次。以前每个 submit() 都注册一遍,等于每次传输
+    // 都在 HAL 层做一次 __HAL_LOCK;submit 允许在中断里调用之后,这个开销就落到
+    // 了 ISR 里,必须搬出来。注册失败的实例不能再发异步事务(见 submit)。
+#if defined(USE_HAL_SPI_REGISTER_CALLBACKS) && (USE_HAL_SPI_REGISTER_CALLBACKS == 1)
+    const bool cplt_ok = HAL_SPI_RegisterTxRxCpltCallback(
+                             &spi_, [](hal_spi_handle_t *handle) { dispatch_complete(handle); }) ==
+                         HAL_OK;
+    const bool error_ok = HAL_SPI_RegisterErrorCallback(
+                              &spi_, [](hal_spi_handle_t *handle) { dispatch_error(handle); }) ==
+                          HAL_OK;
+    callbacks_ready_ = cplt_ok && error_ok;
+#endif
+
     const InterruptMask lock;
     for (std::size_t index = 0U; index < MAX_INSTANCES; ++index)
     {
@@ -301,10 +314,17 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     {
         return {StatusCode::Unsupported, Source::Pal};
     }
-    if (is_blocking_forbidden_context())
+    // 回调在构造时注册一次(见构造函数)。没注册成功就不要发:
+    // 异步永远等不到完成通知,发出去只会永久占用总线状态。
+    if (!callbacks_ready_)
     {
-        return {StatusCode::InvalidContext, Source::Pal};
+        return {StatusCode::PlatformError, Source::Pal};
     }
+    // 允许在中断里提交:这条路径没有 tick 等待,只有寄存器写入与
+    // HAL_SPI_TransmitReceive_DMA(HAL 内部判忙即返回,不自旋)。
+    // 也允许在完成回调里再提交下一次传输——finish_dma 在 fire 用户回调之前
+    // 已经把 state_ 归 Idle、done_callback_ 清空,链式提交是安全的。
+    // 总线忙由 claim() 返回 Busy 兜底。
     if (request.cs != nullptr && !request.cs->is_valid())
     {
         return {StatusCode::InvalidArgument, Source::Pal};
@@ -329,17 +349,6 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
         std::memset(tx_stage, READ_FILL, clock);
     }
     std::memset(rx_stage, 0, clock);
-
-#if defined(USE_HAL_SPI_REGISTER_CALLBACKS) && (USE_HAL_SPI_REGISTER_CALLBACKS == 1)
-    if (HAL_SPI_RegisterTxRxCpltCallback(
-            &spi_, [](hal_spi_handle_t *handle) { dispatch_complete(handle); }) != HAL_OK ||
-        HAL_SPI_RegisterErrorCallback(
-            &spi_, [](hal_spi_handle_t *handle) { dispatch_error(handle); }) != HAL_OK)
-    {
-        release_idle();
-        return {StatusCode::PlatformError, Source::Pal};
-    }
-#endif
 
     {
         const InterruptMask lock;

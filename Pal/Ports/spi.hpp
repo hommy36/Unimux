@@ -138,6 +138,11 @@ public:
     /**
      * @brief 提交异步 SPI 传输
      * @note 默认返回 Unsupported:没有 DMA 的后端不需要为它写空实现。
+     * @note 允许在中断里提交。「数据就绪中断直接发起 DMA」是支持的用法,后端不得
+     *       以「上下文不允许」为由拒绝;总线上已有事务时返回 Busy,由调用方退避。
+     * @note 允许在完成回调里再提交下一次传输(链式提交)。后端必须保证调用回调
+     *       之前已经释放总线状态,否则链式提交会拿到假的 Busy。
+     * @note request 里的 tx / rx 缓冲必须活到回调触发,不得是栈上临时对象。
      * @param request SPI 传输请求
      * @param callback 传输完成回调
      * @return core::Status 状态,只表示是否受理,不代表传输结果

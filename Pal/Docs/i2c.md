@@ -103,7 +103,11 @@ i2c1.submit({0x68U, &reg, 1U, burst, sizeof(burst)}, {&on_done, &task});
 | 回调上下文 | 中断；只能置标志、发信号量或写队列 |
 | `in_isr` | 由后端现场判定，不硬编码；应用不需要自己判断「我在不在中断里」 |
 | 是否可能立即回调 | 不会，`submit` 返回前不回调 |
+| **中断里 `submit`** | **允许**；总线上已有事务时返回 `Busy`，由调用方退避 |
+| **回调里再次 `submit`** | **允许**（链式提交）；后端保证调用回调前已释放总线状态 |
 | 中止 | `abort()` 只发起中止；完成前 `is_busy()` 仍为 true，且不会回调 |
+
+> 前两行的理由和 SPI 一致：`submit` 路径里没有 `HAL_GetTick()` 等待，只有寄存器写入与 `HAL_I2C_Master_*_DMA`（HAL 内部判忙即返回，不自旋）。真正不能在中断里调的是**阻塞**路径——它的超时靠 tick 递增，中断里 SysTick 可能被优先级挡住，tick 冻结后超时永不退出。
 
 - 阻塞接口与异步接口共用同一实例状态，异步事务在途时阻塞接口返回 `Busy`。
 - 实例上限 4 个；HAL1 的 `HAL_I2C_MasterTxCpltCallback` 等弱回调、HAL2 的 `HAL_I2C_MASTER_*Callback` 由本模块定义，应用侧不能再写同名函数。

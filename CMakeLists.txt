@@ -72,6 +72,7 @@ target_include_directories(unimux_pal_ports INTERFACE ${CMAKE_CURRENT_SOURCE_DIR
 
 # Device 层:芯片驱动,只依赖 Core 与 Pal 端口,不依赖具体平台实现。
 add_library(unimux_device STATIC
+        Device/Sensor/imu_collector.cpp
         Device/Sensor/bmi088.cpp
         Device/Sensor/icm45686.cpp
         Device/Motor/dji_motor.cpp

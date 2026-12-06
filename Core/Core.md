@@ -15,6 +15,8 @@ Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知
 | `callback.hpp` | 非拥有回调,含可能从中断触发的 `noexcept` 变体(目标必须自身声明 noexcept,编译期 static_assert 拦住) | [callback.md](Docs/callback.md) |
 | `event_hook.hpp` | 平台无关的事件唤醒原语 `EventHook` 与裸机 `EventFlag` | [event_hook.md](Docs/event_hook.md) |
 | `ring_buffer.hpp` | 单生产者单消费者环形缓冲,满时覆盖最旧 | [ring_buffer.md](Docs/ring_buffer.md) |
+| `latest_value.hpp` | 单写者(中断)/单读者(任务)的最新值发布器,seqlock 实现,读者不关中断 | [latest_value.md](Docs/latest_value.md) |
+| `lockable.hpp` | 平台无关的可加锁对象与 RAII `LockGuard` | — |
 
 ## 依赖规则
 

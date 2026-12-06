@@ -126,7 +126,9 @@ private:
     };
 
     /**
-     * @brief 校验参数与调用上下文是否符合要求
+     * @brief 校验参数是否符合要求
+     * @note 只校验参数,不校验调用上下文——阻塞接口自己检查上下文,
+     *       这样 submit() 才能在中断里使用。
      * @param address 右对齐 7 位地址
      * @return core::Status Ok 表示可以继续
      */

@@ -377,11 +377,11 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     {
         return {StatusCode::Unsupported, Source::Pal};
     }
-    // 提交只允许在任务上下文，回调里请改用信号量通知任务。
-    if (is_blocking_forbidden_context())
-    {
-        return {StatusCode::InvalidContext, Source::Pal};
-    }
+    // 允许在中断里提交:这条路径没有 HAL_GetTick() 等待,只有寄存器写入与
+    // HAL_SPI_TransmitReceive_DMA(HAL 内部 __HAL_LOCK 判忙即返回,不自旋)。
+    // 也允许在完成回调里再提交下一次传输——finish_dma 在 fire 用户回调之前
+    // 已经把 state_ 归 Idle、done_callback_ 清空,所以链式提交是安全的。
+    // 总线上已有事务时由 claim() 返回 Busy 兜底,不需要在这里按上下文拒绝。
 
     // 片选为空表示本次事务不控制;给了片选就必须是有效对象。
     if (request.cs != nullptr && !request.cs->is_valid())
@@ -423,14 +423,18 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     }
 
     select_cs();
-    if (HAL_SPI_TransmitReceive_DMA(&handle_, tx_stage, rx_stage,
-                                    static_cast<std::uint16_t>(clock)) != HAL_OK)
+    const HAL_StatusTypeDef dma_status = HAL_SPI_TransmitReceive_DMA(
+        &handle_, tx_stage, rx_stage, static_cast<std::uint16_t>(clock));
+    if (dma_status != HAL_OK)
     {
         deselect_cs();
         const InterruptMask mask;
         done_callback_ = SPICompletion{};
         state_ = State::Idle;
-        return {StatusCode::PlatformError, Source::Pal};
+        // HAL_BUSY 是外设被别的路径占着(例如并发的 abort),调用方退避重试即可;
+        // 合成 PlatformError 会让「重试就好」和「硬件坏了」混成一个错误码。
+        return {dma_status == HAL_BUSY ? StatusCode::Busy : StatusCode::PlatformError,
+                Source::Pal, static_cast<std::uint16_t>(dma_status)};
     }
     return core::Ok;
 }

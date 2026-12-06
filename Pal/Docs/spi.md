@@ -132,16 +132,21 @@ bool is_busy() const noexcept;
 | `tx` 寿命 | 提交时复制到暂存，返回后可释放 |
 | `rx` 寿命 | 必须活到回调触发 |
 | 回调上下文 | 通常是 DMA 完成中断；只能置标志/发信号量/写队列 |
-| 回调里再次 `submit` | 不允许，转交任务处理 |
+| **中断里 `submit`** | **允许**。「数据就绪中断直接发起 DMA」是支持的用法，后端不得以「上下文不允许」为由拒绝 |
+| **回调里再次 `submit`** | **允许**（链式提交）。后端保证调用回调前已释放总线状态，所以下一次 `claim()` 会成功 |
 | 超时 | 接口不提供，任务侧用 `is_busy()` + 时间戳判断后调 `abort()` |
 | 多段请求 | 返回 `Unsupported` |
+
+> 前两行的理由：`submit` 的整条路径里没有 `HAL_GetTick()` 等待，只有寄存器写入和 `HAL_SPI_TransmitReceive_DMA`（HAL 内部判忙即返回，不自旋）。真正不能在中断里调的是**阻塞**路径（`transfer`），因为它的超时靠 tick 递增，而中断里 SysTick 可能被优先级挡住、tick 冻结后超时永不退出。
 
 错误语义：
 
 | 情况 | `submit` | 回调 |
 |---|---|---|
-| 参数非法、忙、长度超限 | 非 `Ok` | 不调用 |
-| HAL 启动失败 | `PlatformError`，片选恢复 | 不调用 |
+| 参数非法、长度超限、多段 | `InvalidArgument` / `Unsupported` | 不调用 |
+| 总线上已有事务 | `Busy`，调用方退避重试 | 不调用 |
+| HAL 外设被其它路径占着（`HAL_BUSY`） | `Busy`，片选恢复 | 不调用 |
+| HAL 启动失败（其余） | `PlatformError`，片选恢复 | 不调用 |
 | 传输完成 | `Ok` | `core::Ok` |
 | 传输错误 | `Ok` | `PlatformError` |
 | 被 `abort` 中止 | 已返回 `Ok` | 不调用 |
