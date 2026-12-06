@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+
+# unimux 的 Config 包:导出目标在 unimuxTargets.cmake 里,命名空间 unimux::。
+# 只装了主机侧六个 target;unimux_pal_stm32 依赖外部 stm32cubemx,不随包安装。
+include("${CMAKE_CURRENT_LIST_DIR}/unimuxTargets.cmake")
+
+check_required_components(unimux)

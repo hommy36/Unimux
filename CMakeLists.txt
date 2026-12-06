@@ -29,14 +29,25 @@ foreach(_line IN LISTS _unimux_version_lines)
 endforeach()
 set(UNIMUX_VERSION "${UNIMUX_VERSION_MAJOR}.${UNIMUX_VERSION_MINOR}.${UNIMUX_VERSION_PATCH}")
 
+# 安装布局与 Config 包用到的变量必须在 target 之前就位。
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
 # 所有层共用同一个 include 根;CMake 对重复的 include 目录去重,消费方只拿到一个。
-set(UNIMUX_INCLUDE_ROOT $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+# BUILD_INTERFACE 给源码树消费方,INSTALL_INTERFACE 给 find_package 消费方:
+# 导出时不能留源码树绝对路径,否则 install(EXPORT) 直接报错。
+set(UNIMUX_INCLUDE_ROOT
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
 # 新 core 层:不依赖 HAL/FreeRTOS,也不 link 任何平台 target。
 add_library(unimux_core STATIC
         src/core/assert.cpp
 )
 target_include_directories(unimux_core PUBLIC ${UNIMUX_INCLUDE_ROOT})
+add_library(unimux::core ALIAS unimux_core)
+# ALIAS 不能 install/export;导出名靠 EXPORT_NAME 变成 unimux::core。
+set_target_properties(unimux_core PROPERTIES EXPORT_NAME core)
 if(UNIMUX_STM32_BACKEND STREQUAL "HAL2" AND CMAKE_CXX_COMPILER_FORCED
    AND NOT CMAKE_CXX_COMPILE_FEATURES AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     # CubeMX2 skips CMake's compiler-feature probe. Keep the generated toolchain
@@ -62,12 +73,16 @@ endif()
 add_library(unimux_algorithm INTERFACE)
 target_link_libraries(unimux_algorithm INTERFACE unimux_core)
 target_include_directories(unimux_algorithm INTERFACE ${UNIMUX_INCLUDE_ROOT})
+add_library(unimux::algorithm ALIAS unimux_algorithm)
+set_target_properties(unimux_algorithm PROPERTIES EXPORT_NAME algorithm)
 
 # 新 system 层:快照、队列、采样调度、故障汇总、诊断,只依赖 core。
 # 数据通道不绑定 RTOS,可以在主机上验证;FreeRTOS 适配单独成库。
 add_library(unimux_system INTERFACE)
 target_link_libraries(unimux_system INTERFACE unimux_core)
 target_include_directories(unimux_system INTERFACE ${UNIMUX_INCLUDE_ROOT})
+add_library(unimux::system ALIAS unimux_system)
+set_target_properties(unimux_system PROPERTIES EXPORT_NAME system)
 
 # 只有工程提供 FreeRTOS target 时才构建 RTOS 适配层。
 if(TARGET FreeRTOS)
@@ -82,6 +97,8 @@ if(TARGET FreeRTOS)
             UNIMUX_OS_MUTEX_STORAGE=128
             UNIMUX_OS_TASK_STORAGE=128
     )
+    add_library(unimux::system_freertos ALIAS unimux_system_freertos)
+    set_target_properties(unimux_system_freertos PROPERTIES EXPORT_NAME system_freertos)
 endif()
 
 # 新 Pal 层:Ports 是平台无关契约,STM32 是对应实现。
@@ -89,6 +106,8 @@ endif()
 add_library(unimux_pal_ports INTERFACE)
 target_link_libraries(unimux_pal_ports INTERFACE unimux_core)
 target_include_directories(unimux_pal_ports INTERFACE ${UNIMUX_INCLUDE_ROOT})
+add_library(unimux::pal_ports ALIAS unimux_pal_ports)
+set_target_properties(unimux_pal_ports PROPERTIES EXPORT_NAME pal_ports)
 
 # Device 层:芯片驱动,只依赖 Core 与 Pal 端口,不依赖具体平台实现。
 add_library(unimux_device STATIC
@@ -108,6 +127,8 @@ add_library(unimux_device STATIC
 )
 target_link_libraries(unimux_device PUBLIC unimux_pal_ports)
 target_include_directories(unimux_device PUBLIC ${UNIMUX_INCLUDE_ROOT})
+add_library(unimux::device ALIAS unimux_device)
+set_target_properties(unimux_device PROPERTIES EXPORT_NAME device)
 
 # Module 层:设备与算法的功能组合,不持有设备资源,不建任务。
 add_library(unimux_module STATIC
@@ -117,6 +138,39 @@ add_library(unimux_module STATIC
 target_link_libraries(unimux_module PUBLIC unimux_algorithm unimux_device)
 target_include_directories(unimux_module PUBLIC ${UNIMUX_INCLUDE_ROOT})
 target_compile_features(unimux_module PUBLIC cxx_std_20)
+add_library(unimux::module ALIAS unimux_module)
+set_target_properties(unimux_module PROPERTIES EXPORT_NAME module)
+
+# ---- 安装与导出 -------------------------------------------------------
+# 只装主机侧六个 target:unimux_pal_stm32 依赖外部 stm32cubemx target,
+# 装进去会让 find_package 的用户拿到一个解析不了的依赖。
+# 放在后端分支之前:主机工程(没有 stm32cubemx)会在分支里 return()。
+# INTERFACE 库没有 ARCHIVE 产物,所以和 STATIC 库分开两条 install(TARGETS)。
+install(TARGETS unimux_core unimux_device unimux_module
+        EXPORT unimuxTargets
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(TARGETS unimux_algorithm unimux_system unimux_pal_ports
+        EXPORT unimuxTargets
+        INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(EXPORT unimuxTargets
+        NAMESPACE unimux::
+        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/unimux)
+
+# find_package(unimux) 需要 Config 文件;只有 install(EXPORT) 是不够的。
+# 没有 project(),所以 write_basic_package_version_file 的 VERSION 必须显式给。
+configure_package_config_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/cmake/unimuxConfig.cmake.in
+        ${CMAKE_CURRENT_BINARY_DIR}/unimuxConfig.cmake
+        INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/unimux)
+write_basic_package_version_file(
+        ${CMAKE_CURRENT_BINARY_DIR}/unimuxConfigVersion.cmake
+        VERSION ${UNIMUX_VERSION}
+        COMPATIBILITY SameMajorVersion)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/unimuxConfig.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/unimuxConfigVersion.cmake
+        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/unimux)
 
 # 主机工程可使用平台无关目标，HAL 后端由板卡工程提供。
 if(UNIMUX_STM32_BACKEND STREQUAL "HAL2")
@@ -140,6 +194,7 @@ if(UNIMUX_STM32_BACKEND STREQUAL "HAL2")
         target_compile_definitions(unimux_pal_stm32 INTERFACE UNIMUX_STM32_USB_CDC)
     endif()
     target_link_libraries(unimux_pal_stm32 INTERFACE unimux_pal_ports)
+    add_library(unimux::pal_stm32 ALIAS unimux_pal_stm32)
     # Standalone libraries must match the firmware floating-point ABI as well.
     target_compile_options(unimux_core PUBLIC ${CPU_FLAGS})
     return()
@@ -217,3 +272,4 @@ target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC ${UNIMUX_STM32_SERIES})
 # 不感知 HAL1 的 STATIC / HAL2 的 INTERFACE 差异。
 add_library(unimux_pal_stm32 INTERFACE)
 target_link_libraries(unimux_pal_stm32 INTERFACE unimux_pal_stm32_hal1)
+add_library(unimux::pal_stm32 ALIAS unimux_pal_stm32)
