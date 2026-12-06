@@ -29,6 +29,7 @@ public:
     [[nodiscard]] core::Result<std::size_t> add(const HealthSourceConfig &config,
                                                 CheckFunction check) noexcept;
     void update(core::TimePoint now) noexcept;
+    void set_on_fault(FaultHandler handler) noexcept;
 
     std::uint32_t faults() const noexcept;    // bit i 对应第 i 个注册源
     bool is_ok() const noexcept;
@@ -56,6 +57,7 @@ public:
   需要人工或上层确认的故障。
 - 锁存源清除后如果条件仍成立，会按新的去抖周期重新置位。
 - 位宽由 `MAX_SOURCES` 决定，故障字是 32 位。
+- 通知：`set_on_fault()` 绑定的回调在每次 `update()` 让故障字出现新增位时调用一次，收到整幅故障字。已有故障位未清时新增另一位同样通知；只看「0 变成非 0」会让后续故障悄悄丢掉。，故障字是 32 位。
 
 ## 3. 装配
 
@@ -105,4 +107,4 @@ bool Robot::imu_faulty(void *context, core::TimePoint now) noexcept
 ## 5. 验证
 
 主机测试覆盖：去抖计时与中途恢复重新计时、锁存保持、`clear_latched` 不影响
-未锁存故障、故障字位映射、越界下标、表满和 `reset`。
+未锁存故障、故障字位映射、越界下标、表满、`reset` 与故障通知（含已有故障时新增位）。

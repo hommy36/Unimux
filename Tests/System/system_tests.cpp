@@ -582,10 +582,11 @@ void test_health_fault_callback()
     CHECK_EQ(faults.calls, 1U);
     CHECK_EQ(faults.last_bits, 0x2U);
 
-    // 已有故障时新增故障位不再通知
+    // 已有故障时新增故障位同样通知:否则后续故障会悄悄丢掉
     service.update(TimePoint{} + milliseconds{20});
     CHECK_EQ(service.faults(), 0x3U);
-    CHECK_EQ(faults.calls, 1U);
+    CHECK_EQ(faults.calls, 2U);
+    CHECK_EQ(faults.last_bits, 0x3U);
 
     // 全部恢复后再次故障:重新通知
     probe.faulty = false;
@@ -594,7 +595,7 @@ void test_health_fault_callback()
     CHECK(service.is_ok());
     probe.faulty = true;
     service.update(TimePoint{} + milliseconds{23});
-    CHECK_EQ(faults.calls, 2U);
+    CHECK_EQ(faults.calls, 3U);
     CHECK_EQ(faults.last_bits, 0x2U);
 
     // 解绑后不再通知
@@ -606,7 +607,7 @@ void test_health_fault_callback()
     probe.faulty = true;
     service.update(TimePoint{} + milliseconds{26});
     CHECK_EQ(service.faults(), 0x2U);
-    CHECK_EQ(faults.calls, 2U);
+    CHECK_EQ(faults.calls, 3U);
 }
 
 // ---------- 参数仓库 ----------

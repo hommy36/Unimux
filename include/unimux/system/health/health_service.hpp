@@ -35,7 +35,7 @@ last update: 2026-12-06
 //   - 去抖:连续故障达到 debounce 才置位,期间恢复则重新计时
 //   - 锁存:置位后保持到 clear_latched(),适合通信错误、越限等需要确认的故障
 //   - 不负责恢复流程;恢复步骤由设备本身和固件编排
-//   - 故障字从 0 变成非 0 的那一次 update 调用 set_on_fault 绑定的回调(默认空)
+//   - 故障字每次出现新增位的那一次 update 调用 set_on_fault 绑定的回调(默认空),回调收到整幅故障字
 namespace unimux::system
 {
 struct HealthSourceConfig
@@ -59,7 +59,8 @@ public:
     // 返回 true 表示当前故障。
     using CheckFunction = core::Callback<bool(core::TimePoint)>;
 
-    // 故障字从 0 变成非 0 的那一次 update 调用。目标必须 noexcept:update() 本身是 noexcept。
+    // 故障字出现新增位的那一次 update 调用,收到整幅故障字。
+    // 目标必须 noexcept:update() 本身是 noexcept。
     using FaultHandler = core::Callback<void(std::uint32_t) noexcept>;
 
     // 故障字是 32 位;当前注册上限 8,余量留给后续扩容。
@@ -134,7 +135,9 @@ public:
             }
         }
 
-        if (faults_before == 0U && faults_ != 0U && on_fault_.is_valid())
+        // 有新增位就通知:只看「0 变成非 0」会让已有故障时的新故障位悄悄丢掉,
+        // 上层的安全任务收不到。回调仍收到整幅故障字,调用方按位取用。
+        if ((faults_ & ~faults_before) != 0U && on_fault_.is_valid())
         {
             on_fault_(faults_);
         }
