@@ -166,7 +166,37 @@ if (!supervisor.update(system::now(), watchdog, on_miss))
 - 从未报到过的任务视为超期:注册之后必须先 `heartbeat()` 一次。
 - `on_miss` 必须 `noexcept`;超期位图按注册顺序占位。
 
-## 8. 主机桩后端
+## 8. Runtime 装配
+
+`Runtime` 把业务任务、采样、故障汇总与看门狗监督接成一条闭环,应用只提供「每拍做什么」。
+
+```cpp
+static system::Runtime<8192U> runtime{
+    system::RuntimeConfig{core::ms{1}, 4U, 5U, 1024U, 1024U, core::ms{10}}};
+
+runtime.samples().add({"imu", core::ms{2}, core::ms{10}}, read_imu);
+runtime.health().add({"imu_offline", core::ms{20}, false}, check_imu);
+runtime.health().add({"rc_link", core::ms{50}, true}, check_link);
+
+runtime.add_task({"control", core::ms{2}, core::ms{5}, 1024U, 3U,
+                  system::TimerSource::Periodic, control_step});
+runtime.set_safe_state_handler(enter_safe_state);
+
+const core::Status status = runtime.start(watchdog, core::ms{100});
+```
+
+- 业务任务的周期等待、报到、耗时统计与停止都由 Runtime 负责;`entry` 只接收本拍的 `core::TimePoint`。
+- 内置监督任务按 `supervisor_period` 推进 `samples().step()`、`health().update()` 与 `watchdog().update()`。
+- 内置安全任务以 `safe_priority` 等待故障与超期位图;`safe_priority` 必须高于所有业务任务与监督任务,否则 `start()` 返回 `InvalidArgument`。
+- 故障与超期只置位并唤醒安全任务,不在监督任务里直接做安全动作:监督任务被业务代码拖住时,安全动作仍然能抢占执行。
+- 安全回调收到两个位图:健康故障字与看门狗超期位图。两张表的位序各自独立,合并成一个字会互相覆盖。
+- `start()` 之前必须完成全部登记;启动后再 `add_task()` 返回 `Busy`。
+- 栈从同一个栈池顺序切分,不经过堆;栈池不够时返回 `Overflow`。
+- `TimerSource::Hardware` 当前没有接入端口,登记即返回 `Unsupported`。
+- 停止是协作式的:`request_stop()` 置位并唤醒安全任务,各任务在下一个节拍退出。
+- 监督任务与安全任务不登记进看门狗表:它们自己卡死由硬件看门狗兜底。
+
+## 9. 主机桩后端
 
 `unimux_system_host` 用 `std::thread` 实现任务,用可注入的时钟驱动全部等待类调用,只在主机工具链下构建。控制面在 [include/unimux/system/os/host/host_os.hpp](../../include/unimux/system/os/host/host_os.hpp):
 
@@ -174,16 +204,19 @@ if (!supervisor.update(system::now(), watchdog, on_miss))
 host::use_manual_clock(core::TimePoint{});   // now() 只由 advance() 推进
 host::advance(core::ms{10});                 // 推进时钟并唤醒到期的等待者
 host::wait_for_blocked(mark + 1U);           // 等到下一次阻塞发生,替代 sleep
+host::wait_until_idle();                     // 等所有任务停稳在等待里,按节拍单步
 host::join_all();                            // 等所有已启动任务结束
 ```
 
 - `os.hpp` 的 `Task` 入口是 `void()`,没有让出点,所以主机后端用线程而不是协作式调度。
 - `block_count()` 单调递增:测试先记标记,再 `wait_for_blocked()`,断言不依赖真实时间。
+- `wait_until_idle()` 判定「没有任务在跑,且没有任务已被唤醒还没恢复」:推进时钟前后各调一次,就能按节拍单步驱动整个 Runtime。
 - `PeriodicTimer` 直接用微秒当 tick,`period()` 原样往返;落后时不追帧,下一次 `wait()` 立刻返回。
 
-## 9. 验证
+## 10. 验证
 
 - 主机测试覆盖 `TaskMonitor` 的周期、耗时、超时计数和下标越界。
+- 主机测试覆盖 `Runtime` 的登记校验、周期节拍与喂狗、看门狗超期与健康故障四条路径。
 - RTOS 接口只在固件工程编译(`unimux_system_freertos`),主机测试不依赖 FreeRTOS。
 - 新增后端时,只需按 `include/unimux/system/os/os.hpp` 的语义实现一份 `.cpp`,并在 CMake 里提供四个存储/选择宏。
 - 板上验证:1 kHz 任务连续运行 10 分钟,`overruns` 不增长;人为插入 2 ms 忙等,`overruns` 增加一次。

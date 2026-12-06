@@ -44,6 +44,12 @@ public:
         monitor_.begin(index, now);
     }
 
+    // 任务本轮结束:统计本轮耗时。
+    void finish(std::size_t index, core::TimePoint now) noexcept
+    {
+        monitor_.end(index, now);
+    }
+
     // 返回 true 表示全部任务都在期限内,已经喂狗;
     // 返回 false 表示有人超期,没有喂狗,on_miss 收到超期位图。
     bool update(core::TimePoint now, pal::WatchdogPort &watchdog, FaultHandler on_miss) noexcept

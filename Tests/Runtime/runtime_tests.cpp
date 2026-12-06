@@ -1,8 +1,9 @@
-// 主机 OS 桩后端验证:手动时钟、延时、周期等待、信号、互斥与任务。
-// 断言不在这里触发:本目标链接 unimux_core 的 weak assert_fail,
-// PE/COFF + ld.bfd 不会把它链接进来。
+// 主机 OS 桩后端验证:手动时钟、延时、周期等待、信号、互斥、任务与 Runtime 装配。
+// assert_fail 由 Support/assert_stub_linked.cpp 强定义:本目标链接 unimux_core,
+// 归档里的 weak 定义在 PE/COFF + ld.bfd 下不会被拉进可执行文件。
 #include "unimux/system/os/host/host_os.hpp"
 #include "unimux/system/os/os.hpp"
+#include "unimux/system/runtime.hpp"
 #include "test_check.hpp"
 
 #include <atomic>
@@ -220,6 +221,300 @@ void test_task()
     CHECK_EQ(state.runs.load(), 2);
 }
 
+// ---------- Runtime ----------
+
+// 记录安全回调收到了什么。回调只捕获一个指针:捕获多个引用会超过 Callback 的内联负载。
+struct SafeLog
+{
+    std::atomic<int> calls{0};
+    std::atomic<std::uint32_t> faults{0U};
+    std::atomic<std::uint32_t> missed{0U};
+};
+
+class FakeWatchdog final : public unimux::pal::WatchdogPort
+{
+public:
+    [[nodiscard]] unimux::core::Status init(unimux::core::Duration) noexcept override
+    {
+        running_ = true;
+        return unimux::core::Ok;
+    }
+
+    [[nodiscard]] unimux::core::Status kick() noexcept override
+    {
+        kicks.fetch_add(1);
+        return unimux::core::Ok;
+    }
+
+    [[nodiscard]] bool is_running() const noexcept override
+    {
+        return running_;
+    }
+
+    std::atomic<int> kicks{0};
+
+private:
+    bool running_{false};
+};
+
+// 监督 1 ms 一拍,安全任务优先级最高,等待超时 5 ms。
+constexpr RuntimeConfig runtime_config()
+{
+    return RuntimeConfig{milliseconds{1}, 2U, 5U, 512U, 512U, milliseconds{5}};
+}
+
+// 推进时钟,再等所有任务停稳在等待里。
+void step_clock(milliseconds step)
+{
+    host::advance(step);
+    host::wait_until_idle();
+}
+
+// 协作式停止:请求停止后按节拍推进,直到所有任务退出。
+void stop_runtime(Runtime<8192U> &runtime)
+{
+    runtime.request_stop();
+    for (int step = 0; step < 64 && host::running_tasks() > 0U; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+    host::join_all();
+}
+
+void bind_safe_log(Runtime<8192U> &runtime, SafeLog &log)
+{
+    runtime.set_safe_state_handler([&log](std::uint32_t faults, std::uint32_t missed) noexcept
+                                   {
+                                       log.faults.store(faults);
+                                       log.missed.store(missed);
+                                       log.calls.fetch_add(1);
+                                   });
+}
+
+void test_runtime_rejects()
+{
+    host::use_manual_clock(TimePoint{});
+
+    static Runtime<8192U> runtime{runtime_config()};
+
+    const RuntimeTaskConfig valid{"probe", milliseconds{10}, milliseconds{20}, 256U, 1U,
+                                  TimerSource::Periodic, [](TimePoint) {}};
+
+    // 硬件定时源没有接入端口
+    RuntimeTaskConfig hardware = valid;
+    hardware.timer = TimerSource::Hardware;
+    CHECK(runtime.add_task(hardware).status().code == unimux::core::StatusCode::Unsupported);
+
+    RuntimeTaskConfig no_name = valid;
+    no_name.name = nullptr;
+    CHECK(runtime.add_task(no_name).status().code == unimux::core::StatusCode::InvalidArgument);
+
+    RuntimeTaskConfig no_period = valid;
+    no_period.period = unimux::core::Duration::zero();
+    CHECK(runtime.add_task(no_period).status().code == unimux::core::StatusCode::InvalidArgument);
+
+    RuntimeTaskConfig no_deadline = valid;
+    no_deadline.deadline = unimux::core::Duration::zero();
+    CHECK(runtime.add_task(no_deadline).status().code == unimux::core::StatusCode::InvalidArgument);
+
+    RuntimeTaskConfig no_stack = valid;
+    no_stack.stack_bytes = 0U;
+    CHECK(runtime.add_task(no_stack).status().code == unimux::core::StatusCode::InvalidArgument);
+
+    RuntimeTaskConfig no_entry = valid;
+    no_entry.entry = nullptr;
+    CHECK(runtime.add_task(no_entry).status().code == unimux::core::StatusCode::InvalidArgument);
+
+    // 被拒绝的登记不占任务表
+    CHECK_EQ(runtime.task_count(), 0U);
+
+    CHECK(runtime.add_task(valid).is_ok());
+    for (std::size_t index = runtime.task_count(); index < Runtime<8192U>::MAX_TASKS; ++index)
+    {
+        CHECK(runtime.add_task(valid).is_ok());
+    }
+    CHECK(runtime.add_task(valid).status().code == unimux::core::StatusCode::Overflow);
+
+    FakeWatchdog watchdog;
+
+    // 没有业务任务不能启动
+    static Runtime<8192U> empty{runtime_config()};
+    CHECK(empty.start(watchdog, milliseconds{50}).code == unimux::core::StatusCode::InvalidArgument);
+
+    // 安全任务优先级必须高于所有业务任务
+    static Runtime<8192U> strict{runtime_config()};
+    RuntimeTaskConfig same_priority = valid;
+    same_priority.priority = 5U;
+    CHECK(strict.add_task(same_priority).is_ok());
+    CHECK(strict.start(watchdog, milliseconds{50}).code == unimux::core::StatusCode::InvalidArgument);
+
+    // 启动后不能再登记,也不能重复启动
+    static Runtime<8192U> started{runtime_config()};
+    CHECK(started.add_task(valid).is_ok());
+    CHECK(started.start(watchdog, milliseconds{50}).is_ok());
+    CHECK(started.add_task(valid).status().code == unimux::core::StatusCode::Busy);
+    CHECK(started.start(watchdog, milliseconds{50}).code == unimux::core::StatusCode::Busy);
+    stop_runtime(started);
+    CHECK_EQ(host::running_tasks(), 0U);
+}
+
+void test_runtime_periodic()
+{
+    host::use_manual_clock(TimePoint{});
+
+    static Runtime<8192U> runtime{runtime_config()};
+
+    std::atomic<int> fast_runs{0};
+    std::atomic<int> slow_runs{0};
+    std::atomic<int> samples{0};
+
+    CHECK(runtime.add_task({"fast", milliseconds{10}, milliseconds{20}, 512U, 1U,
+                            TimerSource::Periodic,
+                            [&fast_runs](TimePoint)
+                            {
+                                fast_runs.fetch_add(1);
+                            }}).is_ok());
+    CHECK(runtime.add_task({"slow", milliseconds{20}, milliseconds{40}, 512U, 1U,
+                            TimerSource::Periodic,
+                            [&slow_runs](TimePoint)
+                            {
+                                slow_runs.fetch_add(1);
+                            }}).is_ok());
+
+    // 采样与故障汇总都由监督任务驱动
+    CHECK(runtime.samples().add({"imu", milliseconds{1}, milliseconds{10}},
+                                [&samples](TimePoint)
+                                {
+                                    samples.fetch_add(1);
+                                    return true;
+                                }).is_ok());
+
+    FakeWatchdog watchdog;
+    SafeLog log;
+    bind_safe_log(runtime, log);
+
+    CHECK(runtime.start(watchdog, milliseconds{100}).is_ok());
+    CHECK(runtime.is_started());
+    host::wait_until_idle();
+
+    for (int step = 0; step < 40; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+
+    CHECK_EQ(fast_runs.load(), 4);
+    CHECK_EQ(slow_runs.load(), 2);
+    CHECK_EQ(samples.load(), 40);
+    CHECK_EQ(log.calls.load(), 0);
+    CHECK_EQ(watchdog.kicks.load(), 40);
+    CHECK(runtime.samples().is_online(0U, now()));
+
+    const TaskHealth *fast = runtime.watchdog().monitor().health(0U);
+    CHECK(fast != nullptr);
+    if (fast != nullptr)
+    {
+        // 启动时先按注册时刻报到一次,所以比实际执行多一次
+        CHECK_EQ(fast->runs, 5U);
+        CHECK_EQ(fast->overruns, 0U);
+        CHECK(fast->max_interval == milliseconds{10});
+        CHECK(fast->max_duration == unimux::core::Duration::zero());
+    }
+
+    stop_runtime(runtime);
+    CHECK_EQ(host::running_tasks(), 0U);
+}
+
+void test_runtime_overrun()
+{
+    host::use_manual_clock(TimePoint{});
+
+    static Runtime<8192U> runtime{runtime_config()};
+
+    std::atomic<int> runs{0};
+    // 期限 2 ms 短于周期 10 ms:任务还没到下一个节拍就已经超期
+    CHECK(runtime.add_task({"stall", milliseconds{10}, milliseconds{2}, 512U, 1U,
+                            TimerSource::Periodic,
+                            [&runs](TimePoint)
+                            {
+                                runs.fetch_add(1);
+                            }}).is_ok());
+
+    FakeWatchdog watchdog;
+    SafeLog log;
+    bind_safe_log(runtime, log);
+
+    CHECK(runtime.start(watchdog, milliseconds{100}).is_ok());
+    host::wait_until_idle();
+
+    // t = 3 ms 起判超期;安全回调由安全任务异步执行,推进到它落地为止
+    for (int step = 0; step < 8 && log.calls.load() == 0; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+
+    CHECK_EQ(runs.load(), 0);
+    CHECK_EQ(watchdog.kicks.load(), 2);    // t = 1 ms、2 ms 仍在期限内
+    CHECK(log.calls.load() >= 1);
+    CHECK_EQ(log.missed.load(), 1U);
+    CHECK_EQ(log.faults.load(), 0U);
+    CHECK_EQ(runtime.watchdog().last_missed(), 1U);
+
+    stop_runtime(runtime);
+    CHECK_EQ(host::running_tasks(), 0U);
+}
+
+void test_runtime_health_fault()
+{
+    host::use_manual_clock(TimePoint{});
+
+    static Runtime<8192U> runtime{runtime_config()};
+
+    std::atomic<int> runs{0};
+    CHECK(runtime.add_task({"control", milliseconds{10}, milliseconds{20}, 512U, 1U,
+                            TimerSource::Periodic,
+                            [&runs](TimePoint)
+                            {
+                                runs.fetch_add(1);
+                            }}).is_ok());
+
+    std::atomic<bool> link_down{false};
+    CHECK(runtime.health().add({"rc_link", milliseconds{2}, true},
+                               [&link_down](TimePoint)
+                               {
+                                   return link_down.load();
+                               }).is_ok());
+
+    FakeWatchdog watchdog;
+    SafeLog log;
+    bind_safe_log(runtime, log);
+
+    CHECK(runtime.start(watchdog, milliseconds{100}).is_ok());
+    host::wait_until_idle();
+
+    for (int step = 0; step < 3; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+    CHECK_EQ(log.calls.load(), 0);
+    CHECK(runtime.health().is_ok());
+
+    // 去抖 2 ms:t = 4 ms 起报故障,t = 6 ms 置位
+    link_down.store(true);
+    for (int step = 0; step < 8 && log.calls.load() == 0; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+
+    CHECK(log.calls.load() >= 1);
+    CHECK_EQ(log.faults.load(), 1U);
+    CHECK_EQ(log.missed.load(), 0U);
+    CHECK_EQ(runtime.health().faults(), 1U);
+    CHECK(!runtime.health().is_ok());
+
+    stop_runtime(runtime);
+    CHECK_EQ(host::running_tasks(), 0U);
+}
+
 int main()
 {
     TEST_SECTION("clock");
@@ -236,5 +531,13 @@ int main()
     test_critical_section();
     TEST_SECTION("task");
     test_task();
+    TEST_SECTION("runtime_rejects");
+    test_runtime_rejects();
+    TEST_SECTION("runtime_periodic");
+    test_runtime_periodic();
+    TEST_SECTION("runtime_overrun");
+    test_runtime_overrun();
+    TEST_SECTION("runtime_health_fault");
+    test_runtime_health_fault();
     return thmtest::summary();
 }

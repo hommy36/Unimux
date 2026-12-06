@@ -1,0 +1,430 @@
+#pragma once
+#include "unimux/core/callback.hpp"
+#include "unimux/core/result.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/pal/ports/watchdog.hpp"
+#include "unimux/system/diagnostics/task_monitor.hpp"
+#include "unimux/system/health/health_service.hpp"
+#include "unimux/system/os/os.hpp"
+#include "unimux/system/sampling/sample_service.hpp"
+#include "unimux/system/watchdog_supervisor.hpp"
+
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <new>
+
+// 运行时装配:把业务任务、采样、故障汇总与看门狗监督接成一条闭环。
+//
+// 语义:
+//   - 业务任务只提供「每拍做什么」;周期等待、报到、耗时统计与停止都由 Runtime 负责。
+//   - 内置监督任务按 supervisor_period 推进采样、故障汇总与看门狗判定。
+//   - 内置安全任务以最高优先级等故障与超期位图,真正执行安全动作。
+//   - 故障与超期只置位并唤醒安全任务,不在监督任务里直接做安全动作:
+//     监督任务被业务代码拖住时,安全动作仍然能抢占执行。
+//   - 停止是协作式的:request_stop() 置位并唤醒安全任务,各任务在下一个节拍退出。
+//   - 全部静态分配:任务栈从同一个栈池顺序切分,不经过堆。
+namespace unimux::system
+{
+// 任务的定时来源。
+enum class TimerSource : std::uint8_t
+{
+    Periodic,    // 由 Runtime 用 PeriodicTimer 按周期唤醒
+    Hardware,    // 由外部硬件定时器唤醒;当前没有接入端口,登记即返回 Unsupported
+};
+
+// 单个业务任务的配置。
+struct RuntimeTaskConfig
+{
+    const char *name{nullptr};
+    core::Duration period{};                          // 执行周期,必须大于 0
+    core::Duration deadline{};                        // 多久没有报到判为超期,必须大于 0
+    std::uint32_t stack_bytes{0U};                    // 栈字节数,从 Runtime 的栈池切分
+    std::uint32_t priority{0U};                       // 数值越大越紧急
+    TimerSource timer{TimerSource::Periodic};
+    core::Callback<void(core::TimePoint)> entry{};    // 每拍执行一次,时间戳由 Runtime 给出
+};
+
+// 内置任务的配置。优先级与栈长为 0 表示未配置,start() 会拒绝:
+// 安全相关的参数不设默认值,必须由装配方显式给出。
+struct RuntimeConfig
+{
+    core::Duration supervisor_period{core::ms{1}};    // 监督节拍,必须不大于最小采样周期
+    std::uint32_t supervisor_priority{0U};
+    std::uint32_t safe_priority{0U};                  // 必须高于所有业务任务与监督任务
+    std::uint32_t supervisor_stack_bytes{0U};
+    std::uint32_t safe_stack_bytes{0U};
+    core::Duration safe_wait{core::ms{10}};           // 安全任务的等待超时,必须大于 0
+};
+
+template <std::size_t StackPoolBytes = 8192U>
+class Runtime
+{
+public:
+    static_assert(StackPoolBytes > 0U, "栈池必须大于 0");
+
+    // 业务任务上限,与 TaskMonitor / WatchdogSupervisor 的表容量一致。
+    static constexpr std::size_t MAX_TASKS = TaskMonitor::MAX_TASKS;
+
+    // 安全回调。故障字与超期位图分开传:两张表的位序各自独立,合在一起会互相覆盖。
+    using SafeStateHandler = core::Callback<void(std::uint32_t faults, std::uint32_t missed) noexcept>;
+
+    explicit Runtime(const RuntimeConfig &config = RuntimeConfig{}) noexcept
+        : config_{config},
+          on_miss_{[this](std::uint32_t missed) noexcept
+                  {
+                      raise_miss(missed);
+                  }}
+    {
+        health_.set_on_fault([this](std::uint32_t faults) noexcept
+                             {
+                                 raise_fault(faults);
+                             });
+    }
+
+    Runtime(const Runtime &) = delete;
+    Runtime &operator=(const Runtime &) = delete;
+
+    // 返回任务下标,下标同时是 watchdog() 里对应条目的下标。
+    // 已启动返回 Busy;硬件定时源返回 Unsupported;名字、空回调、非正周期/期限、零栈长返回
+    // InvalidArgument;任务表或栈池耗尽返回 Overflow。
+    [[nodiscard]] core::Result<std::size_t> add_task(const RuntimeTaskConfig &config) noexcept
+    {
+        using core::Source;
+        using core::StatusCode;
+
+        if (is_started_)
+        {
+            return {StatusCode::Busy, Source::System};
+        }
+        if (config.timer != TimerSource::Periodic)
+        {
+            return {StatusCode::Unsupported, Source::System};
+        }
+        if (config.name == nullptr || !config.entry.is_valid() ||
+            config.period <= core::Duration::zero() ||
+            config.deadline <= core::Duration::zero() ||
+            config.stack_bytes == 0U)
+        {
+            return {StatusCode::InvalidArgument, Source::System};
+        }
+        if (count_ >= MAX_TASKS)
+        {
+            return {StatusCode::Overflow, Source::System};
+        }
+
+        void *stack = carve(config.stack_bytes);
+        if (stack == nullptr)
+        {
+            return {StatusCode::Overflow, Source::System};
+        }
+
+        // 两张表按同一个顺序追加,下标一一对应;上面的 count_ 检查已经挡住表满。
+        const core::Result<std::size_t> registered = watchdog_.add(config.name, config.deadline);
+        if (!registered.is_ok())
+        {
+            return registered;
+        }
+
+        Slot &slot = slots_[count_];
+        slot.config = config;
+        slot.stack = stack;
+        return count_++;
+    }
+
+    // 启动看门狗并拉起全部任务。
+    // 已启动返回 Busy;没有业务任务、配置缺项或安全任务优先级不够高返回 InvalidArgument;
+    // 栈池不够放内置任务返回 Overflow;看门狗或任务创建失败返回对应的状态。
+    [[nodiscard]] core::Status start(pal::WatchdogPort &watchdog, core::Duration watchdog_timeout) noexcept
+    {
+        using core::Source;
+        using core::StatusCode;
+
+        if (is_started_)
+        {
+            return {StatusCode::Busy, Source::System};
+        }
+        if (count_ == 0U)
+        {
+            return {StatusCode::InvalidArgument, Source::System};
+        }
+        if (config_.supervisor_period <= core::Duration::zero() ||
+            config_.safe_wait <= core::Duration::zero() ||
+            config_.supervisor_stack_bytes == 0U ||
+            config_.safe_stack_bytes == 0U ||
+            watchdog_timeout <= core::Duration::zero())
+        {
+            return {StatusCode::InvalidArgument, Source::System};
+        }
+        // 安全任务必须比所有任务都紧急,否则进入安全态本身会被饿死。
+        if (config_.safe_priority <= config_.supervisor_priority)
+        {
+            return {StatusCode::InvalidArgument, Source::System};
+        }
+        for (std::size_t index = 0U; index < count_; ++index)
+        {
+            if (config_.safe_priority <= slots_[index].config.priority)
+            {
+                return {StatusCode::InvalidArgument, Source::System};
+            }
+        }
+
+        void *supervisor_stack = carve(config_.supervisor_stack_bytes);
+        if (supervisor_stack == nullptr)
+        {
+            return {StatusCode::Overflow, Source::System};
+        }
+        void *safe_stack = carve(config_.safe_stack_bytes);
+        if (safe_stack == nullptr)
+        {
+            return {StatusCode::Overflow, Source::System};
+        }
+
+        const core::Status initialized = watchdog.init(watchdog_timeout);
+        if (!initialized.is_ok())
+        {
+            return initialized;
+        }
+        watchdog_port_ = &watchdog;
+
+        const core::TimePoint now = system::now();
+        samples_.start(now);
+        // 注册之后先按同一时刻报到一次,否则监督任务第一拍就判定全员超期。
+        for (std::size_t index = 0U; index < count_; ++index)
+        {
+            watchdog_.heartbeat(index, now);
+        }
+
+        for (std::size_t index = 0U; index < count_; ++index)
+        {
+            contexts_[index] = TaskContext{this, index};
+            ::new (static_cast<void *>(task_storage_[index]))
+                Task{slots_[index].config.name,
+                     {&Runtime::task_trampoline, &contexts_[index]},
+                     slots_[index].stack,
+                     slots_[index].config.stack_bytes,
+                     slots_[index].config.priority};
+        }
+        ::new (static_cast<void *>(task_storage_[SUPERVISOR_INDEX]))
+            Task{"supervisor", {&Runtime::supervisor_trampoline, this},
+                 supervisor_stack, config_.supervisor_stack_bytes, config_.supervisor_priority};
+        ::new (static_cast<void *>(task_storage_[SAFE_INDEX]))
+            Task{"safe_state", {&Runtime::safe_trampoline, this},
+                 safe_stack, config_.safe_stack_bytes, config_.safe_priority};
+
+        // 启动顺序:安全任务 → 监督任务 → 业务任务。
+        core::Status status = task_at(SAFE_INDEX)->start();
+        if (status.is_ok())
+        {
+            status = task_at(SUPERVISOR_INDEX)->start();
+        }
+        for (std::size_t index = 0U; status.is_ok() && index < count_; ++index)
+        {
+            status = task_at(index)->start();
+        }
+        if (!status.is_ok())
+        {
+            // 已经启动的任务按协作式停止退出;调用方等它们结束后再销毁 Runtime。
+            request_stop();
+            return status;
+        }
+
+        is_started_ = true;
+        return core::Ok;
+    }
+
+    // 请求停止:置位并唤醒安全任务,各任务在下一个节拍退出。
+    void request_stop() noexcept
+    {
+        stop_requested_.store(true);
+        safe_signal_.notify();
+    }
+
+    [[nodiscard]] bool is_started() const noexcept
+    {
+        return is_started_;
+    }
+
+    [[nodiscard]] std::size_t task_count() const noexcept
+    {
+        return count_;
+    }
+
+    // 采样、故障汇总与看门狗监督:登记必须在 start() 之前完成。
+    [[nodiscard]] SampleService &samples() noexcept
+    {
+        return samples_;
+    }
+
+    [[nodiscard]] const SampleService &samples() const noexcept
+    {
+        return samples_;
+    }
+
+    [[nodiscard]] HealthService &health() noexcept
+    {
+        return health_;
+    }
+
+    [[nodiscard]] const HealthService &health() const noexcept
+    {
+        return health_;
+    }
+
+    [[nodiscard]] WatchdogSupervisor &watchdog() noexcept
+    {
+        return watchdog_;
+    }
+
+    [[nodiscard]] const WatchdogSupervisor &watchdog() const noexcept
+    {
+        return watchdog_;
+    }
+
+    // 绑定安全动作;传空回调即解绑。目标必须 noexcept,由最高优先级的安全任务调用。
+    void set_safe_state_handler(SafeStateHandler handler) noexcept
+    {
+        safe_handler_ = handler;
+    }
+
+private:
+    struct Slot
+    {
+        RuntimeTaskConfig config{};
+        void *stack{nullptr};
+    };
+
+    struct TaskContext
+    {
+        Runtime *owner{nullptr};
+        std::size_t index{0U};
+    };
+
+    static constexpr std::size_t SUPERVISOR_INDEX = MAX_TASKS;
+    static constexpr std::size_t SAFE_INDEX = MAX_TASKS + 1U;
+    static constexpr std::size_t TASK_SLOTS = MAX_TASKS + 2U;
+    static constexpr std::size_t STACK_ALIGN = alignof(std::max_align_t);
+
+    [[nodiscard]] void *carve(std::uint32_t bytes) noexcept
+    {
+        const std::size_t aligned =
+            (static_cast<std::size_t>(bytes) + STACK_ALIGN - 1U) & ~(STACK_ALIGN - 1U);
+        if (aligned == 0U || aligned > sizeof(pool_) - pool_used_)
+        {
+            return nullptr;
+        }
+        void *block = pool_ + pool_used_;
+        pool_used_ += aligned;
+        return block;
+    }
+
+    [[nodiscard]] Task *task_at(std::size_t index) noexcept
+    {
+        return std::launder(reinterpret_cast<Task *>(task_storage_[index]));
+    }
+
+    static void task_trampoline(void *context) noexcept
+    {
+        auto *entry = static_cast<TaskContext *>(context);
+        entry->owner->run_task(entry->index);
+    }
+
+    static void supervisor_trampoline(void *context) noexcept
+    {
+        static_cast<Runtime *>(context)->run_supervisor();
+    }
+
+    static void safe_trampoline(void *context) noexcept
+    {
+        static_cast<Runtime *>(context)->run_safe();
+    }
+
+    void run_task(std::size_t index) noexcept
+    {
+        Slot &slot = slots_[index];
+        PeriodicTimer timer{slot.config.period};
+        while (!stop_requested_.load())
+        {
+            timer.wait();
+            if (stop_requested_.load())
+            {
+                break;
+            }
+            const core::TimePoint now = system::now();
+            watchdog_.heartbeat(index, now);
+            slot.config.entry(now);
+            watchdog_.finish(index, system::now());
+        }
+    }
+
+    void run_supervisor() noexcept
+    {
+        PeriodicTimer timer{config_.supervisor_period};
+        while (!stop_requested_.load())
+        {
+            timer.wait();
+            if (stop_requested_.load())
+            {
+                break;
+            }
+            const core::TimePoint now = system::now();
+            samples_.step(now);
+            health_.update(now);
+            if (watchdog_port_ != nullptr)
+            {
+                (void)watchdog_.update(now, *watchdog_port_, on_miss_);
+            }
+        }
+    }
+
+    void run_safe() noexcept
+    {
+        for (;;)
+        {
+            (void)safe_signal_.wait(config_.safe_wait);
+            const std::uint32_t faults = pending_faults_.exchange(0U);
+            const std::uint32_t missed = pending_missed_.exchange(0U);
+            if ((faults != 0U || missed != 0U) && safe_handler_.is_valid())
+            {
+                safe_handler_(faults, missed);
+            }
+            if (stop_requested_.load())
+            {
+                break;
+            }
+        }
+    }
+
+    void raise_fault(std::uint32_t faults) noexcept
+    {
+        pending_faults_.fetch_or(faults);
+        safe_signal_.notify();
+    }
+
+    void raise_miss(std::uint32_t missed) noexcept
+    {
+        pending_missed_.fetch_or(missed);
+        safe_signal_.notify();
+    }
+
+    RuntimeConfig config_;
+    WatchdogSupervisor::FaultHandler on_miss_;
+    SafeStateHandler safe_handler_;
+    SampleService samples_;
+    HealthService health_;
+    WatchdogSupervisor watchdog_;
+    pal::WatchdogPort *watchdog_port_{nullptr};
+    std::atomic<std::uint32_t> pending_faults_{0U};
+    std::atomic<std::uint32_t> pending_missed_{0U};
+    std::atomic<bool> stop_requested_{false};
+    Signal safe_signal_;
+    Slot slots_[MAX_TASKS]{};
+    TaskContext contexts_[MAX_TASKS]{};
+    std::size_t count_{0U};
+    std::size_t pool_used_{0U};
+    bool is_started_{false};
+    alignas(Task) std::byte task_storage_[TASK_SLOTS][sizeof(Task)];
+    alignas(STACK_ALIGN) std::byte pool_[StackPoolBytes];
+};
+}    // namespace unimux::system

@@ -14,9 +14,14 @@
 // 时间来自可注入的时钟,等待类调用挂在同一个条件变量上,唤醒不会丢。
 namespace
 {
-// 全部等待者共用一把锁与一个条件变量:时钟推进、信号通知、互斥释放都在同一把锁下发生。
+// 等待者(任务与测试临时线程)共用一把锁和一个条件变量:
+// 时钟推进、信号通知、互斥释放都在同一把锁下发生。
 std::mutex g_mutex;
 std::condition_variable g_cv;
+
+// 观察者(wait_for_blocked / wait_until_idle / join_all)单独用一个条件变量:
+// 它们只读状态,不该把正在等待的任务惊起来,否则任务之间会互相唤醒、反复重算条件。
+std::condition_variable g_observer_cv;
 
 bool g_manual{false};
 unimux::core::TimePoint g_manual_now{};
@@ -24,6 +29,25 @@ std::chrono::steady_clock::time_point g_real_origin{std::chrono::steady_clock::n
 
 // 累计进入等待的次数,单调递增;测试用它替代 sleep。
 std::uint64_t g_block_count{0U};
+
+// ---- 任务线程的运行状态,供 wait_until_idle() 精确判定空闲 ----
+//
+// 「停在条件变量上」和「已经被唤醒、还没抢回锁」在计数上长得一样:条件变量返回之前必须
+// 先重新持有 g_mutex。所以另记一个唤醒序号,每次语义唤醒(时钟推进、信号通知、互斥释放)
+// 加一;停在条件变量上的任务线程记下自己停靠时的序号,序号变了就说明它有待处理的唤醒。
+//
+//   g_busy_tasks     正在执行、没停在等待里的任务线程数
+//   g_parked_tasks   正停在条件变量上的任务线程数
+//   g_stale_parked   其中已经被唤醒、还没恢复的
+//
+// 空闲 ⟺ g_busy_tasks == 0 且 g_stale_parked == 0。
+// 只统计任务线程:测试里临时起的 std::thread 不参与 Runtime 的节拍同步。
+thread_local bool t_is_task_thread{false};
+thread_local std::uint64_t t_park_seq{0U};
+std::size_t g_busy_tasks{0U};
+std::size_t g_parked_tasks{0U};
+std::size_t g_stale_parked{0U};
+std::uint64_t g_wake_seq{0U};
 
 struct HostSignal
 {
@@ -64,6 +88,64 @@ unimux::core::TimePoint now_locked() noexcept
            std::chrono::duration_cast<unimux::core::Duration>(elapsed);
 }
 
+// 语义唤醒:时钟推进、信号通知、互斥释放、时钟源切换。
+// 此刻停在条件变量上的任务线程全部算作待恢复,直到它们真正抢回锁。
+void wake_all()
+{
+    ++g_wake_seq;
+    g_stale_parked = g_parked_tasks;
+    g_cv.notify_all();
+    g_observer_cv.notify_all();
+}
+
+// 停在条件变量上。调用方必须持有 g_mutex。
+void park(std::unique_lock<std::mutex> &lock)
+{
+    if (t_is_task_thread)
+    {
+        --g_busy_tasks;
+        ++g_parked_tasks;
+        t_park_seq = g_wake_seq;
+        g_observer_cv.notify_all();
+    }
+    g_cv.wait(lock);
+    if (t_is_task_thread)
+    {
+        --g_parked_tasks;
+        if (g_wake_seq != t_park_seq)
+        {
+            --g_stale_parked;
+        }
+        ++g_busy_tasks;
+        g_observer_cv.notify_all();
+    }
+}
+
+// 带超时的版本;返回 true 表示超时到期。
+bool park_until(std::unique_lock<std::mutex> &lock,
+                std::chrono::steady_clock::time_point deadline)
+{
+    if (t_is_task_thread)
+    {
+        --g_busy_tasks;
+        ++g_parked_tasks;
+        t_park_seq = g_wake_seq;
+        g_observer_cv.notify_all();
+    }
+    const bool timed_out = g_cv.wait_until(lock, deadline) == std::cv_status::timeout;
+    if (t_is_task_thread)
+    {
+        --g_parked_tasks;
+        if (g_wake_seq != t_park_seq)
+        {
+            --g_stale_parked;
+        }
+        ++g_busy_tasks;
+        g_observer_cv.notify_all();
+    }
+    return timed_out;
+}
+
 // 在 g_mutex 下等待,直到 pred() 成立或时钟越过 deadline。返回 pred() 是否成立。
 // 进入等待时累加 g_block_count 并广播,测试据此判断「已经阻塞」。
 template <class Pred>
@@ -71,29 +153,35 @@ bool wait_until_locked(std::unique_lock<std::mutex> &lock,
                        unimux::core::TimePoint deadline, Pred pred)
 {
     ++g_block_count;
-    g_cv.notify_all();
+    g_observer_cv.notify_all();
 
+    bool result = false;
     if (g_manual)
     {
         while (!pred() && now_locked() < deadline)
         {
-            g_cv.wait(lock);
+            park(lock);
         }
-        return pred();
+        result = pred();
+    }
+    else
+    {
+        const auto remaining = deadline - now_locked();
+        const auto real_deadline =
+            std::chrono::steady_clock::now() +
+            std::chrono::duration_cast<std::chrono::steady_clock::duration>(remaining);
+        while (!pred())
+        {
+            if (park_until(lock, real_deadline))
+            {
+                break;
+            }
+        }
+        result = pred();
     }
 
-    const auto remaining = deadline - now_locked();
-    const auto real_deadline =
-        std::chrono::steady_clock::now() +
-        std::chrono::duration_cast<std::chrono::steady_clock::duration>(remaining);
-    while (!pred())
-    {
-        if (g_cv.wait_until(lock, real_deadline) == std::cv_status::timeout)
-        {
-            break;
-        }
-    }
-    return pred();
+    g_observer_cv.notify_all();
+    return result;
 }
 
 // 主机后端直接用微秒当 tick:period() 能原样往返,不引入 tick 换算误差。
@@ -122,7 +210,7 @@ void use_manual_clock(core::TimePoint start) noexcept
     std::lock_guard lock(g_mutex);
     g_manual = true;
     g_manual_now = start;
-    g_cv.notify_all();
+    wake_all();
 }
 
 void use_real_clock() noexcept
@@ -130,7 +218,7 @@ void use_real_clock() noexcept
     std::lock_guard lock(g_mutex);
     g_manual = false;
     g_real_origin = std::chrono::steady_clock::now();
-    g_cv.notify_all();
+    wake_all();
 }
 
 void advance(core::Duration duration) noexcept
@@ -141,7 +229,7 @@ void advance(core::Duration duration) noexcept
         return;
     }
     g_manual_now += duration;
-    g_cv.notify_all();
+    wake_all();
 }
 
 core::TimePoint now() noexcept
@@ -159,8 +247,15 @@ std::uint64_t block_count() noexcept
 void wait_for_blocked(std::uint64_t target) noexcept
 {
     std::unique_lock lock(g_mutex);
-    g_cv.wait(lock, [target]
-              { return g_block_count >= target; });
+    g_observer_cv.wait(lock, [target]
+                       { return g_block_count >= target; });
+}
+
+void wait_until_idle() noexcept
+{
+    std::unique_lock lock(g_mutex);
+    g_observer_cv.wait(lock, []
+                       { return g_busy_tasks == 0U && g_stale_parked == 0U; });
 }
 
 std::size_t running_tasks() noexcept
@@ -180,8 +275,8 @@ std::size_t running_tasks() noexcept
 void join_all() noexcept
 {
     std::unique_lock lock(g_mutex);
-    g_cv.wait(lock, []
-              {
+    g_observer_cv.wait(lock, []
+                       {
         for (std::size_t index = 0U; index < g_task_count; ++index)
         {
             if (!g_tasks[index]->finished)
@@ -243,7 +338,7 @@ void Signal::notify() noexcept
         return;
     }
     static_cast<HostSignal *>(handle_)->pending = true;
-    g_cv.notify_all();
+    wake_all();
 }
 
 void Signal::notify_from_isr() noexcept
@@ -320,7 +415,7 @@ void Mutex::unlock() noexcept
         return;
     }
     static_cast<HostMutex *>(handle_)->locked = false;
-    g_cv.notify_all();
+    wake_all();
 }
 
 Lock::Lock(Mutex &mutex, core::Duration timeout) noexcept
@@ -374,6 +469,8 @@ core::Status Task::start() noexcept
         }
         g_tasks[g_task_count++] = record;
         handle_ = record;
+        // 线程可能还没被调度,先算作在跑:否则 wait_until_idle() 会在它启动前就返回。
+        ++g_busy_tasks;
     }
     // 线程创建失败会直接终止:框架不抛异常,主机后端也不做降级。
     std::thread(&Task::trampoline, this).detach();
@@ -389,6 +486,7 @@ bool Task::is_started() const noexcept
 void Task::trampoline(void *context) noexcept
 {
     auto *task = static_cast<Task *>(context);
+    t_is_task_thread = true;
     task->function_();
 
     std::lock_guard lock(g_mutex);
@@ -397,7 +495,8 @@ void Task::trampoline(void *context) noexcept
         static_cast<HostTask *>(task->handle_)->finished = true;
     }
     task->handle_ = nullptr;
-    g_cv.notify_all();
+    --g_busy_tasks;
+    g_observer_cv.notify_all();
 }
 
 PeriodicTimer::PeriodicTimer(core::Duration period) noexcept

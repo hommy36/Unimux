@@ -34,6 +34,10 @@ void advance(core::Duration duration) noexcept;
 // 等到 block_count() 至少达到 target。
 void wait_for_blocked(std::uint64_t target) noexcept;
 
+// 等到所有已启动任务都阻塞在等待里(或已结束):没有任务正在运行。
+// 推进时钟前后各调用一次,测试就能按节拍单步驱动整个运行时。
+void wait_until_idle() noexcept;
+
 // 已启动且尚未结束的任务数。
 [[nodiscard]] std::size_t running_tasks() noexcept;
 

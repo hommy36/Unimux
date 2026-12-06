@@ -30,6 +30,10 @@ endfunction()
 # 保持 weak 会让调用点指向未定义符号。只有定义它的那份翻译单元需要覆盖这个宏。
 set_source_files_properties(Support/assert_stub.cpp PROPERTIES
         COMPILE_DEFINITIONS "UNIMUX_ASSERT_WEAK=")
+# 链接 unimux_core 的目标用 assert_stub_linked.cpp:它只给 assert_fail 一个强定义,
+# 断言处理器仍然来自 unimux_core,不会和 Support/assert_stub.cpp 抢符号。
+set_source_files_properties(Support/assert_stub_linked.cpp PROPERTIES
+        COMPILE_DEFINITIONS "UNIMUX_ASSERT_WEAK=")
 
 enable_testing()
 
@@ -63,18 +67,27 @@ unimux_test(unimux_system_tests)
 
 # 使用正式库目标验证设备可独立于 STM32 HAL 构建。
 add_subdirectory(.. unimux)
-add_executable(unimux_device_tests Device/device_tests.cpp)
+add_executable(unimux_device_tests
+        Device/device_tests.cpp
+        Support/assert_stub_linked.cpp
+)
 target_link_libraries(unimux_device_tests PRIVATE unimux_device)
 unimux_test(unimux_device_tests)
 
 # Module 层:用假时钟与脚本化 IMU 单步验证,不依赖 HAL。
-add_executable(unimux_module_tests Module/module_tests.cpp)
+add_executable(unimux_module_tests
+        Module/module_tests.cpp
+        Support/assert_stub_linked.cpp
+)
 target_link_libraries(unimux_module_tests PRIVATE unimux_module)
 unimux_test(unimux_module_tests)
 
 # 主机 OS 桩后端:验证 System 的运行时零件能在主机上跑。
 # 不编 Support/assert_stub.cpp:本目标已经链接 unimux_core,两者都定义断言处理器会重复。
-add_executable(unimux_runtime_tests Runtime/runtime_tests.cpp)
+add_executable(unimux_runtime_tests
+        Runtime/runtime_tests.cpp
+        Support/assert_stub_linked.cpp
+)
 target_link_libraries(unimux_runtime_tests PRIVATE unimux_system_host)
 unimux_test(unimux_runtime_tests)
 

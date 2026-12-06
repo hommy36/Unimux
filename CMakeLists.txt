@@ -117,6 +117,13 @@ if(NOT CMAKE_CROSSCOMPILING)
             UNIMUX_OS_TASK_STORAGE=128
     )
     add_library(unimux::system_host ALIAS unimux_system_host)
+    set_target_properties(unimux_system_host PROPERTIES EXPORT_NAME system_host)
+    # 主机后端也要能装出去:消费方拿它做主机侧的装配验证(见 examples/)。
+    # 必须在 if(NOT CMAKE_CROSSCOMPILING) 里装:交叉编译的固件工程不需要它。
+    install(TARGETS unimux_system_host
+            EXPORT unimuxTargets
+            ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 endif()
 
 # 新 Pal 层:Ports 是平台无关契约,STM32 是对应实现。
@@ -160,7 +167,7 @@ add_library(unimux::module ALIAS unimux_module)
 set_target_properties(unimux_module PROPERTIES EXPORT_NAME module)
 
 # ---- 安装与导出 -------------------------------------------------------
-# 只装主机侧六个 target:unimux_pal_stm32 依赖外部 stm32cubemx target,
+# 只装主机侧七个 target:unimux_pal_stm32 依赖外部 stm32cubemx target,
 # 装进去会让 find_package 的用户拿到一个解析不了的依赖。
 # 放在后端分支之前:主机工程(没有 stm32cubemx)会在分支里 return()。
 # INTERFACE 库没有 ARCHIVE 产物,所以和 STATIC 库分开两条 install(TARGETS)。
