@@ -20,14 +20,7 @@ namespace unimux::system
 {
 namespace
 {
-// 向上取整,避免 1 ms 在 100 Hz tick 下被算成 0。
-std::uint32_t to_ticks(std::uint32_t ms) noexcept
-{
-    return static_cast<std::uint32_t>(
-        (static_cast<std::uint64_t>(ms) * configTICK_RATE_HZ + 999U) / 1000U);
-}
-
-// Duration(微秒)换算成 tick,同样向上取整:超时不会提前到期。
+// Duration(微秒)换算成 tick,向上取整:超时不会提前到期。
 // 先把微秒数限制在不会让乘积溢出的范围,结果再钳到 uint32。
 std::uint32_t to_ticks(core::Duration duration) noexcept
 {
@@ -45,12 +38,6 @@ std::uint32_t to_ticks(core::Duration duration) noexcept
                : static_cast<std::uint32_t>(ticks);
 }
 
-std::uint32_t to_ms(std::uint32_t ticks) noexcept
-{
-    return static_cast<std::uint32_t>(
-        (static_cast<std::uint64_t>(ticks) * 1000U) / configTICK_RATE_HZ);
-}
-
 core::Duration from_ticks(std::uint32_t ticks) noexcept
 {
     return core::Duration{static_cast<std::int64_t>(
@@ -58,14 +45,14 @@ core::Duration from_ticks(std::uint32_t ticks) noexcept
 }
 }    // namespace
 
-std::uint32_t now_ms() noexcept
+core::TimePoint now() noexcept
 {
-    return to_ms(static_cast<std::uint32_t>(xTaskGetTickCount()));
+    return core::TimePoint{from_ticks(static_cast<std::uint32_t>(xTaskGetTickCount()))};
 }
 
-void delay_ms(std::uint32_t ms) noexcept
+void delay(core::Duration duration) noexcept
 {
-    vTaskDelay(to_ticks(ms));
+    vTaskDelay(to_ticks(duration));
 }
 
 CriticalSection::CriticalSection() noexcept

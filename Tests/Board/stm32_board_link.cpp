@@ -35,5 +35,5 @@ extern "C" void unimux_board_link_check(FDCAN_HandleTypeDef &fdcan, UART_HandleT
     (void)group.send();
     feedback.write(device.feedback());
     (void)planner.set_target(1.0f);
-    (void)unimux::system::now_ms();
+    (void)unimux::system::now();
 }

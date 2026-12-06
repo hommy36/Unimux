@@ -15,11 +15,16 @@ last update: 2026-11-28
 #pragma once
 #include <cstdint>
 
-// MSVC 不支持 weak 属性
+// MSVC 不支持 weak 属性。
+// 允许构建系统预先定义 UNIMUX_ASSERT_WEAK 覆盖默认值:
+// PE/COFF + ld.bfd 不会把 weak 定义链接进可执行文件,提供 assert_fail 的那份翻译单元
+// 需要用空定义拿到强符号,否则调用点是未定义符号。
+#if !defined(UNIMUX_ASSERT_WEAK)
 #if (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER)
 #define UNIMUX_ASSERT_WEAK __attribute__((weak))
 #else
 #define UNIMUX_ASSERT_WEAK
+#endif
 #endif
 
 namespace unimux::core
@@ -30,6 +35,35 @@ namespace unimux::core
  * @warning 只要使用了断言，调用方必须复写该函数保证可以实现安全停机
  */
 [[noreturn]] UNIMUX_ASSERT_WEAK void assert_fail(const char *expr, const char *file, std::uint32_t line) noexcept;
+
+/**
+ * @brief 断言失败时的附加处理,在 assert_fail 终止进程之前调用
+ * @note 框架提供的 assert_fail 实现会调用它;应用若复写 assert_fail,需要自己调用 call_fatal_handler()
+ */
+using FatalHandler = void (*)() noexcept;
+
+namespace detail
+{
+// 存储与下面两个函数都由 assert_fail 的实现文件提供:框架的 src/core/assert.cpp 与
+// 主机测试的 Tests/Support/assert_stub.cpp 各有一份,一个程序里只会有一份定义。
+// 不做成头文件内联:inline 函数或 inline 变量会在多个翻译单元里各出一份 COMDAT,
+// 与 assert_fail 的 weak 符号组合后,链接器会丢掉 assert_fail 的定义。
+FatalHandler &fatal_handler_slot() noexcept;
+}    // namespace detail
+
+/**
+ * @brief 绑定断言失败处理器;传 nullptr 即解绑
+ * @note 定义在 assert_fail 的实现文件里:主机测试链接 Tests/Support/assert_stub.cpp,
+ *       不需要 Core/assert.cpp
+ * @param handler 断言失败时调用的处理函数,必须 noexcept
+ */
+void set_fatal_handler(FatalHandler handler) noexcept;
+
+/**
+ * @brief 调用已绑定的断言失败处理器;未绑定时什么都不做
+ * @note 应用若复写 assert_fail,需要在终止进程之前自己调用它
+ */
+void call_fatal_handler() noexcept;
 }    // namespace unimux::core
 
 /**

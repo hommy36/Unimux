@@ -26,6 +26,11 @@ function(unimux_test target)
     add_test(NAME ${target} COMMAND ${target})
 endfunction()
 
+# 提供 assert_fail 的替身用强定义:PE/COFF + ld.bfd 不会把 weak 定义链接进可执行文件,
+# 保持 weak 会让调用点指向未定义符号。只有定义它的那份翻译单元需要覆盖这个宏。
+set_source_files_properties(Support/assert_stub.cpp PROPERTIES
+        COMPILE_DEFINITIONS "UNIMUX_ASSERT_WEAK=")
+
 enable_testing()
 
 add_executable(unimux_core_tests
@@ -33,6 +38,16 @@ add_executable(unimux_core_tests
         Support/assert_stub.cpp
 )
 unimux_test(unimux_core_tests)
+
+# 断言失败处理链:处理器必须在 assert_fail 终止进程之前被调用。
+# 进程由处理器自己结束,所以按输出标记判定通过,不看退出码。
+add_executable(unimux_assert_handler_tests
+        Core/assert_handler_tests.cpp
+        Support/assert_stub.cpp
+)
+unimux_test(unimux_assert_handler_tests)
+set_tests_properties(unimux_assert_handler_tests PROPERTIES
+        PASS_REGULAR_EXPRESSION "fatal_handler_called")
 
 add_executable(unimux_algorithm_tests
         Algorithm/algorithm_tests.cpp

@@ -414,6 +414,73 @@ void test_health_service()
     CHECK(service.is_ok());
 }
 
+struct FaultProbe
+{
+    std::uint32_t calls{0U};
+    std::uint32_t last_bits{0U};
+};
+
+void on_fault(void *context, std::uint32_t bits) noexcept
+{
+    auto &probe = *static_cast<FaultProbe *>(context);
+    ++probe.calls;
+    probe.last_bits = bits;
+}
+
+void test_health_fault_callback()
+{
+    using unimux::core::TimePoint;
+    using std::chrono::milliseconds;
+
+    HealthProbe probe;
+    FaultProbe faults;
+    HealthService service;
+    service.set_on_fault({&on_fault, &faults});
+
+    const auto imu_result =
+        service.add({"imu", milliseconds{10}, false}, {&health_check, &probe});
+    const auto can_result =
+        service.add({"can", milliseconds{0}, true}, {&health_check, &probe});
+    CHECK(imu_result.is_ok());
+    CHECK(can_result.is_ok());
+
+    // 无故障时不通知
+    service.update(TimePoint{});
+    CHECK_EQ(faults.calls, 0U);
+
+    // 故障字从 0 变成非 0:通知一次,带当前故障字
+    probe.faulty = true;
+    service.update(TimePoint{});
+    CHECK_EQ(faults.calls, 1U);
+    CHECK_EQ(faults.last_bits, 0x2U);
+
+    // 已有故障时新增故障位不再通知
+    service.update(TimePoint{} + milliseconds{20});
+    CHECK_EQ(service.faults(), 0x3U);
+    CHECK_EQ(faults.calls, 1U);
+
+    // 全部恢复后再次故障:重新通知
+    probe.faulty = false;
+    service.update(TimePoint{} + milliseconds{21});
+    service.clear_latched(TimePoint{} + milliseconds{22});
+    CHECK(service.is_ok());
+    probe.faulty = true;
+    service.update(TimePoint{} + milliseconds{23});
+    CHECK_EQ(faults.calls, 2U);
+    CHECK_EQ(faults.last_bits, 0x2U);
+
+    // 解绑后不再通知
+    service.set_on_fault(nullptr);
+    probe.faulty = false;
+    service.update(TimePoint{} + milliseconds{24});
+    service.clear_latched(TimePoint{} + milliseconds{25});
+    CHECK(service.is_ok());
+    probe.faulty = true;
+    service.update(TimePoint{} + milliseconds{26});
+    CHECK_EQ(service.faults(), 0x2U);
+    CHECK_EQ(faults.calls, 2U);
+}
+
 int main()
 {
     TEST_SECTION("snapshot");
@@ -426,6 +493,8 @@ int main()
     test_sample_service();
     TEST_SECTION("health_service");
     test_health_service();
+    TEST_SECTION("health_fault_callback");
+    test_health_fault_callback();
     TEST_SECTION("task_monitor");
     test_task_monitor();
     return thmtest::summary();

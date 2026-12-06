@@ -12,7 +12,7 @@
 //
 // 语义约定(所有后端必须一致):
 //   - 超时与周期用 core::Duration(微秒),换算成 tick 一律向上取整
-//   - now_ms / delay_ms 仍是毫秒整数
+//   - now() 返回 core::TimePoint,delay() 接受 core::Duration,与 Pal/System 共用同一时间基
 //   - tick 换算是后端私事
 //   - 任务栈以字节计
 //   - 优先级数值越大越紧急
@@ -27,8 +27,8 @@ namespace unimux::system
 {
 using TaskFunction = core::Callback<>;
 
-[[nodiscard]] std::uint32_t now_ms() noexcept;
-void delay_ms(std::uint32_t ms) noexcept;
+[[nodiscard]] core::TimePoint now() noexcept;
+void delay(core::Duration duration) noexcept;
 
 // 任务级临界区。后端自行决定屏蔽范围,但必须能同时覆盖任务和普通中断
 // 对同一份数据的访问。
