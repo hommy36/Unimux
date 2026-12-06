@@ -1,0 +1,110 @@
+#pragma once
+#include "unimux/core/callback.hpp"
+#include "unimux/core/result.hpp"
+#include "unimux/core/status.hpp"
+#include "unimux/core/time.hpp"
+#include "unimux/pal/ports/watchdog.hpp"
+#include "unimux/system/diagnostics/task_monitor.hpp"
+
+#include <cstddef>
+#include <cstdint>
+
+// 看门狗监督:所有注册任务都在期限内才喂狗。
+//
+// 语义:
+//   - add() 注册任务与期限;heartbeat() 由任务自己在每轮开头调用。
+//   - update() 由 Runtime 在主循环里调用,不是每个任务自己喂狗:
+//     全部任务都在期限内才 kick();有人超期就不 kick,并把超期位图交给 on_miss。
+//   - 不持有看门狗:WatchdogPort 由调用方传入。
+//   - 不建第二张期限表:期限与最后报到时刻都读 TaskMonitor 的状态。
+//   - 从未报到过的任务视为超期:注册之后必须先 heartbeat() 一次。
+namespace unimux::system
+{
+class WatchdogSupervisor
+{
+public:
+    // 超期回调:目标必须 noexcept。位图按注册顺序占位。
+    using FaultHandler = core::Callback<void(std::uint32_t) noexcept>;
+
+    static constexpr std::size_t MAX_TASKS = TaskMonitor::MAX_TASKS;
+
+    // 返回任务下标;空名字或非正期限返回 InvalidArgument,表已满返回 Overflow。
+    [[nodiscard]] core::Result<std::size_t> add(const char *name, core::Duration deadline) noexcept
+    {
+        if (name == nullptr || deadline <= core::Duration::zero())
+        {
+            return {core::StatusCode::InvalidArgument, core::Source::System};
+        }
+        return monitor_.add(name, deadline);
+    }
+
+    // 任务报到:刷新最后报到时刻。
+    void heartbeat(std::size_t index, core::TimePoint now) noexcept
+    {
+        monitor_.begin(index, now);
+    }
+
+    // 返回 true 表示全部任务都在期限内,已经喂狗;
+    // 返回 false 表示有人超期,没有喂狗,on_miss 收到超期位图。
+    bool update(core::TimePoint now, pal::WatchdogPort &watchdog, FaultHandler on_miss) noexcept
+    {
+        const std::uint32_t missed = missed_at(now);
+        last_missed_ = missed;
+        if (missed != 0U)
+        {
+            if (on_miss.is_valid())
+            {
+                on_miss(missed);
+            }
+            return false;
+        }
+        (void)watchdog.kick();
+        return true;
+    }
+
+    // 当前时刻的超期位图,不喂狗也不通知。
+    [[nodiscard]] std::uint32_t missed_at(core::TimePoint now) const noexcept
+    {
+        std::uint32_t missed = 0U;
+        for (std::size_t index = 0U; index < monitor_.count(); ++index)
+        {
+            const TaskHealth *health = monitor_.health(index);
+            if (health == nullptr)
+            {
+                continue;
+            }
+            if (health->runs == 0U || now - health->last_start > health->period)
+            {
+                missed |= std::uint32_t{1U} << index;
+            }
+        }
+        return missed;
+    }
+
+    // 最近一次 update() 判定的超期位图。
+    [[nodiscard]] std::uint32_t last_missed() const noexcept
+    {
+        return last_missed_;
+    }
+
+    [[nodiscard]] const TaskMonitor &monitor() const noexcept
+    {
+        return monitor_;
+    }
+
+    [[nodiscard]] std::size_t count() const noexcept
+    {
+        return monitor_.count();
+    }
+
+    void reset() noexcept
+    {
+        monitor_.reset();
+        last_missed_ = 0U;
+    }
+
+private:
+    TaskMonitor monitor_{};
+    std::uint32_t last_missed_{0U};
+};
+}    // namespace unimux::system

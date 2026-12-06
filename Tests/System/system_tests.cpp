@@ -5,6 +5,7 @@
 #include "unimux/system/diagnostics/task_monitor.hpp"
 #include "unimux/system/health/health_service.hpp"
 #include "unimux/system/sampling/sample_service.hpp"
+#include "unimux/system/watchdog_supervisor.hpp"
 #include "test_check.hpp"
 
 #include <chrono>
@@ -148,8 +149,11 @@ void test_command_queue()
 
 void test_task_monitor()
 {
+    using unimux::core::TimePoint;
+    using std::chrono::microseconds;
+
     TaskMonitor monitor;
-    const auto index_result = monitor.add("control", 1000U);
+    const auto index_result = monitor.add("control", microseconds{1000});
     CHECK(index_result.is_ok());
     const std::size_t index = index_result.value();
     CHECK(index < TaskMonitor::MAX_TASKS);
@@ -158,40 +162,159 @@ void test_task_monitor()
     const TaskHealth *health = monitor.health(index);
     CHECK(health != nullptr);
 
-    monitor.begin(index, 10000U);
-    monitor.end(index, 10300U);
+    const TimePoint origin{};
+    monitor.begin(index, origin + microseconds{10000});
+    monitor.end(index, origin + microseconds{10300});
     CHECK_EQ(health->runs, 1U);
-    CHECK_EQ(health->last_duration_us, 300U);
-    CHECK_EQ(health->max_duration_us, 300U);
+    CHECK_EQ(health->last_duration.count(), 300);
+    CHECK_EQ(health->max_duration.count(), 300);
 
     // 正常 1 ms 周期
-    monitor.begin(index, 11000U);
-    monitor.end(index, 11100U);
+    monitor.begin(index, origin + microseconds{11000});
+    monitor.end(index, origin + microseconds{11100});
     CHECK_EQ(health->overruns, 0U);
-    CHECK_EQ(health->last_interval_us, 1000U);
+    CHECK_EQ(health->last_interval.count(), 1000);
 
     // 2 ms 才执行一次,超过 1.5 倍周期
-    monitor.begin(index, 13000U);
-    monitor.end(index, 13050U);
+    monitor.begin(index, origin + microseconds{13000});
+    monitor.end(index, origin + microseconds{13050});
     CHECK_EQ(health->overruns, 1U);
-    CHECK_EQ(health->last_interval_us, 2000U);
-    CHECK_EQ(health->max_interval_us, 2000U);
-    CHECK_EQ(health->max_duration_us, 300U);
+    CHECK_EQ(health->last_interval.count(), 2000);
+    CHECK_EQ(health->max_interval.count(), 2000);
+    CHECK_EQ(health->max_duration.count(), 300);
 
     CHECK(monitor.health(TaskMonitor::MAX_TASKS) == nullptr);
 
     // 表满:再注册返回 Overflow
     while (monitor.count() < TaskMonitor::MAX_TASKS)
     {
-        const auto extra = monitor.add("extra", 1000U);
+        const auto extra = monitor.add("extra", microseconds{1000});
         CHECK(extra.is_ok());
     }
-    const auto overflow = monitor.add("overflow", 1000U);
+    const auto overflow = monitor.add("overflow", microseconds{1000});
     CHECK(!overflow.is_ok());
     CHECK(overflow.status().code == unimux::core::StatusCode::Overflow);
 
     monitor.reset();
     CHECK_EQ(monitor.count(), 0U);
+}
+
+// ---------- 看门狗监督 ----------
+
+class FakeWatchdog final : public unimux::pal::WatchdogPort
+{
+public:
+    unimux::core::Status init(unimux::core::Duration) noexcept override
+    {
+        running_ = true;
+        return unimux::core::Ok;
+    }
+
+    unimux::core::Status kick() noexcept override
+    {
+        ++kicks;
+        return unimux::core::Ok;
+    }
+
+    bool is_running() const noexcept override
+    {
+        return running_;
+    }
+
+    int kicks{0};
+
+private:
+    bool running_{false};
+};
+
+struct MissProbe
+{
+    std::uint32_t calls{0U};
+    std::uint32_t bits{0U};
+};
+
+void on_miss(void *context, std::uint32_t bits) noexcept
+{
+    auto &probe = *static_cast<MissProbe *>(context);
+    ++probe.calls;
+    probe.bits = bits;
+}
+
+void test_watchdog_supervisor()
+{
+    using unimux::core::TimePoint;
+    using std::chrono::milliseconds;
+
+    FakeWatchdog watchdog;
+    CHECK(watchdog.init(milliseconds{100}).is_ok());
+    CHECK(watchdog.is_running());
+
+    WatchdogSupervisor supervisor;
+    MissProbe probe;
+
+    // 空名字与非正期限被拒绝
+    CHECK(!supervisor.add(nullptr, milliseconds{10}).is_ok());
+    CHECK(!supervisor.add("bad", milliseconds{0}).is_ok());
+
+    const auto control = supervisor.add("control", milliseconds{10});
+    const auto sample = supervisor.add("sample", milliseconds{20});
+    const auto comms = supervisor.add("comms", milliseconds{50});
+    CHECK(control.is_ok());
+    CHECK(sample.is_ok());
+    CHECK(comms.is_ok());
+    CHECK_EQ(supervisor.count(), 3U);
+
+    const TimePoint origin{};
+    supervisor.heartbeat(control.value(), origin);
+    supervisor.heartbeat(sample.value(), origin);
+    supervisor.heartbeat(comms.value(), origin);
+
+    // 全部在期限内:喂狗
+    CHECK(supervisor.update(origin + milliseconds{5}, watchdog, {&on_miss, &probe}));
+    CHECK_EQ(watchdog.kicks, 1);
+    CHECK_EQ(probe.calls, 0U);
+
+    // control 超期:不喂狗,on_miss 收到它的位
+    supervisor.heartbeat(sample.value(), origin + milliseconds{5});
+    supervisor.heartbeat(comms.value(), origin + milliseconds{5});
+    CHECK(!supervisor.update(origin + milliseconds{15}, watchdog, {&on_miss, &probe}));
+    CHECK_EQ(watchdog.kicks, 1);
+    CHECK_EQ(probe.calls, 1U);
+    CHECK_EQ(probe.bits, 0x1U);
+    CHECK_EQ(supervisor.last_missed(), 0x1U);
+
+    // 补报到之后恢复喂狗
+    supervisor.heartbeat(control.value(), origin + milliseconds{15});
+    supervisor.heartbeat(sample.value(), origin + milliseconds{15});
+    supervisor.heartbeat(comms.value(), origin + milliseconds{15});
+    CHECK(supervisor.update(origin + milliseconds{16}, watchdog, {&on_miss, &probe}));
+    CHECK_EQ(watchdog.kicks, 2);
+    CHECK_EQ(supervisor.last_missed(), 0U);
+
+    // 空回调也能用:超期时只是不通知
+    supervisor.heartbeat(control.value(), origin + milliseconds{16});
+    supervisor.heartbeat(sample.value(), origin + milliseconds{16});
+    supervisor.heartbeat(comms.value(), origin + milliseconds{16});
+    CHECK(!supervisor.update(origin + milliseconds{100}, watchdog, {}));
+    CHECK_EQ(watchdog.kicks, 2);
+
+    // 从未报到的任务视为超期
+    WatchdogSupervisor fresh;
+    CHECK(fresh.add("never", milliseconds{10}).is_ok());
+    CHECK(!fresh.update(origin, watchdog, {}));
+    CHECK_EQ(watchdog.kicks, 2);
+
+    // 表满返回 Overflow
+    while (supervisor.count() < WatchdogSupervisor::MAX_TASKS)
+    {
+        CHECK(supervisor.add("extra", milliseconds{10}).is_ok());
+    }
+    CHECK(supervisor.add("overflow", milliseconds{10}).status().code ==
+          unimux::core::StatusCode::Overflow);
+
+    supervisor.reset();
+    CHECK_EQ(supervisor.count(), 0U);
+    CHECK_EQ(supervisor.last_missed(), 0U);
 }
 
 // ---------- 采样调度 ----------
@@ -497,5 +620,7 @@ int main()
     test_health_fault_callback();
     TEST_SECTION("task_monitor");
     test_task_monitor();
+    TEST_SECTION("watchdog_supervisor");
+    test_watchdog_supervisor();
     return thmtest::summary();
 }

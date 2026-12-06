@@ -23,7 +23,7 @@ last update: 2026-12-06
 #define UNIMUX_VERSION_PATCH 0
 
 // 破坏性变更（端口签名、命名空间、include 路径、语义约定）时递增
-#define UNIMUX_API_VERSION 20261208
+#define UNIMUX_API_VERSION 20261209
 
 #if defined(UNIMUX_EXPECTED_API_VERSION) && (UNIMUX_EXPECTED_API_VERSION != UNIMUX_API_VERSION)
 #error "Unimux API 版本与本工程预期不一致，请查看 docs/migration/ 下的迁移说明"

@@ -119,7 +119,7 @@ for (;;)
 system::TaskMonitor monitor;
 
 // add 成功时带任务下标,表已满返回 Overflow
-const auto index = monitor.add("control", 1000U);   // 周期 1000 us
+const auto index = monitor.add("control", core::ms{1});
 if (!index.is_ok())
 {
     // 表已满
@@ -129,22 +129,44 @@ const std::size_t id = index.value();
 for (;;)
 {
     timer.wait();
-    const std::uint32_t start = DWT_us();
+    const core::TimePoint start = clock.now();
     monitor.begin(id, start);
 
     // 控制计算
 
-    monitor.end(id, DWT_us());
+    monitor.end(id, clock.now());
 }
 ```
 
-- 时间戳由调用方提供,单位微秒;建议用 pal 的 DWT 时钟,分辨率足够看 1 kHz 控制周期。
+- 时间戳由调用方提供,统一是 `core::TimePoint`(微秒);用 pal 的 `Clock::now()` 或 `system::now()`。
 - 超过周期 1.5 倍记一次 `overruns`,过滤单 tick 抖动;阈值是编译期常量,便于统一调整。
-- `max_interval_us` / `max_duration_us` 是上电以来的峰值,`reset()` 后重新统计。
+- `max_interval` / `max_duration` 是上电以来的峰值,`reset()` 后重新统计。
 - `TaskMonitor` 不做动态分配,最多 8 个任务;需要更多时改 `MAX_TASKS`。
 - 统计本身在任务里执行,不屏蔽中断,开销是几次整数运算。
 
-## 7. 主机桩后端
+## 7. 看门狗监督
+
+```cpp
+system::WatchdogSupervisor supervisor;
+const auto id = supervisor.add("control", core::ms{10});   // 期限 10 ms
+
+// 任务每轮开头报到
+supervisor.heartbeat(id.value(), system::now());
+
+// Runtime 在主循环里调用:全部任务都在期限内才喂狗
+if (!supervisor.update(system::now(), watchdog, on_miss))
+{
+    // 有人超期:没有喂狗,on_miss 已经收到超期位图
+}
+```
+
+- 喂狗不是「谁记得喂就喂」:只有全部注册任务都在期限内,`update()` 才 `kick()`。
+- `update()` 由 Runtime 在主循环里调用,不是每个任务自己调。
+- 不建第二张期限表:期限与最后报到时刻都读 `TaskMonitor` 的状态,时间基统一。
+- 从未报到过的任务视为超期:注册之后必须先 `heartbeat()` 一次。
+- `on_miss` 必须 `noexcept`;超期位图按注册顺序占位。
+
+## 8. 主机桩后端
 
 `unimux_system_host` 用 `std::thread` 实现任务,用可注入的时钟驱动全部等待类调用,只在主机工具链下构建。控制面在 [include/unimux/system/os/host/host_os.hpp](../../include/unimux/system/os/host/host_os.hpp):
 
@@ -159,7 +181,7 @@ host::join_all();                            // 等所有已启动任务结束
 - `block_count()` 单调递增:测试先记标记,再 `wait_for_blocked()`,断言不依赖真实时间。
 - `PeriodicTimer` 直接用微秒当 tick,`period()` 原样往返;落后时不追帧,下一次 `wait()` 立刻返回。
 
-## 8. 验证
+## 9. 验证
 
 - 主机测试覆盖 `TaskMonitor` 的周期、耗时、超时计数和下标越界。
 - RTOS 接口只在固件工程编译(`unimux_system_freertos`),主机测试不依赖 FreeRTOS。
