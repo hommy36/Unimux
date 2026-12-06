@@ -252,6 +252,7 @@ elseif(NOT TARGET stm32cubemx)
 else()
     add_library(unimux_pal_stm32_hal1 STATIC
             src/pal/platform/stm32/hal1/stm32_adc.cpp
+            src/pal/platform/stm32/stm32_atomic_shim.cpp
             src/pal/platform/stm32/hal1/stm32_bxcan.cpp
             src/pal/platform/stm32/hal1/stm32_fdcan.cpp
             src/pal/platform/stm32/hal1/stm32_flash.cpp

@@ -24,7 +24,7 @@
 
 配置相关的能力（CAN FD 是否启用、PWM 流式 DMA 是否配置）由板级代码按实际配置直接使用，失败时以 `send()` / `write_stream()` 返回的 `Status` 为准；模块级能力仍由 `#if` 别名判断。库不额外提供 `supports_*` 运行时查询接口。
 
-别名块之前会 `#undef` 掉 `CAN` / `SPI` / `UART` / `FDCAN` / `I2C`:f0 / f3 / l4 的设备头把 `CAN` 定义成外设基址宏,不清掉的话 `platform::CAN` 在这三族直接编不过。
+别名块之前会 `#undef` 掉 `CAN` / `SPI` / `UART` / `FDCAN` / `I2C`：f0 / f3 / l4 的设备头把 `CAN` 定义成外设基址宏,不清掉的话 `platform::CAN` 在这三族直接编不过。
 
 `UARTMode` 定义在 `include/unimux/pal/ports/uart.hpp`，只有 `Interrupt` 和 `DMA` 两个取值，表达"字节由谁搬运"；两个后端的 `DMA` 都使用 direct/normal DMA + IDLE 重挂：Hal1 在 F4/H7 用经典 DMA Normal，在 H5/U5 用 GPDMA direct；Hal2 在 C5 用 GPDMA direct。
 
@@ -37,3 +37,16 @@ platform::EXTIPort exti;
 ```
 
 两个 H7 固件都可用 `-DUNIMUX_BOARD_LINK_CHECK=ON` 启用应用侧编译及链接检查。
+
+## M0/M0+ 的原子符号兜底
+
+ARMv6-M（Cortex-M0 / M0+）没有 LDREX/STREX，GCC 对 `std::atomic` 的 `fetch_add` / `fetch_or` / `exchange` / `compare_exchange` 一律生成 `__atomic_*` 调用，期望由 `libatomic` 提供。STM32CubeCLT 的工具链不带 `libatomic.a`，链接期会直接缺符号。
+
+`src/pal/platform/stm32/stm32_atomic_shim.cpp` 在 `__ARM_ARCH_6M__` 下用 PRIMASK 临界区提供这些符号，编进 `unimux_pal_stm32_hal1`。单核上关中断同时挡住 ISR 与任务切换，临界区隐含全序，因此 `memory_order` 参数可以忽略。非 ARMv6-M 目标下该文件不产生任何代码，M3+ 仍由编译器内联。
+
+两点约束：
+
+- 覆盖范围只有 1 字节与 4 字节的读改写。将来若用到 2 / 8 字节的读改写，链接会明确报缺符号，届时在该文件补齐。
+- 签名必须与 GCC 的内置声明逐字一致。4 字节版本用 `unsigned int` 而不是 `std::uint32_t`：ARM EABI 上 `std::uint32_t` 是 `unsigned long`，与内置声明的 `unsigned int` 类型不同，写成后者会报 `ambiguates built-in declaration`。
+
+`RingBuffer` 与 `LatestValue` 只做 load/store，不受影响。
