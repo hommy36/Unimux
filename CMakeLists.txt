@@ -12,6 +12,22 @@ endif()
 # 真正硬拦异常的是 GCC/Clang 与 ARM 侧 chips_hal/verify 矩阵;RTTI 两侧都能硬拦。
 option(UNIMUX_NO_EXCEPTIONS "禁用异常与 RTTI(-fno-exceptions -fno-rtti / /GR- /EHs-c-)" ON)
 
+# 版本号以 Core/version.hpp 为唯一真相源:CMake 只读不写,不在 build 目录生成头文件。
+# 放在所有 target 之前,HAL2 分支的早退 return() 之后仍然拿得到这些变量。
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/Core/version.hpp" _unimux_version_lines
+     REGEX "#define UNIMUX_VERSION_(MAJOR|MINOR|PATCH) ")
+foreach(_line IN LISTS _unimux_version_lines)
+    string(REGEX MATCH "[0-9]+" _num "${_line}")
+    if(_line MATCHES "MAJOR")
+        set(UNIMUX_VERSION_MAJOR ${_num})
+    elseif(_line MATCHES "MINOR")
+        set(UNIMUX_VERSION_MINOR ${_num})
+    else()
+        set(UNIMUX_VERSION_PATCH ${_num})
+    endif()
+endforeach()
+set(UNIMUX_VERSION "${UNIMUX_VERSION_MAJOR}.${UNIMUX_VERSION_MINOR}.${UNIMUX_VERSION_PATCH}")
+
 # 新 core 层:不依赖 HAL/FreeRTOS,也不 link 任何平台 target。
 add_library(unimux_core STATIC
         Core/assert.cpp
