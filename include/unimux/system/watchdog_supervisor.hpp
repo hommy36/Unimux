@@ -32,6 +32,7 @@ last update: 2026-12-06
 //   - 不持有看门狗:WatchdogPort 由调用方传入。
 //   - 不建第二张期限表:期限与最后报到时刻都读 TaskMonitor 的状态。
 //   - 从未报到过的任务视为超期:注册之后必须先 heartbeat() 一次。
+//   - kick() 失败会让 update() 返回 false:喂狗失败必须向上传播,不能继续装作健康。
 namespace unimux::system
 {
 class WatchdogSupervisor
@@ -64,9 +65,12 @@ public:
         monitor_.end(index, now);
     }
 
-    // 返回 true 表示全部任务都在期限内,已经喂狗;
-    // 返回 false 表示有人超期,没有喂狗,on_miss 收到超期位图。
-    bool update(core::TimePoint now, pal::WatchdogPort &watchdog, FaultHandler on_miss) noexcept
+    // 返回 true 表示全部任务都在期限内,并且 kick() 成功;
+    // 返回 false 表示有人超期(没有喂狗,on_miss 收到超期位图)或 kick() 失败。
+    // kick_status 非空时写入本次 kick() 的状态:有人超期时保持 Ok,
+    // 调用方据此区分「有人超期」与「喂狗失败」两种 false。
+    bool update(core::TimePoint now, pal::WatchdogPort &watchdog, FaultHandler on_miss,
+                core::Status *kick_status = nullptr) noexcept
     {
         const std::uint32_t missed = missed_at(now);
         last_missed_ = missed;
@@ -78,8 +82,12 @@ public:
             }
             return false;
         }
-        (void)watchdog.kick();
-        return true;
+        const core::Status kicked = watchdog.kick();
+        if (kick_status != nullptr)
+        {
+            *kick_status = kicked;
+        }
+        return kicked.is_ok();
     }
 
     // 当前时刻的超期位图,不喂狗也不通知。

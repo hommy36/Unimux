@@ -243,6 +243,10 @@ public:
     [[nodiscard]] unimux::core::Status kick() noexcept override
     {
         kicks.fetch_add(1);
+        if (fail_kick.load())
+        {
+            return {unimux::core::StatusCode::NotInitialized, unimux::core::Source::Pal};
+        }
         return unimux::core::Ok;
     }
 
@@ -252,6 +256,7 @@ public:
     }
 
     std::atomic<int> kicks{0};
+    std::atomic<bool> fail_kick{false};
 
 private:
     bool running_{false};
@@ -515,6 +520,42 @@ void test_runtime_health_fault()
     CHECK_EQ(host::running_tasks(), 0U);
 }
 
+// 喂狗失败必须上报:kick() 返回错误时,安全任务收到 Runtime::WATCHDOG_FAULT。
+void test_runtime_watchdog_kick_failure()
+{
+    host::use_manual_clock(TimePoint{});
+
+    static Runtime<8192U> runtime{runtime_config()};
+
+    std::atomic<int> runs{0};
+    CHECK(runtime.add_task({"control", milliseconds{10}, milliseconds{20}, 512U, 1U,
+                            TimerSource::Periodic,
+                            [&runs](TimePoint)
+                            {
+                                runs.fetch_add(1);
+                            }}).is_ok());
+
+    FakeWatchdog watchdog;
+    watchdog.fail_kick.store(true);
+    SafeLog log;
+    bind_safe_log(runtime, log);
+
+    CHECK(runtime.start(watchdog, milliseconds{100}).is_ok());
+    host::wait_until_idle();
+
+    for (int step = 0; step < 8 && log.calls.load() == 0; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+
+    CHECK(log.calls.load() >= 1);
+    CHECK_EQ(log.faults.load(), Runtime<8192U>::WATCHDOG_FAULT);
+    CHECK_EQ(log.missed.load(), 0U);
+
+    stop_runtime(runtime);
+    CHECK_EQ(host::running_tasks(), 0U);
+}
+
 int main()
 {
     TEST_SECTION("clock");
@@ -539,5 +580,7 @@ int main()
     test_runtime_overrun();
     TEST_SECTION("runtime_health_fault");
     test_runtime_health_fault();
+    TEST_SECTION("runtime_watchdog_kick_failure");
+    test_runtime_watchdog_kick_failure();
     return thmtest::summary();
 }

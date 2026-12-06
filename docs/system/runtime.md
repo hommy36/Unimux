@@ -154,13 +154,16 @@ const auto id = supervisor.add("control", core::ms{10});   // 期限 10 ms
 supervisor.heartbeat(id.value(), system::now());
 
 // Runtime 在主循环里调用:全部任务都在期限内才喂狗
-if (!supervisor.update(system::now(), watchdog, on_miss))
+core::Status kick_status = core::Ok;
+if (!supervisor.update(system::now(), watchdog, on_miss, &kick_status))
 {
     // 有人超期:没有喂狗,on_miss 已经收到超期位图
 }
+// kick_status 非 Ok 表示喂狗失败:硬件复位将至,必须立刻进安全态
 ```
 
 - 喂狗不是「谁记得喂就喂」:只有全部注册任务都在期限内,`update()` 才 `kick()`。
+- `kick()` 失败会让 `update()` 返回 false,并把状态写进 `kick_status`:喂狗失败必须向上传播,不能继续装作健康。
 - `update()` 由 Runtime 在主循环里调用,不是每个任务自己调。
 - 不建第二张期限表:期限与最后报到时刻都读 `TaskMonitor` 的状态,时间基统一。
 - 从未报到过的任务视为超期:注册之后必须先 `heartbeat()` 一次。
@@ -190,6 +193,7 @@ const core::Status status = runtime.start(watchdog, core::ms{100});
 - 内置安全任务以 `safe_priority` 等待故障与超期位图;`safe_priority` 必须高于所有业务任务与监督任务,否则 `start()` 返回 `InvalidArgument`。
 - 故障与超期只置位并唤醒安全任务,不在监督任务里直接做安全动作:监督任务被业务代码拖住时,安全动作仍然能抢占执行。
 - 安全回调收到两个位图:健康故障字与看门狗超期位图。两张表的位序各自独立,合并成一个字会互相覆盖。
+- 喂狗失败按故障上报:故障字最高位 `Runtime::WATCHDOG_FAULT` 置位,安全任务立刻接管。
 - `start()` 之前必须完成全部登记;启动后再 `add_task()` 返回 `Busy`。
 - 栈从同一个栈池顺序切分,不经过堆;栈池不够时返回 `Overflow`。
 - `TimerSource::Hardware` 当前没有接入端口,登记即返回 `Unsupported`。
@@ -216,7 +220,7 @@ host::join_all();                            // 等所有已启动任务结束
 ## 10. 验证
 
 - 主机测试覆盖 `TaskMonitor` 的周期、耗时、超时计数和下标越界。
-- 主机测试覆盖 `Runtime` 的登记校验、周期节拍与喂狗、看门狗超期与健康故障四条路径。
+- 主机测试覆盖 `Runtime` 的登记校验、周期节拍与喂狗、看门狗超期、健康故障与喂狗失败五条路径。
 - RTOS 接口只在固件工程编译(`unimux_system_freertos`),主机测试不依赖 FreeRTOS。
 - 新增后端时,只需按 `include/unimux/system/os/os.hpp` 的语义实现一份 `.cpp`,并在 CMake 里提供四个存储/选择宏。
 - 板上验证:1 kHz 任务连续运行 10 分钟,`overruns` 不增长;人为插入 2 ms 忙等,`overruns` 增加一次。

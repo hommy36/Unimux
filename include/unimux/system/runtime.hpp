@@ -81,6 +81,10 @@ public:
     // 业务任务上限,与 TaskMonitor / WatchdogSupervisor 的表容量一致。
     static constexpr std::size_t MAX_TASKS = TaskMonitor::MAX_TASKS;
 
+    // Runtime 自用的故障位,占用故障字最高位:HealthService 只用低 MAX_SOURCES 位。
+    // 置位表示看门狗没喂上,硬件复位将至,安全任务必须立刻接管。
+    static constexpr std::uint32_t WATCHDOG_FAULT = std::uint32_t{1U} << 31U;
+
     // 安全回调。故障字与超期位图分开传:两张表的位序各自独立,合在一起会互相覆盖。
     using SafeStateHandler = core::Callback<void(std::uint32_t faults, std::uint32_t missed) noexcept>;
 
@@ -387,7 +391,14 @@ private:
             health_.update(now);
             if (watchdog_port_ != nullptr)
             {
-                (void)watchdog_.update(now, *watchdog_port_, on_miss_);
+                core::Status kick_status = core::Ok;
+                (void)watchdog_.update(now, *watchdog_port_, on_miss_, &kick_status);
+                // 喂狗失败不能继续装作健康:硬件复位将至,立刻交给安全任务接管。
+                // 有人超期时 kick_status 保持 Ok,超期本身由 on_miss_ 上报。
+                if (!kick_status.is_ok())
+                {
+                    raise_fault(WATCHDOG_FAULT);
+                }
             }
         }
     }
