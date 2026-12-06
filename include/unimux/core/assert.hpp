@@ -15,12 +15,12 @@ last update: 2026-11-28
 #pragma once
 #include <cstdint>
 
-// MSVC 不支持 weak 属性。
+// 弱符号是 GCC/Clang 扩展,其他工具链没有等价物。
 // 允许构建系统预先定义 UNIMUX_ASSERT_WEAK 覆盖默认值:
 // PE/COFF + ld.bfd 不会把 weak 定义链接进可执行文件,提供 assert_fail 的那份翻译单元
 // 需要用空定义拿到强符号,否则调用点是未定义符号。
 #if !defined(UNIMUX_ASSERT_WEAK)
-#if (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER)
+#if defined(__GNUC__) || defined(__clang__)
 #define UNIMUX_ASSERT_WEAK __attribute__((weak))
 #else
 #define UNIMUX_ASSERT_WEAK

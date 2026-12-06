@@ -19,7 +19,7 @@ UNIMUX_ASSERT_WEAK void unimux::core::assert_fail(...)
 }
 ```
 
-`UNIMUX_ASSERT_WEAK` 在 GCC/Clang 上展开为 `__attribute__((weak))`，MSVC 上为空。属性同时写在声明和定义两侧，固件才能用同名强符号覆盖它。
+`UNIMUX_ASSERT_WEAK` 在 GCC/Clang 上展开为 `__attribute__((weak))`，其他工具链上为空。属性同时写在声明和定义两侧，固件才能用同名强符号覆盖它。
 
 `std::abort()` 在板上通常停在 `HardFault_Handler` 或 newlib 的 `_exit` 死循环里。中断仍在运行，电机继续输出最后一次占空比。它是"这个执行流不再继续"，不是"整车安全停下"。
 
@@ -48,7 +48,7 @@ void unimux::core::assert_fail(const char *expr, const char *file, std::uint32_t
 }
 ```
 
-覆盖后可以做关断输出、记录错误码、软复位。弱符号是 GCC/Clang 扩展，MSVC 没有等价物，主机测试改用 `Tests/Support/assert_stub.cpp`。
+覆盖后可以做关断输出、记录错误码、软复位。弱符号是 GCC/Clang 扩展，主机测试改用 `Tests/Support/assert_stub.cpp`（不链接 `unimux_core` 的目标）与 `Tests/Support/assert_stub_linked.cpp`（链接 `unimux_core` 的目标）。
 
 ## 数据异常不是契约破坏
 

@@ -3,7 +3,8 @@
 #   cmake --build build/tests
 #   ctest --test-dir build/tests --output-on-failure
 #
-# 需要支持 C++20 的主机编译器。当前 STM32 工程的 cross build 不包含本目录。
+# 需要支持 C++20 的 GCC/Clang 主机编译器;MSVC 不在支持范围内。
+# 当前 STM32 工程的 cross build 不包含本目录。
 cmake_minimum_required(VERSION 3.20)
 project(unimux_tests LANGUAGES CXX)
 
@@ -17,12 +18,7 @@ set(UNIMUX_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../include)
 
 function(unimux_test target)
     target_include_directories(${target} PRIVATE ${UNIMUX_SUPPORT_DIR} ${UNIMUX_INCLUDE_DIR})
-    if (MSVC)
-        # 源码含中文注释,按 UTF-8 解析,避免代码页 936 下被误读
-        target_compile_options(${target} PRIVATE /utf-8 /W4)
-    else()
-        target_compile_options(${target} PRIVATE -Wall -Wextra -Werror)
-    endif()
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Werror)
     add_test(NAME ${target} COMMAND ${target})
 endfunction()
 
@@ -104,11 +100,7 @@ unimux_test(unimux_runtime_tests)
 # 这个目标不参与常规构建,只有 ctest 会主动拉起来;它构建失败才算通过。
 add_executable(unimux_callback_overflow_probe EXCLUDE_FROM_ALL Core/callback_overflow_probe.cpp)
 target_include_directories(unimux_callback_overflow_probe PRIVATE ${UNIMUX_INCLUDE_DIR})
-if (MSVC)
-    target_compile_options(unimux_callback_overflow_probe PRIVATE /utf-8)
-else()
-    target_compile_options(unimux_callback_overflow_probe PRIVATE -Wall -Wextra)
-endif()
+target_compile_options(unimux_callback_overflow_probe PRIVATE -Wall -Wextra)
 
 add_test(NAME callback_overflow_probe
          COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR}

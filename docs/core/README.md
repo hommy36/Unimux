@@ -40,7 +40,7 @@ ctest --test-dir build/tests -C Debug --output-on-failure
 
 当前 76 项检查通过。同一份测试可用 `arm-none-eabi-g++` 交叉编译，确认不只是在主机上成立。
 
-编译选项：C++20、`-fno-exceptions -fno-rtti`、`-Wall -Wextra -Werror`。MSVC 侧用 `/utf-8 /W4`。
+编译选项：C++20、`-fno-exceptions -fno-rtti`、`-Wall -Wextra -Werror`。主机与固件工具链都是 GCC/Clang，MSVC 不在支持范围内。
 
 ## 已知限制
 

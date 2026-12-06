@@ -4,14 +4,11 @@
 # 单一 include 根:头文件在 include/unimux/<层>/,源文件在 <层>/;库内 include 一律写
 # "unimux/<层>/..."。
 
-if(MSVC)
-    add_compile_options(/utf-8)
-endif()
+# 主机与固件工具链都是 GCC/Clang,MSVC 不在支持范围内,不给它留编译选项。
 
 # 框架承诺零异常、零 RTTI。选项挂在 unimux_core 的 PUBLIC 上，随 target 传播到全部层。
-# 注意 MSVC 的 /EHs-c- 只把 try/catch 降级成 warning C4530(不是错误),
-# 真正硬拦异常的是 GCC/Clang 与 ARM 侧 chips_hal/verify 矩阵;RTTI 两侧都能硬拦。
-option(UNIMUX_NO_EXCEPTIONS "禁用异常与 RTTI(-fno-exceptions -fno-rtti / /GR- /EHs-c-)" ON)
+# 工具链只有 GCC/Clang(主机与 ARM 侧 chips_hal/verify 矩阵),两者都能硬拦。
+option(UNIMUX_NO_EXCEPTIONS "禁用异常与 RTTI(-fno-exceptions -fno-rtti)" ON)
 
 # 版本号以 include/unimux/core/version.hpp 为唯一真相源:CMake 只读不写,不在 build 目录生成头文件。
 # 放在所有 target 之前,HAL2 分支的早退 return() 之后仍然拿得到这些变量。
@@ -67,13 +64,9 @@ set_target_properties(unimux_core PROPERTIES CXX_EXTENSIONS OFF)
 if(UNIMUX_NO_EXCEPTIONS)
     # 只对 C++ 翻译单元生效:HAL 的 C 源文件不该收到 -fno-rtti。
     # 每个标志单独一条生成式,避免 CMake 把带空格的字符串当成一个参数传下去。
-    # MSVC 侧只加 /GR-:它能对 dynamic_cast 硬报错;/EHs-c- 只是把 try/catch 降级成
-    # warning C4530,却会让 STL 的 <chrono> 在每个 TU 刷一遍 C4530,不值得。
-    # 因此「零异常」由 GCC/Clang 与 ARM 侧 chips_hal/verify 矩阵硬拦,MSVC 主机侧不拦。
     target_compile_options(unimux_core PUBLIC
-            $<$<COMPILE_LANGUAGE:CXX>:$<$<CXX_COMPILER_ID:GNU,Clang>:-fno-exceptions>>
-            $<$<COMPILE_LANGUAGE:CXX>:$<$<CXX_COMPILER_ID:GNU,Clang>:-fno-rtti>>
-            $<$<COMPILE_LANGUAGE:CXX>:$<$<CXX_COMPILER_ID:MSVC>:/GR->>)
+            $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>
+            $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>)
 endif()
 
 # 新 algorithm 层:纯计算,只依赖 core。目前全是头文件,用 INTERFACE。

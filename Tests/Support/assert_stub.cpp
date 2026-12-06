@@ -2,9 +2,8 @@
 #include <cstdio>
 #include <cstdlib>
 
-// 主机测试用的 assert_fail 替身。
-// Core/assert.cpp 使用 __attribute__((weak)),只由 ARM/GCC 编译;
-// 主机侧(MSVC 等)改链接本文件,语义保持一致:打印断言信息后终止进程。
+// 主机测试用的 assert_fail 替身:自带断言处理器,给不链接 unimux_core 的目标用。
+// 语义与 core/assert.cpp 一致:打印断言信息后终止进程。
 unimux::core::FatalHandler &unimux::core::detail::fatal_handler_slot() noexcept
 {
     static unimux::core::FatalHandler handler{nullptr};
