@@ -436,15 +436,15 @@ void test_runtime_periodic()
     CHECK_EQ(watchdog.kicks.load(), 40);
     CHECK(runtime.samples().is_online(0U, now()));
 
-    const TaskHealth *fast = runtime.watchdog().monitor().health(0U);
-    CHECK(fast != nullptr);
-    if (fast != nullptr)
+    const auto fast = runtime.watchdog().monitor().health(0U);
+    CHECK(fast.is_ok());
+    if (fast.is_ok())
     {
         // 启动时先按注册时刻报到一次,所以比实际执行多一次
-        CHECK_EQ(fast->runs, 5U);
-        CHECK_EQ(fast->overruns, 0U);
-        CHECK(fast->max_interval == milliseconds{10});
-        CHECK(fast->max_duration == unimux::core::Duration::zero());
+        CHECK_EQ(fast.value().runs, 5U);
+        CHECK_EQ(fast.value().overruns, 0U);
+        CHECK(fast.value().max_interval == milliseconds{10});
+        CHECK(fast.value().max_duration == unimux::core::Duration::zero());
     }
 
     stop_runtime(runtime);

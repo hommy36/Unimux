@@ -136,6 +136,15 @@ for (;;)
 
     monitor.end(id, clock.now());
 }
+
+// 别的任务里读统计:按值拿一份一致快照
+const auto health = monitor.health(id);
+if (health.is_ok())
+{
+    std::printf("%s runs=%u overruns=%u\n", health.value().name,
+                static_cast<unsigned>(health.value().runs),
+                static_cast<unsigned>(health.value().overruns));
+}
 ```
 
 - 时间戳由调用方提供,统一是 `core::TimePoint`(微秒);用 pal 的 `Clock::now()` 或 `system::now()`。
@@ -143,6 +152,10 @@ for (;;)
 - `max_interval` / `max_duration` 是上电以来的峰值,`reset()` 后重新统计。
 - `TaskMonitor` 不做动态分配,最多 8 个任务;需要更多时改 `MAX_TASKS`。
 - 统计本身在任务里执行,不屏蔽中断,开销是几次整数运算。
+- 同一个下标只由被统计的那个任务调 `begin` / `end`(单写者);`health()` 可以在任意任务里调。
+- `health()` 按值返回一份一致快照:下标越界返回 `OutOfRange`,写者正在发布、三次重试都没拿到稳定帧时返回 `Busy`。读者不会读到半更新的一帧,手里的副本也不会被后续 `begin` / `end` 改掉。
+- 快照用 seqlock 发布(与 `core::LatestValue` 同一机制),写者不关中断也不等待;读侧最多重试 `MAX_READ_ATTEMPTS` 次就返回,不阻塞也不自旋——监督任务优先级高于业务任务时,读者自旋会饿死写者。
+- `reset()` 只在注册阶段调用,与 `begin` / `end` / `health` 并发时没有保护。
 
 ## 7. 看门狗监督
 
@@ -165,7 +178,8 @@ if (!supervisor.update(system::now(), watchdog, on_miss, &kick_status))
 - 喂狗不是「谁记得喂就喂」:只有全部注册任务都在期限内,`update()` 才 `kick()`。
 - `kick()` 失败会让 `update()` 返回 false,并把状态写进 `kick_status`:喂狗失败必须向上传播,不能继续装作健康。
 - `update()` 由 Runtime 在主循环里调用,不是每个任务自己调。
-- 不建第二张期限表:期限与最后报到时刻都读 `TaskMonitor` 的状态,时间基统一。
+- 不建第二张期限表:期限与最后报到时刻都读 `TaskMonitor` 的快照,时间基统一。
+- 读快照失败(写者正在发布)时视为该任务此刻正在报到,不算超期。
 - 从未报到过的任务视为超期:注册之后必须先 `heartbeat()` 一次。
 - `on_miss` 必须 `noexcept`;超期位图按注册顺序占位。
 
@@ -220,6 +234,7 @@ host::join_all();                            // 等所有已启动任务结束
 ## 10. 验证
 
 - 主机测试覆盖 `TaskMonitor` 的周期、耗时、超时计数和下标越界。
+- 主机测试用写者线程加读者线程验证 `health()` 返回的每一份快照都是完整帧。
 - 主机测试覆盖 `Runtime` 的登记校验、周期节拍与喂狗、看门狗超期、健康故障与喂狗失败五条路径。
 - RTOS 接口只在固件工程编译(`unimux_system_freertos`),主机测试不依赖 FreeRTOS。
 - 新增后端时,只需按 `include/unimux/system/os/os.hpp` 的语义实现一份 `.cpp`,并在 CMake 里提供四个存储/选择宏。

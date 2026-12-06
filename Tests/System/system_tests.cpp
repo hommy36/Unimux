@@ -9,6 +9,7 @@
 #include "unimux/system/watchdog_supervisor.hpp"
 #include "test_check.hpp"
 
+#include <atomic>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -164,31 +165,58 @@ void test_task_monitor()
     CHECK(index < TaskMonitor::MAX_TASKS);
     CHECK_EQ(monitor.count(), 1U);
 
-    const TaskHealth *health = monitor.health(index);
-    CHECK(health != nullptr);
+    // 注册后立刻可读:快照是默认帧
+    const auto initial = monitor.health(index);
+    CHECK(initial.is_ok());
+    CHECK_EQ(initial.value().runs, 0U);
+    CHECK(initial.value().name != nullptr);
 
     const TimePoint origin{};
     monitor.begin(index, origin + microseconds{10000});
     monitor.end(index, origin + microseconds{10300});
-    CHECK_EQ(health->runs, 1U);
-    CHECK_EQ(health->last_duration.count(), 300);
-    CHECK_EQ(health->max_duration.count(), 300);
+    {
+        const auto health = monitor.health(index);
+        CHECK(health.is_ok());
+        CHECK_EQ(health.value().runs, 1U);
+        CHECK_EQ(health.value().last_duration.count(), 300);
+        CHECK_EQ(health.value().max_duration.count(), 300);
+    }
 
     // 正常 1 ms 周期
     monitor.begin(index, origin + microseconds{11000});
     monitor.end(index, origin + microseconds{11100});
-    CHECK_EQ(health->overruns, 0U);
-    CHECK_EQ(health->last_interval.count(), 1000);
+    {
+        const auto health = monitor.health(index);
+        CHECK(health.is_ok());
+        CHECK_EQ(health.value().overruns, 0U);
+        CHECK_EQ(health.value().last_interval.count(), 1000);
+    }
 
     // 2 ms 才执行一次,超过 1.5 倍周期
     monitor.begin(index, origin + microseconds{13000});
     monitor.end(index, origin + microseconds{13050});
-    CHECK_EQ(health->overruns, 1U);
-    CHECK_EQ(health->last_interval.count(), 2000);
-    CHECK_EQ(health->max_interval.count(), 2000);
-    CHECK_EQ(health->max_duration.count(), 300);
+    {
+        const auto health = monitor.health(index);
+        CHECK(health.is_ok());
+        CHECK_EQ(health.value().overruns, 1U);
+        CHECK_EQ(health.value().last_interval.count(), 2000);
+        CHECK_EQ(health.value().max_interval.count(), 2000);
+        CHECK_EQ(health.value().max_duration.count(), 300);
+    }
 
-    CHECK(monitor.health(TaskMonitor::MAX_TASKS) == nullptr);
+    // 快照按值返回:读者手里的副本不会被后续 begin / end 改掉
+    const auto held = monitor.health(index);
+    CHECK(held.is_ok());
+    CHECK_EQ(held.value().runs, 3U);
+    monitor.begin(index, origin + microseconds{14000});
+    monitor.end(index, origin + microseconds{14100});
+    CHECK_EQ(held.value().runs, 3U);
+    CHECK_EQ(monitor.health(index).value().runs, 4U);
+
+    // 越界下标:OutOfRange
+    const auto out_of_range = monitor.health(TaskMonitor::MAX_TASKS);
+    CHECK(!out_of_range.is_ok());
+    CHECK(out_of_range.status().code == unimux::core::StatusCode::OutOfRange);
 
     // 表满:再注册返回 Overflow
     while (monitor.count() < TaskMonitor::MAX_TASKS)
@@ -202,6 +230,64 @@ void test_task_monitor()
 
     monitor.reset();
     CHECK_EQ(monitor.count(), 0U);
+}
+
+// 并发读写:写者不停 begin / end,读者不停取快照。
+// 任何一份返回的快照都必须是某一帧的完整副本,不能是半更新。
+void test_task_monitor_concurrent()
+{
+    using unimux::core::TimePoint;
+    using std::chrono::microseconds;
+
+    TaskMonitor monitor;
+    const auto index_result = monitor.add("control", microseconds{1000});
+    CHECK(index_result.is_ok());
+    const std::size_t index = index_result.value();
+
+    std::atomic<bool> stop{false};
+    std::atomic<int> snapshots{0};
+    std::atomic<int> torn{0};
+
+    std::thread writer([&]
+                       {
+        TimePoint now{};
+        while (!stop.load(std::memory_order_acquire))
+        {
+            now += microseconds{1000};
+            monitor.begin(index, now);
+            now += microseconds{300};
+            monitor.end(index, now);
+        }
+    });
+
+    std::thread reader([&]
+                       {
+        while (!stop.load(std::memory_order_acquire))
+        {
+            const auto health = monitor.health(index);
+            if (!health.is_ok())
+            {
+                continue;    // Busy:写者正在发布,这一轮没有稳定帧
+            }
+            const TaskHealth &task = health.value();
+            snapshots.fetch_add(1);
+            // begin 同时写 start 与 last_start,end 不动它们:同一帧里两者必然相等;
+            // 峰值也不小于最近一次的值。半更新会破坏其中至少一条。
+            if (task.start != task.last_start || task.last_duration > task.max_duration ||
+                task.last_interval > task.max_interval)
+            {
+                torn.fetch_add(1);
+            }
+        }
+    });
+
+    std::this_thread::sleep_for(std::chrono::milliseconds{50});
+    stop.store(true, std::memory_order_release);
+    writer.join();
+    reader.join();
+
+    CHECK(snapshots.load() > 0);
+    CHECK_EQ(torn.load(), 0);
 }
 
 // ---------- 看门狗监督 ----------
@@ -819,6 +905,8 @@ int main()
     test_health_fault_callback();
     TEST_SECTION("task_monitor");
     test_task_monitor();
+    TEST_SECTION("task_monitor_concurrent");
+    test_task_monitor_concurrent();
     TEST_SECTION("watchdog_supervisor");
     test_watchdog_supervisor();
     TEST_SECTION("param_store");

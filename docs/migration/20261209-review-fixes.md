@@ -31,3 +31,20 @@
 - 时间戳代表陀螺的年龄。旧语义取三通道最新值,磁力计比陀螺新时姿态状态会显得比它
   实际积分的数据更新,`Attitude::expire()` 的过期判断随之偏晚。
 - 只有磁力计的装配现在 `is_valid == true`;能否积分姿态看 `fresh` 里有没有 Gyro。
+
+## `TaskMonitor::health()` 改按值返回快照
+
+| 旧写法 | 新写法 |
+|---|---|
+| `const TaskHealth *health = monitor.health(i)` | `const auto health = monitor.health(i)` |
+| `health == nullptr` 判越界 | `!health.is_ok()`,越界是 `OutOfRange` |
+| `health->runs` | `health.value().runs` |
+
+- 旧接口把读者直接指进写者正在改的槽位,读者可能读到半更新的一帧(`runs` 已经算到新的一次,
+  `last_start` 还停在上一拍),`WatchdogSupervisor::missed_at()` 据此可能误判超期。
+- 现在写者在自己独占的副本上改完整帧再整份发布,读者按值拿到一份一致快照;下标越界返回
+  `OutOfRange`,写者正在发布且三次重试都没拿到稳定帧时返回 `Busy`。
+- `missed_at()` 把 `Busy` 当作「不算超期」:写者正在发布说明该任务此刻正在报到。
+- 同一个下标仍然只允许被统计的那个任务调 `begin` / `end`(单写者);读侧可以在任意任务里调。
+- 不用 `core::LatestValue`:它的 `read()` 是无限自旋,监督任务优先级高于业务任务时读者自旋
+  会饿死写者,双方死锁。

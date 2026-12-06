@@ -16,8 +16,10 @@ last update: 2026-12-06
 #include "unimux/core/result.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
 
 namespace unimux::system
 {
@@ -37,15 +39,29 @@ struct TaskHealth
 };
 
 // 固定容量执行统计,不做动态分配。
-// 约定:begin/end 由被统计的任务自己调用,时间戳来自同一个单调时钟。
+// 约定:begin/end 由被统计的任务自己调用,时间戳来自同一个单调时钟;
+//       同一个下标只有一个写者,读侧(health、WatchdogSupervisor::missed_at)
+//       可以在别的任务里随时取快照。
+//
+// 发布用 seqlock,机制与 core::LatestValue 相同:写者在自己独占的副本上改完整帧,
+// 再整份发布到读者可见的那份,写前后各推进一次序号;读者比对序号拿一致快照。
+// 区别只在读侧:最多重试 MAX_READ_ATTEMPTS 次,仍不一致就返回 Busy,不阻塞也不自旋。
+// 不用 core::LatestValue 的原因:它的 read() 是无限自旋,而 Runtime 里监督任务优先级
+// 高于业务任务,读者自旋会饿死写者,双方死锁。
 class TaskMonitor
 {
+    static_assert(std::is_trivially_copyable_v<TaskHealth>,
+                  "TaskHealth 必须可平凡复制:seqlock 的拷贝不能有副作用");
+
 public:
     static constexpr std::size_t MAX_TASKS = 8U;
 
     // 超过周期的 1.5 倍记一次超时,过滤单个 tick 的抖动。
     static constexpr std::int64_t OVERRUN_RATIO_NUM = 3;
     static constexpr std::int64_t OVERRUN_RATIO_DEN = 2;
+
+    // 读侧最多尝试几次拿稳定快照,超过就返回 Busy。
+    static constexpr int MAX_READ_ATTEMPTS = 3;
 
     // 返回任务下标,表已满返回 Overflow。
     [[nodiscard]] core::Result<std::size_t> add(const char *name, core::Duration period) noexcept
@@ -54,10 +70,11 @@ public:
         {
             return {core::StatusCode::Overflow, core::Source::System};
         }
-        TaskHealth &task = tasks_[count_];
-        task = TaskHealth{};
+        TaskHealth task{};
         task.name = name;
         task.period = period;
+        staging_[count_] = task;
+        publish(count_, task);
         return count_++;
     }
 
@@ -68,7 +85,7 @@ public:
         {
             return;
         }
-        TaskHealth &task = tasks_[index];
+        TaskHealth &task = staging_[index];
         if (task.runs > 0U)
         {
             const core::Duration interval = now - task.last_start;
@@ -86,6 +103,7 @@ public:
         task.last_start = now;
         task.start = now;
         ++task.runs;
+        publish(index, task);
     }
 
     // 在任务循环结尾调用,统计本次执行耗时。
@@ -95,18 +113,39 @@ public:
         {
             return;
         }
-        TaskHealth &task = tasks_[index];
+        TaskHealth &task = staging_[index];
         const core::Duration duration = now - task.start;
         task.last_duration = duration;
         if (duration > task.max_duration)
         {
             task.max_duration = duration;
         }
+        publish(index, task);
     }
 
-    [[nodiscard]] const TaskHealth *health(std::size_t index) const noexcept
+    // 取一份一致快照,按值返回:读者手里的副本不会再被写者改掉。
+    // 下标越界返回 OutOfRange;写者正在发布、三次都没拿到稳定帧时返回 Busy。
+    [[nodiscard]] core::Result<TaskHealth> health(std::size_t index) const noexcept
     {
-        return index < count_ ? &tasks_[index] : nullptr;
+        if (index >= count_)
+        {
+            return {core::StatusCode::OutOfRange, core::Source::System};
+        }
+        for (int attempt = 0; attempt < MAX_READ_ATTEMPTS; ++attempt)
+        {
+            const std::uint32_t before = seq_[index].load(std::memory_order_acquire);
+            if ((before & 1U) != 0U)
+            {
+                continue;    // 写者正在发布,这一轮没有稳定帧
+            }
+            const TaskHealth snapshot = published_[index];
+            std::atomic_thread_fence(std::memory_order_acquire);
+            if (seq_[index].load(std::memory_order_relaxed) == before)
+            {
+                return snapshot;
+            }
+        }
+        return {core::StatusCode::Busy, core::Source::System};
     }
 
     [[nodiscard]] std::size_t count() const noexcept
@@ -114,17 +153,32 @@ public:
         return count_;
     }
 
+    // 只在注册阶段调用:与 begin / end / health 并发时没有保护。
     void reset() noexcept
     {
         for (std::size_t index = 0U; index < MAX_TASKS; ++index)
         {
-            tasks_[index] = TaskHealth{};
+            staging_[index] = TaskHealth{};
+            publish(index, TaskHealth{});
         }
         count_ = 0U;
     }
 
 private:
-    TaskHealth tasks_[MAX_TASKS]{};
+    // 整份发布一帧。奇数表示正在写,偶数表示内容稳定。
+    void publish(std::size_t index, const TaskHealth &value) noexcept
+    {
+        const std::uint32_t seq = seq_[index].load(std::memory_order_relaxed);
+        seq_[index].store(seq + 1U, std::memory_order_relaxed);
+        std::atomic_thread_fence(std::memory_order_release);
+        published_[index] = value;
+        std::atomic_thread_fence(std::memory_order_release);
+        seq_[index].store(seq + 2U, std::memory_order_release);
+    }
+
+    TaskHealth staging_[MAX_TASKS]{};      // 写者独占:只有被统计的那个任务改
+    TaskHealth published_[MAX_TASKS]{};    // 读者可见:只在 publish() 里整份替换
+    std::atomic<std::uint32_t> seq_[MAX_TASKS]{};
     std::size_t count_{0U};
 };
 }    // namespace unimux::system

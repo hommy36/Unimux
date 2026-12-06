@@ -96,12 +96,14 @@ public:
         std::uint32_t missed = 0U;
         for (std::size_t index = 0U; index < monitor_.count(); ++index)
         {
-            const TaskHealth *health = monitor_.health(index);
-            if (health == nullptr)
+            const core::Result<TaskHealth> health = monitor_.health(index);
+            if (!health.is_ok())
             {
+                // 写者正在发布这一帧:该任务此刻正在报到,不算超期。
                 continue;
             }
-            if (health->runs == 0U || now - health->last_start > health->period)
+            const TaskHealth &task = health.value();
+            if (task.runs == 0U || now - task.last_start > task.period)
             {
                 missed |= std::uint32_t{1U} << index;
             }
