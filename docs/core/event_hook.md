@@ -120,7 +120,7 @@ public:
 
 这些接口在 Ports 里是**默认空实现**，不是纯虚：没有异步数据源的后端不实现，回调不会被触发。
 
-CAN 的 RX 回调带帧数据，事件钩子不带数据；UART 只有事件钩子，没有带数据的 RX 回调。细节见 [can.md](../../Pal/Docs/can.md) 与 [uart.md](../../Pal/Docs/uart.md)。
+CAN 的 RX 回调带帧数据，事件钩子不带数据；UART 只有事件钩子，没有带数据的 RX 回调。细节见 [can.md](../pal/can.md) 与 [uart.md](../pal/uart.md)。
 
 ## 5. 三种接线范式
 

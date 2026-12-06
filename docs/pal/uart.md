@@ -85,7 +85,7 @@ for (;;)
 }
 ```
 
-事件钩子的语义与三种接线范式（回调直连 / 队列 + 唤醒 / 裸机标志位）的完整示例见 [event_hook.md](../../Core/Docs/event_hook.md)。
+事件钩子的语义与三种接线范式（回调直连 / 队列 + 唤醒 / 裸机标志位）的完整示例见 [event_hook.md](../core/event_hook.md)。
 
 ## 2. STM32 实现
 

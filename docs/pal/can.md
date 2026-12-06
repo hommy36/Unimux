@@ -145,7 +145,7 @@ virtual void set_event_hook(core::EventHook hook) noexcept;
 ### in_isr 与 noexcept
 
 - `in_isr` 由后端现场判定，不硬编码；应用不需要自己判断「我在不在中断里」。
-- 回调签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../../Core/Docs/callback.md)。
+- 回调签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../core/callback.md)。
 
 ### 绑定时机
 
@@ -163,7 +163,7 @@ static void on_frame(void *context, bool in_isr, const pal::CANFrame &frame) noe
 can.set_rx_callback({&on_frame, &robot});
 ```
 
-回调直连、队列 + 唤醒、裸机标志位三种接线范式的完整代码示例见 [event_hook.md](../../Core/Docs/event_hook.md)。
+回调直连、队列 + 唤醒、裸机标志位三种接线范式的完整代码示例见 [event_hook.md](../core/event_hook.md)。
 
 ## is_bus_ok
 

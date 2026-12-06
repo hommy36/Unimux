@@ -25,7 +25,7 @@ using EXTICallback = core::Callback<void(bool in_isr) noexcept>;
 上下文装在 `Callback` 内部，用来区分多个引脚。
 
 - `in_isr` 由后端现场判定，不硬编码；应用不需要自己判断「我在不在中断里」。
-- 签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../../Core/Docs/callback.md)。
+- 签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../core/callback.md)。
 
 ## 3. EXTI 线共享规则
 

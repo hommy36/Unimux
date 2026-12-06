@@ -77,7 +77,7 @@ bool is_busy() const noexcept;
 ```
 
 - `in_isr` 由后端现场判定，不硬编码：完成回调通常在中断里触发。
-- 签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../../Core/Docs/callback.md)。
+- 签名带 `noexcept`：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 `noexcept`，由 `core::Callback` 构造函数的 `static_assert` 保证，详见 [callback.md](../core/callback.md)。
 
 ```cpp
 void on_done(void *context, bool in_isr, core::Status status) noexcept

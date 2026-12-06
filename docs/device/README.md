@@ -70,7 +70,7 @@ DBUS / SBUS、CAN / EtherCAT、蓝牙 / 2.4G 都是**实现细节或对端的事
 1. 它给什么？测量 → `Sensor/<能力>/`；动作 → `Actuator/<类型>/`；造 Port → `Bridge/`；组件 → `Link/`。
 2. 目录已存在就直接放；不存在就新建，并按第 1 条决定要不要抽契约。
 3. 更新 `CMakeLists.txt` 的源文件列表（显式列出，不用 GLOB）。
-4. 在 `Docs/` 下写一篇同名 md。
+4. 在 `docs/device/` 下写一篇同名 md。
 
 ## 已知遗留
 
