@@ -1,7 +1,7 @@
 #pragma once
 #include "status.hpp"
 #include "time.hpp"
-#include "Motor/motor.hpp"
+#include "Actuator/Motor/motor.hpp"
 #include "Ports/can.hpp"
 #include <cstddef>
 #include <cstdint>

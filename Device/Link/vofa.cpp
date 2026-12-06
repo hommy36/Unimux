@@ -1,4 +1,4 @@
-#include "Comm/vofa.hpp"
+#include "Link/vofa.hpp"
 
 #include <cstring>
 

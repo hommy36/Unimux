@@ -1,6 +1,6 @@
 #include "Platform/platform.hpp"
 #include "Platform/STM32/stm32_pin_codec.hpp"
-#include "Input/rc.hpp"
+#include "Sensor/Input/rc.hpp"
 #include "mx_hal_def.h"
 #include <array>
 #include <cstdint>

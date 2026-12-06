@@ -1,4 +1,4 @@
-#include "Range/tof_sense.hpp"
+#include "Sensor/Distance/tof_sense.hpp"
 
 #include "assert.hpp"
 

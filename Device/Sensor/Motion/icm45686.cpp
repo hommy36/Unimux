@@ -13,7 +13,7 @@ last update: 2026-12-01
  * @brief 提供 ICM45686 惯性传感器的具体实现。
 ================================================================================
  */
-#include "Sensor/icm45686.hpp"
+#include "Sensor/Motion/icm45686.hpp"
 #include "units.hpp"
 
 namespace unimux::device
@@ -193,10 +193,10 @@ core::Status ICM45686::init() noexcept
     return core::Ok;
 }
 
-IMUSample ICM45686::to_sample(const std::array<std::uint8_t, BURST_SIZE> &raw,
+MotionSample ICM45686::to_sample(const std::array<std::uint8_t, BURST_SIZE> &raw,
                               core::TimePoint stamp) const noexcept
 {
-    IMUSample sample{};
+    MotionSample sample{};
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         sample.accel[axis] =
@@ -206,12 +206,12 @@ IMUSample ICM45686::to_sample(const std::array<std::uint8_t, BURST_SIZE> &raw,
     }
     sample.temperature = core::Cel{25.0f + static_cast<float>(decode_le(&raw[12U])) / 128.0f};
     sample.timestamp = stamp;
-    sample.fresh = IMUChannels::Accel | IMUChannels::Gyro;
+    sample.fresh = MotionChannels::Accel | MotionChannels::Gyro;
     sample.is_valid = true;
     return sample;
 }
 
-core::Result<IMUSample> ICM45686::read(core::TimePoint now) noexcept
+core::Result<MotionSample> ICM45686::read(core::TimePoint now) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -247,7 +247,7 @@ core::Result<IMUSample> ICM45686::read(core::TimePoint now) noexcept
 
     std::array<std::uint8_t, BURST_SIZE> burst{};
     std::copy_n(raw, BURST_SIZE, burst.begin());
-    const IMUSample sample = to_sample(burst, now);
+    const MotionSample sample = to_sample(burst, now);
 
     frame_count_.fetch_add(1U);
     last_sample_ = now;

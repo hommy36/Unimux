@@ -12,7 +12,7 @@ Device 对象由一个执行上下文持有。需要跨任务交接时，由采�
 
 ```cpp
 using Guard = pal::stm32::InterruptMask;
-system::Snapshot<device::IMUSample, Guard> imu_snapshot;
+system::Snapshot<device::MotionSample, Guard> imu_snapshot;
 imu_snapshot.write(sample);
 const auto reading = imu_snapshot.read();
 ```

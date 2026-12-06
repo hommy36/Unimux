@@ -1,13 +1,13 @@
 /**
- * @file imu_collector.hpp
- * @brief 把多个 IMU 通道源合并成一条 IMUSample 流。
+ * @file motion_collector.hpp
+ * @brief 把多个 IMU 通道源合并成一条 MotionSample 流。
  * @note 存在的理由:分体式装配里加速度、角速度、磁力计可能来自三颗不同芯片,
  *       采样率和时刻都不同;一体式驱动的读法(一次事务读全)又和它们不一样。
  *       「谁提供哪个通道」由装配层声明,合并与新鲜度判定收在这里做一次。
  * @note 本类是纯数据逻辑,不碰总线、不建任务、不依赖 Algorithm。
  */
 #pragma once
-#include "Sensor/imu.hpp"
+#include "Sensor/Motion/motion.hpp"
 #include "result.hpp"
 #include "status.hpp"
 #include "time.hpp"
@@ -22,7 +22,7 @@ namespace unimux::device
  *         collector.poll(now);
  *         attitude.update(collector.sample());
  */
-class IMUCollector
+class MotionCollector
 {
 public:
     static constexpr std::size_t kMaxSources = 4;
@@ -38,18 +38,18 @@ public:
 
     // 默认构造用 Config 的默认值;GCC 不允许在同一个类里把嵌套类型的默认实参
     // 用到它自己的默认成员初始化器之前,所以拆成两个构造函数。
-    IMUCollector() noexcept = default;
-    explicit IMUCollector(const Config &config) noexcept;
+    MotionCollector() noexcept = default;
+    explicit MotionCollector(const Config &config) noexcept;
 
-    IMUCollector(const IMUCollector &) = delete;
-    IMUCollector &operator=(const IMUCollector &) = delete;
+    MotionCollector(const MotionCollector &) = delete;
+    MotionCollector &operator=(const MotionCollector &) = delete;
 
     /**
      * @brief 注册一个按通道读的源(分体式)
      * @param source 源,生命周期须覆盖本对象
      * @return core::Result<std::size_t> 成功时带槽位序号;已满返回 Overflow
      */
-    [[nodiscard]] core::Result<std::size_t> add(IMUChannelSource &source) noexcept;
+    [[nodiscard]] core::Result<std::size_t> add(MotionChannelSource &source) noexcept;
 
     /**
      * @brief 注册一个一体式源
@@ -58,7 +58,7 @@ public:
      * @param source 源,生命周期须覆盖本对象
      * @return core::Result<std::size_t> 成功时带槽位序号;已满返回 Overflow
      */
-    [[nodiscard]] core::Result<std::size_t> add(IMUSource &source) noexcept;
+    [[nodiscard]] core::Result<std::size_t> add(MotionSource &source) noexcept;
 
     /**
      * @brief 采集一次并合并
@@ -70,24 +70,24 @@ public:
 
     /**
      * @brief 最近一次合并结果
-     * @return const IMUSample& fresh 字段表示「上一次 poll 新到的通道」
+     * @return const MotionSample& fresh 字段表示「上一次 poll 新到的通道」
      */
-    [[nodiscard]] const IMUSample &sample() const noexcept
+    [[nodiscard]] const MotionSample &sample() const noexcept
     {
         return sample_;
     }
 
 private:
     /**
-     * @brief 把一体式 IMUSource 包成通道源
+     * @brief 把一体式 MotionSource 包成通道源
      * @note 私有实现细节,不是公开契约。收集器持有具体类型,所以 begin() 走
-     *       非虚调用,不必为了一个适配器往 IMUChannelSource 上加钩子。
+     *       非虚调用,不必为了一个适配器往 MotionChannelSource 上加钩子。
      */
-    class SourceAdapter final : public IMUChannelSource
+    class SourceAdapter final : public MotionChannelSource
     {
     public:
         SourceAdapter() noexcept = default;
-        explicit SourceAdapter(IMUSource &source) noexcept : source_{&source} {}
+        explicit SourceAdapter(MotionSource &source) noexcept : source_{&source} {}
 
         // 每拍开头调一次:整拍只发起一次总线事务
         void begin(core::TimePoint now) noexcept;
@@ -97,10 +97,10 @@ private:
         [[nodiscard]] core::Result<TimedAxis<core::uT>> read_mag(core::TimePoint now) noexcept override;
 
     private:
-        [[nodiscard]] bool usable(IMUChannels channel) const noexcept;
+        [[nodiscard]] bool usable(MotionChannels channel) const noexcept;
 
-        IMUSource *source_{nullptr};
-        IMUSample cached_{};
+        MotionSource *source_{nullptr};
+        MotionSample cached_{};
         bool ready_{false};
     };
 
@@ -110,7 +110,7 @@ private:
 
     Config config_{};
 
-    IMUChannelSource *sources_[kMaxSources]{};
+    MotionChannelSource *sources_[kMaxSources]{};
     std::size_t source_count_{0U};
 
     SourceAdapter adapters_[kMaxSources]{};
@@ -124,6 +124,6 @@ private:
     bool has_gyro_{false};
     bool has_mag_{false};
 
-    IMUSample sample_{};
+    MotionSample sample_{};
 };
 }    // namespace unimux::device

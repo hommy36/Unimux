@@ -33,10 +33,10 @@ bool near(float a, float b, float tolerance = 1e-5f)
 }
 
 // 构造一帧有效样本,时间戳由调用方给。
-device::IMUSample make_sample(core::TimePoint now, float gyro_z = 0.0f,
+device::MotionSample make_sample(core::TimePoint now, float gyro_z = 0.0f,
                               float accel_z = 9.80665f)
 {
-    device::IMUSample sample;
+    device::MotionSample sample;
     sample.accel[2] = core::Mps2{accel_z};
     sample.gyro[2] = core::Radps{gyro_z};
     sample.timestamp = now;
@@ -172,7 +172,7 @@ void test_step()
     CHECK(near(attitude.state().euler.yaw_rad, 1.0f, 1e-3f));
 
     // 无效样本不推进滤波器
-    device::IMUSample invalid{};
+    device::MotionSample invalid{};
     CHECK_EQ(attitude.update(invalid).code, core::StatusCode::InvalidArgument);
 
     // 复位:姿态与有效性一起清掉
@@ -186,7 +186,7 @@ void test_step()
 void test_attitude_magnetometer()
 {
     TEST_SECTION("attitude/magnetometer");
-    using device::IMUChannels;
+    using device::MotionChannels;
 
     // 配了 mag_rate_hz,但没真的收到磁力计:输出必须诚实说「这是 6D」
     {
@@ -209,9 +209,9 @@ void test_attitude_magnetometer()
         for (int i = 0; i < 100; ++i)
         {
             now += std::chrono::microseconds{1000};
-            device::IMUSample sample = make_sample(now, 0.0f);
+            device::MotionSample sample = make_sample(now, 0.0f);
             sample.mag[0] = core::uT{20.0f};
-            sample.fresh = sample.fresh | IMUChannels::Mag;
+            sample.fresh = sample.fresh | MotionChannels::Mag;
             CHECK(attitude.update(sample).is_ok());
         }
         CHECK(!attitude.state().is_9d);
@@ -221,8 +221,8 @@ void test_attitude_magnetometer()
     {
         module::Attitude attitude;
         const core::TimePoint now{core::ms{100}};
-        device::IMUSample sample = make_sample(now, 0.0f);
-        sample.fresh = IMUChannels::Accel;
+        device::MotionSample sample = make_sample(now, 0.0f);
+        sample.fresh = MotionChannels::Accel;
         CHECK_EQ(attitude.update(sample).code, core::StatusCode::NotReady);
     }
 
@@ -246,11 +246,11 @@ void test_attitude_magnetometer()
         for (int i = 0; i < 1000; ++i)
         {
             now += std::chrono::microseconds{1000};
-            device::IMUSample sample = make_sample(now, 0.2f);
+            device::MotionSample sample = make_sample(now, 0.2f);
             if (with_mag)
             {
                 sample.mag[0] = core::uT{20.0f};
-                sample.fresh = sample.fresh | IMUChannels::Mag;
+                sample.fresh = sample.fresh | MotionChannels::Mag;
             }
             CHECK(attitude.update(sample).is_ok());
         }
@@ -260,11 +260,11 @@ void test_attitude_magnetometer()
         for (int i = 0; i < 5000; ++i)
         {
             now += std::chrono::microseconds{1000};
-            device::IMUSample sample = make_sample(now, 0.2f);
+            device::MotionSample sample = make_sample(now, 0.2f);
             if (with_mag)
             {
                 sample.mag[0] = core::uT{20.0f};
-                sample.fresh = sample.fresh | IMUChannels::Mag;
+                sample.fresh = sample.fresh | MotionChannels::Mag;
             }
             CHECK(attitude.update(sample).is_ok());
         }
@@ -301,7 +301,7 @@ void test_tilt()
     for (int i = 0; i < STEPS; ++i)
     {
         now += std::chrono::microseconds(1000);
-        device::IMUSample sample = make_sample(now);
+        device::MotionSample sample = make_sample(now);
         sample.accel[0] = core::Mps2{-G * std::sin(PITCH)};
         sample.accel[2] = core::Mps2{G * std::cos(PITCH)};
         CHECK(attitude.update(sample).is_ok());

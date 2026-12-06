@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Controller/pid.hpp"
-#include "Motor/motor.hpp"
+#include "Actuator/Motor/motor.hpp"
 #include "status.hpp"
 #include "time.hpp"
 

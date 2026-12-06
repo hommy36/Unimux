@@ -11,7 +11,7 @@ namespace unimux::device
  * @brief 一帧采样里包含哪些通道
  * @note 用位掩码而不是三个 bool:合并、判空、传给滤波器都是一次位运算。
  */
-enum class IMUChannels : std::uint8_t
+enum class MotionChannels : std::uint8_t
 {
     None = 0,
     Accel = 1,
@@ -19,19 +19,19 @@ enum class IMUChannels : std::uint8_t
     Mag = 4,
 };
 
-[[nodiscard]] constexpr IMUChannels operator|(IMUChannels a, IMUChannels b) noexcept
+[[nodiscard]] constexpr MotionChannels operator|(MotionChannels a, MotionChannels b) noexcept
 {
-    return static_cast<IMUChannels>(static_cast<std::uint8_t>(a) | static_cast<std::uint8_t>(b));
+    return static_cast<MotionChannels>(static_cast<std::uint8_t>(a) | static_cast<std::uint8_t>(b));
 }
 
-[[nodiscard]] constexpr IMUChannels operator&(IMUChannels a, IMUChannels b) noexcept
+[[nodiscard]] constexpr MotionChannels operator&(MotionChannels a, MotionChannels b) noexcept
 {
-    return static_cast<IMUChannels>(static_cast<std::uint8_t>(a) & static_cast<std::uint8_t>(b));
+    return static_cast<MotionChannels>(static_cast<std::uint8_t>(a) & static_cast<std::uint8_t>(b));
 }
 
-[[nodiscard]] constexpr IMUChannels operator~(IMUChannels a) noexcept
+[[nodiscard]] constexpr MotionChannels operator~(MotionChannels a) noexcept
 {
-    return static_cast<IMUChannels>(~static_cast<std::uint8_t>(a));
+    return static_cast<MotionChannels>(~static_cast<std::uint8_t>(a));
 }
 
 /**
@@ -41,7 +41,7 @@ enum class IMUChannels : std::uint8_t
  * @return true 含
  * @return false 不含
  */
-[[nodiscard]] constexpr bool has(IMUChannels set, IMUChannels what) noexcept
+[[nodiscard]] constexpr bool has(MotionChannels set, MotionChannels what) noexcept
 {
     return static_cast<std::uint8_t>(set & what) != 0U;
 }
@@ -49,7 +49,7 @@ enum class IMUChannels : std::uint8_t
 /**
  * @brief 单个通道的一次读数
  * @note 分体式传感器的各通道采样时刻不同,所以每个通道带自己的时间戳,
- *       不能塞进一个共享的 IMUSample 由驱动自己拼。
+ *       不能塞进一个共享的 MotionSample 由驱动自己拼。
  * @tparam T 该通道的物理量类型
  */
 template <class T>
@@ -64,7 +64,7 @@ struct TimedAxis
  * @note 三轴用 std::array<强类型,3> 而不是 float[3]:加速度和陀螺仪形状相同,
  *       裸数组最容易在调用点传反,强类型能把这类错误挡在编译期。
  */
-struct IMUSample
+struct MotionSample
 {
     std::array<core::Mps2, 3> accel{};
     std::array<core::Radps, 3> gyro{};
@@ -79,7 +79,7 @@ struct IMUSample
      *       900 次采集里 mag 不在 fresh 里,就不会被以 1 kHz 重复喂给姿态估计。
      * @note 默认值正好覆盖一体式 6 轴驱动的行为,它们一行都不用改。
      */
-    IMUChannels fresh{IMUChannels::Accel | IMUChannels::Gyro};
+    MotionChannels fresh{MotionChannels::Accel | MotionChannels::Gyro};
 
     bool is_valid{false};
 };
@@ -91,14 +91,14 @@ struct IMUSample
  * @note init / start 不在这里:初始化参数与数据就绪输出都是芯片专属的,
  *       由装配层直接操作具体驱动。
  */
-class IMUSource
+class MotionSource
 {
 public:
-    virtual ~IMUSource() = default;
+    virtual ~MotionSource() = default;
 
     // 阻塞读取一帧。now 由调用方提供,避免驱动依赖具体时钟实现。
     // 成功时带样本;未初始化返回 NotInitialized,总线事务失败返回 PlatformError。
-    [[nodiscard]] virtual core::Result<IMUSample> read(core::TimePoint now) noexcept = 0;
+    [[nodiscard]] virtual core::Result<MotionSample> read(core::TimePoint now) noexcept = 0;
 
     // 最近一帧是否在超时窗口内。
     [[nodiscard]] virtual bool is_online(core::TimePoint now) const noexcept = 0;
@@ -113,10 +113,10 @@ public:
  * @note 同步驱动(每次调用都发起一次总线事务)和异步驱动(读的是中断链路刚采到的
  *       最新一帧)都实现这个接口;区别在各自实现里,调用方不需要区分。
  */
-class IMUChannelSource
+class MotionChannelSource
 {
 public:
-    virtual ~IMUChannelSource() = default;
+    virtual ~MotionChannelSource() = default;
 
     /**
      * @brief 读加速度

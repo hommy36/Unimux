@@ -27,7 +27,7 @@ Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知
 
 ## 谁在用它
 
-`Status` 是只关心成败的函数的主要返回方式；需要同时返回值和失败原因时用 `Result<T>`（`Status` 装在 `Result` 里面，不是替代关系）；`ByteView` 用在协议、总线、遥测的数据交换；`TimePoint` 用于采样时间戳与超时判断；单位类型只用在**边界**——`MotorFeedback`、`IMUSample`、`ActuatorCommand` 这类「给人的接口」，`Algorithm` 内部仍是裸 `float`；`Callback` 用于中断回调与事件通知。
+`Status` 是只关心成败的函数的主要返回方式；需要同时返回值和失败原因时用 `Result<T>`（`Status` 装在 `Result` 里面，不是替代关系）；`ByteView` 用在协议、总线、遥测的数据交换；`TimePoint` 用于采样时间戳与超时判断；单位类型只用在**边界**——`MotorFeedback`、`MotionSample`、`ActuatorCommand` 这类「给人的接口」，`Algorithm` 内部仍是裸 `float`；`Callback` 用于中断回调与事件通知。
 
 ## 验证
 

@@ -1,22 +1,22 @@
-# imu_collector.hpp
+# motion_collector.hpp
 
-把多个 IMU 通道源合并成一条 `IMUSample` 流。
+把多个 IMU 通道源合并成一条 `MotionSample` 流。
 
 ## 为什么需要它
 
-分体式装配里加速度、角速度、磁力计可能来自三颗不同芯片，采样率和采样时刻都不同；一体式驱动的读法（一次总线事务读全）又和它们不一样。`IMUSample` 本身只有一个时间戳和一组 `fresh`，塞不下「三路各自独立」这件事。
+分体式装配里加速度、角速度、磁力计可能来自三颗不同芯片，采样率和采样时刻都不同；一体式驱动的读法（一次总线事务读全）又和它们不一样。`MotionSample` 本身只有一个时间戳和一组 `fresh`，塞不下「三路各自独立」这件事。
 
 所以拆成两层：
 
-- **`IMUChannelSource`**：按通道读，一颗纯磁力计只覆写 `read_mag`，其余默认 `Unsupported`。
-- **`IMUCollector`**：每拍把各通道的最新读数收进来，合并成一帧，并用 `fresh` 标出「本次新到」的通道。
+- **`MotionChannelSource`**：按通道读，一颗纯磁力计只覆写 `read_mag`，其余默认 `Unsupported`。
+- **`MotionCollector`**：每拍把各通道的最新读数收进来，合并成一帧，并用 `fresh` 标出「本次新到」的通道。
 
 `fresh` 的语义是「这一次新读到的」，不是「曾经有过」。这是让滤波器按各通道真实 ODR 更新的前提：磁力计 100 Hz + 采集 1 kHz 时，900 次采集里 `mag` 不在 `fresh` 里，就不会被以 1 kHz 重复喂给姿态估计。
 
 ## 接口
 
 ```cpp
-class IMUCollector
+class MotionCollector
 {
 public:
     static constexpr std::size_t kMaxSources = 4;
@@ -28,14 +28,14 @@ public:
         core::Duration mag_stale{core::ms{200}};
     };
 
-    IMUCollector() noexcept = default;
-    explicit IMUCollector(const Config &config) noexcept;
+    MotionCollector() noexcept = default;
+    explicit MotionCollector(const Config &config) noexcept;
 
-    core::Result<std::size_t> add(IMUChannelSource &source) noexcept;
-    core::Result<std::size_t> add(IMUSource &source) noexcept;
+    core::Result<std::size_t> add(MotionChannelSource &source) noexcept;
+    core::Result<std::size_t> add(MotionSource &source) noexcept;
 
     core::Status poll(core::TimePoint now) noexcept;
-    const IMUSample &sample() const noexcept;
+    const MotionSample &sample() const noexcept;
 };
 ```
 
@@ -43,10 +43,10 @@ public:
 
 | 源 | 读法 | 收集器怎么处理 |
 |---|---|---|
-| `IMUChannelSource` | 按通道，每通道一次 | 直接问三个通道 |
-| `IMUSource` | 一次事务读全 | 内部适配器每拍只调一次 `read()`，三个通道从这次结果里切片 |
+| `MotionChannelSource` | 按通道，每通道一次 | 直接问三个通道 |
+| `MotionSource` | 一次事务读全 | 内部适配器每拍只调一次 `read()`，三个通道从这次结果里切片 |
 
-第二条很关键：一体式芯片的一次突发读给出的是**时间对齐**的一组读数，拆成三次独立读反而破坏时间一致性并多付两次总线事务。适配器是私有实现细节，不给 `IMUChannelSource` 增加任何钩子。
+第二条很关键：一体式芯片的一次突发读给出的是**时间对齐**的一组读数，拆成三次独立读反而破坏时间一致性并多付两次总线事务。适配器是私有实现细节，不给 `MotionChannelSource` 增加任何钩子。
 
 ## 合并规则
 
@@ -62,7 +62,7 @@ public:
 device::BMI088 bmi{spi, gpio, clock, cfg, &exti, accel_drdy, gyro_drdy};
 device::IST8310 mag{i2c, cfg};          // 只实现 read_mag
 
-device::IMUCollector collector;
+device::MotionCollector collector;
 (void)collector.add(bmi);               // 一体式 / 每通道都行(BMI088 两种都实现)
 (void)collector.add(mag);
 

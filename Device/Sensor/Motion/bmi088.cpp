@@ -13,7 +13,7 @@ last update: 2026-12-01
  * @brief 提供 BMI088 惯性传感器的具体实现。
 ================================================================================
  */
-#include "Sensor/bmi088.hpp"
+#include "Sensor/Motion/bmi088.hpp"
 
 namespace unimux::device
 {
@@ -175,7 +175,7 @@ core::Status BMI088::init() noexcept
     return core::Ok;
 }
 
-core::Result<IMUSample> BMI088::read(core::TimePoint now) noexcept
+core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -198,8 +198,8 @@ core::Result<IMUSample> BMI088::read(core::TimePoint now) noexcept
             return {StatusCode::NotReady, Source::Device};
         }
 
-        IMUSample sample{};
-        sample.fresh = IMUChannels::None;
+        MotionSample sample{};
+        sample.fresh = MotionChannels::None;
         if (accel_new)
         {
             const ChannelSlot slot = accel_latest_.read();
@@ -209,7 +209,7 @@ core::Result<IMUSample> BMI088::read(core::TimePoint now) noexcept
                     static_cast<float>(decode_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
             }
             sample.timestamp = slot.stamp;
-            sample.fresh = sample.fresh | IMUChannels::Accel;
+            sample.fresh = sample.fresh | MotionChannels::Accel;
             accel_read_version_ = accel_version;
         }
         if (gyro_new)
@@ -221,7 +221,7 @@ core::Result<IMUSample> BMI088::read(core::TimePoint now) noexcept
                     static_cast<float>(decode_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
             }
             sample.timestamp = slot.stamp > sample.timestamp ? slot.stamp : sample.timestamp;
-            sample.fresh = sample.fresh | IMUChannels::Gyro;
+            sample.fresh = sample.fresh | MotionChannels::Gyro;
             gyro_read_version_ = gyro_version;
         }
         sample.temperature = core::Cel{last_temperature_c_};
@@ -266,7 +266,7 @@ core::Result<IMUSample> BMI088::read(core::TimePoint now) noexcept
         }
     }
 
-    IMUSample sample{};
+    MotionSample sample{};
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         sample.accel[axis] =

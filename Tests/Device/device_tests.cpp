@@ -13,20 +13,20 @@ last update: 2026-12-01
  * @brief 提供设备层的主机测试。
 ================================================================================
  */
-#include "Actuator/ws2812.hpp"
-#include "Comm/can_router.hpp"
-#include "Comm/mcp25625.hpp"
-#include "Input/rc.hpp"
-#include "Motor/dji_motor.hpp"
-#include "Motor/robostride_motor.hpp"
-#include "Motor/unitree_servo.hpp"
+#include "Actuator/Led/ws2812.hpp"
+#include "Link/can_router.hpp"
+#include "Bridge/mcp25625.hpp"
+#include "Sensor/Input/rc.hpp"
+#include "Actuator/Motor/dji_motor.hpp"
+#include "Actuator/Motor/robostride_motor.hpp"
+#include "Actuator/Motor/unitree_servo.hpp"
 #include "Ports/exti.hpp"
 #include "Ports/flash.hpp"
-#include "Range/tof_sense.hpp"
-#include "Sensor/bmi088.hpp"
-#include "Sensor/icm45686.hpp"
-#include "Sensor/imu.hpp"
-#include "Sensor/imu_collector.hpp"
+#include "Sensor/Distance/tof_sense.hpp"
+#include "Sensor/Motion/bmi088.hpp"
+#include "Sensor/Motion/icm45686.hpp"
+#include "Sensor/Motion/motion.hpp"
+#include "Sensor/Motion/motion_collector.hpp"
 #include "event_hook.hpp"
 #include "test_check.hpp"
 #include <algorithm>
@@ -1031,7 +1031,7 @@ private:
 // ---------- IMU 多源合并 ----------
 
 // 一体式:一次读全,记录被读了几次,用来验证收集器每拍只读一次。
-class FakeImuSource final : public device::IMUSource
+class FakeImuSource final : public device::MotionSource
 {
 public:
     explicit FakeImuSource(float accel_x = 0.0f, float gyro_z = 0.0f) noexcept
@@ -1039,18 +1039,18 @@ public:
     {
     }
 
-    core::Result<device::IMUSample> read(core::TimePoint now) noexcept override
+    core::Result<device::MotionSample> read(core::TimePoint now) noexcept override
     {
         ++reads;
         if (!ok)
         {
             return {core::StatusCode::PlatformError, core::Source::Device};
         }
-        device::IMUSample sample{};
+        device::MotionSample sample{};
         sample.accel[0] = core::Mps2{accel_x_};
         sample.gyro[2] = core::Radps{gyro_z_};
         sample.timestamp = now;
-        sample.fresh = device::IMUChannels::Accel | device::IMUChannels::Gyro;
+        sample.fresh = device::MotionChannels::Accel | device::MotionChannels::Gyro;
         sample.is_valid = true;
         return sample;
     }
@@ -1069,7 +1069,7 @@ private:
 };
 
 // 分体式:只提供磁力计。
-class FakeMagSource final : public device::IMUChannelSource
+class FakeMagSource final : public device::MotionChannelSource
 {
 public:
     core::Result<device::TimedAxis<core::uT>> read_mag(core::TimePoint now) noexcept override
@@ -1097,7 +1097,7 @@ private:
 void test_icm45686_async()
 {
     TEST_SECTION("ICM45686 async");
-    using device::IMUChannels;
+    using device::MotionChannels;
 
     // 时间点从毫秒构造;TimePoint 的 duration 构造是 explicit 的
     const auto at = [](std::int32_t milliseconds) {
@@ -1165,12 +1165,12 @@ void test_icm45686_async()
     spi.complete(core::Ok);
     CHECK_EQ(imu.frame_count(), 1U);
 
-    const core::Result<device::IMUSample> first = imu.read(at(105));
+    const core::Result<device::MotionSample> first = imu.read(at(105));
     CHECK(first.is_ok());
     // 时间戳取 DRDY 边沿,不是完成时刻
     CHECK_EQ(first.value().timestamp, at(100));
-    CHECK(device::has(first.value().fresh, IMUChannels::Gyro));
-    CHECK(device::has(first.value().fresh, IMUChannels::Accel));
+    CHECK(device::has(first.value().fresh, MotionChannels::Gyro));
+    CHECK(device::has(first.value().fresh, MotionChannels::Accel));
     CHECK(first.value().is_valid);
 
     // 没有新帧:NotReady —— 不能拿同一帧反复积分
@@ -1181,7 +1181,7 @@ void test_icm45686_async()
     exti.fire(DRDY_PIN);
     spi.complete(core::Ok);
     CHECK_EQ(imu.frame_count(), 2U);
-    const core::Result<device::IMUSample> second = imu.read(at(205));
+    const core::Result<device::MotionSample> second = imu.read(at(205));
     CHECK(second.is_ok());
     CHECK_EQ(second.value().timestamp, at(200));
 
@@ -1220,7 +1220,7 @@ void test_icm45686_async()
 void test_bmi088_async()
 {
     TEST_SECTION("BMI088 async");
-    using device::IMUChannels;
+    using device::MotionChannels;
 
     constexpr pal::Pin ACCEL_CS{0xA1U};
     constexpr pal::Pin GYRO_CS{0xA2U};
@@ -1368,14 +1368,14 @@ void test_bmi088_async()
     CHECK_EQ(gyro_regs[0x15U], 0x00U);
 }
 
-void test_imu_collector()
-{    using device::IMUChannels;
+void test_motion_collector()
+{    using device::MotionChannels;
 
     // 混合装配:一体式 + 独立磁力计
     {
         FakeImuSource imu{9.81f, 1.5f};
         FakeMagSource mag;
-        device::IMUCollector collector;
+        device::MotionCollector collector;
         CHECK(collector.add(imu).is_ok());
         CHECK(collector.add(mag).is_ok());
 
@@ -1385,11 +1385,11 @@ void test_imu_collector()
         CHECK_EQ(imu.reads, 1);
         CHECK_EQ(mag.reads, 1);
 
-        const device::IMUSample &s = collector.sample();
+        const device::MotionSample &s = collector.sample();
         CHECK(s.is_valid);
-        CHECK(device::has(s.fresh, IMUChannels::Accel));
-        CHECK(device::has(s.fresh, IMUChannels::Gyro));
-        CHECK(device::has(s.fresh, IMUChannels::Mag));
+        CHECK(device::has(s.fresh, MotionChannels::Accel));
+        CHECK(device::has(s.fresh, MotionChannels::Gyro));
+        CHECK(device::has(s.fresh, MotionChannels::Mag));
         CHECK(std::fabs(s.gyro[2].radps - 1.5f) < 1e-6f);
         CHECK(std::fabs(s.mag[1].ut - 21.0f) < 1e-6f);
         CHECK_EQ(s.timestamp, t0);
@@ -1399,8 +1399,8 @@ void test_imu_collector()
         const core::TimePoint t1 = t0 + core::ms{300};
         CHECK(collector.poll(t1).is_ok());
         CHECK(imu.reads == 2);
-        CHECK(!device::has(collector.sample().fresh, IMUChannels::Mag));
-        CHECK(device::has(collector.sample().fresh, IMUChannels::Gyro));
+        CHECK(!device::has(collector.sample().fresh, MotionChannels::Mag));
+        CHECK(device::has(collector.sample().fresh, MotionChannels::Gyro));
         CHECK(collector.sample().is_valid);
         // 值保留,只是不再声称新鲜
         CHECK(std::fabs(collector.sample().mag[1].ut - 21.0f) < 1e-6f);
@@ -1409,27 +1409,27 @@ void test_imu_collector()
     // 只有磁力计:没有陀螺就没有可积分的姿态,is_valid 必须为 false
     {
         FakeMagSource mag;
-        device::IMUCollector collector;
+        device::MotionCollector collector;
         CHECK(collector.add(mag).is_ok());
         CHECK(collector.poll(core::TimePoint{core::ms{100}}).is_ok());
         CHECK(!collector.sample().is_valid);
-        CHECK(device::has(collector.sample().fresh, IMUChannels::Mag));
+        CHECK(device::has(collector.sample().fresh, MotionChannels::Mag));
     }
 
     // 什么源都没有:NotReady,不假装有效
     {
-        device::IMUCollector collector;
+        device::MotionCollector collector;
         CHECK_EQ(collector.poll(core::TimePoint{core::ms{100}}).code,
                  core::StatusCode::NotReady);
         CHECK(!collector.sample().is_valid);
-        CHECK_EQ(collector.sample().fresh, IMUChannels::None);
+        CHECK_EQ(collector.sample().fresh, MotionChannels::None);
     }
 
     // 一体式源读失败:本拍没有新数据,返回 NotReady
     {
         FakeImuSource imu;
         imu.ok = false;
-        device::IMUCollector collector;
+        device::MotionCollector collector;
         CHECK(collector.add(imu).is_ok());
         CHECK_EQ(collector.poll(core::TimePoint{core::ms{100}}).code,
                  core::StatusCode::NotReady);
@@ -1443,7 +1443,7 @@ void test_imu_collector()
         FakeImuSource c;
         FakeImuSource d;
         FakeImuSource e;
-        device::IMUCollector collector;
+        device::MotionCollector collector;
         CHECK(collector.add(a).is_ok());
         CHECK(collector.add(b).is_ok());
         CHECK(collector.add(c).is_ok());
@@ -1599,7 +1599,7 @@ int main()
     TEST_SECTION("port lifecycle");
     test_port_lifecycle();
     TEST_SECTION("IMU collector");
-    test_imu_collector();
+    test_motion_collector();
     TEST_SECTION("ICM45686 async");
     test_icm45686_async();
     TEST_SECTION("BMI088 async");

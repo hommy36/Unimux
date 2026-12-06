@@ -1,4 +1,4 @@
-#include "Motor/dji_motor.hpp"
+#include "Actuator/Motor/dji_motor.hpp"
 #include "units.hpp"
 
 #include <cstring>

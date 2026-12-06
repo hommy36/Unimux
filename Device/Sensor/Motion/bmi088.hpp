@@ -8,7 +8,7 @@
 #include "Ports/exti.hpp"
 #include "Ports/gpio.hpp"
 #include "Ports/spi.hpp"
-#include "Sensor/imu.hpp"
+#include "Sensor/Motion/motion.hpp"
 #include <array>
 #include <atomic>
 #include <cstddef>
@@ -83,9 +83,9 @@ using BMI088DrdyControl = core::Callback<core::Status(bool enable) noexcept>;
 //
 // 两颗芯片各自有数据就绪输出,所以两路可以独立、异步地采集;
 // 因为共用一条 SPI,异步事务必须串行化:一路在途时另一路挂起,完成回调里补发。
-// 这也是本驱动实现 IMUChannelSource 而不是只做 IMUSource 的原因——
+// 这也是本驱动实现 MotionChannelSource 而不是只做 MotionSource 的原因——
 // 两路的时间戳天然不同,合并成一帧是假装时间对齐。
-class BMI088 final : public IMUSource, public IMUChannelSource
+class BMI088 final : public MotionSource, public MotionChannelSource
 {
 public:
     static constexpr std::uint32_t TRANSFER_TIMEOUT_MS = 5U;
@@ -105,7 +105,7 @@ public:
 
     // 阻塞读取一帧加速度 + 陀螺仪,每 TEMP_DIV 帧附带一次温度。
     // 未初始化返回 NotInitialized,总线事务失败返回 PlatformError。
-    [[nodiscard]] core::Result<IMUSample> read(core::TimePoint now) noexcept override;
+    [[nodiscard]] core::Result<MotionSample> read(core::TimePoint now) noexcept override;
 
     [[nodiscard]] bool is_online(core::TimePoint now) const noexcept override;
     // ---- 中断触发 DMA ----

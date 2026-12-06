@@ -1,4 +1,4 @@
-#include "Sensor/imu_collector.hpp"
+#include "Sensor/Motion/motion_collector.hpp"
 
 namespace unimux::device
 {
@@ -33,14 +33,14 @@ template <class T>
 
 // ---------- SourceAdapter ----------
 
-void IMUCollector::SourceAdapter::begin(core::TimePoint now) noexcept
+void MotionCollector::SourceAdapter::begin(core::TimePoint now) noexcept
 {
     ready_ = false;
     if (source_ == nullptr)
     {
         return;
     }
-    const core::Result<IMUSample> result = source_->read(now);
+    const core::Result<MotionSample> result = source_->read(now);
     if (!result.is_ok())
     {
         return;
@@ -49,49 +49,49 @@ void IMUCollector::SourceAdapter::begin(core::TimePoint now) noexcept
     ready_ = true;
 }
 
-bool IMUCollector::SourceAdapter::usable(IMUChannels channel) const noexcept
+bool MotionCollector::SourceAdapter::usable(MotionChannels channel) const noexcept
 {
     return ready_ && has(cached_.fresh, channel);
 }
 
-core::Result<TimedAxis<core::Mps2>> IMUCollector::SourceAdapter::read_accel(
+core::Result<TimedAxis<core::Mps2>> MotionCollector::SourceAdapter::read_accel(
     core::TimePoint now) noexcept
 {
     (void)now;
-    if (!usable(IMUChannels::Accel))
+    if (!usable(MotionChannels::Accel))
     {
         return {core::StatusCode::NotReady, core::Source::Device};
     }
     return TimedAxis<core::Mps2>{cached_.accel, cached_.timestamp};
 }
 
-core::Result<TimedAxis<core::Radps>> IMUCollector::SourceAdapter::read_gyro(
+core::Result<TimedAxis<core::Radps>> MotionCollector::SourceAdapter::read_gyro(
     core::TimePoint now) noexcept
 {
     (void)now;
-    if (!usable(IMUChannels::Gyro))
+    if (!usable(MotionChannels::Gyro))
     {
         return {core::StatusCode::NotReady, core::Source::Device};
     }
     return TimedAxis<core::Radps>{cached_.gyro, cached_.timestamp};
 }
 
-core::Result<TimedAxis<core::uT>> IMUCollector::SourceAdapter::read_mag(
+core::Result<TimedAxis<core::uT>> MotionCollector::SourceAdapter::read_mag(
     core::TimePoint now) noexcept
 {
     (void)now;
-    if (!usable(IMUChannels::Mag))
+    if (!usable(MotionChannels::Mag))
     {
         return {core::StatusCode::NotReady, core::Source::Device};
     }
     return TimedAxis<core::uT>{cached_.mag, cached_.timestamp};
 }
 
-// ---------- IMUCollector ----------
+// ---------- MotionCollector ----------
 
-IMUCollector::IMUCollector(const Config &config) noexcept : config_{config} {}
+MotionCollector::MotionCollector(const Config &config) noexcept : config_{config} {}
 
-core::Result<std::size_t> IMUCollector::add(IMUChannelSource &source) noexcept
+core::Result<std::size_t> MotionCollector::add(MotionChannelSource &source) noexcept
 {
     if (source_count_ >= kMaxSources)
     {
@@ -101,7 +101,7 @@ core::Result<std::size_t> IMUCollector::add(IMUChannelSource &source) noexcept
     return source_count_++;
 }
 
-core::Result<std::size_t> IMUCollector::add(IMUSource &source) noexcept
+core::Result<std::size_t> MotionCollector::add(MotionSource &source) noexcept
 {
     if (adapter_count_ >= kMaxSources)
     {
@@ -111,7 +111,7 @@ core::Result<std::size_t> IMUCollector::add(IMUSource &source) noexcept
     return adapter_count_++;
 }
 
-bool IMUCollector::within(core::TimePoint stamp, core::Duration stale,
+bool MotionCollector::within(core::TimePoint stamp, core::Duration stale,
                           core::TimePoint now) const noexcept
 {
     if (now <= stamp)
@@ -121,7 +121,7 @@ bool IMUCollector::within(core::TimePoint stamp, core::Duration stale,
     return (now - stamp) <= stale;
 }
 
-core::Status IMUCollector::poll(core::TimePoint now) noexcept
+core::Status MotionCollector::poll(core::TimePoint now) noexcept
 {
     // 一体式源每拍只读一次,后面三个通道都从这次结果里切片
     for (std::size_t index = 0U; index < adapter_count_; ++index)
@@ -129,7 +129,7 @@ core::Status IMUCollector::poll(core::TimePoint now) noexcept
         adapters_[index].begin(now);
     }
 
-    IMUChannels fresh = IMUChannels::None;
+    MotionChannels fresh = MotionChannels::None;
     core::TimePoint newest{};
 
     // ---- 加速度 ----
@@ -138,7 +138,7 @@ core::Status IMUCollector::poll(core::TimePoint now) noexcept
         const core::Result<TimedAxis<core::Mps2>> reading = sources_[index]->read_accel(now);
         if (reading.is_ok() && take(accel_, has_accel_, reading.value()))
         {
-            fresh = fresh | IMUChannels::Accel;
+            fresh = fresh | MotionChannels::Accel;
         }
     }
     for (std::size_t index = 0U; index < adapter_count_; ++index)
@@ -146,7 +146,7 @@ core::Status IMUCollector::poll(core::TimePoint now) noexcept
         const core::Result<TimedAxis<core::Mps2>> reading = adapters_[index].read_accel(now);
         if (reading.is_ok() && take(accel_, has_accel_, reading.value()))
         {
-            fresh = fresh | IMUChannels::Accel;
+            fresh = fresh | MotionChannels::Accel;
         }
     }
 
@@ -156,7 +156,7 @@ core::Status IMUCollector::poll(core::TimePoint now) noexcept
         const core::Result<TimedAxis<core::Radps>> reading = sources_[index]->read_gyro(now);
         if (reading.is_ok() && take(gyro_, has_gyro_, reading.value()))
         {
-            fresh = fresh | IMUChannels::Gyro;
+            fresh = fresh | MotionChannels::Gyro;
         }
     }
     for (std::size_t index = 0U; index < adapter_count_; ++index)
@@ -164,7 +164,7 @@ core::Status IMUCollector::poll(core::TimePoint now) noexcept
         const core::Result<TimedAxis<core::Radps>> reading = adapters_[index].read_gyro(now);
         if (reading.is_ok() && take(gyro_, has_gyro_, reading.value()))
         {
-            fresh = fresh | IMUChannels::Gyro;
+            fresh = fresh | MotionChannels::Gyro;
         }
     }
 
@@ -174,7 +174,7 @@ core::Status IMUCollector::poll(core::TimePoint now) noexcept
         const core::Result<TimedAxis<core::uT>> reading = sources_[index]->read_mag(now);
         if (reading.is_ok() && take(mag_, has_mag_, reading.value()))
         {
-            fresh = fresh | IMUChannels::Mag;
+            fresh = fresh | MotionChannels::Mag;
         }
     }
     for (std::size_t index = 0U; index < adapter_count_; ++index)
@@ -182,22 +182,22 @@ core::Status IMUCollector::poll(core::TimePoint now) noexcept
         const core::Result<TimedAxis<core::uT>> reading = adapters_[index].read_mag(now);
         if (reading.is_ok() && take(mag_, has_mag_, reading.value()))
         {
-            fresh = fresh | IMUChannels::Mag;
+            fresh = fresh | MotionChannels::Mag;
         }
     }
 
     // 过期的通道不算「新到」:值保留,但不再声称它新鲜
     if (has_accel_ && !within(accel_.timestamp, config_.accel_stale, now))
     {
-        fresh = fresh & ~IMUChannels::Accel;
+        fresh = fresh & ~MotionChannels::Accel;
     }
     if (has_gyro_ && !within(gyro_.timestamp, config_.gyro_stale, now))
     {
-        fresh = fresh & ~IMUChannels::Gyro;
+        fresh = fresh & ~MotionChannels::Gyro;
     }
     if (has_mag_ && !within(mag_.timestamp, config_.mag_stale, now))
     {
-        fresh = fresh & ~IMUChannels::Mag;
+        fresh = fresh & ~MotionChannels::Mag;
     }
 
     // 合并结果:只把「本次新到」的通道写进样本,其余保持上一次的值
@@ -220,9 +220,9 @@ core::Status IMUCollector::poll(core::TimePoint now) noexcept
     sample_.fresh = fresh;
     sample_.timestamp = newest;
     // 姿态积分的最低要求是角速度有新鲜数据;没有它就无法推进滤波器
-    sample_.is_valid = has(fresh, IMUChannels::Gyro);
+    sample_.is_valid = has(fresh, MotionChannels::Gyro);
 
-    return fresh == IMUChannels::None ? core::Status{core::StatusCode::NotReady,
+    return fresh == MotionChannels::None ? core::Status{core::StatusCode::NotReady,
                                                      core::Source::Device}
                                       : core::Ok;
 }

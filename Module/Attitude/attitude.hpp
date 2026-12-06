@@ -2,7 +2,7 @@
 
 #include "Estimation/Filter/vqf.hpp"
 #include "Math/quaternion.hpp"
-#include "Sensor/imu.hpp"
+#include "Sensor/Motion/motion.hpp"
 #include "status.hpp"
 #include "time.hpp"
 
@@ -17,7 +17,7 @@
 //   VQF 先把加速度转到惯性系做低通,再归一化,混频被低通压住。
 // 代价是倾角收敛变慢:tauAcc = 3 s 时,静止起转到稳定要十几秒。
 //
-// 支持三种输入形态,由 IMUSample::fresh 决定本拍喂哪几路:
+// 支持三种输入形态,由 MotionSample::fresh 决定本拍喂哪几路:
 //   只有陀螺               → 纯积分,横滚/俯仰/偏航都会漂
 //   陀螺 + 加速度          → 6D,横滚/俯仰有重力观测,偏航靠陀螺积分缓慢漂移
 //   陀螺 + 加速度 + 磁力计 → 9D,偏航由磁航向修正,不再漂
@@ -57,13 +57,13 @@ public:
 
     /**
      * @brief 消费一帧合并样本
-     * @note 只看 IMUSample::fresh:本拍没有新陀螺就不推进,用旧数据重复积分
+     * @note 只看 MotionSample::fresh:本拍没有新陀螺就不推进,用旧数据重复积分
      *       会让角度随调用次数虚增。加速度、磁力计同理,只在自己新鲜时才喂。
-     * @param sample 合并样本(通常来自 device::IMUCollector::sample())
+     * @param sample 合并样本(通常来自 device::MotionCollector::sample())
      * @return core::Status Ok 表示推进了一拍;NotReady 表示本拍没有新陀螺;
      *         OutOfRange 表示滤波器拒绝了输入
      */
-    [[nodiscard]] core::Status update(const device::IMUSample &sample) noexcept;
+    [[nodiscard]] core::Status update(const device::MotionSample &sample) noexcept;
 
     // 没有新样本时也要每拍调用:超过 online_timeout 未更新会把输出置为失效。
     // 姿态值保留,避免上层读到被清零的角度。

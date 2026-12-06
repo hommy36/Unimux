@@ -31,7 +31,7 @@ class Attitude
 public:
     explicit Attitude(const AttitudeParams &params = {});
 
-    [[nodiscard]] core::Status update(const device::IMUSample &sample) noexcept;
+    [[nodiscard]] core::Status update(const device::MotionSample &sample) noexcept;
     void expire(core::TimePoint now) noexcept;
     const AttitudeState &state() const noexcept;
     void reset() noexcept;
@@ -85,7 +85,7 @@ VQF 的顺序相反:先把加速度转到惯性系做低通,再归一化。高�
 unimux::module::Attitude attitude{};
 
 // 控制任务里:先把本拍收到的样本按顺序喂完,再判超时
-unimux::device::IMUSample sample;
+unimux::device::MotionSample sample;
 while (samples.pop(sample))
 {
     if (!attitude.update(sample).is_ok())

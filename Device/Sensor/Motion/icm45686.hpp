@@ -8,7 +8,7 @@
 #include "Ports/exti.hpp"
 #include "Ports/gpio.hpp"
 #include "Ports/spi.hpp"
-#include "Sensor/imu.hpp"
+#include "Sensor/Motion/motion.hpp"
 #include <array>
 #include <atomic>
 #include <cstddef>
@@ -81,7 +81,7 @@ using ICM45686DrdyControl = core::Callback<core::Status(bool enable) noexcept>;
 //   中断触发 DMA       start() 之后由 DRDY 中断发起 submit(),完成回调里发布;
 //                     read() 改为「取最近一帧」,没有新帧返回 NotReady。
 //                     这样采样时刻由传感器决定,不受轮询周期抖动影响。
-class ICM45686 final : public IMUSource
+class ICM45686 final : public MotionSource
 {
 public:
     static constexpr std::uint32_t TRANSFER_TIMEOUT_MS = 5U;
@@ -99,7 +99,7 @@ public:
     [[nodiscard]] core::Status init() noexcept;
 
     // 未初始化返回 NotInitialized,总线事务失败返回 PlatformError。
-    [[nodiscard]] core::Result<IMUSample> read(core::TimePoint now) noexcept override;
+    [[nodiscard]] core::Result<MotionSample> read(core::TimePoint now) noexcept override;
     [[nodiscard]] bool is_online(core::TimePoint now) const noexcept override;
 
     // ---- 中断触发 DMA ----
@@ -155,7 +155,7 @@ private:
     static void on_complete(void *context, bool in_isr, core::Status status) noexcept;
 
     // 把原始突发换算成样本
-    [[nodiscard]] IMUSample to_sample(const std::array<std::uint8_t, BURST_SIZE> &raw,
+    [[nodiscard]] MotionSample to_sample(const std::array<std::uint8_t, BURST_SIZE> &raw,
                                       core::TimePoint stamp) const noexcept;
 
     pal::SPIPort &spi_;

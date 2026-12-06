@@ -1,7 +1,7 @@
 // 由链接器保留此函数以检查应用侧的头文件与链接，不在固件启动时运行。
 #include "Platform/platform.hpp"
 #include "Communication/snapshot.hpp"
-#include "Motor/dji_motor.hpp"
+#include "Actuator/Motor/dji_motor.hpp"
 #include "Platform/STM32/stm32_interrupt.hpp"
 #include "OS/os.hpp"
 #include "Planner/online.hpp"

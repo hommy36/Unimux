@@ -49,9 +49,9 @@ Attitude::Attitude(const AttitudeParams &params)
     UNIMUX_ASSERT(std::isfinite(params_.mag_rate_hz) && params_.mag_rate_hz >= 0.0f);
 }
 
-core::Status Attitude::update(const device::IMUSample &sample) noexcept
+core::Status Attitude::update(const device::MotionSample &sample) noexcept
 {
-    using device::IMUChannels;
+    using device::MotionChannels;
     using core::Source;
     using core::StatusCode;
 
@@ -64,7 +64,7 @@ core::Status Attitude::update(const device::IMUSample &sample) noexcept
 
     // 陀螺是积分的主输入。这一拍没有新陀螺就什么都不做:
     // 拿旧数据重复积分会让角度随调用次数虚增,比不更新更糟。
-    if (!device::has(sample.fresh, IMUChannels::Gyro))
+    if (!device::has(sample.fresh, MotionChannels::Gyro))
     {
         return {StatusCode::NotReady, Source::Module};
     }
@@ -76,13 +76,13 @@ core::Status Attitude::update(const device::IMUSample &sample) noexcept
     }
 
     // 加速度无效时只保留陀螺积分结果,不要把整帧丢掉
-    if (device::has(sample.fresh, IMUChannels::Accel))
+    if (device::has(sample.fresh, MotionChannels::Accel))
     {
         (void)vqf_.update_accel(to_vec3(sample.accel));
     }
 
     // 磁力计必须在陀螺/加速度之后:update_mag 用 6D 四元数把磁场转到地球系。
-    if (params_.mag_rate_hz > 0.0f && device::has(sample.fresh, IMUChannels::Mag))
+    if (params_.mag_rate_hz > 0.0f && device::has(sample.fresh, MotionChannels::Mag))
     {
         if (vqf_.update_mag(to_vec3(sample.mag)))
         {

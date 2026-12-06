@@ -72,19 +72,19 @@ target_include_directories(unimux_pal_ports INTERFACE ${CMAKE_CURRENT_SOURCE_DIR
 
 # Device 层:芯片驱动,只依赖 Core 与 Pal 端口,不依赖具体平台实现。
 add_library(unimux_device STATIC
-        Device/Sensor/imu_collector.cpp
-        Device/Sensor/bmi088.cpp
-        Device/Sensor/icm45686.cpp
-        Device/Motor/dji_motor.cpp
-        Device/Motor/damiao_motor.cpp
-        Device/Motor/robostride_motor.cpp
-        Device/Motor/unitree_servo.cpp
-        Device/Input/rc.cpp
-        Device/Range/tof_sense.cpp
-        Device/Power/xd_power_meter.cpp
-        Device/Comm/can_router.cpp
-        Device/Comm/vofa.cpp
-        Device/Comm/mcp25625.cpp
+        Device/Sensor/Motion/motion_collector.cpp
+        Device/Sensor/Motion/bmi088.cpp
+        Device/Sensor/Motion/icm45686.cpp
+        Device/Sensor/Distance/tof_sense.cpp
+        Device/Sensor/Power/xd_power_meter.cpp
+        Device/Sensor/Input/rc.cpp
+        Device/Actuator/Motor/dji_motor.cpp
+        Device/Actuator/Motor/damiao_motor.cpp
+        Device/Actuator/Motor/robostride_motor.cpp
+        Device/Actuator/Motor/unitree_servo.cpp
+        Device/Bridge/mcp25625.cpp
+        Device/Link/can_router.cpp
+        Device/Link/vofa.cpp
 )
 target_link_libraries(unimux_device PUBLIC unimux_pal_ports)
 target_include_directories(unimux_device PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Device)
