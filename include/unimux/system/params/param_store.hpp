@@ -29,8 +29,8 @@ last update: 2026-12-06
 //   - 不持有值,只持有「指向装配层真实变量的指针 + 名字 + 范围」。
 //     上位机改参数直接改到真实变量,不需要「改完再 apply」,也不为每个参数分配存储。
 //   - 写入按 min/max 钳位;不需要钳位时把范围设成浮点数的极值。
-//   - save / load 走 pal::FlashPort,偏移相对 region 起点;镜像按名字哈希逐条校验,
-//     任何一条不匹配就整幅拒绝,不动装配层的变量。
+//   - save / load 走 pal::FlashPort,偏移相对 region 起点;镜像按名字哈希逐条校验并拒绝含 NaN 的条目,
+//     任何一条不通过就整幅拒绝,不动装配层的变量。
 //   - 全部静态分配,不经过堆。
 namespace unimux::system
 {
@@ -204,7 +204,7 @@ public:
     }
 
     // 从 Flash 恢复。镜像不可用时返回 NotReady,校验和不符返回 ChecksumError,
-    // 版本、条目数或名字哈希对不上返回 InvalidArgument;任何一种情况都不改装配层的变量。
+    // 版本、条目数或名字哈希对不上或条目值是 NaN 返回 InvalidArgument;任何一种情况都不改装配层的变量。
     [[nodiscard]] core::Status load(const pal::FlashPort &flash, std::size_t offset) noexcept
     {
         using core::Source;
@@ -262,6 +262,12 @@ public:
         {
             const std::uint8_t *entry = buffer_ + HEADER_BYTES + index * ENTRY_BYTES;
             if (get_u32(entry) != name_hash(slots_[index].name))
+            {
+                return {StatusCode::InvalidArgument, Source::System};
+            }
+            // NaN 会原样穿过 clamp():两次比较都是 false。Inf 已被钳位,只有 NaN 要在这里拦。
+            const float value = get_f32(entry + 4U);
+            if (value != value)
             {
                 return {StatusCode::InvalidArgument, Source::System};
             }

@@ -773,6 +773,18 @@ void test_param_store()
     CHECK(fewer.load(flash, 0U).code == StatusCode::InvalidArgument);
     CHECK_EQ(other, 0.0F);
 
+    // 镜像里含 NaN:整幅拒绝,不能把 NaN 写进真实变量
+    float poisoned = std::numeric_limits<float>::quiet_NaN();
+    ParamStore poisoner;
+    CHECK(poisoner.add(Param<float>{"kp", &poisoned, 0.0F, 5.0F}).is_ok());
+    CHECK(poisoner.save(flash, 0U).is_ok());
+
+    float target = 1.0F;
+    ParamStore victim;
+    CHECK(victim.add(Param<float>{"kp", &target, 0.0F, 5.0F}).is_ok());
+    CHECK(victim.load(flash, 0U).code == StatusCode::InvalidArgument);
+    CHECK_EQ(target, 1.0F);
+
     // 表满
     ParamStore full;
     static char names[ParamStore::MAX_PARAMS][8]{};
