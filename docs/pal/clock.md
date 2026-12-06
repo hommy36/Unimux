@@ -150,7 +150,7 @@ clock.delay_us(1000);      // 等待上电稳定
 
 ## 10. 系列适配
 
-`src/pal/platform/stm32/stm32_clock.cpp` 不直接包含 `stm32h7xx.h`，而是包含 `include/unimux/pal/platform/stm32/stm32_series.hpp`，由它按宏选择 CMSIS 设备头：
+`pal/platform/stm32/stm32_clock.cpp` 不直接包含 `stm32h7xx.h`，而是包含 `include/unimux/pal/platform/stm32/stm32_series.hpp`，由它按宏选择 CMSIS 设备头：
 
 ```text
 UNIMUX_STM32_H7 -> stm32h7xx.h
@@ -162,7 +162,7 @@ UNIMUX_STM32_L4 -> stm32l4xx.h
 
 系列宏由 `Unimux/CMakeLists.txt` 自动推断：读取 `stm32cubemx` 目标的 `INTERFACE_COMPILE_DEFINITIONS`，匹配其中的 `STM32H7`、`STM32F4` 等设备宏。CubeMX 生成的设备宏是唯一事实来源，新板子不需要手写系列宏。
 
-单独编译 `src/pal/platform/stm32/stm32_clock.cpp` 时，需要同时提供 CubeMX 的设备宏和系列宏，例如 `-DSTM32H723xx -DUNIMUX_STM32_H7`。前者让 `stm32h7xx.h` 选中具体型号，后者由 `include/unimux/pal/platform/stm32/stm32_series.hpp` 用来选择系列头。板级构建里两者都会自动带上。
+单独编译 `pal/platform/stm32/stm32_clock.cpp` 时，需要同时提供 CubeMX 的设备宏和系列宏，例如 `-DSTM32H723xx -DUNIMUX_STM32_H7`。前者让 `stm32h7xx.h` 选中具体型号，后者由 `include/unimux/pal/platform/stm32/stm32_series.hpp` 用来选择系列头。板级构建里两者都会自动带上。
 
 一份实现能覆盖多个系列，是因为只用到内核通用的 CMSIS 接口：`DWT`、`CoreDebug`、`SystemCoreClock`、`__get_PRIMASK`。唯一的内核差异是 Cortex-M7 的 DWT 软件锁：
 

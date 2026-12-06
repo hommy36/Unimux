@@ -10,7 +10,7 @@ OS 适配层与执行统计。上层代码只使用这里的接口,不直接调�
 UNIMUX_OS_SEM_STORAGE / UNIMUX_OS_MUTEX_STORAGE / UNIMUX_OS_TASK_STORAGE
 ```
 
-后端源文件各自实现,CMake 只编一个。当前提供 FreeRTOS(`src/system/os/freertos/rtos.cpp`)与主机桩后端(`src/system/os/host/host_os.cpp`)。所有后端必须遵守同一套语义:
+后端源文件各自实现,CMake 只编一个。当前提供 FreeRTOS(`system/os/freertos/rtos.cpp`)与主机桩后端(`system/os/host/host_os.cpp`)。所有后端必须遵守同一套语义:
 
 | 语义 | 约定 |
 |---|---|

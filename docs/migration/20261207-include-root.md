@@ -5,7 +5,7 @@
 ## 变更内容
 
 - 头文件从 `Core/`、`Pal/`、`Device/`、`Module/`、`System/`、`Algorithm/` 移到 `include/unimux/<层>/`，目录名全小写、文件名保持原样。
-- 源文件移到 `src/<层>/`。
+- 源文件移到 `src/<层>/`（`src/` 这层已在后续提交中移除，层目录直接位于仓库根目录）。
 - 旧 C 算法（`Algorithm/Inc`、`Algorithm/Src`、`Algorithm/AHRS`）与两个研究工具（`Tests/AHRS`、`Tests/Probe`）及其 `arm_math` 桩移到 `legacy/`，不再处于任何 include 根下。`legacy/` 本身不构成任何 target，消费方无法依赖，已在后续提交中从仓库移除。
 - 每个 target 的 include 目录从四个（`Core/`、`Algorithm/`、`System/`、`Pal/`、`Device/`、`Module/`）收敛成一个：`include/`。
 

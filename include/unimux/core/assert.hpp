@@ -44,7 +44,7 @@ using FatalHandler = void (*)() noexcept;
 
 namespace detail
 {
-// 存储与下面两个函数都由 assert_fail 的实现文件提供:框架的 src/core/assert.cpp 与
+// 存储与下面两个函数都由 assert_fail 的实现文件提供:框架的 core/assert.cpp 与
 // 主机测试的 Tests/Support/assert_stub.cpp 各有一份,一个程序里只会有一份定义。
 // 不做成头文件内联:inline 函数或 inline 变量会在多个翻译单元里各出一份 COMDAT,
 // 与 assert_fail 的 weak 符号组合后,链接器会丢掉 assert_fail 的定义。

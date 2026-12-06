@@ -10,7 +10,7 @@
 
 三个参数只用于定位：出错的表达式文本、源文件名、行号。函数承诺不返回。
 
-默认实现在 `src/core/assert.cpp`：
+默认实现在 `core/assert.cpp`：
 
 ```cpp
 UNIMUX_ASSERT_WEAK void unimux::core::assert_fail(...)

@@ -18,7 +18,7 @@
 - `now_ms()` → `now()`；需要毫秒整数时用 `core::to_ms(now().time_since_epoch())`。
 - `delay_ms(ms)` → `delay(core::ms{ms})`。
 - 复写 `assert_fail` 的应用需要自己调用 `unimux::core::call_fatal_handler()`，否则 `set_fatal_handler()` 绑定的处理器不会执行。
-- `set_fatal_handler()` / `call_fatal_handler()` 与处理器存储都由 `assert_fail` 的实现文件提供（框架 `src/core/assert.cpp`、主机测试 `Tests/Support/assert_stub.cpp`）；自己提供 `assert_fail` 且不链接这两者时，需要一并定义这三个符号。
+- `set_fatal_handler()` / `call_fatal_handler()` 与处理器存储都由 `assert_fail` 的实现文件提供（框架 `core/assert.cpp`、主机测试 `Tests/Support/assert_stub.cpp`）；自己提供 `assert_fail` 且不链接这两者时，需要一并定义这三个符号。
 
 ## 新增（非破坏）
 

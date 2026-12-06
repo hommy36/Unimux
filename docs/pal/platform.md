@@ -42,7 +42,7 @@ platform::EXTIPort exti;
 
 ARMv6-M（Cortex-M0 / M0+）没有 LDREX/STREX，GCC 对 `std::atomic` 的 `fetch_add` / `fetch_or` / `exchange` / `compare_exchange` 一律生成 `__atomic_*` 调用，期望由 `libatomic` 提供。STM32CubeCLT 的工具链不带 `libatomic.a`，链接期会直接缺符号。
 
-`src/pal/platform/stm32/stm32_atomic_shim.cpp` 在 `__ARM_ARCH_6M__` 下用 PRIMASK 临界区提供这些符号，编进 `unimux_pal_stm32_hal1`。单核上关中断同时挡住 ISR 与任务切换，临界区隐含全序，因此 `memory_order` 参数可以忽略。非 ARMv6-M 目标下该文件不产生任何代码，M3+ 仍由编译器内联。
+`pal/platform/stm32/stm32_atomic_shim.cpp` 在 `__ARM_ARCH_6M__` 下用 PRIMASK 临界区提供这些符号，编进 `unimux_pal_stm32_hal1`。单核上关中断同时挡住 ISR 与任务切换，临界区隐含全序，因此 `memory_order` 参数可以忽略。非 ARMv6-M 目标下该文件不产生任何代码，M3+ 仍由编译器内联。
 
 两点约束：
 

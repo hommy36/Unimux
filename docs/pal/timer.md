@@ -31,7 +31,7 @@ public:
 
 | 后端 | 实现 | 说明 |
 |---|---|---|
-| HAL1 | `include/unimux/pal/platform/stm32/hal1/stm32_timer.hpp、src/pal/platform/stm32/hal1/stm32_timer.cpp` | `STM32Timer(TIM_HandleTypeDef &, std::uint32_t counter_hz)` |
+| HAL1 | `include/unimux/pal/platform/stm32/hal1/stm32_timer.hpp、pal/platform/stm32/hal1/stm32_timer.cpp` | `STM32Timer(TIM_HandleTypeDef &, std::uint32_t counter_hz)` |
 | HAL2 | — | 目前只暴露输出比较（OC）API，没有基础定时器的周期中断接口，因此没有后端 |
 
 `counter_hz` 是**已过分频后**的计数器速率，不是总线时钟。后端按 `ARR = counter_hz × period − 1` 换算，所以调用方必须把 CubeMX 里 `Prescaler` 之后的频率传进来。
