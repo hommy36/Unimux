@@ -323,6 +323,12 @@ core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback)
     // 允许在中断里提交:这条路径只有寄存器写入与 HAL_I2C_Master_*_DMA
     // (HAL 内部判忙即返回,不自旋),没有 tick 等待。
     // 也允许在完成回调里再提交——finish() 在 fire 用户回调之前已经把 state_ 归 Idle。
+    // 从抢占成功到启动 DMA 必须整段关中断:claim() 之后状态已经不是 Idle,abort()
+    // 能在这个窗口把状态改成 Aborting 并清掉回调,而这里随后还会启动 DMA,
+    // 结果是一条没人收尾的在途传输——总线状态永久停在占用。
+    // 掩码因此提到 claim() 之前,一直持有到 DMA 启动与失败清理结束;
+    // claim() / release_idle() 内部再取一次掩码是安全嵌套。
+    const InterruptMask lock;
     if (!can_start() || !claim(State::Pending))
     {
         return {StatusCode::Busy, Source::Pal};
@@ -340,12 +346,9 @@ core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback)
     {
         std::copy_n(request.tx, request.tx_size, dma_tx[slot_]);
     }
-    {
-        const InterruptMask lock;
-        active_ = request;
-        address_ = static_cast<std::uint16_t>(request.address);
-        done_callback_ = callback;
-    }
+    active_ = request;
+    address_ = static_cast<std::uint16_t>(request.address);
+    done_callback_ = callback;
 
     const auto address = static_cast<std::uint32_t>(request.address) << 1U;
     hal_status_t status;
@@ -371,7 +374,6 @@ core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback)
     }
     if (status != HAL_OK)
     {
-        const InterruptMask lock;
         done_callback_ = nullptr;
         active_.rx = nullptr;
         state_ = State::Idle;

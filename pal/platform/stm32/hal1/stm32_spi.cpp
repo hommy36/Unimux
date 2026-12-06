@@ -389,6 +389,12 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
         return {StatusCode::InvalidArgument, Source::Pal};
     }
 
+    // 从抢占成功到 DMA 启动必须整段关中断:claim() 之后状态已经不是 Idle,abort()
+    // 能在这个窗口把状态改成 Aborting 并清掉回调,而这里随后还会拉低片选并启动 DMA,
+    // 结果是一条没人收尾的在途传输——片选停在低电平,总线永久占用。
+    // 掩码因此提到 claim() 之前,一直持有到 DMA 启动与失败清理结束;
+    // claim() 内部再取一次掩码是安全嵌套。
+    const InterruptMask mask;
     if (!claim(State::Pending))
     {
         return {StatusCode::Busy, Source::Pal};
@@ -414,13 +420,10 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     // 接收前失效缓存,避免旧脏行在 DMA 写入后被回写覆盖。
     cache_invalidate(rx_stage, clock);
 
-    {
-        const InterruptMask mask;
-        active_segment_ = segment;
-        active_size_ = clock;
-        done_callback_ = callback;
-        cs_ = request.cs;
-    }
+    active_segment_ = segment;
+    active_size_ = clock;
+    done_callback_ = callback;
+    cs_ = request.cs;
 
     select_cs();
     const HAL_StatusTypeDef dma_status = HAL_SPI_TransmitReceive_DMA(
@@ -428,7 +431,6 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     if (dma_status != HAL_OK)
     {
         deselect_cs();
-        const InterruptMask mask;
         done_callback_ = nullptr;
         state_ = State::Idle;
         // HAL_BUSY 是外设被别的路径占着(例如并发的 abort),调用方退避重试即可;

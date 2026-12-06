@@ -110,6 +110,7 @@ i2c1.submit({0x68U, &reg, 1U, burst, sizeof(burst)}, {&on_done, &task});
 > 前两行的理由和 SPI 一致：`submit` 路径里没有 `HAL_GetTick()` 等待，只有寄存器写入与 `HAL_I2C_Master_*_DMA`（HAL 内部判忙即返回，不自旋）。真正不能在中断里调的是**阻塞**路径——它的超时靠 tick 递增，中断里 SysTick 可能被优先级挡住，tick 冻结后超时永不退出。
 
 - 阻塞接口与异步接口共用同一实例状态，异步事务在途时阻塞接口返回 `Busy`。
+- 抢占总线到启动 DMA 这一段（含暂存拷贝与缓存维护）后端持有中断掩码，`abort()` 插不进来。否则 `abort()` 会把状态改成中止并清掉回调，而 `submit()` 随后仍会启动 DMA，留下没人收尾的在途传输。
 - 实例上限 4 个；HAL1 的 `HAL_I2C_MasterTxCpltCallback` 等弱回调、HAL2 的 `HAL_I2C_MASTER_*Callback` 由本模块定义，应用侧不能再写同名函数。
 
 ## 3. CubeMX 前提

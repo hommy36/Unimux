@@ -532,14 +532,15 @@ core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback)
         }
     }
 
+    // 从抢占成功到启动 DMA 必须整段关中断:否则 abort() 可能在这个窗口
+    // 把状态改成 Aborting,而 DMA 已经启动,完成回调会按中止处理,调用方收不到通知。
+    // 掩码因此提到 claim() 之前:claim() 内部自己取的那个掩码只保护状态本身,
+    // 它释放之后到下面这个掩码生效之间仍然留着一个窗口。
+    const InterruptMask mask;
     if (!claim(State::Pending))    // 抢占异步 DMA 占用状态
     {
         return {StatusCode::Busy, Source::Pal};
     }
-
-    // claim 成功到启动 DMA 之间必须整段关中断:否则 abort() 可能在这个窗口
-    // 把状态改成 Aborting,而 DMA 已经启动,完成回调会按中止处理,调用方收不到通知
-    const InterruptMask mask;
 
     std::uint8_t *tx_stage = dma_tx[slot_];
     std::uint8_t *rx_stage = dma_rx[slot_];
