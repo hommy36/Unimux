@@ -43,7 +43,6 @@
   <td id="projectalign">
    <div id="projectname">unimux<span id="projectnumber">&#160;0.1.0</span>
    </div>
-   <div id="projectbrief">RoboMaster 平台库:Core / Algorithm / Pal / Device / Module / System</div>
   </td>
  </tr>
  </tbody>
@@ -147,7 +146,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('accel__gate_8h
 </div><!--header-->
 <div class="contents">
 
-<p>提供加速度模长门控,按 12 度等效倾角判定并带迟滞。  
+<p>提供加速度模长门控,决定这一拍的加速度是否可信。  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="assert_8hpp_source.html">unimux/core/assert.hpp</a>&quot;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
@@ -157,7 +156,7 @@ Include dependency graph for accel_gate.hpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="accel__gate_8hpp__incl.png" border="0" usemap="#ainclude_2unimux_2algorithm_2signal_2accel__gate_8hpp" loading="lazy" alt=""/></div>
 <map name="ainclude_2unimux_2algorithm_2signal_2accel__gate_8hpp" id="ainclude_2unimux_2algorithm_2signal_2accel__gate_8hpp">
-<area shape="rect" title="提供加速度模长门控,按 12 度等效倾角判定并带迟滞。" alt="" coords="119,5,285,45"/>
+<area shape="rect" title="提供加速度模长门控,决定这一拍的加速度是否可信。" alt="" coords="119,5,285,45"/>
 <area shape="rect" href="assert_8hpp.html" title="提供断言宏 UNIMUX_ASSERT(expr) 与失败处理入口 assert_fail。" alt="" coords="5,93,164,119"/>
 <area shape="poly" title=" " alt="" coords="175,48,115,88,112,84,172,43"/>
 <area shape="rect" title=" " alt="" coords="113,167,174,192"/>
@@ -173,11 +172,18 @@ Include dependency graph for accel_gate.hpp:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AAccelGateParams" id="r_unimux_3A_3Aalgorithm_3A_3AAccelGateParams"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_accel_gate_params.html">unimux::algorithm::AccelGateParams</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">加速度门控的配置  <a href="structunimux_1_1algorithm_1_1_accel_gate_params.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AAccelGate" id="r_unimux_3A_3Aalgorithm_3A_3AAccelGate"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_accel_gate.html">unimux::algorithm::AccelGate</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">加速度模长门控  <a href="structunimux_1_1algorithm_1_1_accel_gate.html#details">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>提供加速度模长门控,按 12 度等效倾角判定并带迟滞。 </p>
-<dl class="section date"><dt>Date</dt><dd>2026-12-06 </dd></dl>
+<div class="textblock"><p>提供加速度模长门控,决定这一拍的加速度是否可信。 </p>
+<dl class="section date"><dt>Date</dt><dd>2026-12-06</dd></dl>
+<p>判据只有模长相对误差:模长与重力的差除以重力,不超过 1/cosθ 减 1, θ 是等效倾角刻度。对横向加速度 a⊥,方向误差是 atan(a⊥/g), 模长误差是 1/cosθ 减 1,两者同源,所以用角度给门限更直观。 </p><dl class="section note"><dt>Note</dt><dd>判据与姿态无关,不会出现姿态被运动带偏后永远进不了门的自锁。 代价是两个方向的灵敏度不同:12 度时沿重力只需 0.22 m/s², 垂直于重力要到 2.08 m/s²。这是模长判据的固有性质。 </dd>
+<dd>
+迟滞:判为污染立即关门,连续可信 trust_streak_s 后才重新开门。 门开关抖动会给估计器注入瞬态,实测比多关一会更差。 </dd>
+<dd>
+只决定喂不喂,不改量测噪声、不做降权、不碰零偏。 </dd></dl>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

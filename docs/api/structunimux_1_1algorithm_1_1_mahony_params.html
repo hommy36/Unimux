@@ -43,7 +43,6 @@
   <td id="projectalign">
    <div id="projectname">unimux<span id="projectnumber">&#160;0.1.0</span>
    </div>
-   <div id="projectbrief">RoboMaster 平台库:Core / Algorithm / Pal / Device / Module / System</div>
   </td>
  </tr>
  </tbody>
@@ -146,12 +145,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::MahonyParams Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><a class="el" href="structunimux_1_1algorithm_1_1_mahony.html" title="Mahony 姿态观测器">Mahony</a> 观测器的配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="mahony_8hpp_source.html">mahony.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::algorithm::MahonyParams:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1algorithm_1_1_mahony_params__coll__graph.png" border="0" usemap="#aunimux_1_1algorithm_1_1_mahony_params_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1algorithm_1_1_mahony_params_coll__map" id="aunimux_1_1algorithm_1_1_mahony_params_coll__map">
-<area shape="rect" title=" " alt="" coords="20,121,153,161"/>
+<area shape="rect" title="Mahony 观测器的配置" alt="" coords="20,121,153,161"/>
 <area shape="rect" href="structunimux_1_1algorithm_1_1_vec3.html" title="三维向量" alt="" coords="5,5,168,31"/>
 <area shape="poly" title=" " alt="" coords="89,45,89,121,84,121,84,45"/>
 </map>
@@ -161,14 +165,20 @@ Collaboration diagram for unimux::algorithm::MahonyParams:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a62d1d2ee42a071d338d6620d8555f578" id="r_a62d1d2ee42a071d338d6620d8555f578"><td class="memItemLeft"><a id="a62d1d2ee42a071d338d6620d8555f578" name="a62d1d2ee42a071d338d6620d8555f578"></a>
 float&#160;</td><td class="memItemRight"><b>kp</b> {0.5f}</td></tr>
+<tr class="memdesc:a62d1d2ee42a071d338d6620d8555f578"><td class="mdescLeft">&#160;</td><td class="mdescRight">比例增益,单位 1/s,决定倾斜收敛速度 <br /></td></tr>
 <tr class="memitem:a98da229dcc07902330e810561e2f14b0" id="r_a98da229dcc07902330e810561e2f14b0"><td class="memItemLeft"><a id="a98da229dcc07902330e810561e2f14b0" name="a98da229dcc07902330e810561e2f14b0"></a>
 float&#160;</td><td class="memItemRight"><b>ki</b> {0.05f}</td></tr>
+<tr class="memdesc:a98da229dcc07902330e810561e2f14b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">积分增益,单位 1/s²,决定零偏收敛速度;置 0 关闭零偏估计 <br /></td></tr>
 <tr class="memitem:a8d49da2fcdc98d768b4d2e094e5b44b9" id="r_a8d49da2fcdc98d768b4d2e094e5b44b9"><td class="memItemLeft"><a id="a8d49da2fcdc98d768b4d2e094e5b44b9" name="a8d49da2fcdc98d768b4d2e094e5b44b9"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a>&#160;</td><td class="memItemRight"><b>gravity_direction</b> {0.0f, 0.0f, 1.0f}</td></tr>
+<tr class="memdesc:a8d49da2fcdc98d768b4d2e094e5b44b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">导航系重力方向 <br /></td></tr>
 <tr class="memitem:afde5a843a308dd304dbf1c2b2ba34fc6" id="r_afde5a843a308dd304dbf1c2b2ba34fc6"><td class="memItemLeft"><a id="afde5a843a308dd304dbf1c2b2ba34fc6" name="afde5a843a308dd304dbf1c2b2ba34fc6"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a>&#160;</td><td class="memItemRight"><b>mag_direction</b> {1.0f, 0.0f, 0.0f}</td></tr>
+<tr class="memdesc:afde5a843a308dd304dbf1c2b2ba34fc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">导航系磁场方向,含倾角 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p><a class="el" href="structunimux_1_1algorithm_1_1_mahony.html" title="Mahony 姿态观测器">Mahony</a> 观测器的配置 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/estimation/observer/<a class="el" href="mahony_8hpp_source.html">mahony.hpp</a></li>
 </ul>
 </div><!-- contents -->

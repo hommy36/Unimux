@@ -8,11 +8,14 @@
 //            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 //
 // ================================================================================
-
 /**
  * @file mahony.hpp
- * @brief 提供 Mahony 姿态观测器,支持 6 轴与 9 轴两种输入。
+ * @brief 提供 Mahony 非线性互补姿态观测器。
  * @date 2026-12-06
+ * @details 六轴用重力叉积误差,九轴再叠加磁力计叉积误差。误差等于测量方向叉乘预测方向,
+ *          小角度下等于机体系姿态误差,比例项直接修正角速度,积分项估计陀螺零偏。
+ * @note 三个 update 重载对应三种门控结果:只积分、加速度修正、加速度加磁修正。
+ *       门控判断在调用方,这里只处理拿到的量测。
  */
 #pragma once
 #include "unimux/algorithm/math/math.hpp"
@@ -22,25 +25,30 @@
 
 #include <cmath>
 
-// Mahony 非线性互补姿态观测器。
-// 六轴:重力叉积误差;九轴:再叠加磁力计叉积误差。
-// 误差 e = 测量方向 × 预测方向,小角度下等于机体系姿态误差 δθ,
-// 比例项直接修正角速度,积分项估计陀螺零偏。
-//
-// 三个 update 重载对应三种门控结果:只积分、加速度修正、加速度+磁修正。
-// 门控判断在调用方,这里只处理拿到的量测。
 namespace unimux::algorithm
 {
+/**
+ * @brief Mahony 观测器的配置
+ */
 struct MahonyParams
 {
-    float kp{0.5f};                              // 比例增益,1/s,决定倾斜收敛速度
-    float ki{0.05f};                             // 积分增益,1/s²,决定零偏收敛速度;置 0 关闭零偏估计
-    Vec3 gravity_direction{0.0f, 0.0f, 1.0f};    // 导航系重力方向
-    Vec3 mag_direction{1.0f, 0.0f, 0.0f};        // 导航系磁场方向,含倾角
+    float kp{0.5f};                              ///< 比例增益,单位 1/s,决定倾斜收敛速度
+    float ki{0.05f};                             ///< 积分增益,单位 1/s²,决定零偏收敛速度;置 0 关闭零偏估计
+    Vec3 gravity_direction{0.0f, 0.0f, 1.0f};    ///< 导航系重力方向
+    Vec3 mag_direction{1.0f, 0.0f, 0.0f};        ///< 导航系磁场方向,含倾角
 };
 
+/**
+ * @brief Mahony 姿态观测器
+ */
 struct Mahony
 {
+    /**
+     * @brief 用配置、初始姿态与初始零偏构造
+     * @param params 配置
+     * @param initial_attitude 初始姿态,内部会归一化
+     * @param initial_bias 初始陀螺零偏
+     */
     Mahony(const MahonyParams &params = {},
            Quaternion initial_attitude = {},
            Vec3 initial_bias = {})
@@ -57,25 +65,48 @@ struct Mahony
         reset(initial_attitude, initial_bias);
     }
 
-    // 只积分陀螺,不做任何修正
+    /**
+     * @brief 只积分陀螺,不做任何修正
+     * @param gyro_rads 机体系角速度,单位 rad/s
+     * @param dt 步长
+     * @return true 表示已更新;输入非法时返回 false 且姿态不变
+     */
     bool update(const Vec3 &gyro_rads, float dt)
     {
         return update_impl(gyro_rads, nullptr, nullptr, dt);
     }
 
-    // 陀螺 + 重力修正
+    /**
+     * @brief 陀螺加重力修正
+     * @param gyro_rads 机体系角速度,单位 rad/s
+     * @param accel_mps2 机体系加速度,单位 m/s²
+     * @param dt 步长
+     * @return true 表示已更新;输入非法或加速度模长过小时返回 false
+     */
     bool update(const Vec3 &gyro_rads, const Vec3 &accel_mps2, float dt)
     {
         return update_impl(gyro_rads, &accel_mps2, nullptr, dt);
     }
 
-    // 陀螺 + 重力 + 磁力计修正
+    /**
+     * @brief 陀螺加重力加磁力计修正
+     * @param gyro_rads 机体系角速度,单位 rad/s
+     * @param accel_mps2 机体系加速度,单位 m/s²
+     * @param mag 机体系磁场,任意单位,内部只取方向
+     * @param dt 步长
+     * @return true 表示已更新;输入非法或任一量测模长过小时返回 false
+     */
     bool update(const Vec3 &gyro_rads, const Vec3 &accel_mps2,
                 const Vec3 &mag, float dt)
     {
         return update_impl(gyro_rads, &accel_mps2, &mag, dt);
     }
 
+    /**
+     * @brief 重置姿态与零偏
+     * @param attitude 新姿态,内部会归一化
+     * @param bias 新零偏
+     */
     void reset(Quaternion attitude, Vec3 bias = {})
     {
         const Quaternion unit = attitude.normalized();
@@ -85,10 +116,19 @@ struct Mahony
         b_ = bias;
     }
 
-    Quaternion q_;    // 机体系到导航系
-    Vec3 b_;          // 陀螺零偏估计,rad/s
+    Quaternion q_;    ///< 机体系到导航系的姿态
+    Vec3 b_;          ///< 陀螺零偏估计,单位 rad/s
 
 private:
+    /**
+     * @brief 三个重载共用的更新实现
+     * @param gyro_rads 角速度
+     * @param accel_mps2 加速度,可为空表示不做重力修正
+     * @param mag 磁场,可为空表示不做磁修正
+     * @param dt 步长
+     * @return true 表示已更新
+     * @note dt 非有限或非正时这一拍不更新姿态,返回 false 由调用方处理。
+     */
     bool update_impl(const Vec3 &gyro_rads, const Vec3 *accel_mps2,
                      const Vec3 *mag, float dt)
     {
@@ -163,8 +203,8 @@ private:
         return true;
     }
 
-    MahonyParams params_;
-    Vec3 gravity_direction_{0.0f, 0.0f, 1.0f};
-    Vec3 mag_direction_{1.0f, 0.0f, 0.0f};
+    MahonyParams params_;                              ///< 配置副本
+    Vec3 gravity_direction_{0.0f, 0.0f, 1.0f};         ///< 归一化后的导航系重力方向
+    Vec3 mag_direction_{1.0f, 0.0f, 0.0f};             ///< 归一化后的导航系磁场方向
 };
 }    // namespace unimux::algorithm

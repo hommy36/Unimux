@@ -8,9 +8,9 @@ var searchData=
   ['keyboard_5',['keyboard',['../structunimux_1_1device_1_1_r_c_state.html#a3d991890b9a9219cd60d77d3fd4fc93d',1,'unimux::device::RCState']]],
   ['kgfcm_6',['Kgfcm',['../structunimux_1_1core_1_1_kgfcm.html',1,'unimux::core']]],
   ['kgfcm_7',['kgfcm',['../structunimux_1_1core_1_1_kgfcm.html#a8ba8be55e6f9a51eacde04233abaa4ae',1,'unimux::core::Kgfcm']]],
-  ['ki_8',['ki',['../structunimux_1_1module_1_1_actuator_gains.html#a057a20aabce675b68076a005bc757931',1,'unimux::module::ActuatorGains']]],
+  ['ki_8',['ki',['../structunimux_1_1algorithm_1_1_mahony_params.html#a98da229dcc07902330e810561e2f14b0',1,'unimux::algorithm::MahonyParams::ki'],['../structunimux_1_1module_1_1_actuator_gains.html#a057a20aabce675b68076a005bc757931',1,'unimux::module::ActuatorGains::ki']]],
   ['kick_9',['kick',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i_w_d_g.html#a707e928f1ee6c45eb0a12af899d5928a',1,'unimux::pal::stm32::STM32IWDG::kick()'],['../classunimux_1_1pal_1_1_watchdog_port.html#a51d888153e631279a621434244d889f1',1,'unimux::pal::WatchdogPort::kick()']]],
   ['kinematiclimits_10',['KinematicLimits',['../structunimux_1_1algorithm_1_1_kinematic_limits.html',1,'unimux::algorithm']]],
-  ['kp_11',['kp',['../structunimux_1_1module_1_1_actuator_gains.html#aa6db49354920c8f50ca63d52ca9b64c3',1,'unimux::module::ActuatorGains::kp'],['../structunimux_1_1module_1_1_actuator_target.html#a7c4208dd47d2c57f2d1ef25373bd2f91',1,'unimux::module::ActuatorTarget::kp'],['../structunimux_1_1module_1_1_actuator_command.html#a729869b986a8b422a15d801fdb88fc0f',1,'unimux::module::ActuatorCommand::kp']]],
+  ['kp_11',['kp',['../structunimux_1_1algorithm_1_1_mahony_params.html#a62d1d2ee42a071d338d6620d8555f578',1,'unimux::algorithm::MahonyParams::kp'],['../structunimux_1_1module_1_1_actuator_gains.html#aa6db49354920c8f50ca63d52ca9b64c3',1,'unimux::module::ActuatorGains::kp'],['../structunimux_1_1module_1_1_actuator_target.html#a7c4208dd47d2c57f2d1ef25373bd2f91',1,'unimux::module::ActuatorTarget::kp'],['../structunimux_1_1module_1_1_actuator_command.html#a729869b986a8b422a15d801fdb88fc0f',1,'unimux::module::ActuatorCommand::kp']]],
   ['kp_5fmax_12',['kp_max',['../structunimux_1_1device_1_1_robo_stride_motor_config.html#a99a100eab01e644837d585c904e9b8f3',1,'unimux::device::RoboStrideMotorConfig']]]
 ];

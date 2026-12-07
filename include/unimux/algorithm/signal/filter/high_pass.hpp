@@ -8,11 +8,13 @@
 //            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 //
 // ================================================================================
-
 /**
  * @file high_pass.hpp
  * @brief 提供一阶与巴特沃斯二阶高通滤波。
  * @date 2026-12-06
+ * @details 一阶用于去掉直流,按 dt 精确计算极点;
+ *          二阶采用固定采样率接口,通带最大平坦,直流增益为 0,奈奎斯特处增益为 1。
+ * @note 二阶滤波器直流被阻断,稳态输出恒为 0,因此没有初始输出参数。
  */
 #pragma once
 #include "unimux/algorithm/signal/filter/biquad.hpp"
@@ -20,14 +22,18 @@
 #include "unimux/core/assert.hpp"
 #include <cmath>
 
-// 高通滤波器集合:
-//   FirstOrderHighPass  一阶,去掉直流
-//   ButterworthHighPass 二阶,固定采样率,通带最大平坦
 namespace unimux::algorithm
 {
+/**
+ * @brief 一阶高通
+ */
 struct FirstOrderHighPass
 {
-    // initial 作为第一帧的输入历史,输出从 0 开始
+    /**
+     * @brief 用截止频率与输入基线构造
+     * @param cutoff_hz 截止频率,单位赫兹
+     * @param initial 第一帧的输入历史;输出从 0 开始
+     */
     FirstOrderHighPass(float cutoff_hz, float initial = 0.0f)
         : last_input_{initial}, cutoff_hz_{cutoff_hz}
     {
@@ -35,8 +41,14 @@ struct FirstOrderHighPass
         UNIMUX_ASSERT(std::isfinite(initial));
     }
 
-    // 非有限输入原样返回且不改状态
-    // dt 非法(非有限或非正)时这一拍不推进,返回上一拍输出;时间源有效性由调用方判断
+    /**
+     * @brief 推进一个样本
+     * @param input 输入值
+     * @param dt 距上一样本的时长,必须为正
+     * @return 滤波后的输出
+     * @note 非有限输入原样返回且不改状态。dt 非法时这一拍不推进,
+     *       返回上一拍输出;时间源有效性由调用方判断。
+     */
     float update(float input, float dt)
     {
         if (!(std::isfinite(dt) && dt > 0.0f))
@@ -66,7 +78,11 @@ struct FirstOrderHighPass
         return value_;
     }
 
-    // 修改截止频率。极点缓存随之失效,下一次 update 重算;状态保留。
+    /**
+     * @brief 修改截止频率
+     * @param cutoff_hz 新截止频率,单位赫兹
+     * @note 缓存的极点随之失效,下一次 update 重算;状态保留。
+     */
     void set_cutoff(float cutoff_hz)
     {
         UNIMUX_ASSERT(std::isfinite(cutoff_hz) && cutoff_hz > 0.0f);
@@ -74,7 +90,11 @@ struct FirstOrderHighPass
         has_alpha_ = false;
     }
 
-    // 复位到"输入恒为 new_value 的初始时刻":输出 0,输入历史记为 new_value
+    /**
+     * @brief 复位到输入恒为给定值的初始时刻
+     * @param new_value 新的输入基线
+     * @note 输出归零,输入历史记为 new_value。
+     */
     void reset(float new_value)
     {
         UNIMUX_ASSERT(std::isfinite(new_value));
@@ -82,11 +102,16 @@ struct FirstOrderHighPass
         last_input_ = new_value;
     }
 
-    float value_{0.0f};
-    float last_input_;
+    float value_{0.0f};    ///< 当前输出
+    float last_input_;     ///< 上一拍的输入,用于求差分
 
 private:
-    // 极点位置 exp(-2*pi*fc*dt)
+    /**
+     * @brief 计算并缓存本拍的极点
+     * @param dt 步长
+     * @return 极点,即 exp(-2·pi·fc·dt)
+     * @note 步长变化超过千分之一才重算。
+     */
     float pole(float dt)
     {
         if (!has_alpha_ || std::fabs(dt - last_dt_) > 0.001f * last_dt_)
@@ -98,16 +123,23 @@ private:
         return alpha_;
     }
 
-    float cutoff_hz_;
-    float alpha_{0.0f};
-    float last_dt_{0.0f};
-    bool has_alpha_{false};
+    float cutoff_hz_;          ///< 截止频率,单位赫兹
+    float alpha_{0.0f};        ///< 缓存的极点
+    float last_dt_{0.0f};      ///< 上一次算极点用的步长
+    bool has_alpha_{false};    ///< 极点是否已缓存
 };
 
-// 二阶巴特沃斯高通。固定采样率接口,直流增益为 0,奈奎斯特处增益为 1。
-// 直流被阻断,稳态输出恒为 0,没有初始输出参数。
+/**
+ * @brief 二阶巴特沃斯高通
+ * @details 固定采样率接口,通带最大平坦。
+ */
 struct ButterworthHighPass
 {
+    /**
+     * @brief 按采样率与截止频率构造
+     * @param sample_rate_hz 采样率,单位赫兹
+     * @param cutoff_hz 截止频率,单位赫兹
+     */
     ButterworthHighPass(float sample_rate_hz, float cutoff_hz)
         : sample_rate_hz_{sample_rate_hz}, cutoff_hz_{cutoff_hz}
     {
@@ -118,6 +150,11 @@ struct ButterworthHighPass
         reset();
     }
 
+    /**
+     * @brief 推进一个样本
+     * @param input 输入值
+     * @return 滤波后的输出;非有限输入原样返回
+     */
     float update(float input)
     {
         if (!std::isfinite(input))
@@ -128,12 +165,22 @@ struct ButterworthHighPass
         return last_output_;
     }
 
+    /**
+     * @brief 清空内部状态
+     * @note 稳态输出为 0,复位只清状态。
+     */
     void reset()
     {
         biquad_.reset(0.0f);
         last_output_ = 0.0f;
     }
 
+    /**
+     * @brief 重新配置采样率与截止频率
+     * @param sample_rate_hz 采样率,单位赫兹
+     * @param cutoff_hz 截止频率,单位赫兹
+     * @note 重配会清空内部状态。
+     */
     void set_parameters(float sample_rate_hz, float cutoff_hz)
     {
         UNIMUX_ASSERT(std::isfinite(sample_rate_hz) && sample_rate_hz > 0.0f);
@@ -145,23 +192,40 @@ struct ButterworthHighPass
         reset();
     }
 
+    /**
+     * @brief 只改采样率
+     * @param sample_rate_hz 新采样率,单位赫兹
+     */
     void set_sample_rate(float sample_rate_hz)
     {
         set_parameters(sample_rate_hz, cutoff_hz_);
     }
 
+    /**
+     * @brief 只改截止频率
+     * @param cutoff_hz 新截止频率,单位赫兹
+     */
     void set_cutoff(float cutoff_hz)
     {
         set_parameters(sample_rate_hz_, cutoff_hz);
     }
 
 private:
+    /**
+     * @brief 校验截止频率与采样率的关系
+     * @param cutoff_hz 截止频率
+     * @param sample_rate_hz 采样率
+     * @note 截止频率必须低于奈奎斯特,且不低于频率比下限。
+     */
     static void validate(float cutoff_hz, float sample_rate_hz)
     {
         UNIMUX_ASSERT(cutoff_hz * 2.0f < sample_rate_hz);
         UNIMUX_ASSERT(cutoff_hz >= sample_rate_hz * BIQUAD_MIN_FREQUENCY_RATIO);
     }
 
+    /**
+     * @brief 按当前参数重算二阶节系数
+     */
     void configure()
     {
         constexpr double kPi = 3.14159265358979323846;
@@ -177,9 +241,9 @@ private:
                                  static_cast<float>((1.0 - kSqrt2 * k + k * k) / denominator));
     }
 
-    float sample_rate_hz_;
-    float cutoff_hz_;
-    Biquad biquad_;
-    float last_output_{0.0f};
+    float sample_rate_hz_;        ///< 采样率,单位赫兹
+    float cutoff_hz_;             ///< 截止频率,单位赫兹
+    Biquad biquad_;               ///< 承载滤波的二阶节
+    float last_output_{0.0f};     ///< 上一次输出
 };
 }    // namespace unimux::algorithm

@@ -43,7 +43,6 @@
   <td id="projectalign">
    <div id="projectname">unimux<span id="projectnumber">&#160;0.1.0</span>
    </div>
-   <div id="projectbrief">RoboMaster 平台库:Core / Algorithm / Pal / Device / Module / System</div>
   </td>
  </tr>
  </tbody>
@@ -147,7 +146,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mahony_8hpp.ht
 </div><!--header-->
 <div class="contents">
 
-<p>提供 Mahony 姿态观测器,支持 6 轴与 9 轴两种输入。  
+<p>提供 Mahony 非线性互补姿态观测器。  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="math_8hpp_source.html">unimux/algorithm/math/math.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="quaternion_8hpp_source.html">unimux/algorithm/math/quaternion.hpp</a>&quot;</code><br />
@@ -159,7 +158,7 @@ Include dependency graph for mahony.hpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="mahony_8hpp__incl.png" border="0" usemap="#ainclude_2unimux_2algorithm_2estimation_2observer_2mahony_8hpp" loading="lazy" alt=""/></div>
 <map name="ainclude_2unimux_2algorithm_2estimation_2observer_2mahony_8hpp" id="ainclude_2unimux_2algorithm_2estimation_2observer_2mahony_8hpp">
-<area shape="rect" title="提供 Mahony 姿态观测器,支持 6 轴与 9 轴两种输入。" alt="" coords="128,5,341,45"/>
+<area shape="rect" title="提供 Mahony 非线性互补姿态观测器。" alt="" coords="128,5,341,45"/>
 <area shape="rect" href="math_8hpp.html" title="提供角度归约、限幅、插值、死区与容差等标量工具。" alt="" coords="80,269,235,309"/>
 <area shape="poly" title=" " alt="" coords="196,48,169,68,148,95,135,136,134,179,140,221,149,255,143,257,134,222,129,179,130,135,143,92,165,64,193,43"/>
 <area shape="rect" title=" " alt="" coords="5,357,64,383"/>
@@ -194,11 +193,14 @@ Include dependency graph for mahony.hpp:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AMahonyParams" id="r_unimux_3A_3Aalgorithm_3A_3AMahonyParams"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_mahony_params.html">unimux::algorithm::MahonyParams</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structunimux_1_1algorithm_1_1_mahony.html" title="Mahony 姿态观测器">Mahony</a> 观测器的配置  <a href="structunimux_1_1algorithm_1_1_mahony_params.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AMahony" id="r_unimux_3A_3Aalgorithm_3A_3AMahony"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_mahony.html">unimux::algorithm::Mahony</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structunimux_1_1algorithm_1_1_mahony.html" title="Mahony 姿态观测器">Mahony</a> 姿态观测器  <a href="structunimux_1_1algorithm_1_1_mahony.html#details">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>提供 Mahony 姿态观测器,支持 6 轴与 9 轴两种输入。 </p>
-<dl class="section date"><dt>Date</dt><dd>2026-12-06 </dd></dl>
+<div class="textblock"><p>提供 Mahony 非线性互补姿态观测器。 </p>
+<dl class="section date"><dt>Date</dt><dd>2026-12-06</dd></dl>
+<p>六轴用重力叉积误差,九轴再叠加磁力计叉积误差。误差等于测量方向叉乘预测方向, 小角度下等于机体系姿态误差,比例项直接修正角速度,积分项估计陀螺零偏。 </p><dl class="section note"><dt>Note</dt><dd>三个 update 重载对应三种门控结果:只积分、加速度修正、加速度加磁修正。 门控判断在调用方,这里只处理拿到的量测。 </dd></dl>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

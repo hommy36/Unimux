@@ -43,7 +43,6 @@
   <td id="projectalign">
    <div id="projectname">unimux<span id="projectnumber">&#160;0.1.0</span>
    </div>
-   <div id="projectbrief">RoboMaster 平台库:Core / Algorithm / Pal / Device / Module / System</div>
   </td>
  </tr>
  </tbody>
@@ -146,22 +145,237 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::ButterworthHighPass Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>二阶巴特沃斯高通  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="high__pass_8hpp_source.html">high_pass.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:af6be28d4b6ba5c6da616bc7db45397be" id="r_af6be28d4b6ba5c6da616bc7db45397be"><td class="memItemLeft"><a id="af6be28d4b6ba5c6da616bc7db45397be" name="af6be28d4b6ba5c6da616bc7db45397be"></a>
-&#160;</td><td class="memItemRight"><b>ButterworthHighPass</b> (float sample_rate_hz, float cutoff_hz)</td></tr>
-<tr class="memitem:acf1a59ada27a1d75edbfabaa958b72fa" id="r_acf1a59ada27a1d75edbfabaa958b72fa"><td class="memItemLeft"><a id="acf1a59ada27a1d75edbfabaa958b72fa" name="acf1a59ada27a1d75edbfabaa958b72fa"></a>
-float&#160;</td><td class="memItemRight"><b>update</b> (float input)</td></tr>
-<tr class="memitem:a5a2de443842c5b725f147c33db84bbb6" id="r_a5a2de443842c5b725f147c33db84bbb6"><td class="memItemLeft"><a id="a5a2de443842c5b725f147c33db84bbb6" name="a5a2de443842c5b725f147c33db84bbb6"></a>
-void&#160;</td><td class="memItemRight"><b>reset</b> ()</td></tr>
-<tr class="memitem:a117f2673470ac729acad1a025d4c66d6" id="r_a117f2673470ac729acad1a025d4c66d6"><td class="memItemLeft"><a id="a117f2673470ac729acad1a025d4c66d6" name="a117f2673470ac729acad1a025d4c66d6"></a>
-void&#160;</td><td class="memItemRight"><b>set_parameters</b> (float sample_rate_hz, float cutoff_hz)</td></tr>
-<tr class="memitem:afd03a6068f95bfa351215eb5e86da411" id="r_afd03a6068f95bfa351215eb5e86da411"><td class="memItemLeft"><a id="afd03a6068f95bfa351215eb5e86da411" name="afd03a6068f95bfa351215eb5e86da411"></a>
-void&#160;</td><td class="memItemRight"><b>set_sample_rate</b> (float sample_rate_hz)</td></tr>
-<tr class="memitem:a746cb7c5d380064abeb3eaa07aff61a7" id="r_a746cb7c5d380064abeb3eaa07aff61a7"><td class="memItemLeft"><a id="a746cb7c5d380064abeb3eaa07aff61a7" name="a746cb7c5d380064abeb3eaa07aff61a7"></a>
-void&#160;</td><td class="memItemRight"><b>set_cutoff</b> (float cutoff_hz)</td></tr>
+<tr class="memitem:af6be28d4b6ba5c6da616bc7db45397be" id="r_af6be28d4b6ba5c6da616bc7db45397be"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af6be28d4b6ba5c6da616bc7db45397be">ButterworthHighPass</a> (float sample_rate_hz, float cutoff_hz)</td></tr>
+<tr class="memdesc:af6be28d4b6ba5c6da616bc7db45397be"><td class="mdescLeft">&#160;</td><td class="mdescRight">按采样率与截止频率构造  <br /></td></tr>
+<tr class="memitem:acf1a59ada27a1d75edbfabaa958b72fa" id="r_acf1a59ada27a1d75edbfabaa958b72fa"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#acf1a59ada27a1d75edbfabaa958b72fa">update</a> (float input)</td></tr>
+<tr class="memdesc:acf1a59ada27a1d75edbfabaa958b72fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">推进一个样本  <br /></td></tr>
+<tr class="memitem:a5a2de443842c5b725f147c33db84bbb6" id="r_a5a2de443842c5b725f147c33db84bbb6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5a2de443842c5b725f147c33db84bbb6">reset</a> ()</td></tr>
+<tr class="memdesc:a5a2de443842c5b725f147c33db84bbb6"><td class="mdescLeft">&#160;</td><td class="mdescRight">清空内部状态  <br /></td></tr>
+<tr class="memitem:a117f2673470ac729acad1a025d4c66d6" id="r_a117f2673470ac729acad1a025d4c66d6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a117f2673470ac729acad1a025d4c66d6">set_parameters</a> (float sample_rate_hz, float cutoff_hz)</td></tr>
+<tr class="memdesc:a117f2673470ac729acad1a025d4c66d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">重新配置采样率与截止频率  <br /></td></tr>
+<tr class="memitem:afd03a6068f95bfa351215eb5e86da411" id="r_afd03a6068f95bfa351215eb5e86da411"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afd03a6068f95bfa351215eb5e86da411">set_sample_rate</a> (float sample_rate_hz)</td></tr>
+<tr class="memdesc:afd03a6068f95bfa351215eb5e86da411"><td class="mdescLeft">&#160;</td><td class="mdescRight">只改采样率  <br /></td></tr>
+<tr class="memitem:a746cb7c5d380064abeb3eaa07aff61a7" id="r_a746cb7c5d380064abeb3eaa07aff61a7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a746cb7c5d380064abeb3eaa07aff61a7">set_cutoff</a> (float cutoff_hz)</td></tr>
+<tr class="memdesc:a746cb7c5d380064abeb3eaa07aff61a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">只改截止频率  <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>二阶巴特沃斯高通 </p>
+<p>固定采样率接口,通带最大平坦。 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="af6be28d4b6ba5c6da616bc7db45397be" name="af6be28d4b6ba5c6da616bc7db45397be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af6be28d4b6ba5c6da616bc7db45397be">&#9670;&#160;</a></span>ButterworthHighPass()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::algorithm::ButterworthHighPass::ButterworthHighPass </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>sample_rate_hz</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>cutoff_hz</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>按采样率与截止频率构造 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sample_rate_hz</td><td>采样率,单位赫兹 </td></tr>
+    <tr><td class="paramname">cutoff_hz</td><td>截止频率,单位赫兹 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a5a2de443842c5b725f147c33db84bbb6" name="a5a2de443842c5b725f147c33db84bbb6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a2de443842c5b725f147c33db84bbb6">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::algorithm::ButterworthHighPass::reset </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>清空内部状态 </p>
+<dl class="section note"><dt>Note</dt><dd>稳态输出为 0,复位只清状态。 </dd></dl>
+
+</div>
+</div>
+<a id="a746cb7c5d380064abeb3eaa07aff61a7" name="a746cb7c5d380064abeb3eaa07aff61a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a746cb7c5d380064abeb3eaa07aff61a7">&#9670;&#160;</a></span>set_cutoff()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::algorithm::ButterworthHighPass::set_cutoff </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>cutoff_hz</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>只改截止频率 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">cutoff_hz</td><td>新截止频率,单位赫兹 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a117f2673470ac729acad1a025d4c66d6" name="a117f2673470ac729acad1a025d4c66d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a117f2673470ac729acad1a025d4c66d6">&#9670;&#160;</a></span>set_parameters()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::algorithm::ButterworthHighPass::set_parameters </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>sample_rate_hz</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>cutoff_hz</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>重新配置采样率与截止频率 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sample_rate_hz</td><td>采样率,单位赫兹 </td></tr>
+    <tr><td class="paramname">cutoff_hz</td><td>截止频率,单位赫兹 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>重配会清空内部状态。 </dd></dl>
+
+</div>
+</div>
+<a id="afd03a6068f95bfa351215eb5e86da411" name="afd03a6068f95bfa351215eb5e86da411"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afd03a6068f95bfa351215eb5e86da411">&#9670;&#160;</a></span>set_sample_rate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::algorithm::ButterworthHighPass::set_sample_rate </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>sample_rate_hz</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>只改采样率 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sample_rate_hz</td><td>新采样率,单位赫兹 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="acf1a59ada27a1d75edbfabaa958b72fa" name="acf1a59ada27a1d75edbfabaa958b72fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf1a59ada27a1d75edbfabaa958b72fa">&#9670;&#160;</a></span>update()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float unimux::algorithm::ButterworthHighPass::update </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>input</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>推进一个样本 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">input</td><td>输入值 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>滤波后的输出;非有限输入原样返回 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/signal/filter/<a class="el" href="high__pass_8hpp_source.html">high_pass.hpp</a></li>
 </ul>

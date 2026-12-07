@@ -43,7 +43,6 @@
   <td id="projectalign">
    <div id="projectname">unimux<span id="projectnumber">&#160;0.1.0</span>
    </div>
-   <div id="projectbrief">RoboMaster 平台库:Core / Algorithm / Pal / Device / Module / System</div>
   </td>
  </tr>
  </tbody>
@@ -146,12 +145,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::Mahony Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><a class="el" href="structunimux_1_1algorithm_1_1_mahony.html" title="Mahony 姿态观测器">Mahony</a> 姿态观测器  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="mahony_8hpp_source.html">mahony.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::algorithm::Mahony:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1algorithm_1_1_mahony__coll__graph.png" border="0" usemap="#aunimux_1_1algorithm_1_1_mahony_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1algorithm_1_1_mahony_coll__map" id="aunimux_1_1algorithm_1_1_mahony_coll__map">
-<area shape="rect" title=" " alt="" coords="91,116,224,156"/>
+<area shape="rect" title="Mahony 姿态观测器" alt="" coords="91,116,224,156"/>
 <area shape="rect" href="structunimux_1_1algorithm_1_1_quaternion.html" title=" " alt="" coords="5,5,139,45"/>
 <area shape="poly" title=" " alt="" coords="97,54,144,114,140,117,93,58"/>
 <area shape="rect" href="structunimux_1_1algorithm_1_1_vec3.html" title="三维向量" alt="" coords="163,13,325,38"/>
@@ -161,24 +165,247 @@ Collaboration diagram for unimux::algorithm::Mahony:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aa177789daf560b2e527546c7a8e06fc2" id="r_aa177789daf560b2e527546c7a8e06fc2"><td class="memItemLeft"><a id="aa177789daf560b2e527546c7a8e06fc2" name="aa177789daf560b2e527546c7a8e06fc2"></a>
-&#160;</td><td class="memItemRight"><b>Mahony</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_mahony_params.html">MahonyParams</a> &amp;params={}, <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a> initial_attitude={}, <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> initial_bias={})</td></tr>
-<tr class="memitem:af2a58de30b82591cc0f94d51ccf53ba8" id="r_af2a58de30b82591cc0f94d51ccf53ba8"><td class="memItemLeft"><a id="af2a58de30b82591cc0f94d51ccf53ba8" name="af2a58de30b82591cc0f94d51ccf53ba8"></a>
-bool&#160;</td><td class="memItemRight"><b>update</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;gyro_rads, float dt)</td></tr>
-<tr class="memitem:ae7392532cc9b524b4411714dcbbf138a" id="r_ae7392532cc9b524b4411714dcbbf138a"><td class="memItemLeft"><a id="ae7392532cc9b524b4411714dcbbf138a" name="ae7392532cc9b524b4411714dcbbf138a"></a>
-bool&#160;</td><td class="memItemRight"><b>update</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;gyro_rads, const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;accel_mps2, float dt)</td></tr>
-<tr class="memitem:ace7ab0b86ffbee9ffb60a5a509314986" id="r_ace7ab0b86ffbee9ffb60a5a509314986"><td class="memItemLeft"><a id="ace7ab0b86ffbee9ffb60a5a509314986" name="ace7ab0b86ffbee9ffb60a5a509314986"></a>
-bool&#160;</td><td class="memItemRight"><b>update</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;gyro_rads, const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;accel_mps2, const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;mag, float dt)</td></tr>
-<tr class="memitem:a2c9dc52118cdb0460d9bb69785f29ab2" id="r_a2c9dc52118cdb0460d9bb69785f29ab2"><td class="memItemLeft"><a id="a2c9dc52118cdb0460d9bb69785f29ab2" name="a2c9dc52118cdb0460d9bb69785f29ab2"></a>
-void&#160;</td><td class="memItemRight"><b>reset</b> (<a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a> attitude, <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> bias={})</td></tr>
+<tr class="memitem:aa177789daf560b2e527546c7a8e06fc2" id="r_aa177789daf560b2e527546c7a8e06fc2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa177789daf560b2e527546c7a8e06fc2">Mahony</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_mahony_params.html">MahonyParams</a> &amp;params={}, <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a> initial_attitude={}, <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> initial_bias={})</td></tr>
+<tr class="memdesc:aa177789daf560b2e527546c7a8e06fc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">用配置、初始姿态与初始零偏构造  <br /></td></tr>
+<tr class="memitem:af2a58de30b82591cc0f94d51ccf53ba8" id="r_af2a58de30b82591cc0f94d51ccf53ba8"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#af2a58de30b82591cc0f94d51ccf53ba8">update</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;gyro_rads, float dt)</td></tr>
+<tr class="memdesc:af2a58de30b82591cc0f94d51ccf53ba8"><td class="mdescLeft">&#160;</td><td class="mdescRight">只积分陀螺,不做任何修正  <br /></td></tr>
+<tr class="memitem:ae7392532cc9b524b4411714dcbbf138a" id="r_ae7392532cc9b524b4411714dcbbf138a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ae7392532cc9b524b4411714dcbbf138a">update</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;gyro_rads, const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;accel_mps2, float dt)</td></tr>
+<tr class="memdesc:ae7392532cc9b524b4411714dcbbf138a"><td class="mdescLeft">&#160;</td><td class="mdescRight">陀螺加重力修正  <br /></td></tr>
+<tr class="memitem:ace7ab0b86ffbee9ffb60a5a509314986" id="r_ace7ab0b86ffbee9ffb60a5a509314986"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ace7ab0b86ffbee9ffb60a5a509314986">update</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;gyro_rads, const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;accel_mps2, const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;mag, float dt)</td></tr>
+<tr class="memdesc:ace7ab0b86ffbee9ffb60a5a509314986"><td class="mdescLeft">&#160;</td><td class="mdescRight">陀螺加重力加磁力计修正  <br /></td></tr>
+<tr class="memitem:a2c9dc52118cdb0460d9bb69785f29ab2" id="r_a2c9dc52118cdb0460d9bb69785f29ab2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2c9dc52118cdb0460d9bb69785f29ab2">reset</a> (<a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a> attitude, <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> bias={})</td></tr>
+<tr class="memdesc:a2c9dc52118cdb0460d9bb69785f29ab2"><td class="mdescLeft">&#160;</td><td class="mdescRight">重置姿态与零偏  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ada4a287ca126fb3ea6e4e73b635f21bc" id="r_ada4a287ca126fb3ea6e4e73b635f21bc"><td class="memItemLeft"><a id="ada4a287ca126fb3ea6e4e73b635f21bc" name="ada4a287ca126fb3ea6e4e73b635f21bc"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a>&#160;</td><td class="memItemRight"><b>q_</b></td></tr>
+<tr class="memdesc:ada4a287ca126fb3ea6e4e73b635f21bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">机体系到导航系的姿态 <br /></td></tr>
 <tr class="memitem:a4f58dc832b63745a0b9ccf4bd337c496" id="r_a4f58dc832b63745a0b9ccf4bd337c496"><td class="memItemLeft"><a id="a4f58dc832b63745a0b9ccf4bd337c496" name="a4f58dc832b63745a0b9ccf4bd337c496"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a>&#160;</td><td class="memItemRight"><b>b_</b></td></tr>
+<tr class="memdesc:a4f58dc832b63745a0b9ccf4bd337c496"><td class="mdescLeft">&#160;</td><td class="mdescRight">陀螺零偏估计,单位 rad/s <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p><a class="el" href="structunimux_1_1algorithm_1_1_mahony.html" title="Mahony 姿态观测器">Mahony</a> 姿态观测器 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="aa177789daf560b2e527546c7a8e06fc2" name="aa177789daf560b2e527546c7a8e06fc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa177789daf560b2e527546c7a8e06fc2">&#9670;&#160;</a></span>Mahony()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::algorithm::Mahony::Mahony </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_mahony_params.html">MahonyParams</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>params</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a></td>          <td class="paramname"><span class="paramname"><em>initial_attitude</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a></td>          <td class="paramname"><span class="paramname"><em>initial_bias</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>用配置、初始姿态与初始零偏构造 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">params</td><td>配置 </td></tr>
+    <tr><td class="paramname">initial_attitude</td><td>初始姿态,内部会归一化 </td></tr>
+    <tr><td class="paramname">initial_bias</td><td>初始陀螺零偏 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a2c9dc52118cdb0460d9bb69785f29ab2" name="a2c9dc52118cdb0460d9bb69785f29ab2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2c9dc52118cdb0460d9bb69785f29ab2">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::algorithm::Mahony::reset </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a></td>          <td class="paramname"><span class="paramname"><em>attitude</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a></td>          <td class="paramname"><span class="paramname"><em>bias</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>重置姿态与零偏 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">attitude</td><td>新姿态,内部会归一化 </td></tr>
+    <tr><td class="paramname">bias</td><td>新零偏 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ace7ab0b86ffbee9ffb60a5a509314986" name="ace7ab0b86ffbee9ffb60a5a509314986"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace7ab0b86ffbee9ffb60a5a509314986">&#9670;&#160;</a></span>update() <span class="overload">[1/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::algorithm::Mahony::update </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>gyro_rads</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>accel_mps2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>mag</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>陀螺加重力加磁力计修正 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">gyro_rads</td><td>机体系角速度,单位 rad/s </td></tr>
+    <tr><td class="paramname">accel_mps2</td><td>机体系加速度,单位 m/s² </td></tr>
+    <tr><td class="paramname">mag</td><td>机体系磁场,任意单位,内部只取方向 </td></tr>
+    <tr><td class="paramname">dt</td><td>步长 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已更新;输入非法或任一量测模长过小时返回 false </dd></dl>
+
+</div>
+</div>
+<a id="ae7392532cc9b524b4411714dcbbf138a" name="ae7392532cc9b524b4411714dcbbf138a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae7392532cc9b524b4411714dcbbf138a">&#9670;&#160;</a></span>update() <span class="overload">[2/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::algorithm::Mahony::update </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>gyro_rads</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>accel_mps2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>陀螺加重力修正 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">gyro_rads</td><td>机体系角速度,单位 rad/s </td></tr>
+    <tr><td class="paramname">accel_mps2</td><td>机体系加速度,单位 m/s² </td></tr>
+    <tr><td class="paramname">dt</td><td>步长 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已更新;输入非法或加速度模长过小时返回 false </dd></dl>
+
+</div>
+</div>
+<a id="af2a58de30b82591cc0f94d51ccf53ba8" name="af2a58de30b82591cc0f94d51ccf53ba8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2a58de30b82591cc0f94d51ccf53ba8">&#9670;&#160;</a></span>update() <span class="overload">[3/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::algorithm::Mahony::update </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>gyro_rads</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>只积分陀螺,不做任何修正 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">gyro_rads</td><td>机体系角速度,单位 rad/s </td></tr>
+    <tr><td class="paramname">dt</td><td>步长 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已更新;输入非法时返回 false 且姿态不变 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/estimation/observer/<a class="el" href="mahony_8hpp_source.html">mahony.hpp</a></li>
 </ul>

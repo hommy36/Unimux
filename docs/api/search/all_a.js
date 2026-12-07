@@ -12,7 +12,7 @@ var searchData=
   ['accel_5frange_9',['accel_range',['../structunimux_1_1device_1_1_b_m_i088_config.html#a5db0430000c11bfd9b9a5ab23b82e8c9',1,'unimux::device::BMI088Config::accel_range'],['../structunimux_1_1device_1_1_i_c_m45686_config.html#ad6fb29a26e279fb4fc97d2833def0d6c',1,'unimux::device::ICM45686Config::accel_range']]],
   ['accel_5frate_5fhz_10',['accel_rate_hz',['../structunimux_1_1module_1_1_attitude_params.html#a84c7c5ec3014c93a75300aba2c65f954',1,'unimux::module::AttitudeParams']]],
   ['accel_5fstale_11',['accel_stale',['../structunimux_1_1device_1_1_motion_collector_1_1_config.html#a84f0010f15303ffd952aca2b860d13ed',1,'unimux::device::MotionCollector::Config']]],
-  ['accelgate_12',['AccelGate',['../structunimux_1_1algorithm_1_1_accel_gate.html',1,'unimux::algorithm']]],
+  ['accelgate_12',['AccelGate',['../structunimux_1_1algorithm_1_1_accel_gate.html',1,'unimux::algorithm::AccelGate'],['../structunimux_1_1algorithm_1_1_accel_gate.html#a6e89dd4367e633ca6da61f61dd381fd8',1,'unimux::algorithm::AccelGate::AccelGate()']]],
   ['accelgateparams_13',['AccelGateParams',['../structunimux_1_1algorithm_1_1_accel_gate_params.html',1,'unimux::algorithm']]],
   ['activate_14',['activate',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2c25953270cea74e22b72ba201ab4189',1,'unimux::pal::stm32::STM32USBCDC']]],
   ['actuator_15',['Actuator',['../classunimux_1_1module_1_1_actuator.html',1,'unimux::module::Actuator'],['../classunimux_1_1module_1_1_actuator.html#adfc1b9ee0e85661c233fc318b9a94a7a',1,'unimux::module::Actuator::Actuator()']]],

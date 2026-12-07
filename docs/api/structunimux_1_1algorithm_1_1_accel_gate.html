@@ -43,7 +43,6 @@
   <td id="projectalign">
    <div id="projectname">unimux<span id="projectnumber">&#160;0.1.0</span>
    </div>
-   <div id="projectbrief">RoboMaster 平台库:Core / Algorithm / Pal / Device / Module / System</div>
   </td>
  </tr>
  </tbody>
@@ -146,20 +145,161 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::AccelGate Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>加速度模长门控  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="accel__gate_8hpp_source.html">accel_gate.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a6e89dd4367e633ca6da61f61dd381fd8" id="r_a6e89dd4367e633ca6da61f61dd381fd8"><td class="memItemLeft"><a id="a6e89dd4367e633ca6da61f61dd381fd8" name="a6e89dd4367e633ca6da61f61dd381fd8"></a>
-&#160;</td><td class="memItemRight"><b>AccelGate</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_accel_gate_params.html">AccelGateParams</a> &amp;params={})</td></tr>
-<tr class="memitem:a704755a2423534c46481169c31534bcf" id="r_a704755a2423534c46481169c31534bcf"><td class="memItemLeft"><a id="a704755a2423534c46481169c31534bcf" name="a704755a2423534c46481169c31534bcf"></a>
-bool&#160;</td><td class="memItemRight"><b>update</b> (float accel_norm, float dt)</td></tr>
-<tr class="memitem:a62e34b43f17defccb95c96418914522b" id="r_a62e34b43f17defccb95c96418914522b"><td class="memItemLeft"><a id="a62e34b43f17defccb95c96418914522b" name="a62e34b43f17defccb95c96418914522b"></a>
-bool&#160;</td><td class="memItemRight"><b>is_open</b> () const</td></tr>
-<tr class="memitem:a3d6093d71d21739d55621e318c5d3c72" id="r_a3d6093d71d21739d55621e318c5d3c72"><td class="memItemLeft"><a id="a3d6093d71d21739d55621e318c5d3c72" name="a3d6093d71d21739d55621e318c5d3c72"></a>
-float&#160;</td><td class="memItemRight"><b>reject_ratio</b> () const</td></tr>
+<tr class="memitem:a6e89dd4367e633ca6da61f61dd381fd8" id="r_a6e89dd4367e633ca6da61f61dd381fd8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6e89dd4367e633ca6da61f61dd381fd8">AccelGate</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_accel_gate_params.html">AccelGateParams</a> &amp;params={})</td></tr>
+<tr class="memdesc:a6e89dd4367e633ca6da61f61dd381fd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">用配置构造  <br /></td></tr>
+<tr class="memitem:a704755a2423534c46481169c31534bcf" id="r_a704755a2423534c46481169c31534bcf"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a704755a2423534c46481169c31534bcf">update</a> (float accel_norm, float dt)</td></tr>
+<tr class="memdesc:a704755a2423534c46481169c31534bcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">每拍调用一次,判断这一拍的加速度能否用于修正  <br /></td></tr>
+<tr class="memitem:a62e34b43f17defccb95c96418914522b" id="r_a62e34b43f17defccb95c96418914522b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a62e34b43f17defccb95c96418914522b">is_open</a> () const</td></tr>
+<tr class="memdesc:a62e34b43f17defccb95c96418914522b"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断门是否开着  <br /></td></tr>
+<tr class="memitem:a3d6093d71d21739d55621e318c5d3c72" id="r_a3d6093d71d21739d55621e318c5d3c72"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a3d6093d71d21739d55621e318c5d3c72">reject_ratio</a> () const</td></tr>
+<tr class="memdesc:a3d6093d71d21739d55621e318c5d3c72"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取实际拒收占比  <br /></td></tr>
 <tr class="memitem:a6b707c58884aec7b4cfa29e9924ab337" id="r_a6b707c58884aec7b4cfa29e9924ab337"><td class="memItemLeft"><a id="a6b707c58884aec7b4cfa29e9924ab337" name="a6b707c58884aec7b4cfa29e9924ab337"></a>
 void&#160;</td><td class="memItemRight"><b>reset</b> ()</td></tr>
+<tr class="memdesc:a6b707c58884aec7b4cfa29e9924ab337"><td class="mdescLeft">&#160;</td><td class="mdescRight">回到开门状态并清空计数 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>加速度模长门控 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a6e89dd4367e633ca6da61f61dd381fd8" name="a6e89dd4367e633ca6da61f61dd381fd8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e89dd4367e633ca6da61f61dd381fd8">&#9670;&#160;</a></span>AccelGate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::algorithm::AccelGate::AccelGate </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_accel_gate_params.html">AccelGateParams</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>params</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel explicit">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>用配置构造 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">params</td><td>配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>构造时按倾角刻度预计算允许的相对误差上限。 </dd></dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a62e34b43f17defccb95c96418914522b" name="a62e34b43f17defccb95c96418914522b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62e34b43f17defccb95c96418914522b">&#9670;&#160;</a></span>is_open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::algorithm::AccelGate::is_open </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断门是否开着 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示当前接受加速度 </dd></dl>
+
+</div>
+</div>
+<a id="a3d6093d71d21739d55621e318c5d3c72" name="a3d6093d71d21739d55621e318c5d3c72"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d6093d71d21739d55621e318c5d3c72">&#9670;&#160;</a></span>reject_ratio()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float unimux::algorithm::AccelGate::reject_ratio </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取实际拒收占比 </p>
+<dl class="section return"><dt>Returns</dt><dd>拒收帧数除总帧数,无样本时为 0 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>包含扰动后的迟滞等待帧。 </dd></dl>
+
+</div>
+</div>
+<a id="a704755a2423534c46481169c31534bcf" name="a704755a2423534c46481169c31534bcf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a704755a2423534c46481169c31534bcf">&#9670;&#160;</a></span>update()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::algorithm::AccelGate::update </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>accel_norm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>每拍调用一次,判断这一拍的加速度能否用于修正 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">accel_norm</td><td>加速度模长,单位 m/s² </td></tr>
+    <tr><td class="paramname">dt</td><td>距上一拍的时长 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示可以用于修正 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>dt 非有限或非正时直接返回 false,且不计入任何计数。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/signal/<a class="el" href="accel__gate_8hpp_source.html">accel_gate.hpp</a></li>
 </ul>

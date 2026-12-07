@@ -43,7 +43,6 @@
   <td id="projectalign">
    <div id="projectname">unimux<span id="projectnumber">&#160;0.1.0</span>
    </div>
-   <div id="projectbrief">RoboMaster 平台库:Core / Algorithm / Pal / Device / Module / System</div>
   </td>
  </tr>
  </tbody>
@@ -194,11 +193,14 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AFirstOrderHighPass" id="r_unimux_3A_3Aalgorithm_3A_3AFirstOrderHighPass"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_first_order_high_pass.html">unimux::algorithm::FirstOrderHighPass</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">一阶高通  <a href="structunimux_1_1algorithm_1_1_first_order_high_pass.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AButterworthHighPass" id="r_unimux_3A_3Aalgorithm_3A_3AButterworthHighPass"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_butterworth_high_pass.html">unimux::algorithm::ButterworthHighPass</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">二阶巴特沃斯高通  <a href="structunimux_1_1algorithm_1_1_butterworth_high_pass.html#details">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供一阶与巴特沃斯二阶高通滤波。 </p>
-<dl class="section date"><dt>Date</dt><dd>2026-12-06 </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-12-06</dd></dl>
+<p>一阶用于去掉直流,按 dt 精确计算极点; 二阶采用固定采样率接口,通带最大平坦,直流增益为 0,奈奎斯特处增益为 1。 </p><dl class="section note"><dt>Note</dt><dd>二阶滤波器直流被阻断,稳态输出恒为 0,因此没有初始输出参数。 </dd></dl>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

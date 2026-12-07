@@ -43,7 +43,6 @@
   <td id="projectalign">
    <div id="projectname">unimux<span id="projectnumber">&#160;0.1.0</span>
    </div>
-   <div id="projectbrief">RoboMaster 平台库:Core / Algorithm / Pal / Device / Module / System</div>
   </td>
  </tr>
  </tbody>
@@ -146,21 +145,33 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::AccelGateParams Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>加速度门控的配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="accel__gate_8hpp_source.html">accel_gate.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:abbb087af9c72c614b6c4a4f3b10807b6" id="r_abbb087af9c72c614b6c4a4f3b10807b6"><td class="memItemLeft"><a id="abbb087af9c72c614b6c4a4f3b10807b6" name="abbb087af9c72c614b6c4a4f3b10807b6"></a>
 bool&#160;</td><td class="memItemRight"><b>is_enabled</b> {true}</td></tr>
+<tr class="memdesc:abbb087af9c72c614b6c4a4f3b10807b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">关闭时 update 恒返回 true <br /></td></tr>
 <tr class="memitem:aba73c7a73fea6d093fac809096f4b977" id="r_aba73c7a73fea6d093fac809096f4b977"><td class="memItemLeft"><a id="aba73c7a73fea6d093fac809096f4b977" name="aba73c7a73fea6d093fac809096f4b977"></a>
 float&#160;</td><td class="memItemRight"><b>gravity</b> {9.80665f}</td></tr>
+<tr class="memdesc:aba73c7a73fea6d093fac809096f4b977"><td class="mdescLeft">&#160;</td><td class="mdescRight">当地重力,单位 m/s²,由标定给入 <br /></td></tr>
 <tr class="memitem:ade4fcef095e981ce9d7bac398a3cd991" id="r_ade4fcef095e981ce9d7bac398a3cd991"><td class="memItemLeft"><a id="ade4fcef095e981ce9d7bac398a3cd991" name="ade4fcef095e981ce9d7bac398a3cd991"></a>
 float&#160;</td><td class="memItemRight"><b>limit_angle_rad</b> {0.2094395f}</td></tr>
+<tr class="memdesc:ade4fcef095e981ce9d7bac398a3cd991"><td class="mdescLeft">&#160;</td><td class="mdescRight">等效倾角刻度,默认 12 度 <br /></td></tr>
 <tr class="memitem:a8edada926f92fa986d509d44dc33e681" id="r_a8edada926f92fa986d509d44dc33e681"><td class="memItemLeft"><a id="a8edada926f92fa986d509d44dc33e681" name="a8edada926f92fa986d509d44dc33e681"></a>
 float&#160;</td><td class="memItemRight"><b>trust_streak_s</b> {0.3f}</td></tr>
+<tr class="memdesc:a8edada926f92fa986d509d44dc33e681"><td class="mdescLeft">&#160;</td><td class="mdescRight">连续可信多久才重新开门,单位秒 <br /></td></tr>
 <tr class="memitem:a7423d867f88f5abc510e296bfb41fb99" id="r_a7423d867f88f5abc510e296bfb41fb99"><td class="memItemLeft"><a id="a7423d867f88f5abc510e296bfb41fb99" name="a7423d867f88f5abc510e296bfb41fb99"></a>
 float&#160;</td><td class="memItemRight"><b>min_norm</b> {1.0f}</td></tr>
+<tr class="memdesc:a7423d867f88f5abc510e296bfb41fb99"><td class="mdescLeft">&#160;</td><td class="mdescRight">模长下限,接近 0 时相对误差没有意义 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>加速度门控的配置 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/signal/<a class="el" href="accel__gate_8hpp_source.html">accel_gate.hpp</a></li>
 </ul>
 </div><!-- contents -->
