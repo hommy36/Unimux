@@ -7,7 +7,7 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-11-27
+last update: 2026-12-07
 ================================================================================
  * @brief 提供 STM32 HAL1 FDCAN 的具体实现。
 ================================================================================
@@ -125,21 +125,21 @@ public:
     /**
      * @brief 绑定经典帧接收回调
      * @note 回调与 receive() 队列是两条独立消费路径,使用者选其一,不要两边都取。
-     * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+     * @note 运行期改绑安全:写侧关中断赋值,中断侧在临界区内取副本、临界区外调用。
      * @param callback 回调,空回调表示不通知
      */
     void set_rx_callback(RXCallback callback) noexcept override;
 
     /**
      * @brief 绑定 FD 帧接收回调
-     * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+     * @note 运行期改绑安全:写侧关中断赋值,中断侧在临界区内取副本、临界区外调用。
      * @param callback 回调,空回调表示不通知
      */
     void set_fd_rx_callback(FDRXCallback callback) noexcept override;
 
     /**
      * @brief 绑定不带数据的事件钩子:错误、bus-off 等
-     * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+     * @note 运行期改绑安全:写侧关中断赋值,中断侧在临界区内取副本、临界区外调用。
      * @param hook 钩子,空钩子表示不通知
      */
     void set_event_hook(core::EventHook hook) noexcept override;
@@ -166,7 +166,7 @@ private:
 
     core::RingBuffer<CANFrame, RX_CAPACITY> queue_{};            // 经典 CAN 帧接收环形缓冲
     core::RingBuffer<CANFDFrame, FD_RX_CAPACITY> fd_queue_{};    // FD CAN 帧接收环形缓冲
-    // 回调与钩子按值保存,只允许在启动外设之前绑定,运行期改绑没有临界区保护
+    // 回调与钩子按值保存,改绑在临界区内完成,中断侧取副本后调用
     RXCallback rx_callback_{};        // 经典帧接收回调
     FDRXCallback fd_rx_callback_{};   // FD 帧接收回调
     core::EventHook event_hook_{};    // 不带数据的事件钩子

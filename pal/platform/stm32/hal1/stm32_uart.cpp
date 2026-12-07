@@ -7,7 +7,7 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-12-04
+last update: 2026-12-07
 ================================================================================
  * @brief 提供 STM32 HAL1 串口传输的接口。
 ================================================================================
@@ -304,8 +304,14 @@ void STM32UART::on_rx() noexcept
     {
         (void)queue_.push(rx_byte_);
         track_rearm(rearm_rx());
+        // 钩子副本在临界区内取,调用在临界区外
+        core::EventHook hook{};
+        {
+            const InterruptMask mask;
+            hook = event_hook_;
+        }
         // 接收缓冲有新字节:钩子只负责「来读了」,字节仍留在缓冲里
-        event_hook_.fire(in_interrupt_context());
+        hook.fire(in_interrupt_context());
     }
 }
 
@@ -313,6 +319,7 @@ void STM32UART::on_rx_event(std::uint16_t size) noexcept
 {
 #if defined(HAL_UART_RECEPTION_TOIDLE)
     std::size_t received = 0U;
+    core::EventHook hook{};
     {
         const InterruptMask mask;
         if (!is_started_ || mode_ != UARTMode::DMA ||
@@ -328,11 +335,12 @@ void STM32UART::on_rx_event(std::uint16_t size) noexcept
             (void)queue_.push(stage[index]);
         }
         track_rearm(rearm_rx());
+        hook = event_hook_;
     }
     if (received > 0U)
     {
         // 接收缓冲有新字节:钩子只负责「来读了」,字节仍留在缓冲里
-        event_hook_.fire(in_interrupt_context());
+        hook.fire(in_interrupt_context());
     }
 #else
     (void)size;
@@ -341,15 +349,17 @@ void STM32UART::on_rx_event(std::uint16_t size) noexcept
 
 void STM32UART::on_error() noexcept
 {
+    core::EventHook hook{};
     {
         const InterruptMask mask;
         if (is_started_ && handle_.RxState == HAL_UART_STATE_READY)
         {
             track_rearm(rearm_rx());
         }
+        hook = event_hook_;
     }
     // 出错:通知钩子
-    event_hook_.fire(in_interrupt_context());
+    hook.fire(in_interrupt_context());
 }
 
 core::Status STM32UART::write(const std::uint8_t *data, std::size_t size) noexcept
@@ -477,6 +487,7 @@ std::uint32_t STM32UART::tx_drop_count() const noexcept
 
 void STM32UART::on_tx() noexcept
 {
+    core::EventHook hook{};
     {
         const InterruptMask mask;
         if (tx_count_ == 0U)
@@ -491,9 +502,10 @@ void STM32UART::on_tx() noexcept
         while (tx_count_ != 0U && !start_tx().is_ok())
         {
         }
+        hook = event_hook_;
     }
     // 发送完成:通知钩子
-    event_hook_.fire(in_interrupt_context());
+    hook.fire(in_interrupt_context());
 }
 
 core::Result<std::size_t> STM32UART::read(std::uint8_t *data, std::size_t capacity) noexcept
@@ -583,11 +595,13 @@ std::size_t STM32UART::read_available() const noexcept
 /**
  * @brief 绑定事件钩子:接收缓冲有新字节、发送完成或出错时触发。
  * @note 字节仍留在环形缓冲里,用 read() / peek() 取——钩子只负责「来读了」。
- * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+ * @note 运行期改绑安全:写侧关中断赋值,中断侧在临界区内取副本、临界区外调用。
+ *       改绑后旧钩子可能仍在执行最后一次调用。
  * @param hook 钩子,空钩子表示不通知
  */
 void STM32UART::set_event_hook(core::EventHook hook) noexcept
 {
+    const InterruptMask mask;
     event_hook_ = hook;
 }
 }    // namespace unimux::pal::stm32

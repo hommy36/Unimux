@@ -7,7 +7,7 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-11-27
+last update: 2026-12-07
 ================================================================================
  * @brief 提供 STM32 HAL1 bxCAN 的具体实现。
  * @note 部分版本 HAL 库有 bug，CAN邮箱需有两个空位才能稳定发送数据。
@@ -315,8 +315,15 @@ void STM32BxCAN::dispatch_rx(CAN_HandleTypeDef *handle) noexcept
         frame.size = static_cast<std::uint8_t>(header.DLC);
         std::copy_n(data, frame.size, frame.data);
         instance->push(frame);
+        // 回调副本在临界区内取,调用在临界区外:改绑不会让中断看到半份回调,
+        // 用户回调的耗时不计入中断屏蔽时间。
+        RXCallback callback{};
+        {
+            const InterruptMask mask;
+            callback = instance->rx_callback_;
+        }
         // 先入队再 fire:队列满时帧仍按引用传给回调,不丢数据
-        instance->rx_callback_(in_interrupt_context(), frame);
+        callback(in_interrupt_context(), frame);
     }
 }
 
@@ -334,8 +341,14 @@ void STM32BxCAN::dispatch_error(CAN_HandleTypeDef *handle) noexcept
     }
     // 对应实例的错误状态中断次数加一
     instance->error_events_ = instance->error_events_ + 1U;
+    // 钩子副本在临界区内取,调用在临界区外
+    core::EventHook hook{};
+    {
+        const InterruptMask mask;
+        hook = instance->event_hook_;
+    }
     // 错误、bus-off 这类不带数据的事件走事件钩子
-    instance->event_hook_.fire(in_interrupt_context());
+    hook.fire(in_interrupt_context());
 }
 
 /**
@@ -352,21 +365,25 @@ void STM32BxCAN::push(const CANFrame &frame) noexcept
 
 /**
  * @brief 绑定经典帧接收回调
- * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+ * @note 运行期改绑安全:写侧关中断赋值,中断侧在临界区内取副本、临界区外调用。
+ *       改绑后旧回调可能仍在执行最后一次调用。
  * @param callback 回调,空回调表示不通知
  */
 void STM32BxCAN::set_rx_callback(RXCallback callback) noexcept
 {
+    const InterruptMask mask;
     rx_callback_ = callback;
 }
 
 /**
  * @brief 绑定不带数据的事件钩子:错误、bus-off 等
- * @note 只允许在启动外设之前绑定;运行期改绑需要平台临界区保护,本轮不做。
+ * @note 运行期改绑安全:写侧关中断赋值,中断侧在临界区内取副本、临界区外调用。
+ *       改绑后旧钩子可能仍在执行最后一次调用。
  * @param hook 钩子,空钩子表示不通知
  */
 void STM32BxCAN::set_event_hook(core::EventHook hook) noexcept
 {
+    const InterruptMask mask;
     event_hook_ = hook;
 }
 }    // namespace unimux::pal::stm32

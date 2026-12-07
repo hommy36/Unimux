@@ -75,7 +75,7 @@ uart.set_event_hook(hook);                 // 启动外设之前绑定
 - `hook()` 按 `in_isr` 分派:中断里 fire 走 `notify_from_isr()`,任务里 fire 走 `notify()`。`in_isr` 由后端现场判定,应用不需要自己判断。
 - `Signal::hook()` 是 **RTOS-only**:裸机没有信号量,请用 `core::EventFlag`,见 [event_hook.md](../core/event_hook.md)。
 - 钩子只负责“唤醒”,不携带数据;数据本身要用队列或快照传递。
-- 绑定时机:只允许在启动外设之前绑定,运行期改绑需要平台无关的临界区原语(下一轮引入的 `core::Lockable`),当前后端没有保护。
+- 绑定时机:启动前绑定最省事,运行期改绑也安全——后端写侧关中断赋值,中断侧在临界区内取副本、临界区外调用;改绑后旧钩子可能仍在执行最后一次调用。
 
 ## 4. 任务
 

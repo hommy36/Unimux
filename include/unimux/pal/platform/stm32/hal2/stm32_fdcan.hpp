@@ -7,7 +7,7 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-12-04
+last update: 2026-12-07
 ================================================================================
  * @brief 提供 STM32 HAL2 FDCAN 端口的接口。
 ================================================================================
@@ -74,7 +74,7 @@ public:
     [[nodiscard]] std::uint32_t error_events() const noexcept override;
 
     // 端口事件模型：经典帧与 FD 帧各一条接收回调，外加一条不带数据的事件钩子。
-    // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
+    // 运行期改绑安全：写侧关中断赋值，中断侧在临界区内取副本、临界区外调用。
     void set_rx_callback(RXCallback callback) noexcept override;
     void set_fd_rx_callback(FDRXCallback callback) noexcept override;
     void set_event_hook(core::EventHook hook) noexcept override;
@@ -100,7 +100,7 @@ private:
     core::RingBuffer<CANFDFrame, FD_RX_CAPACITY> fd_queue_{};
 
     // 回调与 receive() 队列是两条独立消费路径，使用者选其一。
-    // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
+    // 运行期改绑安全：写侧关中断赋值，中断侧在临界区内取副本、临界区外调用。
     RXCallback rx_callback_{};
     FDRXCallback fd_rx_callback_{};
     core::EventHook event_hook_{};

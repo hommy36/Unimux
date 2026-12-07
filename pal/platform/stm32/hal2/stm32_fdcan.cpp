@@ -7,7 +7,7 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-12-04
+last update: 2026-12-07
 ================================================================================
  * @brief 提供 STM32 HAL2 FDCAN 端口的具体实现。
 ================================================================================
@@ -247,17 +247,20 @@ core::Status STM32FDCAN::stop() noexcept
 
 void STM32FDCAN::set_rx_callback(RXCallback callback) noexcept
 {
-    // 只允许在启动外设之前绑定；运行期改绑需要平台临界区保护（下一轮的 core::Lockable）。
+    // 运行期改绑安全：写侧关中断赋值，中断侧在临界区内取副本、临界区外调用。
+    const InterruptMask mask;
     rx_callback_ = callback;
 }
 
 void STM32FDCAN::set_fd_rx_callback(FDRXCallback callback) noexcept
 {
+    const InterruptMask mask;
     fd_rx_callback_ = callback;
 }
 
 void STM32FDCAN::set_event_hook(core::EventHook hook) noexcept
 {
+    const InterruptMask mask;
     event_hook_ = hook;
 }
 
