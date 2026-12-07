@@ -201,6 +201,7 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/unimuxConfig.cmake
 # Doxygen 只在主机侧生成:固件工程是交叉编译,用不到。
 # 找不到 doxygen 时静默跳过,不阻塞配置。生成物落在仓库的 docs/api/ 下,便于随仓库发布;
 # 警告日志留在构建树,不进发布目录。
+# 图形需要 graphviz 的 dot 在 PATH 上;没有时 doxygen 退化成无图,不会报错。
 # 必须放在后端分支之前:主机工程没有 stm32cubemx,会在分支里 return()。
 if(NOT CMAKE_CROSSCOMPILING)
     find_package(Doxygen QUIET)

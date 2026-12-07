@@ -58,8 +58,8 @@ TREEVIEW_WIDTH        = 280
 HTML_EXTRA_STYLESHEET = @CMAKE_CURRENT_SOURCE_DIR@/docs/doxygen/custom.css
 GENERATE_LATEX         = NO
 
-# graphviz 2.44.1 装在仓库外的 tools/graphviz,bin 已写入用户 PATH。
-# 开启后生成类继承图与协作图;调用图需另开 CALL_GRAPH。
+# 需要 graphviz 的 dot 在 PATH 上;没有时 doxygen 退化成无图,不会报错。
+# 开启后生成类继承图、协作图与头文件包含依赖图;调用图需另开 CALL_GRAPH。
 HAVE_DOT               = YES
 
 # 平台头文件整块包在芯片宏里(例如 hal1 的 bxCAN 是 #if defined(CAN1) && !defined(FDCAN1)),
