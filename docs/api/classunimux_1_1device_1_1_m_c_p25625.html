@@ -142,12 +142,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::MCP25625 Class Reference<span class="mlabels"><span class="mlabel final">final</span></span></div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><a class="el" href="classunimux_1_1device_1_1_m_c_p25625.html" title="MCP25625 SPI-CAN 控制器">MCP25625</a> SPI-CAN 控制器  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="mcp25625_8hpp_source.html">mcp25625.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for unimux::device::MCP25625:</div>
 <div class="dyncontent">
 <div class="center"><img src="classunimux_1_1device_1_1_m_c_p25625__inherit__graph.png" border="0" usemap="#aunimux_1_1device_1_1_m_c_p25625_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aunimux_1_1device_1_1_m_c_p25625_inherit__map" id="aunimux_1_1device_1_1_m_c_p25625_inherit__map">
-<area shape="rect" title=" " alt="" coords="5,79,185,104"/>
+<area shape="rect" title="MCP25625 SPI&#45;CAN 控制器" alt="" coords="5,79,185,104"/>
 <area shape="rect" href="classunimux_1_1pal_1_1_c_a_n_port.html" title="公用 CAN 端口接口" alt="" coords="21,5,169,31"/>
 <area shape="poly" title=" " alt="" coords="98,44,98,79,93,79,93,44"/>
 </map>
@@ -157,7 +162,7 @@ Collaboration diagram for unimux::device::MCP25625:</div>
 <div class="dyncontent">
 <div class="center"><img src="classunimux_1_1device_1_1_m_c_p25625__coll__graph.png" border="0" usemap="#aunimux_1_1device_1_1_m_c_p25625_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1device_1_1_m_c_p25625_coll__map" id="aunimux_1_1device_1_1_m_c_p25625_coll__map">
-<area shape="rect" title=" " alt="" coords="5,79,185,104"/>
+<area shape="rect" title="MCP25625 SPI&#45;CAN 控制器" alt="" coords="5,79,185,104"/>
 <area shape="rect" href="classunimux_1_1pal_1_1_c_a_n_port.html" title="公用 CAN 端口接口" alt="" coords="21,5,169,31"/>
 <area shape="poly" title=" " alt="" coords="98,44,98,79,93,79,93,44"/>
 </map>
@@ -165,24 +170,25 @@ Collaboration diagram for unimux::device::MCP25625:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aedb473cad9e4d77fd75594a471058d69" id="r_aedb473cad9e4d77fd75594a471058d69"><td class="memItemLeft"><a id="aedb473cad9e4d77fd75594a471058d69" name="aedb473cad9e4d77fd75594a471058d69"></a>
-&#160;</td><td class="memItemRight"><b>MCP25625</b> (<a class="el" href="classunimux_1_1pal_1_1_s_p_i_port.html">pal::SPIPort</a> &amp;spi, <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">pal::GPIO</a> &amp;gpio, <a class="el" href="classunimux_1_1pal_1_1_clock.html">pal::Clock</a> &amp;clock, const <a class="el" href="structunimux_1_1device_1_1_m_c_p25625_config.html">MCP25625Config</a> &amp;config) noexcept</td></tr>
+<tr class="memitem:aedb473cad9e4d77fd75594a471058d69" id="r_aedb473cad9e4d77fd75594a471058d69"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aedb473cad9e4d77fd75594a471058d69">MCP25625</a> (<a class="el" href="classunimux_1_1pal_1_1_s_p_i_port.html">pal::SPIPort</a> &amp;spi, <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">pal::GPIO</a> &amp;gpio, <a class="el" href="classunimux_1_1pal_1_1_clock.html">pal::Clock</a> &amp;clock, const <a class="el" href="structunimux_1_1device_1_1_m_c_p25625_config.html">MCP25625Config</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:aedb473cad9e4d77fd75594a471058d69"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定总线与配置  <br /></td></tr>
 <tr class="memitem:a9d0f023ddb92791101655b689c192836" id="r_a9d0f023ddb92791101655b689c192836"><td class="memItemLeft"><a id="a9d0f023ddb92791101655b689c192836" name="a9d0f023ddb92791101655b689c192836"></a>
 &#160;</td><td class="memItemRight"><b>MCP25625</b> (const MCP25625 &amp;)=delete</td></tr>
+<tr class="memdesc:a9d0f023ddb92791101655b689c192836"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有总线引用 <br /></td></tr>
 <tr class="memitem:a5b5632ac4aefddd3063435351730dc54" id="r_a5b5632ac4aefddd3063435351730dc54"><td class="memItemLeft"><a id="a5b5632ac4aefddd3063435351730dc54" name="a5b5632ac4aefddd3063435351730dc54"></a>
-MCP25625 &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const MCP25625 &amp;)=delete</td></tr>
-<tr class="memitem:a14d0e4f3990b6b8396dbcd64a86b2f80" id="r_a14d0e4f3990b6b8396dbcd64a86b2f80"><td class="memItemLeft"><a id="a14d0e4f3990b6b8396dbcd64a86b2f80" name="a14d0e4f3990b6b8396dbcd64a86b2f80"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>init</b> () noexcept</td></tr>
+<a class="el" href="#aedb473cad9e4d77fd75594a471058d69">MCP25625</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#aedb473cad9e4d77fd75594a471058d69">MCP25625</a> &amp;)=delete</td></tr>
+<tr class="memitem:a14d0e4f3990b6b8396dbcd64a86b2f80" id="r_a14d0e4f3990b6b8396dbcd64a86b2f80"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a14d0e4f3990b6b8396dbcd64a86b2f80">init</a> () noexcept</td></tr>
+<tr class="memdesc:a14d0e4f3990b6b8396dbcd64a86b2f80"><td class="mdescLeft">&#160;</td><td class="mdescRight">复位并配置控制器  <br /></td></tr>
 <tr class="memitem:ab98889ebd31c150562558ba6ec3a0f85" id="r_ab98889ebd31c150562558ba6ec3a0f85"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab98889ebd31c150562558ba6ec3a0f85">send</a> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame, <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout) noexcept override</td></tr>
-<tr class="memdesc:ab98889ebd31c150562558ba6ec3a0f85"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送经典 CAN 帧，等待邮箱为空直到超过规定时间  <br /></td></tr>
+<tr class="memdesc:ab98889ebd31c150562558ba6ec3a0f85"><td class="mdescLeft">&#160;</td><td class="mdescRight">从 TXB0 发送一帧  <br /></td></tr>
 <tr class="memitem:ab40fabd365387323664883b911481a48" id="r_ab40fabd365387323664883b911481a48"><td class="memItemLeft"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab40fabd365387323664883b911481a48">receive</a> () noexcept override</td></tr>
-<tr class="memdesc:ab40fabd365387323664883b911481a48"><td class="mdescLeft">&#160;</td><td class="mdescRight">取出一帧经典 CAN 帧  <br /></td></tr>
+<tr class="memdesc:ab40fabd365387323664883b911481a48"><td class="mdescLeft">&#160;</td><td class="mdescRight">从 RXB0 或 RXB1 取一帧  <br /></td></tr>
 <tr class="memitem:a4716d8f27bed3d0f7500a079390f7830" id="r_a4716d8f27bed3d0f7500a079390f7830"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a4716d8f27bed3d0f7500a079390f7830">is_bus_ok</a> () const noexcept override</td></tr>
-<tr class="memdesc:a4716d8f27bed3d0f7500a079390f7830"><td class="mdescLeft">&#160;</td><td class="mdescRight">检查总线是否正常  <br /></td></tr>
-<tr class="memitem:a465c22a010d06828108e2d4cab70c751" id="r_a465c22a010d06828108e2d4cab70c751"><td class="memItemLeft"><a id="a465c22a010d06828108e2d4cab70c751" name="a465c22a010d06828108e2d4cab70c751"></a>
-bool&#160;</td><td class="memItemRight"><b>is_initialized</b> () const noexcept</td></tr>
-<tr class="memitem:ad49d71508061a8931390d7ce85de191a" id="r_ad49d71508061a8931390d7ce85de191a"><td class="memItemLeft"><a id="ad49d71508061a8931390d7ce85de191a" name="ad49d71508061a8931390d7ce85de191a"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>error_count</b> () const noexcept</td></tr>
+<tr class="memdesc:a4716d8f27bed3d0f7500a079390f7830"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断总线是否正常  <br /></td></tr>
+<tr class="memitem:a465c22a010d06828108e2d4cab70c751" id="r_a465c22a010d06828108e2d4cab70c751"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a465c22a010d06828108e2d4cab70c751">is_initialized</a> () const noexcept</td></tr>
+<tr class="memdesc:a465c22a010d06828108e2d4cab70c751"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断是否已成功初始化  <br /></td></tr>
+<tr class="memitem:ad49d71508061a8931390d7ce85de191a" id="r_ad49d71508061a8931390d7ce85de191a"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#ad49d71508061a8931390d7ce85de191a">error_count</a> () const noexcept</td></tr>
+<tr class="memdesc:ad49d71508061a8931390d7ce85de191a"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计错误次数  <br /></td></tr>
 <tr class="inherit_header pub_methods_classunimux_1_1pal_1_1_c_a_n_port"><td colspan="2">Public Member Functions inherited from <a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">unimux::pal::CANPort</a></td></tr>
 <tr class="memitem:ad119a0294077c335549bb727dcd51f02 pub_methods_classunimux_1_1pal_1_1_c_a_n_port" id="r_ad119a0294077c335549bb727dcd51f02"><td class="memItemLeft">virtual <a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html#ad119a0294077c335549bb727dcd51f02">start</a> () noexcept</td></tr>
 <tr class="memdesc:ad119a0294077c335549bb727dcd51f02 pub_methods_classunimux_1_1pal_1_1_c_a_n_port"><td class="mdescLeft">&#160;</td><td class="mdescRight">启动接收:使能 FIFO 中断,之后收到的帧进队列并触发回调  <br /></td></tr>
@@ -207,6 +213,7 @@ std::uint32_t&#160;</td><td class="memItemRight"><b>error_count</b> () const noe
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:af60b9d3a169f4aa49dad8e2587bff90a" id="r_af60b9d3a169f4aa49dad8e2587bff90a"><td class="memItemLeft"><a id="af60b9d3a169f4aa49dad8e2587bff90a" name="af60b9d3a169f4aa49dad8e2587bff90a"></a>
 static constexpr std::uint32_t&#160;</td><td class="memItemRight"><b>MODE_TIMEOUT_MS</b> = 100U</td></tr>
+<tr class="memdesc:af60b9d3a169f4aa49dad8e2587bff90a"><td class="mdescLeft">&#160;</td><td class="mdescRight">等待模式切换生效的超时,单位毫秒 <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
@@ -217,7 +224,117 @@ Additional Inherited Members</h2></td></tr>
 using&#160;</td><td class="memItemRight"><b>FDRXCallback</b> = <a class="el" href="classunimux_1_1core_1_1_callback.html">core::Callback</a>&lt;void(bool in_isr, const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_f_d_frame.html">CANFDFrame</a> &amp;) noexcept&gt;</td></tr>
 <tr class="memdesc:a3c36bc36fc2de874ff370e5c8462ceec pub_types_classunimux_1_1pal_1_1_c_a_n_port"><td class="mdescLeft">&#160;</td><td class="mdescRight">经典帧接收回调签名,语义见上方 <a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html#a87c53d3cda1c62de91aa2ecb1f567f6e" title="收到一帧时调用">RXCallback</a> 的说明 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p><a class="el" href="classunimux_1_1device_1_1_m_c_p25625.html" title="MCP25625 SPI-CAN 控制器">MCP25625</a> SPI-CAN 控制器 </p>
+<p>通过 SPI 访问寄存器,对外提供与片上 CAN 相同的端口契约。 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="aedb473cad9e4d77fd75594a471058d69" name="aedb473cad9e4d77fd75594a471058d69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aedb473cad9e4d77fd75594a471058d69">&#9670;&#160;</a></span>MCP25625()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::MCP25625::MCP25625 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_s_p_i_port.html">pal::SPIPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>spi</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">pal::GPIO</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>gpio</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_clock.html">pal::Clock</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>clock</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_m_c_p25625_config.html">MCP25625Config</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定总线与配置 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">spi</td><td>SPI 端口 </td></tr>
+    <tr><td class="paramname">gpio</td><td>提供片选与复位电平的端口 </td></tr>
+    <tr><td class="paramname">clock</td><td>提供超时计时的时钟 </td></tr>
+    <tr><td class="paramname">config</td><td>配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ad49d71508061a8931390d7ce85de191a" name="ad49d71508061a8931390d7ce85de191a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad49d71508061a8931390d7ce85de191a">&#9670;&#160;</a></span>error_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::MCP25625::error_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计错误次数 </p>
+<dl class="section return"><dt>Returns</dt><dd>错误计数 </dd></dl>
+
+</div>
+</div>
+<a id="a14d0e4f3990b6b8396dbcd64a86b2f80" name="a14d0e4f3990b6b8396dbcd64a86b2f80"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a14d0e4f3990b6b8396dbcd64a86b2f80">&#9670;&#160;</a></span>init()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::MCP25625::init </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>复位并配置控制器 </p>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;配置非法返回 InvalidArgument; 片选配置或 SPI 事务失败返回对应状态 </dd></dl>
+
+</div>
+</div>
 <a id="a4716d8f27bed3d0f7500a079390f7830" name="a4716d8f27bed3d0f7500a079390f7830"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4716d8f27bed3d0f7500a079390f7830">&#9670;&#160;</a></span>is_bus_ok()</h2>
 
@@ -241,12 +358,38 @@ using&#160;</td><td class="memItemRight"><b>FDRXCallback</b> = <a class="el" hre
 </table>
 </div><div class="memdoc">
 
-<p>检查总线是否正常 </p>
-<dl class="section return"><dt>Returns</dt><dd>true 总线正常 </dd>
-<dd>
-false 总线异常 </dd></dl>
+<p>判断总线是否正常 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示控制器已初始化且不在总线关闭状态 </dd></dl>
 
 <p>Implements <a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html#a4d15ba3d59ce6aaa5c18d8490814a5ad">unimux::pal::CANPort</a>.</p>
+
+</div>
+</div>
+<a id="a465c22a010d06828108e2d4cab70c751" name="a465c22a010d06828108e2d4cab70c751"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a465c22a010d06828108e2d4cab70c751">&#9670;&#160;</a></span>is_initialized()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::MCP25625::is_initialized </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断是否已成功初始化 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示 <a class="el" href="#a14d0e4f3990b6b8396dbcd64a86b2f80" title="复位并配置控制器">init()</a> 成功过 </dd></dl>
 
 </div>
 </div>
@@ -273,8 +416,8 @@ false 总线异常 </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p>取出一帧经典 CAN 帧 </p>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classunimux_1_1core_1_1_result.html" title="值与状态的组合容器">core::Result&lt;CANFrame&gt;</a> 成功时带帧;暂时没有数据返回 NotReady </dd></dl>
+<p>从 RXB0 或 RXB1 取一帧 </p>
+<dl class="section return"><dt>Returns</dt><dd>成功时带帧;暂时没有数据返回 NotReady;远程帧返回 Unsupported; 未初始化返回 NotInitialized;SPI 事务失败返回 PlatformError </dd></dl>
 
 <p>Implements <a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html#abdfc56ea076503ea1e683277147b4418">unimux::pal::CANPort</a>.</p>
 
@@ -307,15 +450,15 @@ false 总线异常 </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p>发送经典 CAN 帧，等待邮箱为空直到超过规定时间 </p>
+<p>从 TXB0 发送一帧 </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">frame</td><td>要发送的经典 CAN 帧 </td></tr>
-    <tr><td class="paramname">timeout</td><td>超时时间 </td></tr>
+    <tr><td class="paramname">frame</td><td>要发送的帧 </td></tr>
+    <tr><td class="paramname">timeout</td><td>等待 TXB0 空闲的时长 </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structunimux_1_1core_1_1_status.html" title="状态结构体">core::Status</a> 发送状态 </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>成功表示控制器已接受发送请求 </dd></dl>
 
 <p>Implements <a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html#abc3c406dc7dcb756a8eebee41fa31105">unimux::pal::CANPort</a>.</p>
 

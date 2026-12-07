@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
   <div class="headertitle"><div class="title">latest_value.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md404"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md392"></a></p>
 <p>单写者（中断）/ 单读者（任务）的「最新值」发布器。seqlock 实现。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md405"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md393"></a>
 为什么放在 Core</h1>
 <p>异步采集的驱动要把「最近一帧原始字节 + 时间戳」交给任务：写者是 DMA 完成中断，读者是控制任务。</p>
 <ul>
@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <li>不能用 <span class="tt">system::Snapshot</span>：<span class="tt">Device</span> 层不能反向依赖 <span class="tt">System</span>。</li>
 </ul>
 <p>所以同步机制必须落在 Core。它也不含策略：不关心谁写、谁读、什么时候读。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md406"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md394"></a>
 为什么用 seqlock</h1>
 <p>写者是中断，不能等待；读者是任务，可以重试但不想关中断。</p>
 <p>其他方案的问题：</p>
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <td class="markdownTableBodyNone">互斥量  </td><td class="markdownTableBodyNone">中断里不能等，且引入 RTOS 依赖  </td></tr>
 </table>
 <p>seqlock 只有三次 32 位原子读：写者在写前后各推进一次序号，读者读前后比对序号，不一致就重读。读者全程不关中断。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md407"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md395"></a>
 用法</h1>
 <div class="fragment"><div class="line">core::LatestValue&lt;Pending&gt; latest_;</div>
 <div class="line"> </div>
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <div class="line"><span class="comment">// 读者(任务)</span></div>
 <div class="line"><span class="keyword">const</span> Pending frame = latest_.read();</div>
 <div class="line"><span class="keyword">const</span> std::uint32_t version = latest_.version();   <span class="comment">// 判断是不是新的一帧</span></div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md408"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md396"></a>
 语义边界</h1>
 <ul>
 <li>**只保证读到的是「某一帧的完整副本」**，不保证是「最新的那帧」。</li>
@@ -185,10 +185,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <li>**读者必须能重试**。写入期间被抢占时序号会变，<span class="tt">read()</span> 循环重读到一致为止。写者若是中断，它总会跑完，不存在永久重试。</li>
 <li><span class="tt">version()</span> 每次 publish 加 1。用它避免把同一帧重复喂给滤波器——重复喂会让积分随调用次数虚增。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md409"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md397"></a>
 类型约束</h1>
 <p><span class="tt">T</span> 必须满足 <span class="tt">std::is_trivially_copyable_v</span>。拷贝不能有构造/析构副作用，否则「拷贝到一半被抢占再重试」这个协议不成立。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md410"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md398"></a>
 验证</h1>
 <p><span class="tt">Tests/Core/core_tests.cpp</span> 的 <span class="tt">latest value</span> 段：</p>
 <ul>

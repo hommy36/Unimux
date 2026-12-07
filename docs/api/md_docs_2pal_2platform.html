@@ -142,11 +142,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
   <div class="headertitle"><div class="title">STM32 平台入口 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md652"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md640"></a></p>
 <p>应用的板级装配包含 <span class="tt"><a class="el" href="platform_8hpp.html" title="提供平台选择入口。">include/unimux/pal/platform/platform.hpp</a></span>，并链接 <span class="tt">unimux_pal_stm32</span>。CMake 将平台和芯片系列宏随目标传给使用方。公共端口由 <span class="tt">unimux_pal_ports</span> 提供。</p>
 <p>板级装配持有后端对象，通过构造函数把所需端口传给 Device。平台头提供 <span class="tt">Clock</span>、<span class="tt">GPIO</span>、<span class="tt">EXTIPort</span>、<span class="tt">CAN</span>、<span class="tt">UART</span>、<span class="tt">Watchdog</span>、<span class="tt">Timer</span> 等后端类型别名，以及统一的 <span class="tt">UARTMode</span>。</p>
 <p>两代后端在**端口类型**上同构：驱动类型都在 <span class="tt"><a class="el" href="namespaceunimux_1_1pal_1_1stm32.html" title="STM32 平台的端口实现。">unimux::pal::stm32</a></span>，别名都在 <span class="tt">Platform/STM32/</span> 下，按 <span class="tt">UNIMUX_HAL1</span> / <span class="tt">UNIMUX_HAL2</span> 二选一。别名跟随 HAL 模块开关，**模块没启用就不提供对应别名**，应用可以用 <span class="tt">#if defined</span> 判断能力。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md653"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md641"></a>
 装配约定</h1>
 <p><span class="tt">Ports/</span> 是 Device/Module 看到的接口；板级装配负责创建具体后端对象。HAL1/HAL2 的别名同名，但构造参数按后端不同：</p>
 <table class="markdownTable">
@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <div class="line">platform::EXTIPort exti;</div>
 <div class="ttc" id="anamespaceunimux_1_1pal_1_1platform_html"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1platform.html">unimux::pal::platform</a></div><div class="ttdoc">平台后端别名,HAL1 与 HAL2 各自把具体实现绑到统一的名字上。</div></div>
 </div><!-- fragment --><p>两个 H7 固件都可用 <span class="tt">-DUNIMUX_BOARD_LINK_CHECK=ON</span> 启用应用侧编译及链接检查。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md654"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md642"></a>
 M0/M0+ 的原子符号兜底</h1>
 <p>ARMv6-M（Cortex-M0 / M0+）没有 LDREX/STREX，GCC 对 <span class="tt">std::atomic</span> 的 <span class="tt">fetch_add</span> / <span class="tt">fetch_or</span> / <span class="tt">exchange</span> / <span class="tt">compare_exchange</span> 一律生成 <span class="tt">__atomic_*</span> 调用，期望由 <span class="tt">libatomic</span> 提供。STM32CubeCLT 的工具链不带 <span class="tt">libatomic.a</span>，链接期会直接缺符号。</p>
 <p><span class="tt">pal/platform/stm32/stm32_atomic_shim.cpp</span> 在 <span class="tt">__ARM_ARCH_6M__</span> 下用 PRIMASK 临界区提供这些符号，编进 <span class="tt">unimux_pal_stm32_hal1</span>。单核上关中断同时挡住 ISR 与任务切换，临界区隐含全序，因此 <span class="tt">memory_order</span> 参数可以忽略。非 ARMv6-M 目标下该文件不产生任何代码，M3+ 仍由编译器内联。</p>

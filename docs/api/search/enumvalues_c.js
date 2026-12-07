@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['timeout_0',['Timeout',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0ac85a251cc457840f1e032f1b733e9398',1,'unimux::core']]],
-  ['torque_1',['Torque',['../namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2a1aaf5a08dfe16d89a8ca6f8de4cfb0ca',1,'unimux::module']]],
-  ['trace_2',['Trace',['../namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245add4ec0ac4e58f7c32a01244ae91150b1',1,'unimux::core']]]
+  ['sleep_0',['Sleep',['../namespaceunimux_1_1device.html#a844f27983ec4807ff6f298e3ffd54f87a243924bfd56a682be235638b53961e09',1,'unimux::device']]],
+  ['system_1',['System',['../namespaceunimux_1_1core.html#a1c2b95bb646c92eb910762e68b5325beaa45da96d0bf6575970f2d27af22be28a',1,'unimux::core']]]
 ];

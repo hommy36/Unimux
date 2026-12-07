@@ -1,8 +1,8 @@
 var searchData=
 [
-  ['ok_0',['Ok',['../md_docs_2core_2status.html#autotoc_md441',1,'']]],
+  ['ok_0',['Ok',['../md_docs_2core_2status.html#autotoc_md429',1,'']]],
   ['online_20hpp_1',['online.hpp',['../md_docs_2algorithm_2online.html',1,'algorithm']]],
-  ['onlineplanner_2',['OnlinePlanner',['../md_docs_2algorithm_2online.html#autotoc_md269',1,'']]],
-  ['operator_3',['operator',['../md_docs_2core_2callback.html#autotoc_md379',1,'operator()'],['../md_docs_2algorithm_2quaternion.html#autotoc_md283',1,'operator*']]],
-  ['os_20的公共接口_4',['0. 跨 OS 的公共接口',['../md_docs_2system_2runtime.html#autotoc_md721',1,'']]]
+  ['onlineplanner_2',['OnlinePlanner',['../md_docs_2algorithm_2online.html#autotoc_md257',1,'']]],
+  ['operator_3',['operator',['../md_docs_2core_2callback.html#autotoc_md367',1,'operator()'],['../md_docs_2algorithm_2quaternion.html#autotoc_md271',1,'operator*']]],
+  ['os_20的公共接口_4',['0. 跨 OS 的公共接口',['../md_docs_2system_2runtime.html#autotoc_md709',1,'']]]
 ];

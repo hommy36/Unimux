@@ -142,10 +142,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">biquad.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md151"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md139"></a></p>
 <p>通用二阶 IIR 节，Direct Form II Transposed。归一化系数，<span class="tt">a0</span> 固定为 1：</p>
 <div class="fragment"><div class="line">H(z) = (b0 + b1·z⁻¹ + b2·z⁻²) / (1 + a1·z⁻¹ + a2·z⁻²)</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md152"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md140"></a>
 结构</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -162,13 +162,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <td class="markdownTableBodyNone"><span class="tt">s1_</span>、<span class="tt">s2_</span>  </td><td class="markdownTableBodyNone">两个内部状态，量级与输出相同  </td></tr>
 </table>
 <p><span class="tt">set_coefficients</span> 保留状态，但内部状态依赖系数，换系数后沿用旧状态会跳变。上层设计类都走固定采样率接口，重配时调用 <span class="tt">reset(last_output_)</span> 重建稳态；直接使用 <span class="tt">Biquad</span> 时，状态映射由调用方负责。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md153"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md141"></a>
 差分方程</h1>
 <div class="fragment"><div class="line">y  = b0·x + s1</div>
 <div class="line">s1 = b1·x - a1·y + s2</div>
 <div class="line">s2 = b2·x - a2·y</div>
 </div><!-- fragment --><p>两个状态直接与输入、输出同量级。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md154"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md142"></a>
 为什么用转置结构</h1>
 <p>普通 DF-II 的稳态状态是 <span class="tt">value / (1 + a1 + a2)</span>。低频时 <span class="tt">1 + a1 + a2</span> 约为 <span class="tt">4k²</span>（低通、高通相同），内部状态会被放大到 <span class="tt">1/(4k²)</span> 量级：</p>
 <ul>
@@ -176,14 +176,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>高通的直流输出为 0，却由几个大数相消得到，残留无法衰减。实测 1 kHz 采样、0.5 Hz 的普通 DF-II 高通，恒定输入下稳定段仍有约 <span class="tt">-0.0078</span> 到 <span class="tt">0.0156</span> 的输出。</li>
 </ul>
 <p>转置结构的状态是输出量级。同样是 1 Hz / 1 kHz，转置结构的恒定输入残差在基线 1 时约 <span class="tt">3e-6</span>，基线 3.5 时约 <span class="tt">1.5e-3</span>（约 <span class="tt">4e-4</span> 倍基线，接近最低支持频率比时由 float 舍入形成的固定偏置）。10 Hz / 1 kHz 时残差降到 <span class="tt">1e-6</span> 量级。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md155"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md143"></a>
 稳态复位</h1>
 <p>稳态输出是 <span class="tt">value · (b0 + b1 + b2) / (1 + a1 + a2)</span>，不是 <span class="tt">value</span>。低通直流增益为 1，高通为 0。<span class="tt">reset</span> 按这个增益算出稳态输出，再反推：</p>
 <div class="fragment"><div class="line">y = value · 直流增益</div>
 <div class="line">s2 = value·b2 - a2·y</div>
 <div class="line">s1 = value·b1 - a1·y + s2</div>
 </div><!-- fragment --><p>高通分子和为零时 <span class="tt">y = 0</span>，状态停在输出量级，不会出现 <span class="tt">1/(1 + a1 + a2)</span> 的放大。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md156"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md144"></a>
 支持的参数范围</h1>
 <ul>
 <li>设计频率必须在 <span class="tt">(0, fs/2)</span> 内。</li>
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>接近奈奎斯特时，即使设计公式稳定，<span class="tt">float</span> 舍入也可能把极点推到单位圆上；<span class="tt">set_coefficients</span> 会拒绝。</li>
 <li>没有单独限制 Q，但 Q 越高极点越靠近单位圆，恒定输入残差和建立时间都会增加。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md157"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md145"></a>
 行为约定</h1>
 <ul>
 <li>非有限输入原样返回，不改状态。</li>
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 </div><!-- fragment --><p class="startli">判据用 <span class="tt">double</span> 复算 <span class="tt">float</span> 系数。设计公式在 <span class="tt">0 &lt; f &lt; fs/2</span> 内本身稳定，但接近奈奎斯特时 <span class="tt">float</span> 舍入会把极点推到单位圆上，此时判据取等号，必须拒绝。这是数值上的最后一道防线，不代替设计频率的上限检查。</p>
 </li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md158"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md146"></a>
 示例</h1>
 <div class="fragment"><div class="line">Biquad section;</div>
 <div class="line">section.set_coefficients(b0, b1, b2, a1, a2);</div>

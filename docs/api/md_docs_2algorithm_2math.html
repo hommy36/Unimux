@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">math.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md227"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md215"></a></p>
 <p>标量工具与容差常量。除特别说明外都是 <span class="tt">constexpr</span>，编译期可求值。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md228"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md216"></a>
 常量</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <td class="markdownTableBodyNone"><span class="tt">PI</span>  </td><td class="markdownTableBodyNone">圆周率，来自 <span class="tt">core::units</span>  </td><td class="markdownTableBodyNone">无  </td></tr>
 </table>
 <p>三个容差数值相同（<span class="tt">1e-6f</span>），含义不同。合并成一个会重演"小数被当成零"的问题：<span class="tt">1e-8</span> 作为除数是合法的，作为区间宽度也是合法的。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md229"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md217"></a>
 wrap_pi</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">float</span> wrap_pi(<span class="keywordtype">float</span> rad);</div>
 </div><!-- fragment --><p>把角度归约到 <span class="tt">(-π, π]</span>。</p>
@@ -170,17 +170,17 @@ wrap_pi</h1>
 <li>非有限输入返回 NaN。</li>
 </ul>
 <p>**不是 <span class="tt">constexpr</span>**，因为 C++20 的 <span class="tt">std::remainder</span> 不支持常量求值。需要编译期角度归约时另写，不要为了保留 <span class="tt">constexpr</span> 退回循环实现。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md230"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md218"></a>
 angle_diff</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">float</span> angle_diff(<span class="keywordtype">float</span> from, <span class="keywordtype">float</span> to);</div>
 </div><!-- fragment --><p>等于 <span class="tt">wrap_pi(to - from)</span>，结果是"从 from 转到 to 的最短角度"，范围 <span class="tt">(-π, π]</span>。</p>
 <p>同样不是 <span class="tt">constexpr</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md231"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md219"></a>
 clamp</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">float</span> clamp(<span class="keywordtype">float</span> value, <span class="keywordtype">float</span> low, <span class="keywordtype">float</span> high);</div>
 </div><!-- fragment --><p>限制到 <span class="tt">[low, high]</span>，两端都包含。</p>
 <p>要求 <span class="tt">low &lt;= high</span>。传反不会报错，但结果没有意义；<span class="tt">std::clamp</span> 在同样情况下是未定义行为，这里保持自写版本就是为了避免这一点。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md232"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md220"></a>
 lerp</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">float</span> lerp(<span class="keywordtype">float</span> a, <span class="keywordtype">float</span> b, <span class="keywordtype">float</span> t);</div>
 </div><!-- fragment --><p>转发 <span class="tt">std::lerp</span>。标量和标准库一致：</p>
@@ -190,7 +190,7 @@ lerp</h1>
 <li>端点异号时不会让 <span class="tt">b - a</span> 溢出，<span class="tt">lerp(-FLT_MAX, FLT_MAX, 0.5f)</span> 得 0</li>
 </ul>
 <p>不自写公式的原因就是最后一条。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md233"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md221"></a>
 inverse_lerp</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">float</span> inverse_lerp(<span class="keywordtype">float</span> a, <span class="keywordtype">float</span> b, <span class="keywordtype">float</span> value);</div>
 </div><!-- fragment --><p>由值反算插值参数：<span class="tt">value == a</span> 得 0，<span class="tt">value == b</span> 得 1。</p>
@@ -201,17 +201,17 @@ inverse_lerp</h1>
 <p>典型用法是量程映射：</p>
 <div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> t = inverse_lerp(0.0f, 4095.0f, adc);</div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> output = lerp(-1.0f, 1.0f, t);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md234"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md222"></a>
 deadzone</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">float</span> deadzone(<span class="keywordtype">float</span> value, <span class="keywordtype">float</span> half_width);</div>
 </div><!-- fragment --><p>绝对值小于 <span class="tt">half_width</span> 时返回 0，否则原样返回。用于摇杆中位抖动和传感器零点漂移。</p>
 <p><span class="tt">half_width</span> 是半宽，实际死区是 <span class="tt">2 * half_width</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md235"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md223"></a>
 is_near_zero</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">bool</span> is_near_zero(<span class="keywordtype">float</span> value);</div>
 </div><!-- fragment --><p><span class="tt">|value| &lt; ZERO_TOLERANCE</span>。</p>
 <p>这是绝对阈值，只适合量级接近 1 的数值。判断"两个浮点数是否相等"应该用相对误差，不要把这里的结果当作通用比较。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md236"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md224"></a>
 常见错误</h1>
 <ul>
 <li>用 <span class="tt">wrap_pi</span> 的返回值判断两个角度是否相同：<span class="tt">-π</span> 与 <span class="tt">π</span> 表示同一朝向，比较应该用 <span class="tt">angle_diff</span> 的绝对值。</li>

@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
   <div class="headertitle"><div class="title">time.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md444"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md432"></a></p>
 <p>时间点与时长分开表示，精度为微秒，基准是上电时刻。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md445"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md433"></a>
 SteadyClock</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>SteadyClock {</div>
 <div class="line">    <span class="keyword">using </span>duration = std::chrono::microseconds;</div>
@@ -155,13 +155,13 @@ SteadyClock</h1>
 <div class="line">};</div>
 </div><!-- fragment --><p>它只是一个标签，不带 <span class="tt">now()</span>。真正的读时钟能力属于 pal，Core 不实现。这样 Core 不依赖平台，也能在主机测试里用任意构造的时间点。</p>
 <p>选微秒的理由：传感器时间戳是微秒级，整数不会引入舍入误差；<span class="tt">int64_t</span> 微秒可以表示 29 万年。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md446"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md434"></a>
 Duration 与 TimePoint</h1>
 <div class="fragment"><div class="line"><span class="keyword">using </span>Duration = SteadyClock::duration;      <span class="comment">// 有符号 64 位微秒</span></div>
 <div class="line"><span class="keyword">using </span>TimePoint = SteadyClock::time_point;   <span class="comment">// 8 字节</span></div>
 </div><!-- fragment --><p><span class="tt">TimePoint - TimePoint</span> 得到 <span class="tt">Duration</span>，<span class="tt">TimePoint + Duration</span> 得到 <span class="tt">TimePoint</span>，这些运算由标准库提供。</p>
 <p>不同时钟域应当使用不同的 clock 标签。板间时间戳、RTC 各给一个，跨域相减会编译失败，不需要运行时检查。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md447"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md435"></a>
 is_stale</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">bool</span> is_stale(TimePoint stamp, TimePoint now, Duration max_age);</div>
 </div><!-- fragment --><p>时间戳超出允许年龄或晚于当前时刻时返回 true。</p>
@@ -173,7 +173,7 @@ is_stale</h1>
 <div class="fragment"><div class="line"><span class="keywordflow">if</span> (is_stale(sample.stamp, now, std::chrono::milliseconds{20})) {</div>
 <div class="line">    <span class="comment">// 20 ms 没有更新</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md448"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md436"></a>
 TimePoint{} 的含义</h1>
 <p><span class="tt">TimePoint{}</span> 等于上电时刻，是一个合法时间点，不表示"没有数据"。</p>
 <p>要表达"还没收到过数据"，用 <span class="tt">std::optional&lt;TimePoint&gt;</span>，或者在观测结构里另设有效位：</p>
@@ -182,13 +182,13 @@ TimePoint{} 的含义</h1>
 <div class="line">    <span class="keywordtype">float</span> gyro_z;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>否则默认构造的样本会被当成"上电时刻的数据"，<span class="tt">is_stale</span> 会算出很短的时间差，看起来像新鲜数据。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md449"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md437"></a>
 时间从哪来</h1>
 <p>由 pal 的时钟能力返回 <span class="tt">TimePoint</span>，例如 DWT 或 tick 换算。Core 只定义类型和比较规则。</p>
 <p>测试里不需要真实时钟，直接构造：</p>
 <div class="fragment"><div class="line"><span class="keyword">const</span> TimePoint t0{};</div>
 <div class="line"><span class="keyword">const</span> TimePoint t1 = t0 + std::chrono::milliseconds{5};</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md450"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md438"></a>
 常见错误</h1>
 <ul>
 <li>用 <span class="tt">int</span> 或 <span class="tt">uint32_t</span> 存毫秒计数，处理回绕时出错。<span class="tt">TimePoint</span> 本身是 64 位微秒，不会回绕；回绕风险在**来源**：32 位计数必须扩展成 64 位，且扩展要求调用足够频繁（FreeRTOS 后端在 1 kHz 下要求至少每 49.7 天调用一次 <span class="tt">system::now()</span>）</li>

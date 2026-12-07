@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">full.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md181"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md169"></a></p>
 <p>Welford 在线均值与方差。全历史等权，O(1) 内存，不保存历史样本。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md182"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md170"></a>
 结构</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">reset()</span>  </td><td class="markdownTableBodyNone">清空计数、均值和离差平方和  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md183"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md171"></a>
 算法</h1>
 <p>Welford 递推：</p>
 <div class="fragment"><div class="line">n += 1</div>
@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">average += deviation / n</div>
 <div class="line">squared_deviation_sum += deviation * (sample - average)</div>
 </div><!-- fragment --><p>不用 <span class="tt">sum(x²)/n - mean²</span>。后者在均值远大于波动时，两个接近的大数相减会损失有效位，高频传感器数据上尤其明显。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md184"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md172"></a>
 行为约定</h1>
 <ul>
 <li>非有限样本返回 <span class="tt">false</span>，状态完全不变。</li>
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>中间量出现非有限值时整次更新作废，保留上一次有效状态。</li>
 <li>极值随样本单调更新，<span class="tt">reset()</span> 后清空。无样本时返回 NaN，因为 0 可能是合法样本值。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md185"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md173"></a>
 示例</h1>
 <div class="fragment"><div class="line">FullStatistics stats;</div>
 <div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">float</span> sample : samples) {</div>
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line"><span class="keywordflow">if</span> (stats.sample_count() &gt;= 100U) {</div>
 <div class="line">    <span class="keyword">const</span> <span class="keywordtype">float</span> noise_std = stats.standard_deviation();</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md186"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md174"></a>
 验证</h1>
 <ul>
 <li>样本 <span class="tt">1..5</span> 的均值为 3，样本方差 2.5，总体方差 2</li>

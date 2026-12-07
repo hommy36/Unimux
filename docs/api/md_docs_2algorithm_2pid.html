@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">pid.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md274"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md262"></a></p>
 <p>位置式 PID。微分对测量值，积分限幅加饱和停止积分，输出在内部限幅。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md275"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md263"></a>
 结构</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <td class="markdownTableBodyNone"><span class="tt">reset()</span>  </td><td class="markdownTableBodyNone">清空积分和微分历史  </td></tr>
 </table>
 <p>构造参数：<span class="tt">PID{kp, ki, kd, output_min, output_max}</span>。微分滤波默认关闭，D 直接用原始微分。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md276"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md264"></a>
 计算顺序</h1>
 <div class="fragment"><div class="line">error = target - measurement</div>
 <div class="line">P = kp * error</div>
@@ -174,13 +174,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>**第一拍 D = 0**：没有上一拍测量值，不硬造微分。</li>
 <li>**微分滤波默认关闭**：需要时调 <span class="tt">set_derivative_filter(cutoff_hz)</span>，内部用 <span class="tt">FirstOrderLowPass</span> 过滤 D。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md277"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md265"></a>
 抗饱和</h1>
 <p>先算未限幅输出：</p>
 <div class="fragment"><div class="line"><span class="keywordflow">if</span> (output &gt;= output_max &amp;&amp; error &gt; 0) 冻结积分</div>
 <div class="line"><span class="keywordflow">if</span> (output &lt;= output_min &amp;&amp; error &lt; 0) 冻结积分</div>
 </div><!-- fragment --><p>误差还在往饱和方向推时停止积分，误差一反向就恢复积分。积分本身另外限幅在 <span class="tt">[integral_min_, integral_max_]</span>，默认等于输出限幅。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md278"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md266"></a>
 行为约定</h1>
 <ul>
 <li><span class="tt">dt &lt;= 0</span> 触发断言。</li>
@@ -189,11 +189,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li><span class="tt">set_derivative_filter()</span> 会重置微分滤波的状态，改完的第一拍 D 从 0 收敛。</li>
 <li>PID 内部不做死区、输入输出滤波、输出偏移和前馈。滤波用 <span class="tt">Signal/Filter/</span>，前馈和死区在 Module 里叠加。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md279"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md267"></a>
 示例</h1>
 <div class="fragment"><div class="line">PID speed_pid{5.0f, 0.5f, 0.01f, -20.0f, 20.0f};</div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> current_ref = speed_pid.update(target_rpm, measured_rpm, 0.001f);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md280"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md268"></a>
 验证</h1>
 <ul>
 <li>只有 P 时输出等于 <span class="tt">kp * error</span></li>

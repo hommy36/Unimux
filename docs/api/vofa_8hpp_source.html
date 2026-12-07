@@ -142,39 +142,49 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('vofa_8hpp_sour
   <div class="headertitle"><div class="title">vofa.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#pragma once</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;<a class="code" href="uart_8hpp.html">unimux/pal/ports/uart.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="status_8hpp.html">unimux/core/status.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1device.html">unimux::device</a></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>{</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">// VOFA+ 上位机通信。提供 JustFloat 二进制帧和原始文本发送。</span></div>
-<div class="foldopen" id="foldopen00024" data-start="{" data-end="};">
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="classunimux_1_1device_1_1_v_o_f_a.html">   24</a></span><span class="keyword">class </span>VOFA</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>{</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t MAX_CHANNELS = 16U;</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keyword">explicit</span> VOFA(<a class="code hl_class" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart) <span class="keyword">noexcept</span>;</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    VOFA(<span class="keyword">const</span> VOFA &amp;) = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    VOFA &amp;operator=(<span class="keyword">const</span> VOFA &amp;) = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="comment">// JustFloat:n 个 float 加 4 字节帧尾 00 00 80 7F。</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="comment">// 非阻塞:入队即返回。参数非法返回 InvalidArgument,发送失败原样返回端口状态。</span></div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    [[nodiscard]] <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> send(<span class="keyword">const</span> <span class="keywordtype">float</span> *values, std::size_t count) <span class="keyword">noexcept</span>;</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="comment">// 原样发送一段文本,调用方自己带换行。</span></div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    [[nodiscard]] <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> send_text(<span class="keyword">const</span> <span class="keywordtype">char</span> *text, std::size_t size) <span class="keyword">noexcept</span>;</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <a class="code hl_class" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart_;</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>};</div>
+<a href="vofa_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// ================================================================================</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">//</span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">//           ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">//           ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">//           ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">//           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">//           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">//</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// ================================================================================</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="uart_8hpp.html">unimux/pal/ports/uart.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="status_8hpp.html">unimux/core/status.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1device.html">unimux::device</a></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>{</div>
+<div class="foldopen" id="foldopen00030" data-start="{" data-end="};">
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="classunimux_1_1device_1_1_v_o_f_a.html">   30</a></span><span class="keyword">class </span><a class="code hl_function" href="classunimux_1_1device_1_1_v_o_f_a.html#a472b721d0bf89afddb709a9032cc4772">VOFA</a></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>{</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="classunimux_1_1device_1_1_v_o_f_a.html#a27b65fb52ebef05fc04f85e46ae8c0ec">   33</a></span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t <a class="code hl_variable" href="classunimux_1_1device_1_1_v_o_f_a.html#a27b65fb52ebef05fc04f85e46ae8c0ec">MAX_CHANNELS</a> = 16U;    </div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="classunimux_1_1device_1_1_v_o_f_a.html#a472b721d0bf89afddb709a9032cc4772">   39</a></span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classunimux_1_1device_1_1_v_o_f_a.html#a472b721d0bf89afddb709a9032cc4772">VOFA</a>(<a class="code hl_class" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart) <span class="keyword">noexcept</span>;</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="classunimux_1_1device_1_1_v_o_f_a.html#a6722345c829d75473396938aa3093ed6">   42</a></span>    <a class="code hl_function" href="classunimux_1_1device_1_1_v_o_f_a.html#a6722345c829d75473396938aa3093ed6">VOFA</a>(<span class="keyword">const</span> <a class="code hl_function" href="classunimux_1_1device_1_1_v_o_f_a.html#a472b721d0bf89afddb709a9032cc4772">VOFA</a> &amp;) = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <a class="code hl_function" href="classunimux_1_1device_1_1_v_o_f_a.html#a472b721d0bf89afddb709a9032cc4772">VOFA</a> &amp;operator=(<span class="keyword">const</span> <a class="code hl_function" href="classunimux_1_1device_1_1_v_o_f_a.html#a472b721d0bf89afddb709a9032cc4772">VOFA</a> &amp;) = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="classunimux_1_1device_1_1_v_o_f_a.html#a1051739737831298a16232db4f09abd6">   52</a></span>    [[nodiscard]] <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> <a class="code hl_function" href="classunimux_1_1device_1_1_v_o_f_a.html#a1051739737831298a16232db4f09abd6">send</a>(<span class="keyword">const</span> <span class="keywordtype">float</span> *values, std::size_t count) <span class="keyword">noexcept</span>;</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno"><a class="line" href="classunimux_1_1device_1_1_v_o_f_a.html#a7af5ddbd4ae825fa0d5cf60dbde4a94d">   61</a></span>    [[nodiscard]] <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> <a class="code hl_function" href="classunimux_1_1device_1_1_v_o_f_a.html#a7af5ddbd4ae825fa0d5cf60dbde4a94d">send_text</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *text, std::size_t size) <span class="keyword">noexcept</span>;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <a class="code hl_class" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart_;    </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>};</div>
 </div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>}    <span class="comment">// namespace unimux::device</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>}    <span class="comment">// namespace unimux::device</span></div>
+<div class="ttc" id="aclassunimux_1_1device_1_1_v_o_f_a_html_a1051739737831298a16232db4f09abd6"><div class="ttname"><a href="classunimux_1_1device_1_1_v_o_f_a.html#a1051739737831298a16232db4f09abd6">unimux::device::VOFA::send</a></div><div class="ttdeci">core::Status send(const float *values, std::size_t count) noexcept</div><div class="ttdoc">发送一帧 JustFloat 波形数据</div></div>
+<div class="ttc" id="aclassunimux_1_1device_1_1_v_o_f_a_html_a27b65fb52ebef05fc04f85e46ae8c0ec"><div class="ttname"><a href="classunimux_1_1device_1_1_v_o_f_a.html#a27b65fb52ebef05fc04f85e46ae8c0ec">unimux::device::VOFA::MAX_CHANNELS</a></div><div class="ttdeci">static constexpr std::size_t MAX_CHANNELS</div><div class="ttdoc">单个 JustFloat 帧的通道上限</div><div class="ttdef"><b>Definition</b> vofa.hpp:33</div></div>
+<div class="ttc" id="aclassunimux_1_1device_1_1_v_o_f_a_html_a472b721d0bf89afddb709a9032cc4772"><div class="ttname"><a href="classunimux_1_1device_1_1_v_o_f_a.html#a472b721d0bf89afddb709a9032cc4772">unimux::device::VOFA::VOFA</a></div><div class="ttdeci">VOFA(pal::UARTPort &amp;uart) noexcept</div><div class="ttdoc">绑定串口端口</div></div>
+<div class="ttc" id="aclassunimux_1_1device_1_1_v_o_f_a_html_a6722345c829d75473396938aa3093ed6"><div class="ttname"><a href="classunimux_1_1device_1_1_v_o_f_a.html#a6722345c829d75473396938aa3093ed6">unimux::device::VOFA::VOFA</a></div><div class="ttdeci">VOFA(const VOFA &amp;)=delete</div><div class="ttdoc">不可拷贝:内部持有串口引用</div></div>
+<div class="ttc" id="aclassunimux_1_1device_1_1_v_o_f_a_html_a7af5ddbd4ae825fa0d5cf60dbde4a94d"><div class="ttname"><a href="classunimux_1_1device_1_1_v_o_f_a.html#a7af5ddbd4ae825fa0d5cf60dbde4a94d">unimux::device::VOFA::send_text</a></div><div class="ttdeci">core::Status send_text(const char *text, std::size_t size) noexcept</div><div class="ttdoc">原样发送一段文本</div></div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1_u_a_r_t_port_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_u_a_r_t_port.html">unimux::pal::UARTPort</a></div><div class="ttdoc">字节流串口端口</div><div class="ttdef"><b>Definition</b> uart.hpp:44</div></div>
 <div class="ttc" id="anamespaceunimux_1_1device_html"><div class="ttname"><a href="namespaceunimux_1_1device.html">unimux::device</a></div><div class="ttdoc">unimux 库文件:include/unimux/device/actuator/led/ws2812.hpp</div><div class="ttdef"><b>Definition</b> ws2812.hpp:24</div></div>
 <div class="ttc" id="astatus_8hpp_html"><div class="ttname"><a href="status_8hpp.html">status.hpp</a></div><div class="ttdoc">提供统一的状态码支持。</div></div>
@@ -192,7 +202,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('vofa_8hpp_sour
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><b>include</b></li><li class="navelem"><b>unimux</b></li><li class="navelem"><b>device</b></li><li class="navelem"><b>link</b></li><li class="navelem"><b>vofa.hpp</b></li>
+    <li class="navelem"><b>include</b></li><li class="navelem"><b>unimux</b></li><li class="navelem"><b>device</b></li><li class="navelem"><b>link</b></li><li class="navelem"><a href="vofa_8hpp.html">vofa.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
   </ul>
 </div>

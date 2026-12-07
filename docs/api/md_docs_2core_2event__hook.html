@@ -142,18 +142,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
   <div class="headertitle"><div class="title">event_hook.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md390"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md378"></a></p>
 <p>平台无关的事件唤醒原语：<span class="tt">EventHook</span> 保存一个“事件已发生”时要调用的回调，可以把它理解成一根「有人该醒了」的线；<span class="tt">EventFlag</span> 是裸机用的原子标志。零分配、无虚表，可以在中断里 <span class="tt">fire</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md391"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md379"></a>
 1. 职责与边界</h1>
 <ul>
 <li>Core 只提供「通知」这一件事：谁该醒、怎么醒，Core 不决定也不该决定。</li>
 <li>唤醒能力由 System 层（<span class="tt">Signal</span>）或板级装配提供。Core 不依赖任何 RTOS，裸机和 RTOS 用的是同一套原语。</li>
 <li>Pal 只负责「什么时候 fire」和「fire 时 <span class="tt">in_isr</span> 是多少」；被唤醒方怎么醒，是应用层的事。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md392"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md380"></a>
 2. EventHook</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md393"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md381"></a>
 2.1 接口</h2>
 <div class="fragment"><div class="line"><span class="keyword">class </span>EventHook</div>
 <div class="line">{</div>
@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <div class="line">    <span class="keywordtype">void</span> fire(<span class="keywordtype">bool</span> in_isr) const noexcept;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>内部只有两个指针：<span class="tt">Function function_{nullptr}</span> 和 <span class="tt">void *context_{nullptr}</span>。32 位目标上 8 字节，64 位主机上 16 字节，可平凡复制。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md394"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md382"></a>
 2.2 fire(bool in_isr)</h2>
 <p>后端调用，触发绑定的目标。</p>
 <ul>
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <li>平台侧提供判定函数，STM32 是 <span class="tt">pal::stm32::in_interrupt_context()</span>。</li>
 </ul>
 <p>应用不需要自己判断「我在不在中断里」：回调收到的 <span class="tt">in_isr</span> 就是答案。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md395"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md383"></a>
 2.3 目标必须自身声明 noexcept</h2>
 <p>构造函数写成模板，靠 <span class="tt">static_assert</span> 拦：</p>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> F&gt;</div>
@@ -208,10 +208,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 </table>
 <p>机制说明：<span class="tt">noexcept</span> 函数指针类型只保证「调用点视为不抛」——真抛了会 <span class="tt">std::terminate</span>，而不是穿过中断边界。C++17 起非 <span class="tt">noexcept</span> 的函数指针能隐式转换成 <span class="tt">noexcept</span> 函数指针，所以类型本身拦不住任何东西。真正拦住非 <span class="tt">noexcept</span> 目标的是构造函数里的 <span class="tt">static_assert</span>，不是类型转换。</p>
 <p>默认构造的空钩子不经过这条约束。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md396"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md384"></a>
 2.4 绑定时机</h2>
 <p>运行期改绑是安全的：后端写侧关中断赋值，中断侧在临界区内取副本、临界区外调用。改绑后旧钩子可能仍在执行最后一次调用。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md397"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md385"></a>
 3. EventFlag</h1>
 <p>裸机适配器：一个原子标志加主循环检查。</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>EventFlag</div>
@@ -242,7 +242,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <p>标志是 <span class="tt">std::atomic&lt;bool&gt;</span>：<span class="tt">take()</span> 用 <span class="tt">exchange(false, acq_rel)</span>，读用 <span class="tt">acquire</span>，写用 <span class="tt">release</span>。</p>
 <p><span class="tt">EventFlag</span> 不可拷贝，但可以放进静态存储或作为长期成员存在。</p>
 <p>**只保证「不漏」，不保证「及时」**：主循环一步阻塞多久，接收延迟就是多久。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md398"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md386"></a>
 4. 接线点</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -258,10 +258,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 </table>
 <p>这些接口在 Ports 里是**默认空实现**，不是纯虚：没有异步数据源的后端不实现，回调不会被触发。</p>
 <p>CAN 的 RX 回调带帧数据，事件钩子不带数据；UART 只有事件钩子，没有带数据的 RX 回调。细节见 <a class="el" href="md_docs_2pal_2can.html" title="can.hpp">can.md</a> 与 <a class="el" href="md_docs_2pal_2uart.html" title="uart.hpp">uart.md</a>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md399"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md387"></a>
 5. 三种接线范式</h1>
 <p>三种范式的区别只在「回调做什么」和「唤醒谁」，数据通路不变。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md400"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md388"></a>
 范式 A：回调直连</h2>
 <p>回调里直接处理数据。解析逻辑必须极短且 ISR 安全：不做阻塞等待、不动态分配、不调用非 <span class="tt">FromISR</span> 版本的 RTOS API。</p>
 <div class="fragment"><div class="line"><span class="comment">// 签名与 pal::CANPort::RXCallback 对齐</span></div>
@@ -277,7 +277,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <li>代价：回调跑在中断上下文里，时间预算由中断周期决定；解析一重就会拖累实时性。</li>
 <li><span class="tt">in_isr</span> 由后端判定；在中断里 fire 时是 <span class="tt">true</span>，但不要在回调里写死这个判断。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md401"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md389"></a>
 范式 B：队列 + 唤醒</h2>
 <p>回调只做两件事：把数据放进队列，唤醒等待方。解析放在任务里。</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>CANLink</div>
@@ -321,7 +321,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <li>消费者取帧时按 <span class="tt">core::RingBuffer</span> 的约定屏蔽生产者中断（<span class="tt">pal::stm32::InterruptMask</span>），见 <a class="el" href="md_docs_2core_2ring__buffer.html" title="ring_buffer.hpp">ring_buffer.md</a>。</li>
 <li>通知会合并：收到一次通知不等于恰好一个包，帧数以队列为准。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md402"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md390"></a>
 范式 C：裸机标志位</h2>
 <p>不上 RTOS 时唯一可用的唤醒形态：把 <span class="tt">EventHook</span> 绑到 <span class="tt">core::EventFlag</span>，唤醒退化成「置一个原子标志」，主循环轮询这个标志。</p>
 <p>UART 只有事件钩子，钩子本身就是唤醒源：</p>
@@ -390,7 +390,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <li>标志会合并多次事件，取到标志后按「队列里实际有多少数据」处理，不要按「来了几次」处理。</li>
 <li>队列取帧同样要屏蔽生产者中断，规则见 <a class="el" href="md_docs_2core_2ring__buffer.html" title="ring_buffer.hpp">ring_buffer.md</a>。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md403"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md391"></a>
 6. 验证清单</h1>
 <ul class="check">
 <li class="unchecked">空钩子 <span class="tt">EventHook{}</span> 调 <span class="tt">fire()</span> 不崩。</li>

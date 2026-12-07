@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">rc.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md507"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md495"></a></p>
 <p>遥控器接收机解析。支持大疆 DBUS(DR16)和 SBUS/WBUS,通过 UART 环形缓冲自行重同步。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md508"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md496"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">enum class</span> RCProtocol : std::uint8_t { DBUS, SBUS };</div>
 <div class="line"> </div>
@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">is_valid</span> / <span class="tt">timestamp</span>  </td><td class="markdownTableBodyNone">是否收到过帧、时间戳  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md509"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md497"></a>
 2. 帧格式</h1>
 <p><b>DBUS</b>:18 字节,无帧头。</p>
 <ul>
@@ -197,7 +197,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 </ul>
 <p>因为 DBUS 没有帧头,驱动用“连续两帧的摇杆、拨杆和鼠标按键原始值均在合法范围”作为同步判据。同步后按固定 18 字节切帧;某帧校验失败会退回重新同步,并计入 <span class="tt">checksum_errors()</span>。</p>
 <p><b>SBUS</b>:25 字节,<span class="tt">0x0F</span> 开头,<span class="tt">0x00</span> 结尾,16 通道各 11 位,范围 353~1695,中值 1024。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md510"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md498"></a>
 3. 典型用法</h1>
 <div class="fragment"><div class="line">RC rc{uart_remote, RCConfig{RCProtocol::DBUS, std::chrono::milliseconds{100}}};</div>
 <div class="line">rc.poll(clock.now());</div>
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">}</div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> forward = remote.channel[2];</div>
 </div><!-- fragment --><p>由同一个执行上下文调用 <span class="tt">poll()</span> 和 <span class="tt">state()</span>。需要跨任务发布时，任务或 Module 把 <span class="tt">rc.state()</span> 写入带同步策略的快照。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md511"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md499"></a>
 4. CubeMX 前提</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <td class="markdownTableBodyNone">SBUS  </td><td class="markdownTableBodyNone">100000  </td><td class="markdownTableBodyNone">8E2  </td><td class="markdownTableBodyNone">信号反相,需要硬件反相器或 UART 反相配置  </td></tr>
 </table>
 <p>接收机每 14 ms(DBUS)或 7 ms(SBUS)一帧,<span class="tt">poll</span> 建议放在 1 kHz 任务里。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md512"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md500"></a>
 5. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -240,7 +240,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 </table>
 <p><span class="tt">checksum_errors()</span> 只反映链路质量,不改变 <span class="tt">poll()</span> 的返回值,也不参与在线判断。</p>
 <p>链路静默时接收机不会发新帧,标志位也不会更新,必须靠 <span class="tt">is_online()</span> 的超时判断。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md513"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md501"></a>
 6. 验证清单</h1>
 <ul>
 <li>上电后 <span class="tt">poll()</span> 持续返回 <span class="tt">true</span>,<span class="tt">is_online()</span> 为真。</li>

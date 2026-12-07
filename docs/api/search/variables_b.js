@@ -3,7 +3,7 @@ var searchData=
   ['mag_5frate_5fhz_0',['mag_rate_hz',['../structunimux_1_1module_1_1_attitude_params.html#af8018d04ff633406b7f9db4d9ab7676b',1,'unimux::module::AttitudeParams']]],
   ['magic_1',['MAGIC',['../classunimux_1_1system_1_1_param_store.html#a94604db34bb2ade52b9e505a669df198',1,'unimux::system::ParamStore']]],
   ['max_2',['max',['../structunimux_1_1system_1_1_param.html#a00a8a8953e4168ef73660cb1989bb5f5',1,'unimux::system::Param']]],
-  ['max_5fchannels_3',['MAX_CHANNELS',['../classunimux_1_1system_1_1_sample_service.html#a93f2398d7349a3268da196e5422e7f9f',1,'unimux::system::SampleService']]],
+  ['max_5fchannels_3',['MAX_CHANNELS',['../classunimux_1_1device_1_1_v_o_f_a.html#a27b65fb52ebef05fc04f85e46ae8c0ec',1,'unimux::device::VOFA::MAX_CHANNELS'],['../classunimux_1_1system_1_1_sample_service.html#a93f2398d7349a3268da196e5422e7f9f',1,'unimux::system::SampleService::MAX_CHANNELS']]],
   ['max_5fdata_4',['MAX_DATA',['../structunimux_1_1pal_1_1_c_a_n_f_d_frame.html#ad7a226b2047615630051601c310125c7',1,'unimux::pal::CANFDFrame']]],
   ['max_5fduration_5',['max_duration',['../structunimux_1_1system_1_1_task_health.html#a8ec90b1e5c8a7aa66810ea3ec2117192',1,'unimux::system::TaskHealth']]],
   ['max_5finterval_6',['max_interval',['../structunimux_1_1system_1_1_task_health.html#aac7ef8a3de4e586203c499bced7ac513',1,'unimux::system::TaskHealth']]],
@@ -14,6 +14,7 @@ var searchData=
   ['max_5ftasks_11',['MAX_TASKS',['../classunimux_1_1system_1_1_task_monitor.html#a917dd8d90afebe743d620044ca2d886f',1,'unimux::system::TaskMonitor::MAX_TASKS'],['../classunimux_1_1system_1_1_runtime.html#ac53e80571ef310cbfe9ef3975c6768a1',1,'unimux::system::Runtime::MAX_TASKS'],['../classunimux_1_1system_1_1_watchdog_supervisor.html#a75caf2af783037eea77f9fd10a939140',1,'unimux::system::WatchdogSupervisor::MAX_TASKS']]],
   ['max_5fwrite_5funit_12',['MAX_WRITE_UNIT',['../classunimux_1_1system_1_1_param_store.html#acf3a6d96b736a0ca9979f4aca4625ea9',1,'unimux::system::ParamStore']]],
   ['min_13',['min',['../structunimux_1_1system_1_1_param.html#ae347b21e8099f37d687ab6d5357494b4',1,'unimux::system::Param']]],
-  ['mode_14',['mode',['../structunimux_1_1module_1_1_actuator_params.html#a6a9480af93392e36e99bad092f06a552',1,'unimux::module::ActuatorParams']]],
-  ['mps2_15',['mps2',['../structunimux_1_1core_1_1_mps2.html#a8d1570924076d396863ab9f8c45c0d55',1,'unimux::core::Mps2']]]
+  ['mode_14',['mode',['../structunimux_1_1device_1_1_m_c_p25625_config.html#aa5de5a7cfb5dff6ac9ad834897830243',1,'unimux::device::MCP25625Config::mode'],['../structunimux_1_1module_1_1_actuator_params.html#a6a9480af93392e36e99bad092f06a552',1,'unimux::module::ActuatorParams::mode']]],
+  ['mode_5ftimeout_5fms_15',['MODE_TIMEOUT_MS',['../classunimux_1_1device_1_1_m_c_p25625.html#af60b9d3a169f4aa49dad8e2587bff90a',1,'unimux::device::MCP25625']]],
+  ['mps2_16',['mps2',['../structunimux_1_1core_1_1_mps2.html#a8d1570924076d396863ab9f8c45c0d55',1,'unimux::core::Mps2']]]
 ];

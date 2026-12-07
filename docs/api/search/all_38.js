@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['偏特化_0',['noexcept 偏特化',['../md_docs_2core_2callback.html#autotoc_md380',1,'']]]
+  ['偏特化_0',['noexcept 偏特化',['../md_docs_2core_2callback.html#autotoc_md368',1,'']]]
 ];

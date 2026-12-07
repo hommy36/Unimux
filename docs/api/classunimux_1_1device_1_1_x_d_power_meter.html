@@ -142,20 +142,192 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::XDPowerMeter Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>溪地创新功率计  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="xd__power__meter_8hpp_source.html">xd_power_meter.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a569a4a53f25041ad787be69e720fc49d" id="r_a569a4a53f25041ad787be69e720fc49d"><td class="memItemLeft"><a id="a569a4a53f25041ad787be69e720fc49d" name="a569a4a53f25041ad787be69e720fc49d"></a>
-&#160;</td><td class="memItemRight"><b>XDPowerMeter</b> (const <a class="el" href="structunimux_1_1device_1_1_x_d_power_meter_config.html">XDPowerMeterConfig</a> &amp;config) noexcept</td></tr>
-<tr class="memitem:a5bdddb147bb7e5dc210e39c5ec6ddd65" id="r_a5bdddb147bb7e5dc210e39c5ec6ddd65"><td class="memItemLeft"><a id="a5bdddb147bb7e5dc210e39c5ec6ddd65" name="a5bdddb147bb7e5dc210e39c5ec6ddd65"></a>
-bool&#160;</td><td class="memItemRight"><b>feed</b> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
-<tr class="memitem:aca3cf7f6bb119c7a1438436f89951d45" id="r_aca3cf7f6bb119c7a1438436f89951d45"><td class="memItemLeft"><a id="aca3cf7f6bb119c7a1438436f89951d45" name="aca3cf7f6bb119c7a1438436f89951d45"></a>
-<a class="el" href="structunimux_1_1device_1_1_power_meter_state.html">PowerMeterState</a>&#160;</td><td class="memItemRight"><b>state</b> () const noexcept</td></tr>
-<tr class="memitem:adaddd45e448c068ddbf15c0e19bb109a" id="r_adaddd45e448c068ddbf15c0e19bb109a"><td class="memItemLeft"><a id="adaddd45e448c068ddbf15c0e19bb109a" name="adaddd45e448c068ddbf15c0e19bb109a"></a>
-bool&#160;</td><td class="memItemRight"><b>is_online</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
-<tr class="memitem:aaa331471d063d4f67bd6f34cc511684d" id="r_aaa331471d063d4f67bd6f34cc511684d"><td class="memItemLeft"><a id="aaa331471d063d4f67bd6f34cc511684d" name="aaa331471d063d4f67bd6f34cc511684d"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>frame_count</b> () const noexcept</td></tr>
+<tr class="memitem:a569a4a53f25041ad787be69e720fc49d" id="r_a569a4a53f25041ad787be69e720fc49d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a569a4a53f25041ad787be69e720fc49d">XDPowerMeter</a> (const <a class="el" href="structunimux_1_1device_1_1_x_d_power_meter_config.html">XDPowerMeterConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:a569a4a53f25041ad787be69e720fc49d"><td class="mdescLeft">&#160;</td><td class="mdescRight">用配置构造  <br /></td></tr>
+<tr class="memitem:a5bdddb147bb7e5dc210e39c5ec6ddd65" id="r_a5bdddb147bb7e5dc210e39c5ec6ddd65"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5bdddb147bb7e5dc210e39c5ec6ddd65">feed</a> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
+<tr class="memdesc:a5bdddb147bb7e5dc210e39c5ec6ddd65"><td class="mdescLeft">&#160;</td><td class="mdescRight">喂入一帧 CAN 数据  <br /></td></tr>
+<tr class="memitem:aca3cf7f6bb119c7a1438436f89951d45" id="r_aca3cf7f6bb119c7a1438436f89951d45"><td class="memItemLeft"><a class="el" href="structunimux_1_1device_1_1_power_meter_state.html">PowerMeterState</a>&#160;</td><td class="memItemRight"><a class="el" href="#aca3cf7f6bb119c7a1438436f89951d45">state</a> () const noexcept</td></tr>
+<tr class="memdesc:aca3cf7f6bb119c7a1438436f89951d45"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取当前状态  <br /></td></tr>
+<tr class="memitem:adaddd45e448c068ddbf15c0e19bb109a" id="r_adaddd45e448c068ddbf15c0e19bb109a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#adaddd45e448c068ddbf15c0e19bb109a">is_online</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
+<tr class="memdesc:adaddd45e448c068ddbf15c0e19bb109a"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断设备是否在线  <br /></td></tr>
+<tr class="memitem:aaa331471d063d4f67bd6f34cc511684d" id="r_aaa331471d063d4f67bd6f34cc511684d"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#aaa331471d063d4f67bd6f34cc511684d">frame_count</a> () const noexcept</td></tr>
+<tr class="memdesc:aaa331471d063d4f67bd6f34cc511684d"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计解析成功的帧数  <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>溪地创新功率计 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a569a4a53f25041ad787be69e720fc49d" name="a569a4a53f25041ad787be69e720fc49d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a569a4a53f25041ad787be69e720fc49d">&#9670;&#160;</a></span>XDPowerMeter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::XDPowerMeter::XDPowerMeter </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_x_d_power_meter_config.html">XDPowerMeterConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>用配置构造 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">config</td><td>配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a5bdddb147bb7e5dc210e39c5ec6ddd65" name="a5bdddb147bb7e5dc210e39c5ec6ddd65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bdddb147bb7e5dc210e39c5ec6ddd65">&#9670;&#160;</a></span>feed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::XDPowerMeter::feed </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>frame</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>喂入一帧 CAN 数据 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">frame</td><td>收到的帧 </td></tr>
+    <tr><td class="paramname">now</td><td>收到帧的时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示这一帧属于本设备并已解析 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>ID 不匹配或帧长不足时返回 false,状态不变。 </dd></dl>
+
+</div>
+</div>
+<a id="aaa331471d063d4f67bd6f34cc511684d" name="aaa331471d063d4f67bd6f34cc511684d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa331471d063d4f67bd6f34cc511684d">&#9670;&#160;</a></span>frame_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::XDPowerMeter::frame_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计解析成功的帧数 </p>
+<dl class="section return"><dt>Returns</dt><dd>帧数 </dd></dl>
+
+</div>
+</div>
+<a id="adaddd45e448c068ddbf15c0e19bb109a" name="adaddd45e448c068ddbf15c0e19bb109a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adaddd45e448c068ddbf15c0e19bb109a">&#9670;&#160;</a></span>is_online()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::XDPowerMeter::is_online </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断设备是否在线 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示拿到过有效帧且未超过 online_timeout </dd></dl>
+
+</div>
+</div>
+<a id="aca3cf7f6bb119c7a1438436f89951d45" name="aca3cf7f6bb119c7a1438436f89951d45"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca3cf7f6bb119c7a1438436f89951d45">&#9670;&#160;</a></span>state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1device_1_1_power_meter_state.html">PowerMeterState</a> unimux::device::XDPowerMeter::state </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取当前状态 </p>
+<dl class="section return"><dt>Returns</dt><dd>状态的副本 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/sensor/power/<a class="el" href="xd__power__meter_8hpp_source.html">xd_power_meter.hpp</a></li>
 </ul>

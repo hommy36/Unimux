@@ -142,60 +142,50 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('motor_8hpp_sou
   <div class="headertitle"><div class="title">motor.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#pragma once</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;<a class="code" href="time_8hpp.html">unimux/core/time.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="units_8hpp.html">unimux/core/units.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1device.html">unimux::device</a></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>{</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">// 电机反馈。位置是电机轴单圈角,速度是输出轴,电流是电机电流。</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">// 字段用强类型:装配层与模块层拿到的就是这个结构,rad / deg、rpm / radps 混用</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="comment">// 在编译期就被挡住。驱动内部仍用裸 float 做协议换算,边界只在这里。</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">//</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="comment">// version 是反馈帧序号,每解出一帧新反馈加一。大疆的反馈结构就是 MotorFeedback,</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="comment">// 驱动自己填;达妙、灵足、宇树的反馈是型号专属结构,装配层转换时用</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="comment">// feedback_version() 填入。module::Actuator 靠它识别重复帧:控制周期短于反馈</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="comment">// 周期时同一帧会被喂进控制律两次,积分项按同一段 dt 累加两遍。</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="comment">// 0 表示装配层没有填版本,此时 Actuator 不做重复帧检查。</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="comment">// 只判相等不判大小,32 位回绕不影响判重。</span></div>
-<div class="foldopen" id="foldopen00032" data-start="{" data-end="};">
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="structunimux_1_1device_1_1_motor_feedback.html">   32</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1device_1_1_motor_feedback.html">MotorFeedback</a></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>{</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_rad.html">core::Rad</a> position{};</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_radps.html">core::Radps</a> velocity{};</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_ampere.html">core::Ampere</a> current{};</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_cel.html">core::Cel</a> temperature{};</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <a class="code hl_typedef" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> timestamp{};</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    std::uint32_t version{};</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="keywordtype">bool</span> is_valid{};</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>};</div>
+<a href="motor_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// ================================================================================</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">//</span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">//           ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">//           ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">//           ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">//           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">//           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">//</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// ================================================================================</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#include &quot;<a class="code" href="time_8hpp.html">unimux/core/time.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &quot;<a class="code" href="units_8hpp.html">unimux/core/units.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1device.html">unimux::device</a></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>{</div>
+<div class="foldopen" id="foldopen00049" data-start="{" data-end="};">
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="structunimux_1_1device_1_1_motor_feedback.html">   49</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1device_1_1_motor_feedback.html">MotorFeedback</a></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>{</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno"><a class="line" href="structunimux_1_1device_1_1_motor_feedback.html#a4e1a23a438b3f7becf7590a765cfce24">   51</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_rad.html">core::Rad</a> <a class="code hl_variable" href="structunimux_1_1device_1_1_motor_feedback.html#a4e1a23a438b3f7becf7590a765cfce24">position</a>{};            </div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="structunimux_1_1device_1_1_motor_feedback.html#ad179733abca50a15f0299e912f36d00e">   52</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_radps.html">core::Radps</a> <a class="code hl_variable" href="structunimux_1_1device_1_1_motor_feedback.html#ad179733abca50a15f0299e912f36d00e">velocity</a>{};          </div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="structunimux_1_1device_1_1_motor_feedback.html#a60ef781d14e91d38486d47a07d8606f0">   53</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_ampere.html">core::Ampere</a> <a class="code hl_variable" href="structunimux_1_1device_1_1_motor_feedback.html#a60ef781d14e91d38486d47a07d8606f0">current</a>{};          </div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="structunimux_1_1device_1_1_motor_feedback.html#a689b9cf2828ee708136305ca51b5e98e">   54</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_cel.html">core::Cel</a> <a class="code hl_variable" href="structunimux_1_1device_1_1_motor_feedback.html#a689b9cf2828ee708136305ca51b5e98e">temperature</a>{};         </div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno"><a class="line" href="structunimux_1_1device_1_1_motor_feedback.html#a4c091f8e1b68bcafcb455c99b6df0985">   55</a></span>    <a class="code hl_typedef" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> <a class="code hl_variable" href="structunimux_1_1device_1_1_motor_feedback.html#a4c091f8e1b68bcafcb455c99b6df0985">timestamp</a>{};     </div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="structunimux_1_1device_1_1_motor_feedback.html#a591208ee093e668616ef50f56865ecea">   56</a></span>    std::uint32_t <a class="code hl_variable" href="structunimux_1_1device_1_1_motor_feedback.html#a591208ee093e668616ef50f56865ecea">version</a>{};         </div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="structunimux_1_1device_1_1_motor_feedback.html#a66447a623e2ff7a8e83204ee8691a2c8">   57</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structunimux_1_1device_1_1_motor_feedback.html#a66447a623e2ff7a8e83204ee8691a2c8">is_valid</a>{};                 </div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>};</div>
 </div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="comment">// 所有电机驱动提供同一组写命令,装配层不必区分型号:</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="comment">//</span></div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">//   bool set_torque(core::Nm torque) noexcept;</span></div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="comment">//   void set_mit(core::Rad position, core::Radps velocity, core::Nm torque,</span></div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="comment">//                float kp, float kd) noexcept;</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="comment">//</span></div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="comment">// 参数顺序固定为 MIT 报文顺序。设备协议没有力矩字段时忽略该参数,</span></div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="comment">// 没有内部 PD 时用反馈做软件 PD。</span></div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="comment">// set_torque 返回 false 表示该驱动无法直出力矩,目标保持不变,</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">// 调用方应在初始化时检查一次而不是每拍检查。</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="comment">//</span></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="comment">// 参数用强类型而不是裸 float:这两个接口允许被越过 module::Actuator 直接调用</span></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="comment">// (调参、标定、临时动作),无法保证没有调用方绕开上层封装。</span></div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="comment">// 五个位置参数里有三个带单位,`set_mit(velocity, position, ...)` 传反编译器</span></div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="comment">// 一声不响,只能靠类型在编译期拦住。驱动内部仍用裸 float 做协议换算。</span></div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>}    <span class="comment">// namespace unimux::device</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>}    <span class="comment">// namespace unimux::device</span></div>
 <div class="ttc" id="anamespaceunimux_1_1core_html_af88983a6664f39ad2a04693fa06b46b1"><div class="ttname"><a href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">unimux::core::TimePoint</a></div><div class="ttdeci">SteadyClock::time_point TimePoint</div><div class="ttdoc">时间点，微秒</div><div class="ttdef"><b>Definition</b> time.hpp:37</div></div>
 <div class="ttc" id="anamespaceunimux_1_1device_html"><div class="ttname"><a href="namespaceunimux_1_1device.html">unimux::device</a></div><div class="ttdoc">unimux 库文件:include/unimux/device/actuator/led/ws2812.hpp</div><div class="ttdef"><b>Definition</b> ws2812.hpp:24</div></div>
 <div class="ttc" id="astructunimux_1_1core_1_1_ampere_html"><div class="ttname"><a href="structunimux_1_1core_1_1_ampere.html">unimux::core::Ampere</a></div><div class="ttdoc">安培</div><div class="ttdef"><b>Definition</b> units.hpp:53</div></div>
 <div class="ttc" id="astructunimux_1_1core_1_1_cel_html"><div class="ttname"><a href="structunimux_1_1core_1_1_cel.html">unimux::core::Cel</a></div><div class="ttdoc">摄氏度</div><div class="ttdef"><b>Definition</b> units.hpp:77</div></div>
 <div class="ttc" id="astructunimux_1_1core_1_1_rad_html"><div class="ttname"><a href="structunimux_1_1core_1_1_rad.html">unimux::core::Rad</a></div><div class="ttdoc">弧度</div><div class="ttdef"><b>Definition</b> units.hpp:29</div></div>
 <div class="ttc" id="astructunimux_1_1core_1_1_radps_html"><div class="ttname"><a href="structunimux_1_1core_1_1_radps.html">unimux::core::Radps</a></div><div class="ttdoc">弧度/秒</div><div class="ttdef"><b>Definition</b> units.hpp:41</div></div>
-<div class="ttc" id="astructunimux_1_1device_1_1_motor_feedback_html"><div class="ttname"><a href="structunimux_1_1device_1_1_motor_feedback.html">unimux::device::MotorFeedback</a></div><div class="ttdef"><b>Definition</b> motor.hpp:33</div></div>
+<div class="ttc" id="astructunimux_1_1device_1_1_motor_feedback_html"><div class="ttname"><a href="structunimux_1_1device_1_1_motor_feedback.html">unimux::device::MotorFeedback</a></div><div class="ttdoc">电机反馈</div><div class="ttdef"><b>Definition</b> motor.hpp:50</div></div>
+<div class="ttc" id="astructunimux_1_1device_1_1_motor_feedback_html_a4c091f8e1b68bcafcb455c99b6df0985"><div class="ttname"><a href="structunimux_1_1device_1_1_motor_feedback.html#a4c091f8e1b68bcafcb455c99b6df0985">unimux::device::MotorFeedback::timestamp</a></div><div class="ttdeci">core::TimePoint timestamp</div><div class="ttdoc">这一帧对应的采样时刻</div><div class="ttdef"><b>Definition</b> motor.hpp:55</div></div>
+<div class="ttc" id="astructunimux_1_1device_1_1_motor_feedback_html_a4e1a23a438b3f7becf7590a765cfce24"><div class="ttname"><a href="structunimux_1_1device_1_1_motor_feedback.html#a4e1a23a438b3f7becf7590a765cfce24">unimux::device::MotorFeedback::position</a></div><div class="ttdeci">core::Rad position</div><div class="ttdoc">电机轴单圈位置</div><div class="ttdef"><b>Definition</b> motor.hpp:51</div></div>
+<div class="ttc" id="astructunimux_1_1device_1_1_motor_feedback_html_a591208ee093e668616ef50f56865ecea"><div class="ttname"><a href="structunimux_1_1device_1_1_motor_feedback.html#a591208ee093e668616ef50f56865ecea">unimux::device::MotorFeedback::version</a></div><div class="ttdeci">std::uint32_t version</div><div class="ttdoc">反馈帧序号,每解出一帧新反馈加一</div><div class="ttdef"><b>Definition</b> motor.hpp:56</div></div>
+<div class="ttc" id="astructunimux_1_1device_1_1_motor_feedback_html_a60ef781d14e91d38486d47a07d8606f0"><div class="ttname"><a href="structunimux_1_1device_1_1_motor_feedback.html#a60ef781d14e91d38486d47a07d8606f0">unimux::device::MotorFeedback::current</a></div><div class="ttdeci">core::Ampere current</div><div class="ttdoc">电机电流</div><div class="ttdef"><b>Definition</b> motor.hpp:53</div></div>
+<div class="ttc" id="astructunimux_1_1device_1_1_motor_feedback_html_a66447a623e2ff7a8e83204ee8691a2c8"><div class="ttname"><a href="structunimux_1_1device_1_1_motor_feedback.html#a66447a623e2ff7a8e83204ee8691a2c8">unimux::device::MotorFeedback::is_valid</a></div><div class="ttdeci">bool is_valid</div><div class="ttdoc">本帧是否有效</div><div class="ttdef"><b>Definition</b> motor.hpp:57</div></div>
+<div class="ttc" id="astructunimux_1_1device_1_1_motor_feedback_html_a689b9cf2828ee708136305ca51b5e98e"><div class="ttname"><a href="structunimux_1_1device_1_1_motor_feedback.html#a689b9cf2828ee708136305ca51b5e98e">unimux::device::MotorFeedback::temperature</a></div><div class="ttdeci">core::Cel temperature</div><div class="ttdoc">驱动或电机温度</div><div class="ttdef"><b>Definition</b> motor.hpp:54</div></div>
+<div class="ttc" id="astructunimux_1_1device_1_1_motor_feedback_html_ad179733abca50a15f0299e912f36d00e"><div class="ttname"><a href="structunimux_1_1device_1_1_motor_feedback.html#ad179733abca50a15f0299e912f36d00e">unimux::device::MotorFeedback::velocity</a></div><div class="ttdeci">core::Radps velocity</div><div class="ttdoc">输出轴速度</div><div class="ttdef"><b>Definition</b> motor.hpp:52</div></div>
 <div class="ttc" id="atime_8hpp_html"><div class="ttname"><a href="time_8hpp.html">time.hpp</a></div><div class="ttdoc">提供统一的时钟支持。</div></div>
 <div class="ttc" id="aunits_8hpp_html"><div class="ttname"><a href="units_8hpp.html">units.hpp</a></div><div class="ttdoc">提供统一的强类型单位、数学物理常量与相应的换算函数。</div></div>
 </div><!-- fragment --></div><!-- contents -->
@@ -210,7 +200,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('motor_8hpp_sou
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><b>include</b></li><li class="navelem"><b>unimux</b></li><li class="navelem"><b>device</b></li><li class="navelem"><b>actuator</b></li><li class="navelem"><b>motor</b></li><li class="navelem"><b>motor.hpp</b></li>
+    <li class="navelem"><b>include</b></li><li class="navelem"><b>unimux</b></li><li class="navelem"><b>device</b></li><li class="navelem"><b>actuator</b></li><li class="navelem"><b>motor</b></li><li class="navelem"><a href="motor_8hpp.html">motor.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
   </ul>
 </div>

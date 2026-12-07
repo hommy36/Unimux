@@ -213,10 +213,10 @@ Namespaces</h2></td></tr>
       ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
       ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
        ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md112"></a>
+</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md103"></a>
 last update: 2026-12-06</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md113"></a>
-autotoc_md113</h1>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md104"></a>
+autotoc_md104</h1>
 <p>把多个 IMU 通道源合并成一条 MotionSample 流。 </p><dl class="section note"><dt>Note</dt><dd>存在的理由:分体式装配里加速度、角速度、磁力计可能来自三颗不同芯片, 采样率和时刻都不同;一体式驱动的读法(一次事务读全)又和它们不一样。 「谁提供哪个通道」由装配层声明,合并与新鲜度判定收在这里做一次。 </dd>
 <dd>
 本类是纯数据逻辑,不碰总线、不建任务、不依赖 Algorithm。 </dd></dl>

@@ -142,12 +142,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::MCP25625Config Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>控制器配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="mcp25625_8hpp_source.html">mcp25625.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::device::MCP25625Config:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1device_1_1_m_c_p25625_config__coll__graph.png" border="0" usemap="#aunimux_1_1device_1_1_m_c_p25625_config_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1device_1_1_m_c_p25625_config_coll__map" id="aunimux_1_1device_1_1_m_c_p25625_config_coll__map">
-<area shape="rect" title=" " alt="" coords="5,121,185,161"/>
+<area shape="rect" title="控制器配置" alt="" coords="5,121,185,161"/>
 <area shape="rect" href="structunimux_1_1pal_1_1_pin.html" title="不透明引脚标识" alt="" coords="37,5,153,31"/>
 <area shape="poly" title=" " alt="" coords="98,45,98,121,93,121,93,45"/>
 </map>
@@ -157,18 +162,26 @@ Collaboration diagram for unimux::device::MCP25625Config:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a62c02095514a7887613adb2d48d9fdd8" id="r_a62c02095514a7887613adb2d48d9fdd8"><td class="memItemLeft"><a id="a62c02095514a7887613adb2d48d9fdd8" name="a62c02095514a7887613adb2d48d9fdd8"></a>
 <a class="el" href="structunimux_1_1pal_1_1_pin.html">pal::Pin</a>&#160;</td><td class="memItemRight"><b>cs</b> {<a class="el" href="namespaceunimux_1_1pal.html#a457526d2b8f2788876936acd82ee1362">pal::NO_PIN</a>}</td></tr>
+<tr class="memdesc:a62c02095514a7887613adb2d48d9fdd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">片选引脚 <br /></td></tr>
 <tr class="memitem:a59e2b79f05314462bd7251338c7d6a7e" id="r_a59e2b79f05314462bd7251338c7d6a7e"><td class="memItemLeft"><a id="a59e2b79f05314462bd7251338c7d6a7e" name="a59e2b79f05314462bd7251338c7d6a7e"></a>
 <a class="el" href="structunimux_1_1pal_1_1_pin.html">pal::Pin</a>&#160;</td><td class="memItemRight"><b>rst</b> {<a class="el" href="namespaceunimux_1_1pal.html#a457526d2b8f2788876936acd82ee1362">pal::NO_PIN</a>}</td></tr>
+<tr class="memdesc:a59e2b79f05314462bd7251338c7d6a7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">复位引脚,NO_PIN 表示不控制 <br /></td></tr>
 <tr class="memitem:a25dab407840b37b224cff55eff6db800" id="r_a25dab407840b37b224cff55eff6db800"><td class="memItemLeft"><a id="a25dab407840b37b224cff55eff6db800" name="a25dab407840b37b224cff55eff6db800"></a>
 std::uint32_t&#160;</td><td class="memItemRight"><b>oscillator_hz</b> {20'000'000U}</td></tr>
+<tr class="memdesc:a25dab407840b37b224cff55eff6db800"><td class="mdescLeft">&#160;</td><td class="mdescRight">外部晶振频率 <br /></td></tr>
 <tr class="memitem:a3a4d6379b191b6d247df3bbe4b005be3" id="r_a3a4d6379b191b6d247df3bbe4b005be3"><td class="memItemLeft"><a id="a3a4d6379b191b6d247df3bbe4b005be3" name="a3a4d6379b191b6d247df3bbe4b005be3"></a>
 std::uint32_t&#160;</td><td class="memItemRight"><b>bitrate</b> {1'000'000U}</td></tr>
+<tr class="memdesc:a3a4d6379b191b6d247df3bbe4b005be3"><td class="mdescLeft">&#160;</td><td class="mdescRight">目标波特率 <br /></td></tr>
 <tr class="memitem:aa5de5a7cfb5dff6ac9ad834897830243" id="r_aa5de5a7cfb5dff6ac9ad834897830243"><td class="memItemLeft"><a id="aa5de5a7cfb5dff6ac9ad834897830243" name="aa5de5a7cfb5dff6ac9ad834897830243"></a>
-MCP25625Mode&#160;</td><td class="memItemRight"><b>mode</b> {MCP25625Mode::Normal}</td></tr>
+<a class="el" href="namespaceunimux_1_1device.html#a844f27983ec4807ff6f298e3ffd54f87">MCP25625Mode</a>&#160;</td><td class="memItemRight"><b>mode</b> {<a class="el" href="namespaceunimux_1_1device.html#a844f27983ec4807ff6f298e3ffd54f87a960b44c579bc2f6818d2daaf9e4c16f0">MCP25625Mode::Normal</a>}</td></tr>
+<tr class="memdesc:aa5de5a7cfb5dff6ac9ad834897830243"><td class="mdescLeft">&#160;</td><td class="mdescRight">初始工作模式 <br /></td></tr>
 <tr class="memitem:a95c710962257fd5f51d77761d437e38f" id="r_a95c710962257fd5f51d77761d437e38f"><td class="memItemLeft"><a id="a95c710962257fd5f51d77761d437e38f" name="a95c710962257fd5f51d77761d437e38f"></a>
 bool&#160;</td><td class="memItemRight"><b>one_shot</b> {false}</td></tr>
+<tr class="memdesc:a95c710962257fd5f51d77761d437e38f"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否单次发送,失败不自动重传 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>控制器配置 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/bridge/<a class="el" href="mcp25625_8hpp_source.html">mcp25625.hpp</a></li>
 </ul>
 </div><!-- contents -->

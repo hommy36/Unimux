@@ -142,12 +142,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::MotorFeedback Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>电机反馈  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="motor_8hpp_source.html">motor.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::device::MotorFeedback:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1device_1_1_motor_feedback__coll__graph.png" border="0" usemap="#aunimux_1_1device_1_1_motor_feedback_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1device_1_1_motor_feedback_coll__map" id="aunimux_1_1device_1_1_motor_feedback_coll__map">
-<area shape="rect" title=" " alt="" coords="211,101,418,127"/>
+<area shape="rect" title="电机反馈" alt="" coords="211,101,418,127"/>
 <area shape="rect" href="structunimux_1_1core_1_1_rad.html" title="弧度" alt="" coords="5,5,133,31"/>
 <area shape="poly" title=" " alt="" coords="107,34,205,75,277,99,275,104,203,80,105,39"/>
 <area shape="rect" href="structunimux_1_1core_1_1_radps.html" title="弧度/秒" alt="" coords="158,5,301,31"/>
@@ -163,20 +168,30 @@ Collaboration diagram for unimux::device::MotorFeedback:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a4e1a23a438b3f7becf7590a765cfce24" id="r_a4e1a23a438b3f7becf7590a765cfce24"><td class="memItemLeft"><a id="a4e1a23a438b3f7becf7590a765cfce24" name="a4e1a23a438b3f7becf7590a765cfce24"></a>
 <a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a>&#160;</td><td class="memItemRight"><b>position</b> {}</td></tr>
+<tr class="memdesc:a4e1a23a438b3f7becf7590a765cfce24"><td class="mdescLeft">&#160;</td><td class="mdescRight">电机轴单圈位置 <br /></td></tr>
 <tr class="memitem:ad179733abca50a15f0299e912f36d00e" id="r_ad179733abca50a15f0299e912f36d00e"><td class="memItemLeft"><a id="ad179733abca50a15f0299e912f36d00e" name="ad179733abca50a15f0299e912f36d00e"></a>
 <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a>&#160;</td><td class="memItemRight"><b>velocity</b> {}</td></tr>
+<tr class="memdesc:ad179733abca50a15f0299e912f36d00e"><td class="mdescLeft">&#160;</td><td class="mdescRight">输出轴速度 <br /></td></tr>
 <tr class="memitem:a60ef781d14e91d38486d47a07d8606f0" id="r_a60ef781d14e91d38486d47a07d8606f0"><td class="memItemLeft"><a id="a60ef781d14e91d38486d47a07d8606f0" name="a60ef781d14e91d38486d47a07d8606f0"></a>
 <a class="el" href="structunimux_1_1core_1_1_ampere.html">core::Ampere</a>&#160;</td><td class="memItemRight"><b>current</b> {}</td></tr>
+<tr class="memdesc:a60ef781d14e91d38486d47a07d8606f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">电机电流 <br /></td></tr>
 <tr class="memitem:a689b9cf2828ee708136305ca51b5e98e" id="r_a689b9cf2828ee708136305ca51b5e98e"><td class="memItemLeft"><a id="a689b9cf2828ee708136305ca51b5e98e" name="a689b9cf2828ee708136305ca51b5e98e"></a>
 <a class="el" href="structunimux_1_1core_1_1_cel.html">core::Cel</a>&#160;</td><td class="memItemRight"><b>temperature</b> {}</td></tr>
+<tr class="memdesc:a689b9cf2828ee708136305ca51b5e98e"><td class="mdescLeft">&#160;</td><td class="mdescRight">驱动或电机温度 <br /></td></tr>
 <tr class="memitem:a4c091f8e1b68bcafcb455c99b6df0985" id="r_a4c091f8e1b68bcafcb455c99b6df0985"><td class="memItemLeft"><a id="a4c091f8e1b68bcafcb455c99b6df0985" name="a4c091f8e1b68bcafcb455c99b6df0985"></a>
 <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a>&#160;</td><td class="memItemRight"><b>timestamp</b> {}</td></tr>
+<tr class="memdesc:a4c091f8e1b68bcafcb455c99b6df0985"><td class="mdescLeft">&#160;</td><td class="mdescRight">这一帧对应的采样时刻 <br /></td></tr>
 <tr class="memitem:a591208ee093e668616ef50f56865ecea" id="r_a591208ee093e668616ef50f56865ecea"><td class="memItemLeft"><a id="a591208ee093e668616ef50f56865ecea" name="a591208ee093e668616ef50f56865ecea"></a>
 std::uint32_t&#160;</td><td class="memItemRight"><b>version</b> {}</td></tr>
+<tr class="memdesc:a591208ee093e668616ef50f56865ecea"><td class="mdescLeft">&#160;</td><td class="mdescRight">反馈帧序号,每解出一帧新反馈加一 <br /></td></tr>
 <tr class="memitem:a66447a623e2ff7a8e83204ee8691a2c8" id="r_a66447a623e2ff7a8e83204ee8691a2c8"><td class="memItemLeft"><a id="a66447a623e2ff7a8e83204ee8691a2c8" name="a66447a623e2ff7a8e83204ee8691a2c8"></a>
 bool&#160;</td><td class="memItemRight"><b>is_valid</b> {}</td></tr>
+<tr class="memdesc:a66447a623e2ff7a8e83204ee8691a2c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">本帧是否有效 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>电机反馈 </p>
+<p>位置是电机轴单圈角,速度是输出轴,电流是电机电流。 字段用强类型:装配层与模块层拿到的就是这个结构,rad 与 deg、rpm 与 radps 混用在编译期就被挡住。 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="motor_8hpp_source.html">motor.hpp</a></li>
 </ul>
 </div><!-- contents -->

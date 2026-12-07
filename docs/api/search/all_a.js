@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['a：回调直连_0',['范式 A：回调直连',['../md_docs_2core_2event__hook.html#autotoc_md400',1,'']]],
+  ['a：回调直连_0',['范式 A：回调直连',['../md_docs_2core_2event__hook.html#autotoc_md388',1,'']]],
   ['abort_1',['abort',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#ac0f36ec31cc71639d58cd7c6ce32c342',1,'unimux::pal::stm32::STM32I2C::abort()'],['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#a13f07842cbe459f4aacc6a39b9d7565e',1,'unimux::pal::stm32::STM32SPI::abort()'],['../classunimux_1_1pal_1_1_i2_c_port.html#a8a1e3c64e4d374630edd2feee7d3a5a8',1,'unimux::pal::I2CPort::abort()'],['../classunimux_1_1pal_1_1_s_p_i_port.html#aecc2cbf54a4c23b850adc994f081527d',1,'unimux::pal::SPIPort::abort()']]],
   ['accel_5fgate_20hpp_2',['accel_gate.hpp',['../md_docs_2algorithm_2accel__gate.html',1,'algorithm']]],
   ['accel_5frate_5fhz_3',['accel_rate_hz',['../structunimux_1_1module_1_1_attitude_params.html#a84c7c5ec3014c93a75300aba2c65f954',1,'unimux::module::AttitudeParams']]],
@@ -27,12 +27,12 @@ var searchData=
   ['all_5fonline_24',['all_online',['../classunimux_1_1system_1_1_sample_service.html#a8ba38f385cc49e052a42d08c69df06b0',1,'unimux::system::SampleService']]],
   ['ampere_25',['Ampere',['../structunimux_1_1core_1_1_ampere.html',1,'unimux::core']]],
   ['ampere_26',['ampere',['../structunimux_1_1core_1_1_ampere.html#a65725a50367757543359717341962768',1,'unimux::core::Ampere']]],
-  ['angle_5fdiff_27',['angle_diff',['../md_docs_2algorithm_2math.html#autotoc_md230',1,'']]],
+  ['angle_5fdiff_27',['angle_diff',['../md_docs_2algorithm_2math.html#autotoc_md218',1,'']]],
   ['api_5fversion_28',['api_version',['../namespaceunimux_1_1core.html#a8dfa48d7bb201edd7d2d101d67377a1a',1,'unimux::core']]],
   ['app_29',['App',['../namespaceunimux_1_1core.html#a1c2b95bb646c92eb910762e68b5325beaac863f346e618f9a959b5c95d5d28941',1,'unimux::core']]],
   ['assert_20hpp_30',['assert.hpp',['../md_docs_2core_2assert.html',1,'core']]],
   ['assert_2ehpp_31',['assert.hpp',['../assert_8hpp.html',1,'']]],
-  ['assert_5ffail_32',['assert_fail',['../namespaceunimux_1_1core.html#a784c419358e53c6d613681ed21a619a8',1,'unimux::core::assert_fail()'],['../md_docs_2core_2assert.html#autotoc_md362',1,'assert_fail']]],
+  ['assert_5ffail_32',['assert_fail',['../namespaceunimux_1_1core.html#a784c419358e53c6d613681ed21a619a8',1,'unimux::core::assert_fail()'],['../md_docs_2core_2assert.html#autotoc_md350',1,'assert_fail']]],
   ['attach_33',['attach',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i.html#a3b7a7a5b8612e2539bcd9b6fd00a47fc',1,'unimux::pal::stm32::STM32EXTI::attach()'],['../classunimux_1_1pal_1_1_e_x_t_i_port.html#a3bdac3c1b0dc0612c47daa64909fe56b',1,'unimux::pal::EXTIPort::attach()']]],
   ['attitude_34',['Attitude',['../classunimux_1_1module_1_1_attitude.html',1,'unimux::module::Attitude'],['../classunimux_1_1module_1_1_attitude.html#a34c1fc8c2df9ddeb988e1b43bbb70dba',1,'unimux::module::Attitude::Attitude()']]],
   ['attitude_20hpp_35',['attitude.hpp',['../md_docs_2module_2attitude.html',1,'module']]],

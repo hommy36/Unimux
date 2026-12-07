@@ -142,25 +142,149 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::VOFA Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>VOFA+ 上位机通信  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="vofa_8hpp_source.html">vofa.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a472b721d0bf89afddb709a9032cc4772" id="r_a472b721d0bf89afddb709a9032cc4772"><td class="memItemLeft"><a id="a472b721d0bf89afddb709a9032cc4772" name="a472b721d0bf89afddb709a9032cc4772"></a>
-&#160;</td><td class="memItemRight"><b>VOFA</b> (<a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart) noexcept</td></tr>
+<tr class="memitem:a472b721d0bf89afddb709a9032cc4772" id="r_a472b721d0bf89afddb709a9032cc4772"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a472b721d0bf89afddb709a9032cc4772">VOFA</a> (<a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart) noexcept</td></tr>
+<tr class="memdesc:a472b721d0bf89afddb709a9032cc4772"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定串口端口  <br /></td></tr>
 <tr class="memitem:a6722345c829d75473396938aa3093ed6" id="r_a6722345c829d75473396938aa3093ed6"><td class="memItemLeft"><a id="a6722345c829d75473396938aa3093ed6" name="a6722345c829d75473396938aa3093ed6"></a>
 &#160;</td><td class="memItemRight"><b>VOFA</b> (const VOFA &amp;)=delete</td></tr>
+<tr class="memdesc:a6722345c829d75473396938aa3093ed6"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有串口引用 <br /></td></tr>
 <tr class="memitem:a033207d2032c5cfb588d6771ba877918" id="r_a033207d2032c5cfb588d6771ba877918"><td class="memItemLeft"><a id="a033207d2032c5cfb588d6771ba877918" name="a033207d2032c5cfb588d6771ba877918"></a>
-VOFA &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const VOFA &amp;)=delete</td></tr>
-<tr class="memitem:a1051739737831298a16232db4f09abd6" id="r_a1051739737831298a16232db4f09abd6"><td class="memItemLeft"><a id="a1051739737831298a16232db4f09abd6" name="a1051739737831298a16232db4f09abd6"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>send</b> (const float *values, std::size_t count) noexcept</td></tr>
-<tr class="memitem:a7af5ddbd4ae825fa0d5cf60dbde4a94d" id="r_a7af5ddbd4ae825fa0d5cf60dbde4a94d"><td class="memItemLeft"><a id="a7af5ddbd4ae825fa0d5cf60dbde4a94d" name="a7af5ddbd4ae825fa0d5cf60dbde4a94d"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>send_text</b> (const char *text, std::size_t size) noexcept</td></tr>
+<a class="el" href="#a472b721d0bf89afddb709a9032cc4772">VOFA</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a472b721d0bf89afddb709a9032cc4772">VOFA</a> &amp;)=delete</td></tr>
+<tr class="memitem:a1051739737831298a16232db4f09abd6" id="r_a1051739737831298a16232db4f09abd6"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1051739737831298a16232db4f09abd6">send</a> (const float *values, std::size_t count) noexcept</td></tr>
+<tr class="memdesc:a1051739737831298a16232db4f09abd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送一帧 JustFloat 波形数据  <br /></td></tr>
+<tr class="memitem:a7af5ddbd4ae825fa0d5cf60dbde4a94d" id="r_a7af5ddbd4ae825fa0d5cf60dbde4a94d"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7af5ddbd4ae825fa0d5cf60dbde4a94d">send_text</a> (const char *text, std::size_t size) noexcept</td></tr>
+<tr class="memdesc:a7af5ddbd4ae825fa0d5cf60dbde4a94d"><td class="mdescLeft">&#160;</td><td class="mdescRight">原样发送一段文本  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a27b65fb52ebef05fc04f85e46ae8c0ec" id="r_a27b65fb52ebef05fc04f85e46ae8c0ec"><td class="memItemLeft"><a id="a27b65fb52ebef05fc04f85e46ae8c0ec" name="a27b65fb52ebef05fc04f85e46ae8c0ec"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>MAX_CHANNELS</b> = 16U</td></tr>
+<tr class="memdesc:a27b65fb52ebef05fc04f85e46ae8c0ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">单个 JustFloat 帧的通道上限 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>VOFA+ 上位机通信 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a472b721d0bf89afddb709a9032cc4772" name="a472b721d0bf89afddb709a9032cc4772"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a472b721d0bf89afddb709a9032cc4772">&#9670;&#160;</a></span>VOFA()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::VOFA::VOFA </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>uart</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定串口端口 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uart</td><td>承载数据的串口端口,生命周期须覆盖本对象 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a1051739737831298a16232db4f09abd6" name="a1051739737831298a16232db4f09abd6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1051739737831298a16232db4f09abd6">&#9670;&#160;</a></span>send()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::VOFA::send </td>
+          <td>(</td>
+          <td class="paramtype">const float *</td>          <td class="paramname"><span class="paramname"><em>values</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>发送一帧 JustFloat 波形数据 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">values</td><td>各通道的值 </td></tr>
+    <tr><td class="paramname">count</td><td>通道数,不得超过 MAX_CHANNELS </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;参数非法返回 InvalidArgument;发送失败原样返回端口状态 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>帧格式为 count 个 float 加 4 字节帧尾 00 00 80 7F。 </dd></dl>
+
+</div>
+</div>
+<a id="a7af5ddbd4ae825fa0d5cf60dbde4a94d" name="a7af5ddbd4ae825fa0d5cf60dbde4a94d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7af5ddbd4ae825fa0d5cf60dbde4a94d">&#9670;&#160;</a></span>send_text()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::VOFA::send_text </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>原样发送一段文本 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">text</td><td>文本内容 </td></tr>
+    <tr><td class="paramname">size</td><td>字节数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;发送失败返回端口状态 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>不追加换行,调用方自己带。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/link/<a class="el" href="vofa_8hpp_source.html">vofa.hpp</a></li>
 </ul>

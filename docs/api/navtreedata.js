@@ -25,8 +25,8 @@
 var NAVTREE =
 [
   [ "unimux", "index.html", [
-    [ "依赖方向", "index.html#autotoc_md706", null ],
-    [ "模块索引", "index.html#autotoc_md707", null ],
+    [ "依赖方向", "index.html#autotoc_md694", null ],
+    [ "模块索引", "index.html#autotoc_md695", null ],
     [ "Algorithm 概览", "algorithm.html", "algorithm" ],
     [ "Core 概览", "core.html", "core" ],
     [ "Device 层结构", "device.html", "device" ],
@@ -70,15 +70,16 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "accel__gate_8hpp_source.html",
-"classunimux_1_1module_1_1_attitude.html#a04e8abda87378c70dc9e565ddb8ffdb4",
-"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a4d18a574413bba978aba24794d3beee0",
-"classunimux_1_1system_1_1_mutex.html#aa0a9a42ca57dd1a280c7bca099c6fd9c",
-"dir_9d8ce47b2fae173340d99a34c4a19c6d.html",
-"md_docs_2algorithm_2kalman.html#autotoc_md196",
-"md_docs_2core_2units.html#autotoc_md458",
-"md_docs_2system_2runtime.html#autotoc_md724",
-"structunimux_1_1algorithm_1_1_kalman_filter.html",
-"structunimux_1_1pal_1_1_c_a_n_f_d_frame.html#ad7a226b2047615630051601c310125c7"
+"classunimux_1_1device_1_1_w_s2812_s_p_i.html",
+"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_flash.html#a38aaf0946df3015216b6604cde241c9f",
+"classunimux_1_1system_1_1_health_service.html#a7c6988e9b0f7c9f75a2a29b9643f3e97",
+"conceptunimux_1_1algorithm_1_1_trajectory_like.html",
+"md_docs_2algorithm_2checksum.html#autotoc_md149",
+"md_docs_2core_2result.html#autotoc_md411",
+"md_docs_2pal_2uart.html#autotoc_md673",
+"structunimux_1_1algorithm_1_1_accel_gate.html",
+"structunimux_1_1module_1_1_actuator_command.html#a266d313e8dc150e926d82de6f0d01943",
+"structunimux_1_1system_1_1_task_health.html#aac7ef8a3de4e586203c499bced7ac513"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';
