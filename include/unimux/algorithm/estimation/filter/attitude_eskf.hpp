@@ -60,12 +60,12 @@ struct AttitudeESKFParams
  */
 struct AttitudeESKF
 {
-    static constexpr std::size_t ERROR_DIM = 6U;    ///< 误差状态维数:姿态误差 3 加零偏误差 3
-    using ErrorVector = Matrix<ERROR_DIM, 1>;    ///< 误差状态向量
+    static constexpr std::size_t ERROR_DIM = 6U;         ///< 误差状态维数:姿态误差 3 加零偏误差 3
+    using ErrorVector = Matrix<ERROR_DIM, 1>;            ///< 误差状态向量
     using ErrorMatrix = Matrix<ERROR_DIM, ERROR_DIM>;    ///< 误差状态的方阵,用作协方差与转移矩阵
-    using MeasureVector = Matrix<3, 1>;    ///< 加速度量测向量
-    using MeasureMatrix = Matrix<3, 3>;    ///< 加速度量测的方阵,用作噪声协方差
-    using ObservationMatrix = Matrix<3, ERROR_DIM>;    ///< 观测矩阵
+    using MeasureVector = Matrix<3, 1>;                  ///< 加速度量测向量
+    using MeasureMatrix = Matrix<3, 3>;                  ///< 加速度量测的方阵,用作噪声协方差
+    using ObservationMatrix = Matrix<3, ERROR_DIM>;      ///< 观测矩阵
 
     /// 初始姿态与初始零偏;is_z_bias_estimated = false 时 bz 由 set_z_gyro_bias 单独维护。
     AttitudeESKF(const AttitudeESKFParams &params, const Quaternion &initial_attitude,

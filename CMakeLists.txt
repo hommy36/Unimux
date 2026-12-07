@@ -134,7 +134,7 @@ target_include_directories(unimux_pal_ports INTERFACE ${UNIMUX_INCLUDE_ROOT})
 add_library(unimux::pal_ports ALIAS unimux_pal_ports)
 set_target_properties(unimux_pal_ports PROPERTIES EXPORT_NAME pal_ports)
 
-# Device 层:芯片驱动,只依赖 Core 与 Pal 端口,不依赖具体平台实现。
+# Device 层:芯片驱动,只依赖 Core、Algorithm 与 Pal 端口,不依赖具体平台实现。
 add_library(unimux_device STATIC
         device/sensor/motion/motion_collector.cpp
         device/sensor/motion/bmi088.cpp
@@ -150,7 +150,7 @@ add_library(unimux_device STATIC
         device/link/can_router.cpp
         device/link/vofa.cpp
 )
-target_link_libraries(unimux_device PUBLIC unimux_pal_ports)
+target_link_libraries(unimux_device PUBLIC unimux_pal_ports unimux_algorithm)
 target_include_directories(unimux_device PUBLIC ${UNIMUX_INCLUDE_ROOT})
 add_library(unimux::device ALIAS unimux_device)
 set_target_properties(unimux_device PROPERTIES EXPORT_NAME device)

@@ -157,7 +157,7 @@ public:
      * @param spi_baud_hz SPI 波特率,用于换算 0 码与 1 码的模板
      * @param led_count 灯珠数
      */
-    WS2812SPI(pal::SPIPort &spi, std::uint32_t spi_baud_hz, std::uint8_t led_count) noexcept
+    explicit WS2812SPI(pal::SPIPort &spi, std::uint32_t spi_baud_hz, std::uint8_t led_count) noexcept
         : spi_{spi}, spi_baud_hz_{spi_baud_hz}, pattern_{led_count}
     {
     }
@@ -324,7 +324,7 @@ public:
      * @param pwm PWM 流,生命周期须覆盖本对象
      * @param led_count 灯珠数
      */
-    WS2812PWM(pal::PWMStream &pwm, std::uint8_t led_count) noexcept
+    explicit WS2812PWM(pal::PWMStream &pwm, std::uint8_t led_count) noexcept
         : pwm_{pwm}, pattern_{led_count}
     {
     }

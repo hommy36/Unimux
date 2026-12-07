@@ -27,21 +27,36 @@
 namespace unimux::device
 {
 /**
+ * @brief 灵足关节电机型号参数
+ * @note 四个量程决定编解码比例,必须与型号手册一致。位置量程全系都是 4π,不在本表里。
+ * @note 灵足四本手册只覆盖 EL05、RS00、RS00CANFD 三个型号,没有其它型号的参数表。
+ */
+struct RoboStrideMotorType
+{
+    float torque_max_nm;         ///< 力矩量程,单位牛米
+    float velocity_max_radps;    ///< 速度量程,单位弧度每秒
+    float kp_max;                ///< 位置增益量程
+    float kd_max;                ///< 速度增益量程
+};
+
+/// EL05:手册给 ±6 Nm、±50 rad/s、Kp 0~500、Kd 0~5
+inline constexpr RoboStrideMotorType EL05{6.0f, 50.0f, 500.0f, 5.0f};
+/// RS00:手册给 ±14 Nm、±33 rad/s、Kp 0~500、Kd 0~5
+inline constexpr RoboStrideMotorType RS00{14.0f, 33.0f, 500.0f, 5.0f};
+/// RS00CANFD:量程与 RS00 相同,但走 CANFD 5 Mbps;本驱动只发 CAN 2.0 帧,用它之前要先加 CANFD 支持
+inline constexpr RoboStrideMotorType RS00CANFD{14.0f, 33.0f, 500.0f, 5.0f};
+
+/**
  * @brief 灵足关节电机的配置
- * @note 后四项是型号量程,决定编解码比例。手册值:EL05 为 6 Nm、50 rad/s、Kp 500、Kd 5;
- *       RS04 为 120 Nm、15 rad/s、Kp 5000、Kd 100。
+ * @note type 是型号量程,决定编解码比例;手册给的值见 EL05 / RS00 / RS00CANFD。
  */
 struct RoboStrideMotorConfig
 {
+    RoboStrideMotorType type{EL05};                                   ///< 型号参数
     std::uint8_t device_id{0x7FU};                                    ///< 命令帧 ID
     std::uint8_t master_id{0xFDU};                                    ///< 反馈帧 ID
     core::Duration online_timeout{std::chrono::milliseconds{100}};    ///< 超过此时长没有新反馈判为离线
     bool is_inverted{false};                                          ///< 是否反向,影响位置与力矩的符号
-
-    float torque_max_nm{6.0f};            ///< 力矩量程,单位牛米
-    float velocity_max_radps{50.0f};      ///< 速度量程,单位弧度每秒
-    float kp_max{500.0f};                 ///< 位置增益量程
-    float kd_max{5.0f};                   ///< 速度增益量程
 };
 
 /**
@@ -73,13 +88,11 @@ public:
      * @param can CAN 端口,生命周期须覆盖本对象
      * @param config 配置
      */
-    RoboStrideMotor(pal::CANPort &can, const RoboStrideMotorConfig &config) noexcept;
+    explicit RoboStrideMotor(pal::CANPort &can, const RoboStrideMotorConfig &config) noexcept;
 
-    /// 不可拷贝也不可移动:内部持有端口引用与命令状态
+    /// 不可拷贝:内部持有端口引用与命令状态
     RoboStrideMotor(const RoboStrideMotor &) = delete;
     RoboStrideMotor &operator=(const RoboStrideMotor &) = delete;
-    RoboStrideMotor(RoboStrideMotor &&) = delete;
-    RoboStrideMotor &operator=(RoboStrideMotor &&) = delete;
 
     /**
      * @brief 发送使能命令
@@ -129,7 +142,9 @@ public:
 
     /**
      * @brief 打包并发送缓存的 MIT
-     * @return CAN 发送状态
+     * @return 成功返回 Ok;未使能返回 NotReady;型号量程非正返回 InvalidArgument;
+     *         其余原样返回 CAN 发送状态
+     * @note 未使能时不发控制帧:disable() 之后 send() 不会把电机重新拉起来。
      */
     [[nodiscard]] core::Status send() noexcept;
 

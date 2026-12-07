@@ -11,7 +11,7 @@ struct TOFSenseConfig
     std::uint32_t can_base_id{0x200U};
     float min_distance_m{0.02f};
     float max_distance_m{8.0f};
-    core::Duration online_timeout{150 ms};
+    core::Duration online_timeout{std::chrono::milliseconds{150}};
 };
 
 struct TOFSenseSample
@@ -26,15 +26,15 @@ struct TOFSenseSample
 class TOFSense
 {
 public:
-    TOFSense(pal::UARTPort &uart, const TOFSenseConfig &config);
-    TOFSense(pal::CANPort &can, const TOFSenseConfig &config);
+    explicit TOFSense(pal::UARTPort &uart, const TOFSenseConfig &config) noexcept;
+    explicit TOFSense(pal::CANPort &can, const TOFSenseConfig &config) noexcept;
 
-    bool poll(core::TimePoint now);                        // UART
-    bool feed(const pal::CANFrame &frame, core::TimePoint now);  // CAN
-    TOFSenseSample sample() const;
-    std::uint32_t sample_version() const;
-    bool is_online(core::TimePoint now) const;
-    std::uint32_t bad_frame_count() const;
+    bool poll(core::TimePoint now) noexcept;                        // UART
+    bool feed(const pal::CANFrame &frame, core::TimePoint now) noexcept;  // CAN
+    TOFSenseSample sample() const noexcept;
+    std::uint32_t sample_version() const noexcept;
+    bool is_online(core::TimePoint now) const noexcept;
+    std::uint32_t bad_frame_count() const noexcept;
 };
 ```
 

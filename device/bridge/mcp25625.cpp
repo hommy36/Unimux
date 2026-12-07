@@ -7,10 +7,9 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-
-last update: 2026-12-01
+last update: 2026-12-06
 ================================================================================
- * @brief 提供 MCP25625 CAN 控制器的具体实现。
+ * @brief unimux 库文件:device/bridge/mcp25625.cpp
 ================================================================================
  */
 #include "unimux/device/bridge/mcp25625.hpp"
@@ -30,19 +29,47 @@ constexpr std::uint8_t CMD_RTS_TXB0 = 0x81U;
 
 constexpr std::uint8_t REG_CANSTAT = 0x0EU;
 constexpr std::uint8_t REG_CANCTRL = 0x0FU;
-constexpr std::uint8_t REG_CNF3 = 0x28U;
+constexpr std::uint8_t REG_CNF3 = 0x28U;    // 连续写 CNF3、CNF2、CNF1 三个字节
 constexpr std::uint8_t REG_CANINTE = 0x2BU;
 constexpr std::uint8_t REG_CANINTF = 0x2CU;
+constexpr std::uint8_t REG_EFLG = 0x2DU;
 constexpr std::uint8_t REG_TXB0CTRL = 0x30U;
 constexpr std::uint8_t REG_TXB0SIDH = 0x31U;
 constexpr std::uint8_t REG_RXB0CTRL = 0x60U;
 constexpr std::uint8_t REG_RXB1CTRL = 0x70U;
+constexpr std::uint8_t REG_RXB0SIDH = 0x61U;
+constexpr std::uint8_t REG_RXB1SIDH = 0x71U;
 constexpr std::uint8_t REG_BFPCTRL = 0x0CU;
 constexpr std::uint8_t REG_TXRTSCTRL = 0x0DU;
 
+// 状态寄存器里的中断标志与发送请求位
 constexpr std::uint8_t STATUS_RX0IF = 0x01U;
 constexpr std::uint8_t STATUS_RX1IF = 0x02U;
-constexpr std::uint8_t REG_EFLG = 0x2DU;
+constexpr std::uint8_t STATUS_TX0REQ = 0x04U;
+
+// 接收滤波器与屏蔽寄存器的起始地址:每组 4 字节,最后两组是屏蔽寄存器
+constexpr std::uint8_t FILTER_ADDRESSES[] = {0x00U, 0x04U, 0x08U, 0x10U, 0x14U, 0x18U, 0x20U, 0x24U};
+constexpr std::size_t FILTER_REGISTER_BYTES = 4U;
+
+// 寄存器位值
+constexpr std::uint8_t RXB0CTRL_RECEIVE_ALL = 0x04U;    // 接收所有 ID,允许溢出到 RXB1
+constexpr std::uint8_t TXB0CTRL_SEND_HIGH_PRIORITY = 0x03U;    // 请求发送并选高优先级
+constexpr std::uint8_t CANCTRL_CONFIG_MODE = 0x80U;
+constexpr std::uint8_t CANCTRL_ONE_SHOT = 0x08U;
+constexpr std::uint8_t MODE_MASK = 0xE0U;    // CANCTRL 与 CANSTAT 里的模式位
+
+// 位时序:CNF3、CNF2、CNF1。500 kbit/s 用默认表,其余只改需要动的那一字节
+constexpr std::uint8_t TIMING_DEFAULT[3] = {0x03U, 0xBEU, 0x00U};
+constexpr std::uint8_t TIMING_1M[3] = {0x01U, 0x8CU, 0x00U};
+constexpr std::uint8_t CNF1_125K = 0x03U;
+constexpr std::uint8_t CNF1_250K = 0x01U;
+
+// 缓冲尺寸:发送是 命令 + 地址 + 4 字节 ID + 1 字节 DLC + 8 字节数据;
+// 接收是 4 字节 ID + 1 字节 DLC + 8 字节数据;寄存器读写是 命令 + 地址 + 数据
+constexpr std::size_t TX_BUFFER_SIZE = 15U;
+constexpr std::size_t RX_BUFFER_SIZE = 13U;
+constexpr std::size_t REGISTER_DATA_MAX = 14U;
+constexpr std::size_t REGISTER_BUFFER_SIZE = 16U;
 
 // PlatformError 的 detail:记录 SPI 操作失败在哪一步。
 constexpr std::uint8_t STEP_READ_STATUS = 0x01U;      // 读状态寄存器
@@ -57,7 +84,6 @@ constexpr std::uint8_t STEP_INIT_TIMING = 0x12U;      // 初始化:写位时序
 constexpr std::uint8_t STEP_INIT_FILTERS = 0x13U;     // 初始化:清滤波与屏蔽
 constexpr std::uint8_t STEP_INIT_CONTROL = 0x14U;     // 初始化:写接收与总线控制
 constexpr std::uint8_t EFLG_BUS_ERROR = 0x38U;        // RXEP、TXEP、TXBO
-constexpr std::uint8_t STATUS_TX0REQ = 0x04U;
 
 constexpr std::uint32_t SPI_TIMEOUT_MS = 5U;
 constexpr std::uint32_t SEND_POLL_US = 100U;
@@ -112,10 +138,8 @@ core::Status MCP25625::init() noexcept
         return {StatusCode::PlatformError, Source::Device, STEP_INIT_TIMING};
     }
 
-    const std::uint8_t zeros[4] = {};
-    const std::uint8_t filter_addresses[] = {
-        0x00U, 0x04U, 0x08U, 0x10U, 0x14U, 0x18U, 0x20U, 0x24U};
-    for (const std::uint8_t address : filter_addresses)
+    const std::uint8_t zeros[FILTER_REGISTER_BYTES] = {};
+    for (const std::uint8_t address : FILTER_ADDRESSES)
     {
         if (!write_regs(address, zeros, sizeof(zeros)))
         {
@@ -133,14 +157,14 @@ core::Status MCP25625::init() noexcept
         return {StatusCode::PlatformError, Source::Device, STEP_INIT_CONTROL};
     }
 
-    const std::uint8_t rx_control = 0x04U;    // 接收所有 ID,允许溢出到 RXB1
+    const std::uint8_t rx_control = RXB0CTRL_RECEIVE_ALL;
     if (!write_regs(REG_RXB0CTRL, &rx_control, 1U))
     {
         return {StatusCode::PlatformError, Source::Device, STEP_INIT_CONTROL};
     }
 
-    const std::uint8_t can_control =
-        static_cast<std::uint8_t>(0x80U | (config_.one_shot ? 0x08U : 0x00U));
+    const std::uint8_t can_control = static_cast<std::uint8_t>(
+        CANCTRL_CONFIG_MODE | (config_.one_shot ? CANCTRL_ONE_SHOT : 0x00U));
     if (!write_regs(REG_CANCTRL, &can_control, 1U) || !set_mode(config_.mode))
     {
         return {StatusCode::PlatformError, Source::Device, STEP_INIT_MODE};
@@ -186,7 +210,7 @@ core::Status MCP25625::send(const pal::CANFrame &frame, core::Duration timeout) 
         clock_.delay_us(SEND_POLL_US);
     }
 
-    std::uint8_t buffer[15] = {CMD_WRITE, REG_TXB0SIDH};
+    std::uint8_t buffer[TX_BUFFER_SIZE] = {CMD_WRITE, REG_TXB0SIDH};
     if (frame.id.is_extended)
     {
         const std::uint32_t id = frame.id.value;
@@ -212,7 +236,7 @@ core::Status MCP25625::send(const pal::CANFrame &frame, core::Duration timeout) 
         return {StatusCode::PlatformError, Source::Device, STEP_LOAD_BUFFER};
     }
 
-    const std::uint8_t tx_control = 0x03U;
+    const std::uint8_t tx_control = TXB0CTRL_SEND_HIGH_PRIORITY;
     if (!write_regs(REG_TXB0CTRL, &tx_control, 1U))
     {
         ++error_count_;
@@ -253,8 +277,8 @@ core::Result<pal::CANFrame> MCP25625::receive() noexcept
         return {StatusCode::NotReady, Source::Device};
     }
 
-    const std::uint8_t address = has_rx0 ? 0x61U : 0x71U;
-    std::uint8_t raw[13] = {};
+    const std::uint8_t address = has_rx0 ? REG_RXB0SIDH : REG_RXB1SIDH;
+    std::uint8_t raw[RX_BUFFER_SIZE] = {};
     if (!read_regs(address, raw, sizeof(raw)))
     {
         return {StatusCode::PlatformError, Source::Device, STEP_READ_BUFFER};
@@ -320,13 +344,13 @@ bool MCP25625::transfer(const std::uint8_t *tx, std::uint8_t *rx, std::uint16_t 
 
 bool MCP25625::read_regs(std::uint8_t address, std::uint8_t *data, std::uint8_t size) const noexcept
 {
-    if (data == nullptr || size == 0U || size > 14U)
+    if (data == nullptr || size == 0U || size > REGISTER_DATA_MAX)
     {
         return false;
     }
 
-    std::uint8_t tx[16] = {CMD_READ, address};
-    std::uint8_t rx[16] = {};
+    std::uint8_t tx[REGISTER_BUFFER_SIZE] = {CMD_READ, address};
+    std::uint8_t rx[REGISTER_BUFFER_SIZE] = {};
     if (!transfer(tx, rx, static_cast<std::uint16_t>(size + 2U)))
     {
         return false;
@@ -338,12 +362,12 @@ bool MCP25625::read_regs(std::uint8_t address, std::uint8_t *data, std::uint8_t 
 bool MCP25625::write_regs(std::uint8_t address, const std::uint8_t *data,
                           std::uint8_t size) noexcept
 {
-    if (data == nullptr || size == 0U || size > 14U)
+    if (data == nullptr || size == 0U || size > REGISTER_DATA_MAX)
     {
         return false;
     }
 
-    std::uint8_t tx[16] = {CMD_WRITE, address};
+    std::uint8_t tx[REGISTER_BUFFER_SIZE] = {CMD_WRITE, address};
     std::memcpy(&tx[2], data, size);
     return transfer(tx, nullptr, static_cast<std::uint16_t>(size + 2U));
 }
@@ -368,7 +392,7 @@ bool MCP25625::read_status(std::uint8_t &status) const noexcept
 
 bool MCP25625::set_mode(MCP25625Mode mode) noexcept
 {
-    if (!modify(REG_CANCTRL, 0xE0U, static_cast<std::uint8_t>(mode)))
+    if (!modify(REG_CANCTRL, MODE_MASK, static_cast<std::uint8_t>(mode)))
     {
         return false;
     }
@@ -380,7 +404,7 @@ bool MCP25625::set_mode(MCP25625Mode mode) noexcept
         {
             return false;
         }
-        if ((state & 0xE0U) == static_cast<std::uint8_t>(mode))
+        if ((state & MODE_MASK) == static_cast<std::uint8_t>(mode))
         {
             return true;
         }
@@ -391,20 +415,20 @@ bool MCP25625::set_mode(MCP25625Mode mode) noexcept
 
 bool MCP25625::load_timing() noexcept
 {
-    std::uint8_t timing[3] = {0x03U, 0xBEU, 0x00U};
+    std::uint8_t timing[3] = {TIMING_DEFAULT[0], TIMING_DEFAULT[1], TIMING_DEFAULT[2]};
     switch (config_.bitrate)
     {
         case 125'000U:
-            timing[2] = 3U;
+            timing[2] = CNF1_125K;
             break;
         case 250'000U:
-            timing[2] = 1U;
+            timing[2] = CNF1_250K;
             break;
         case 500'000U:
             break;
         case 1'000'000U:
-            timing[0] = 1U;
-            timing[1] = 0x8CU;
+            timing[0] = TIMING_1M[0];
+            timing[1] = TIMING_1M[1];
             break;
         default:
             return false;

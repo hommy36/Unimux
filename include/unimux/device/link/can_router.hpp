@@ -19,9 +19,9 @@
  */
 #pragma once
 #include "unimux/core/callback.hpp"
-#include "unimux/pal/ports/can.hpp"
 #include "unimux/core/result.hpp"
 #include "unimux/core/status.hpp"
+#include "unimux/pal/ports/can.hpp"
 #include <cstddef>
 #include <cstdint>
 

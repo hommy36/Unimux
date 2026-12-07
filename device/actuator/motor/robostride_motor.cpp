@@ -13,6 +13,7 @@ last update: 2026-12-06
 ================================================================================
  */
 #include "unimux/device/actuator/motor/robostride_motor.hpp"
+#include "unimux/device/detail/codec.hpp"
 
 #include <cstddef>
 
@@ -27,6 +28,9 @@ constexpr std::uint8_t TYPE_ENABLE = 0x03U;
 constexpr std::uint8_t TYPE_STOP = 0x04U;
 constexpr std::uint8_t TYPE_SET_ZERO = 0x06U;
 
+// 位置、速度、Kp、Kd 与力矩前馈都按 16 位量化
+constexpr std::uint8_t QUANT_BITS = 16U;
+
 std::uint32_t build_special_id(std::uint8_t type, std::uint8_t master_id,
                                std::uint8_t device_id) noexcept
 {
@@ -35,30 +39,6 @@ std::uint32_t build_special_id(std::uint8_t type, std::uint8_t master_id,
            static_cast<std::uint32_t>(device_id);
 }
 
-std::uint16_t float_to_uint(float value, float min_value, float max_value) noexcept
-{
-    if (value > max_value)
-    {
-        value = max_value;
-    }
-    else if (value < min_value)
-    {
-        value = min_value;
-    }
-    const float span = max_value - min_value;
-    return static_cast<std::uint16_t>((value - min_value) * 65535.0f / span + 0.5f);
-}
-
-float uint_to_float(std::uint16_t value, float min_value, float max_value) noexcept
-{
-    const float span = max_value - min_value;
-    return static_cast<float>(value) * span / 65535.0f + min_value;
-}
-
-std::uint16_t decode_be16(const std::uint8_t *data) noexcept
-{
-    return static_cast<std::uint16_t>(static_cast<std::uint16_t>(data[0]) << 8U | data[1]);
-}
 }    // namespace
 
 RoboStrideMotor::RoboStrideMotor(pal::CANPort &can, const RoboStrideMotorConfig &config) noexcept
@@ -82,9 +62,11 @@ core::Status RoboStrideMotor::disable() noexcept
     if (status.is_ok())
     {
         is_enabled_ = false;
+        target_position_rad_ = 0.0f;
+        target_velocity_radps_ = 0.0f;
+        target_torque_nm_ = 0.0f;
         target_kp_ = 0.0f;
         target_kd_ = 0.0f;
-        target_velocity_radps_ = 0.0f;
     }
     return status;
 }
@@ -119,17 +101,35 @@ bool RoboStrideMotor::set_torque(core::Nm torque) noexcept
 
 core::Status RoboStrideMotor::send() noexcept
 {
+    // 未使能时不发控制帧:disable() 之后 send() 不应把电机重新拉起来
+    if (!is_enabled_)
+    {
+        return {core::StatusCode::NotReady, core::Source::Device};
+    }
+
+    // 量程必须为正:span 为 0 时量化结果是 NaN,lround(NaN) 是未定义行为。
+    // 与达妙 pack_mit() 的护栏保持一致。
+    if (config_.type.velocity_max_radps <= 0.0f || config_.type.torque_max_nm <= 0.0f ||
+        config_.type.kp_max <= 0.0f || config_.type.kd_max <= 0.0f)
+    {
+        return {core::StatusCode::InvalidArgument, core::Source::Device};
+    }
+
     const float direction = config_.is_inverted ? -1.0f : 1.0f;
-    const std::uint16_t position = float_to_uint(target_position_rad_ * direction,
-                                                 -POSITION_MAX_RAD, POSITION_MAX_RAD);
-    const std::uint16_t velocity = float_to_uint(target_velocity_radps_ * direction,
-                                                 -config_.velocity_max_radps,
-                                                 config_.velocity_max_radps);
-    const std::uint16_t kp = float_to_uint(target_kp_, 0.0f, config_.kp_max);
-    const std::uint16_t kd = float_to_uint(target_kd_, 0.0f, config_.kd_max);
+    const std::uint16_t position = detail::float_to_uint(target_position_rad_ * direction,
+                                                        -POSITION_MAX_RAD, POSITION_MAX_RAD,
+                                                        QUANT_BITS);
+    const std::uint16_t velocity = detail::float_to_uint(target_velocity_radps_ * direction,
+                                                        -config_.type.velocity_max_radps,
+                                                        config_.type.velocity_max_radps, QUANT_BITS);
+    const std::uint16_t kp =
+        detail::float_to_uint(target_kp_, 0.0f, config_.type.kp_max, QUANT_BITS);
+    const std::uint16_t kd =
+        detail::float_to_uint(target_kd_, 0.0f, config_.type.kd_max, QUANT_BITS);
     // 力矩前馈在 ID 的 bit23~8,数据区没有力矩
-    const std::uint16_t torque = float_to_uint(target_torque_nm_ * direction,
-                                               -config_.torque_max_nm, config_.torque_max_nm);
+    const std::uint16_t torque = detail::float_to_uint(target_torque_nm_ * direction,
+                                                      -config_.type.torque_max_nm,
+                                                      config_.type.torque_max_nm, QUANT_BITS);
 
     const std::uint32_t id = static_cast<std::uint32_t>(TYPE_MIT) << 24U |
                              static_cast<std::uint32_t>(torque) << 8U | config_.device_id;
@@ -169,18 +169,19 @@ bool RoboStrideMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noex
     const float direction = config_.is_inverted ? -1.0f : 1.0f;
 
     RoboStrideMotorFeedback sample{};
-    sample.position_rad =
-        uint_to_float(decode_be16(&frame.data[0]), -POSITION_MAX_RAD, POSITION_MAX_RAD) *
-        direction;
-    sample.velocity_radps =
-        uint_to_float(decode_be16(&frame.data[2]), -config_.velocity_max_radps,
-                      config_.velocity_max_radps) *
-        direction;
-    sample.torque_nm =
-        uint_to_float(decode_be16(&frame.data[4]), -config_.torque_max_nm,
-                      config_.torque_max_nm) *
-        direction;
-    sample.temperature_c = static_cast<float>(decode_be16(&frame.data[6])) * 0.1f;
+    sample.position_rad = detail::uint_to_float(detail::decode_u16_be(&frame.data[0]),
+                                               -POSITION_MAX_RAD, POSITION_MAX_RAD,
+                                               QUANT_BITS) *
+                          direction;
+    sample.velocity_radps = detail::uint_to_float(detail::decode_u16_be(&frame.data[2]),
+                                                 -config_.type.velocity_max_radps,
+                                                 config_.type.velocity_max_radps, QUANT_BITS) *
+                            direction;
+    sample.torque_nm = detail::uint_to_float(detail::decode_u16_be(&frame.data[4]),
+                                            -config_.type.torque_max_nm,
+                                            config_.type.torque_max_nm, QUANT_BITS) *
+                       direction;
+    sample.temperature_c = static_cast<float>(detail::decode_u16_be(&frame.data[6])) * 0.1f;
     sample.fault = static_cast<std::uint8_t>((id >> 16U) & 0x3FU);
     sample.mode = static_cast<std::uint8_t>((id >> 22U) & 0x03U);
     sample.timestamp = now;

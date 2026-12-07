@@ -7,60 +7,62 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-
-last update: 2026-12-01
+last update: 2026-12-06
 ================================================================================
- * @brief 提供 BMI088 惯性传感器的具体实现。
+ * @brief unimux 库文件:device/sensor/motion/bmi088.cpp
 ================================================================================
  */
 #include "unimux/device/sensor/motion/bmi088.hpp"
+#include "unimux/device/detail/codec.hpp"
 
 namespace unimux::device
 {
 namespace
 {
-// 加速度计寄存器
-constexpr std::uint8_t ACC_CHIP_ID = 0x00U;
+// 加速度计寄存器地址
+constexpr std::uint8_t REG_ACC_CHIP_ID = 0x00U;
+constexpr std::uint8_t REG_ACC_DATA = 0x12U;    // 0x12~0x17: X/Y/Z 各 2 字节
+constexpr std::uint8_t REG_ACC_TEMP = 0x22U;
+constexpr std::uint8_t REG_ACC_CONF = 0x40U;
+constexpr std::uint8_t REG_ACC_RANGE = 0x41U;
+constexpr std::uint8_t REG_ACC_INT1_IO_CTRL = 0x53U;
+constexpr std::uint8_t REG_ACC_INT_MAP_DATA = 0x58U;
+constexpr std::uint8_t REG_ACC_PWR_CONF = 0x7CU;
+constexpr std::uint8_t REG_ACC_PWR_CTRL = 0x7DU;
+constexpr std::uint8_t REG_ACC_SOFTRESET = 0x7EU;
+
+// 陀螺仪寄存器地址
+constexpr std::uint8_t REG_GYRO_CHIP_ID = 0x00U;
+constexpr std::uint8_t REG_GYRO_DATA = 0x02U;    // 0x02~0x07: X/Y/Z 各 2 字节
+constexpr std::uint8_t REG_GYRO_RANGE = 0x0FU;
+constexpr std::uint8_t REG_GYRO_BANDWIDTH = 0x10U;
+constexpr std::uint8_t REG_GYRO_LPM1 = 0x11U;
+constexpr std::uint8_t REG_GYRO_SOFTRESET = 0x14U;
+constexpr std::uint8_t REG_GYRO_CTRL = 0x15U;
+constexpr std::uint8_t REG_GYRO_INT3_INT4_IO_CONF = 0x16U;
+constexpr std::uint8_t REG_GYRO_INT3_INT4_IO_MAP = 0x18U;
+
+// 寄存器取值:地址用 REG_ 前缀,取值与位定义不带,两类常量不混在一起
 constexpr std::uint8_t ACC_CHIP_ID_VALUE = 0x1EU;
-constexpr std::uint8_t ACC_DATA = 0x12U;    // 0x12~0x17: X/Y/Z 各 2 字节
-constexpr std::uint8_t ACC_TEMP = 0x22U;
-constexpr std::uint8_t ACC_CONF = 0x40U;
-constexpr std::uint8_t ACC_RANGE = 0x41U;
-constexpr std::uint8_t ACC_PWR_CONF = 0x7CU;
-constexpr std::uint8_t ACC_PWR_CTRL = 0x7DU;
-constexpr std::uint8_t ACC_SOFTRESET = 0x7EU;
-// 数据就绪输出。寄存器与位定义取自可用的 THM_H7_RM_Framework 配置。
-constexpr std::uint8_t ACC_INT1_IO_CTRL = 0x53U;
-constexpr std::uint8_t ACC_INT_MAP_DATA = 0x58U;
+constexpr std::uint8_t ACC_PWR_CTRL_ON = 0x04U;
+constexpr std::uint8_t ACC_CONF_NORMAL = 0x20U;
+constexpr std::uint8_t ACC_CONF_MUST_SET = 0x80U;
+constexpr std::uint8_t GYRO_CHIP_ID_VALUE = 0x0FU;
+constexpr std::uint8_t GYRO_BANDWIDTH_MUST_SET = 0x80U;
+constexpr std::uint8_t GYRO_NORMAL_MODE = 0x00U;
+constexpr std::uint8_t GYRO_DRDY_ON = 0x80U;
+constexpr std::uint8_t SOFT_RESET_VALUE = 0xB6U;
+constexpr std::uint8_t READ_BIT = 0x80U;
+constexpr std::uint8_t WRITE_MASK = 0x7FU;
+
+// 数据就绪输出的引脚配置位。取自可用的 THM_H7_RM_Framework 配置。
 constexpr std::uint8_t ACC_INT1_IO_ENABLE = 0x08U;    // 使能 INT1 引脚
 constexpr std::uint8_t ACC_INT1_GPIO_PP = 0x00U;      // 推挽
 constexpr std::uint8_t ACC_INT1_GPIO_HIGH = 0x02U;    // 高有效,配上升沿
 constexpr std::uint8_t ACC_INT1_DRDY = 0x04U;         // 把 DRDY 映到 INT1
-
-// 陀螺仪寄存器
-constexpr std::uint8_t GYRO_CHIP_ID = 0x00U;
-constexpr std::uint8_t GYRO_CHIP_ID_VALUE = 0x0FU;
-constexpr std::uint8_t GYRO_DATA = 0x02U;    // 0x02~0x07: X/Y/Z 各 2 字节
-constexpr std::uint8_t GYRO_RANGE = 0x0FU;
-constexpr std::uint8_t GYRO_BANDWIDTH = 0x10U;
-constexpr std::uint8_t GYRO_LPM1 = 0x11U;
-constexpr std::uint8_t GYRO_SOFTRESET = 0x14U;
-constexpr std::uint8_t GYRO_CTRL = 0x15U;
-constexpr std::uint8_t GYRO_DRDY_ON = 0x80U;
-constexpr std::uint8_t GYRO_INT3_INT4_IO_CONF = 0x16U;
-constexpr std::uint8_t GYRO_INT3_INT4_IO_MAP = 0x18U;
 constexpr std::uint8_t GYRO_INT3_GPIO_PP = 0x00U;     // 推挽
 constexpr std::uint8_t GYRO_INT3_GPIO_HIGH = 0x01U;   // 高有效,配上升沿
 constexpr std::uint8_t GYRO_DRDY_IO_INT3 = 0x01U;     // 把 DRDY 映到 INT3
-
-constexpr std::uint8_t SOFT_RESET_VALUE = 0xB6U;
-constexpr std::uint8_t ACC_PWR_CTRL_ON = 0x04U;
-constexpr std::uint8_t ACC_CONF_NORMAL = 0x20U;
-constexpr std::uint8_t ACC_CONF_MUST_SET = 0x80U;
-constexpr std::uint8_t GYRO_BANDWIDTH_MUST_SET = 0x80U;
-constexpr std::uint8_t GYRO_NORMAL_MODE = 0x00U;
-constexpr std::uint8_t READ_BIT = 0x80U;
-constexpr std::uint8_t WRITE_MASK = 0x7FU;
 
 constexpr std::uint32_t ACCEL_RESET_US = 80'000U;
 constexpr std::uint32_t GYRO_RESET_US = 30'000U;
@@ -74,12 +76,6 @@ constexpr std::uint8_t STEP_INIT_ACCEL = 0x01U;
 constexpr std::uint8_t STEP_INIT_GYRO = 0x02U;
 constexpr std::uint8_t STEP_READ_ACCEL = 0x03U;
 constexpr std::uint8_t STEP_READ_GYRO = 0x04U;
-
-std::int16_t decode_le(const std::uint8_t *data) noexcept
-{
-    return static_cast<std::int16_t>(static_cast<std::uint16_t>(data[0]) |
-                                     (static_cast<std::uint16_t>(data[1]) << 8U));
-}
 
 float accel_sensitivity(BMI088AccelRange range) noexcept
 {
@@ -135,8 +131,8 @@ BMI088::BMI088(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
       gyro_drdy_control_{gyro_drdy_control}
 {
     // 突发读请求:加速度计要 1 个填充字节,陀螺仪不要
-    accel_tx_[0] = static_cast<std::uint8_t>(ACC_DATA | READ_BIT);
-    gyro_tx_[0] = static_cast<std::uint8_t>(GYRO_DATA | READ_BIT);
+    accel_tx_[0] = static_cast<std::uint8_t>(REG_ACC_DATA | READ_BIT);
+    gyro_tx_[0] = static_cast<std::uint8_t>(REG_GYRO_DATA | READ_BIT);
 }
 
 core::Status BMI088::init() noexcept
@@ -206,7 +202,7 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
             for (std::size_t axis = 0U; axis < 3U; ++axis)
             {
                 sample.accel[axis] = core::Mps2{
-                    static_cast<float>(decode_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
+                    static_cast<float>(detail::decode_i16_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
             }
             sample.timestamp = slot.stamp;
             sample.fresh = sample.fresh | MotionChannels::Accel;
@@ -218,7 +214,7 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
             for (std::size_t axis = 0U; axis < 3U; ++axis)
             {
                 sample.gyro[axis] = core::Radps{
-                    static_cast<float>(decode_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
+                    static_cast<float>(detail::decode_i16_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
             }
             sample.timestamp = slot.stamp > sample.timestamp ? slot.stamp : sample.timestamp;
             sample.fresh = sample.fresh | MotionChannels::Gyro;
@@ -232,14 +228,14 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
     }
 
     std::uint8_t accel_raw[6]{};
-    if (!read_accel_regs(ACC_DATA, accel_raw, sizeof(accel_raw)))
+    if (!read_accel_regs(REG_ACC_DATA, accel_raw, sizeof(accel_raw)))
     {
         error_count_.fetch_add(1U);
         return {StatusCode::PlatformError, Source::Device, STEP_READ_ACCEL};
     }
 
     std::uint8_t gyro_raw[6]{};
-    if (!read_gyro_regs(GYRO_DATA, gyro_raw, sizeof(gyro_raw)))
+    if (!read_gyro_regs(REG_GYRO_DATA, gyro_raw, sizeof(gyro_raw)))
     {
         error_count_.fetch_add(1U);
         return {StatusCode::PlatformError, Source::Device, STEP_READ_GYRO};
@@ -249,7 +245,7 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
     if ((frame_count_.load(std::memory_order_relaxed) % TEMP_DIV) == 0U)
     {
         std::uint8_t temperature_raw[2]{};
-        if (read_accel_regs(ACC_TEMP, temperature_raw, sizeof(temperature_raw)))
+        if (read_accel_regs(REG_ACC_TEMP, temperature_raw, sizeof(temperature_raw)))
         {
             std::int16_t raw = static_cast<std::int16_t>(
                 (static_cast<std::uint16_t>(temperature_raw[0]) << 3U) |
@@ -270,9 +266,9 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         sample.accel[axis] =
-            core::Mps2{static_cast<float>(decode_le(&accel_raw[axis * 2U])) * accel_sensitivity_};
+            core::Mps2{static_cast<float>(detail::decode_i16_le(&accel_raw[axis * 2U])) * accel_sensitivity_};
         sample.gyro[axis] =
-            core::Radps{static_cast<float>(decode_le(&gyro_raw[axis * 2U])) * gyro_sensitivity_};
+            core::Radps{static_cast<float>(detail::decode_i16_le(&gyro_raw[axis * 2U])) * gyro_sensitivity_};
     }
     sample.temperature = core::Cel{last_temperature_c_};
     sample.timestamp = now;
@@ -374,20 +370,20 @@ bool BMI088::read_gyro_regs(std::uint8_t reg, std::uint8_t *data, std::size_t si
 
 bool BMI088::init_accel() noexcept
 {
-    if (!write_accel_reg(ACC_SOFTRESET, SOFT_RESET_VALUE))
+    if (!write_accel_reg(REG_ACC_SOFTRESET, SOFT_RESET_VALUE))
     {
         return false;
     }
     clock_.delay_us(ACCEL_RESET_US);
 
     std::uint8_t chip_id = 0U;
-    if (!read_accel_regs(ACC_CHIP_ID, &chip_id, 1U) || chip_id != ACC_CHIP_ID_VALUE)
+    if (!read_accel_regs(REG_ACC_CHIP_ID, &chip_id, 1U) || chip_id != ACC_CHIP_ID_VALUE)
     {
         return false;
     }
 
-    if (!write_accel_reg(ACC_PWR_CTRL, ACC_PWR_CTRL_ON) ||
-        !write_accel_reg(ACC_PWR_CONF, 0x00U))
+    if (!write_accel_reg(REG_ACC_PWR_CTRL, ACC_PWR_CTRL_ON) ||
+        !write_accel_reg(REG_ACC_PWR_CONF, 0x00U))
     {
         return false;
     }
@@ -395,29 +391,29 @@ bool BMI088::init_accel() noexcept
 
     const std::uint8_t config = static_cast<std::uint8_t>(
         ACC_CONF_MUST_SET | ACC_CONF_NORMAL | static_cast<std::uint8_t>(config_.accel_odr));
-    return write_accel_reg(ACC_CONF, config) &&
-           write_accel_reg(ACC_RANGE, static_cast<std::uint8_t>(config_.accel_range));
+    return write_accel_reg(REG_ACC_CONF, config) &&
+           write_accel_reg(REG_ACC_RANGE, static_cast<std::uint8_t>(config_.accel_range));
 }
 
 bool BMI088::init_gyro() noexcept
 {
-    if (!write_gyro_reg(GYRO_SOFTRESET, SOFT_RESET_VALUE))
+    if (!write_gyro_reg(REG_GYRO_SOFTRESET, SOFT_RESET_VALUE))
     {
         return false;
     }
     clock_.delay_us(GYRO_RESET_US);
 
     std::uint8_t chip_id = 0U;
-    if (!read_gyro_regs(GYRO_CHIP_ID, &chip_id, 1U) || chip_id != GYRO_CHIP_ID_VALUE)
+    if (!read_gyro_regs(REG_GYRO_CHIP_ID, &chip_id, 1U) || chip_id != GYRO_CHIP_ID_VALUE)
     {
         return false;
     }
 
     const std::uint8_t bandwidth = static_cast<std::uint8_t>(
         GYRO_BANDWIDTH_MUST_SET | static_cast<std::uint8_t>(config_.gyro_bandwidth));
-    return write_gyro_reg(GYRO_RANGE, static_cast<std::uint8_t>(config_.gyro_range)) &&
-           write_gyro_reg(GYRO_BANDWIDTH, bandwidth) &&
-           write_gyro_reg(GYRO_LPM1, GYRO_NORMAL_MODE);
+    return write_gyro_reg(REG_GYRO_RANGE, static_cast<std::uint8_t>(config_.gyro_range)) &&
+           write_gyro_reg(REG_GYRO_BANDWIDTH, bandwidth) &&
+           write_gyro_reg(REG_GYRO_LPM1, GYRO_NORMAL_MODE);
 }
 
 // ---------- 中断触发 DMA ----------
@@ -500,7 +496,7 @@ core::Status BMI088::enable_accel_drdy(bool enable) noexcept
                                           ACC_INT1_GPIO_HIGH)
                : 0x00U;
     const std::uint8_t int_map = enable ? ACC_INT1_DRDY : 0x00U;
-    if (!write_accel_reg(ACC_INT1_IO_CTRL, io_ctrl) || !write_accel_reg(ACC_INT_MAP_DATA, int_map))
+    if (!write_accel_reg(REG_ACC_INT1_IO_CTRL, io_ctrl) || !write_accel_reg(REG_ACC_INT_MAP_DATA, int_map))
     {
         return {StatusCode::PlatformError, Source::Device};
     }
@@ -521,8 +517,8 @@ core::Status BMI088::enable_gyro_drdy(bool enable) noexcept
     const std::uint8_t io_conf =
         enable ? static_cast<std::uint8_t>(GYRO_INT3_GPIO_PP | GYRO_INT3_GPIO_HIGH) : 0x00U;
     const std::uint8_t int_map = enable ? GYRO_DRDY_IO_INT3 : 0x00U;
-    if (!write_gyro_reg(GYRO_CTRL, ctrl) || !write_gyro_reg(GYRO_INT3_INT4_IO_CONF, io_conf) ||
-        !write_gyro_reg(GYRO_INT3_INT4_IO_MAP, int_map))
+    if (!write_gyro_reg(REG_GYRO_CTRL, ctrl) || !write_gyro_reg(REG_GYRO_INT3_INT4_IO_CONF, io_conf) ||
+        !write_gyro_reg(REG_GYRO_INT3_INT4_IO_MAP, int_map))
     {
         return {StatusCode::PlatformError, Source::Device};
     }
@@ -715,7 +711,7 @@ core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noex
         for (std::size_t axis = 0U; axis < 3U; ++axis)
         {
             reading.value[axis] = core::Mps2{
-                static_cast<float>(decode_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
+                static_cast<float>(detail::decode_i16_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
         }
         reading.timestamp = slot.stamp;
         return reading;
@@ -723,7 +719,7 @@ core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noex
 
     // 阻塞模式:现场读一次
     std::uint8_t raw[6]{};
-    if (!read_accel_regs(ACC_DATA, raw, sizeof(raw)))
+    if (!read_accel_regs(REG_ACC_DATA, raw, sizeof(raw)))
     {
         error_count_.fetch_add(1U);
         return {StatusCode::PlatformError, Source::Device};
@@ -732,7 +728,7 @@ core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noex
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         reading.value[axis] =
-            core::Mps2{static_cast<float>(decode_le(&raw[axis * 2U])) * accel_sensitivity_};
+            core::Mps2{static_cast<float>(detail::decode_i16_le(&raw[axis * 2U])) * accel_sensitivity_};
     }
     reading.timestamp = last_sample_;
     return reading;
@@ -757,14 +753,14 @@ core::Result<TimedAxis<core::Radps>> BMI088::read_gyro(core::TimePoint now) noex
         for (std::size_t axis = 0U; axis < 3U; ++axis)
         {
             reading.value[axis] = core::Radps{
-                static_cast<float>(decode_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
+                static_cast<float>(detail::decode_i16_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
         }
         reading.timestamp = slot.stamp;
         return reading;
     }
 
     std::uint8_t raw[6]{};
-    if (!read_gyro_regs(GYRO_DATA, raw, sizeof(raw)))
+    if (!read_gyro_regs(REG_GYRO_DATA, raw, sizeof(raw)))
     {
         error_count_.fetch_add(1U);
         return {StatusCode::PlatformError, Source::Device};
@@ -773,7 +769,7 @@ core::Result<TimedAxis<core::Radps>> BMI088::read_gyro(core::TimePoint now) noex
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         reading.value[axis] =
-            core::Radps{static_cast<float>(decode_le(&raw[axis * 2U])) * gyro_sensitivity_};
+            core::Radps{static_cast<float>(detail::decode_i16_le(&raw[axis * 2U])) * gyro_sensitivity_};
     }
     reading.timestamp = last_sample_;
     return reading;

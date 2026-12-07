@@ -13,11 +13,13 @@ last update: 2026-12-06
 ================================================================================
  */
 #include "unimux/device/sensor/distance/tof_sense.hpp"
-
+#include "unimux/algorithm/checksum/checksum.hpp"
 #include "unimux/core/assert.hpp"
+#include "unimux/device/detail/codec.hpp"
 
 #include <cmath>
 #include <cstddef>
+#include <span>
 
 namespace unimux::device
 {
@@ -38,37 +40,6 @@ constexpr std::size_t CAN_INDEX_SIGNAL = 4U;
 
 constexpr std::uint8_t ID_ANY = 0xFFU;
 constexpr std::uint8_t STATUS_VALID = 0x00U;
-
-std::uint8_t checksum8(const std::uint8_t *data, std::size_t size) noexcept
-{
-    std::uint8_t sum = 0U;
-    for (std::size_t i = 0U; i < size; ++i)
-    {
-        sum = static_cast<std::uint8_t>(sum + data[i]);
-    }
-    return sum;
-}
-
-std::uint16_t decode_u16(const std::uint8_t *data) noexcept
-{
-    return static_cast<std::uint16_t>(static_cast<std::uint16_t>(data[0]) |
-                                      (static_cast<std::uint16_t>(data[1]) << 8U));
-}
-
-std::int32_t decode_int32(const std::uint8_t *data) noexcept
-{
-    return static_cast<std::int32_t>(
-        static_cast<std::uint32_t>(data[0]) | (static_cast<std::uint32_t>(data[1]) << 8U) |
-        (static_cast<std::uint32_t>(data[2]) << 16U) |
-        (static_cast<std::uint32_t>(data[3]) << 24U));
-}
-
-std::int32_t decode_int24(const std::uint8_t *data) noexcept
-{
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(data[0]) |
-                                     (static_cast<std::uint32_t>(data[1]) << 8U) |
-                                     (static_cast<std::uint32_t>(data[2]) << 16U));
-}
 
 void validate_config(const TOFSenseConfig &config) noexcept
 {
@@ -114,8 +85,9 @@ bool TOFSense::poll(core::TimePoint now) noexcept
             continue;
         }
 
-        if (checksum8(&buffer[offset], UART_INDEX_CHECKSUM) !=
-            buffer[offset + UART_INDEX_CHECKSUM])
+        const core::ByteView payload =
+            std::as_bytes(std::span<const std::uint8_t>{&buffer[offset], UART_INDEX_CHECKSUM});
+        if (algorithm::sum8(payload) != buffer[offset + UART_INDEX_CHECKSUM])
         {
             ++bad_frame_count_;
             continue;
@@ -126,9 +98,9 @@ bool TOFSense::poll(core::TimePoint now) noexcept
             continue;
         }
 
-        publish(decode_int32(&buffer[offset + UART_INDEX_DISTANCE]),
+        publish(detail::decode_i32_le(&buffer[offset + UART_INDEX_DISTANCE]),
                 buffer[offset + UART_INDEX_STATUS],
-                decode_u16(&buffer[offset + UART_INDEX_SIGNAL]), now);
+                detail::decode_u16_le(&buffer[offset + UART_INDEX_SIGNAL]), now);
         uart_->consume(offset + UART_FRAME_SIZE);
         return true;
     }
@@ -166,8 +138,9 @@ bool TOFSense::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
         return false;
     }
 
-    return publish(decode_int24(&frame.data[0]), frame.data[CAN_INDEX_STATUS],
-                   decode_u16(&frame.data[CAN_INDEX_SIGNAL]), now);
+    return publish(static_cast<std::int32_t>(detail::decode_u24_le(&frame.data[0])),
+                   frame.data[CAN_INDEX_STATUS],
+                   detail::decode_u16_le(&frame.data[CAN_INDEX_SIGNAL]), now);
 }
 
 bool TOFSense::is_online(core::TimePoint now) const noexcept

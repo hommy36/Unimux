@@ -30,7 +30,7 @@
   </div>
   <div class="ux-card">
     <h3 class="ux-card-title">Device</h3>
-    <p class="ux-card-desc">芯片驱动与协议：依赖 Core 与 Pal/Ports，不出现平台宏、不 include HAL 头。</p>
+    <p class="ux-card-desc">芯片驱动与协议：依赖 Core、Algorithm 与 Pal/Ports，不出现平台宏、不 include HAL 头。</p>
     <a class="ux-card-link" href="device.html">Device 层结构 →</a>
   </div>
   <div class="ux-card">
@@ -50,7 +50,7 @@
 
 - Core 不依赖任何层，是所有层的地基。
 - Algorithm、Pal/Ports、System 只依赖 Core。
-- Device 依赖 Core 与 Pal/Ports，不认识具体平台实现。
+- Device 依赖 Core、Algorithm 与 Pal/Ports，不认识具体平台实现。
 - Module 依赖 Algorithm 与 Device，组合出可直接装配的功能。
 - Pal/Platform 是 Ports 契约的 STM32 实现，允许使用 CMSIS/HAL。
 

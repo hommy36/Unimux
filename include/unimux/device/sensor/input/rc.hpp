@@ -75,7 +75,7 @@ public:
      * @param uart 接收机所在的串口端口,生命周期须覆盖本对象
      * @param config 配置
      */
-    RC(pal::UARTPort &uart, const RCConfig &config) noexcept;
+    explicit RC(pal::UARTPort &uart, const RCConfig &config) noexcept;
 
     /// 不可拷贝:内部持有端口引用与同步状态
     RC(const RC &) = delete;

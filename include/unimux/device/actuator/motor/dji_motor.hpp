@@ -38,16 +38,18 @@ struct DJIMotorType
     float current_max_a;                  ///< 允许的最大电流,单位安
     float current_raw_max;                ///< 电流对应原始值的满量程
     float torque_constant_nm_per_a;       ///< 输出轴力矩常数,按电流折算
+    std::uint8_t device_id_max{8U};       ///< 合法器件号上限,超过即视为未配置
+    bool has_temperature{true};           ///< 反馈帧 DATA[6] 是否为温度
 };
 
-/// M3508 直连,不带减速箱
-inline constexpr DJIMotorType M3508{0x200U, 0x200U, 0x1FFU, 1.0f, 20.0f, 16384.0f, 0.3f};
-/// M3508 配 19.2:1 减速箱
-inline constexpr DJIMotorType M3508P19{0x200U, 0x200U, 0x1FFU, 19.2032f, 20.0f, 16384.0f, 0.3f};
-/// M2006 配 36:1 减速箱
-inline constexpr DJIMotorType M2006{0x200U, 0x200U, 0x1FFU, 36.0f, 10.0f, 10000.0f, 0.18f};
-/// GM6020 云台电机,自带驱动器
-inline constexpr DJIMotorType GM6020{0x204U, 0x1FEU, 0x2FEU, 1.0f, 3.0f, 16384.0f, 0.741f};
+/// M3508 直连,不带减速箱;力矩常数按手册 A p.11 取 0.02 N·m/A
+inline constexpr DJIMotorType M3508{0x200U, 0x200U, 0x1FFU, 1.0f, 20.0f, 16384.0f, 0.02f, 8U, true};
+/// M3508 配 19.2:1 减速箱,力矩常数是减速后的 0.3 N·m/A
+inline constexpr DJIMotorType M3508P19{0x200U, 0x200U, 0x1FFU, 19.2032f, 20.0f, 16384.0f, 0.3f, 8U, true};
+/// M2006 配 36:1 减速箱;C610 反馈帧 DATA[6] 是空字节,没有温度
+inline constexpr DJIMotorType M2006{0x200U, 0x200U, 0x1FFU, 36.0f, 10.0f, 10000.0f, 0.18f, 8U, false};
+/// GM6020 云台电机,自带驱动器;合法器件号只有 1 到 7
+inline constexpr DJIMotorType GM6020{0x204U, 0x1FEU, 0x2FEU, 1.0f, 3.0f, 16384.0f, 0.741f, 7U, true};
 
 /**
  * @brief 单台大疆电机的配置
@@ -55,7 +57,7 @@ inline constexpr DJIMotorType GM6020{0x204U, 0x1FEU, 0x2FEU, 1.0f, 3.0f, 16384.0
 struct DJIMotorConfig
 {
     DJIMotorType type{M3508};                                     ///< 型号参数
-    std::uint8_t device_id{1U};                                   ///< 器件号,1 到 8,决定反馈 ID 与命令槽位
+    std::uint8_t device_id{1U};                                   ///< 器件号,1 到型号上限,决定反馈 ID 与命令槽位
     bool is_inverted{false};                                      ///< 是否反向,影响位置与电流的符号
     core::Duration online_timeout{std::chrono::milliseconds{100}};    ///< 超过此时长没有新反馈判为离线
 };
@@ -73,11 +75,9 @@ public:
      */
     explicit DJIMotor(const DJIMotorConfig &config) noexcept;
 
-    /// 不可拷贝也不可移动:内部按 ID 与总线登记
+    /// 不可拷贝:内部按 ID 与总线登记
     DJIMotor(const DJIMotor &) = delete;
     DJIMotor &operator=(const DJIMotor &) = delete;
-    DJIMotor(DJIMotor &&) = delete;
-    DJIMotor &operator=(DJIMotor &&) = delete;
 
     /**
      * @brief 喂入一帧 CAN 数据
@@ -163,7 +163,7 @@ public:
 
     /**
      * @brief 读取器件号
-     * @return 1 到 8
+     * @return 配置里的器件号;超出型号上限时电机视为未配置
      */
     [[nodiscard]] std::uint8_t device_id() const noexcept;
 

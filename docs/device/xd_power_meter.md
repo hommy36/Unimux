@@ -37,7 +37,7 @@ public:
 ## 用法
 
 ```cpp
-XDPowerMeter power{XDPowerMeterConfig{0x212U, 100U}};
+XDPowerMeter power{XDPowerMeterConfig{0x212U, std::chrono::milliseconds{100}}};
 router.add(pal::CANId{0x212U, false}, {&on_power_frame, &power});
 
 const PowerMeterState state = power.state();

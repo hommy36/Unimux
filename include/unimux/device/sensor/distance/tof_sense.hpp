@@ -19,10 +19,9 @@
  */
 #pragma once
 
+#include "unimux/core/time.hpp"
 #include "unimux/pal/ports/can.hpp"
 #include "unimux/pal/ports/uart.hpp"
-#include "unimux/core/time.hpp"
-
 #include <chrono>
 #include <cstdint>
 

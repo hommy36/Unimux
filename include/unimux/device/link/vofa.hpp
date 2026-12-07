@@ -17,8 +17,8 @@
  * @note 两种发送都是非阻塞的:入队即返回,字节由串口端口异步搬走。
  */
 #pragma once
-#include "unimux/pal/ports/uart.hpp"
 #include "unimux/core/status.hpp"
+#include "unimux/pal/ports/uart.hpp"
 #include <cstddef>
 #include <cstdint>
 

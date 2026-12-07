@@ -17,6 +17,7 @@ last update: 2026-12-01
 #include "unimux/device/link/can_router.hpp"
 #include "unimux/device/bridge/mcp25625.hpp"
 #include "unimux/device/sensor/input/rc.hpp"
+#include "unimux/device/actuator/motor/damiao_motor.hpp"
 #include "unimux/device/actuator/motor/dji_motor.hpp"
 #include "unimux/device/actuator/motor/robostride_motor.hpp"
 #include "unimux/device/actuator/motor/unitree_servo.hpp"
@@ -421,11 +422,13 @@ class TestCAN final : public pal::CANPort
 public:
     pal::CANFrame last{};
     bool has_last{false};
+    std::size_t send_count{0U};
 
     core::Status send(const pal::CANFrame &frame, core::Duration) noexcept override
     {
         last = frame;
         has_last = true;
+        ++send_count;
         return core::Status{};
     }
     core::Result<pal::CANFrame> receive() noexcept override
@@ -1520,6 +1523,7 @@ void test_robostride_layout()
 {
     TestCAN can;
     device::RoboStrideMotor joint{can, device::RoboStrideMotorConfig{}};
+    CHECK(joint.enable().is_ok());
 
     // EL05:力矩在 ID 的 bit23~8。2 Nm → (2+6)/12*65535 = 43690
     CHECK(joint.set_torque(core::Nm{2.0f}));
@@ -1535,14 +1539,12 @@ void test_robostride_layout()
     const int position_raw = int(can.last.data[0]) * 256 + int(can.last.data[1]);
     CHECK(position_raw >= 32767 && position_raw <= 32769);
 
-    // RS04 量程不同:120 Nm 与 15 rad/s。60 Nm → (60+120)/240*65535 = 49151
-    device::RoboStrideMotorConfig rs04{};
-    rs04.torque_max_nm = 120.0f;
-    rs04.velocity_max_radps = 15.0f;
-    rs04.kp_max = 5000.0f;
-    rs04.kd_max = 100.0f;
-    device::RoboStrideMotor rs{can, rs04};
-    CHECK(rs.set_torque(core::Nm{60.0f}));
+    // RS00 量程不同:14 Nm 与 33 rad/s。7 Nm → (7+14)/28*65535 = 49151
+    device::RoboStrideMotorConfig rs00{};
+    rs00.type = device::RS00;
+    device::RoboStrideMotor rs{can, rs00};
+    CHECK(rs.enable().is_ok());
+    CHECK(rs.set_torque(core::Nm{7.0f}));
     CHECK(rs.send().is_ok());
     CHECK_EQ((can.last.id.value >> 8U) & 0xFFFFU, 49151U);
 
@@ -1560,6 +1562,118 @@ void test_robostride_layout()
     CHECK(std::fabs(joint.feedback().position_rad) < 1e-3f);
     CHECK(std::fabs(joint.feedback().torque_nm) < 1e-3f);
     CHECK(std::fabs(joint.feedback().temperature_c - 25.6f) < 1e-3f);
+}
+
+// 使能契约:未使能时 send() 不发控制帧也不补发使能;disable() 清零全部目标,
+// 之后 send() 不会把电机重新拉起来。四个电机驱动都按这条契约实现。
+void test_motor_enable_contract()
+{
+    const core::TimePoint now{};
+
+    {
+        TestCAN can;
+        device::RoboStrideMotor motor{can, device::RoboStrideMotorConfig{}};
+        CHECK(!motor.is_enabled());
+        CHECK_EQ(motor.send().code, core::StatusCode::NotReady);
+        CHECK_EQ(can.send_count, 0U);
+
+        CHECK(motor.enable().is_ok());
+        motor.set_mit(core::Rad{1.0f}, core::Radps{2.0f}, core::Nm{3.0f}, 4.0f, 5.0f);
+        CHECK(motor.send().is_ok());
+        CHECK_EQ(can.send_count, 2U);
+
+        CHECK(motor.disable().is_ok());
+        CHECK(!motor.is_enabled());
+        CHECK_EQ(motor.send().code, core::StatusCode::NotReady);
+        CHECK_EQ(can.send_count, 3U);    // 只有 disable 那一帧
+
+        // 目标已清零:重新使能后发出去的是零目标
+        CHECK(motor.enable().is_ok());
+        CHECK(motor.send().is_ok());
+        CHECK_EQ((can.last.id.value >> 8U) & 0xFFFFU, 32768U);    // 零力矩 = 量程中点
+        CHECK_EQ(static_cast<unsigned>(can.last.data[0]), 0x80U);    // 零位置 = 量程中点
+        CHECK_EQ(static_cast<unsigned>(can.last.data[1]), 0x00U);
+        CHECK_EQ(static_cast<unsigned>(can.last.data[2]), 0x80U);    // 零速度 = 量程中点
+        CHECK_EQ(static_cast<unsigned>(can.last.data[3]), 0x00U);
+        CHECK_EQ(static_cast<unsigned>(can.last.data[4]), 0x00U);    // Kp = 0
+        CHECK_EQ(static_cast<unsigned>(can.last.data[5]), 0x00U);
+        CHECK_EQ(static_cast<unsigned>(can.last.data[6]), 0x00U);    // Kd = 0
+        CHECK_EQ(static_cast<unsigned>(can.last.data[7]), 0x00U);
+    }
+
+    {
+        TestCAN can;
+        device::DaMiaoMotorConfig config{};
+        config.device_id = 0x01U;
+        config.master_id = 0x11U;
+        device::DaMiaoMotor motor{can, config};
+
+        CHECK(!motor.is_enabled());
+        CHECK_EQ(motor.send(now).code, core::StatusCode::NotReady);
+        CHECK_EQ(can.send_count, 0U);
+
+        CHECK(motor.enable().is_ok());
+        CHECK(motor.is_enabled());
+        CHECK_EQ(can.send_count, 1U);
+
+        // 还没有反馈:send 只补发使能,不发 MIT
+        CHECK(motor.send(now).is_ok());
+        CHECK_EQ(can.send_count, 2U);
+        CHECK_EQ(static_cast<unsigned>(can.last.data[7]), 0xFCU);
+
+        pal::CANFrame feedback{};
+        feedback.id = {0x11U, false};
+        feedback.size = 8U;
+        CHECK(motor.feed(feedback, now));
+        CHECK_EQ(static_cast<unsigned>(motor.feedback().state), 0U);
+        CHECK_EQ(static_cast<unsigned>(motor.feedback().fault), 0U);
+
+        // 高 4 位是状态字:1 表示使能,不是故障
+        feedback.data[0] = 0x10U;
+        CHECK(motor.feed(feedback, now));
+        CHECK_EQ(static_cast<unsigned>(motor.feedback().state), 1U);
+        CHECK_EQ(static_cast<unsigned>(motor.feedback().fault), 0U);
+
+        // 8 起才是真故障(超压)
+        feedback.data[0] = 0x80U;
+        CHECK(motor.feed(feedback, now));
+        CHECK_EQ(static_cast<unsigned>(motor.feedback().state), 0U);
+        CHECK_EQ(static_cast<unsigned>(motor.feedback().fault), 8U);
+
+        motor.set_mit(core::Rad{0.0f}, core::Radps{0.0f}, core::Nm{1.0f}, 0.0f, 0.0f);
+        CHECK(motor.send(now).is_ok());
+        CHECK_EQ(can.send_count, 3U);
+
+        CHECK(motor.disable().is_ok());
+        CHECK(!motor.is_enabled());
+        CHECK_EQ(motor.send(now).code, core::StatusCode::NotReady);
+        CHECK_EQ(can.send_count, 4U);    // 只有 disable 那一帧
+
+        // disable() 清零全部目标:重新使能后发出去的是零目标
+        CHECK(motor.enable().is_ok());
+        CHECK(motor.send(now).is_ok());
+        CHECK_EQ(can.send_count, 6U);
+        CHECK_EQ(static_cast<unsigned>(can.last.data[0]), 0x80U);    // 零位置 = 16 位量程中点
+        CHECK_EQ(static_cast<unsigned>(can.last.data[1]), 0x00U);
+        CHECK_EQ(static_cast<unsigned>(can.last.data[2]), 0x80U);    // 零速度 = 12 位中点高 8 位
+        CHECK_EQ(static_cast<unsigned>(can.last.data[3]), 0x00U);    // 速度低 4 位与 Kp 高 4 位
+        CHECK_EQ(static_cast<unsigned>(can.last.data[4]), 0x00U);    // Kp = 0
+        CHECK_EQ(static_cast<unsigned>(can.last.data[5]), 0x00U);    // Kd 高 8 位
+        CHECK_EQ(static_cast<unsigned>(can.last.data[6]), 0x08U);    // Kd 低 4 位与零力矩高 4 位
+        CHECK_EQ(static_cast<unsigned>(can.last.data[7]), 0x00U);
+    }
+
+    {
+        // 量程非正时不能量化:send() 返回 InvalidArgument 且不发帧
+        TestCAN can;
+        device::RoboStrideMotorConfig bad{};
+        bad.type = device::RoboStrideMotorType{0.0f, 0.0f, 0.0f, 0.0f};
+        device::RoboStrideMotor motor{can, bad};
+        CHECK(motor.enable().is_ok());
+        motor.set_mit(core::Rad{1.0f}, core::Radps{2.0f}, core::Nm{3.0f}, 4.0f, 5.0f);
+        CHECK_EQ(motor.send().code, core::StatusCode::InvalidArgument);
+        CHECK_EQ(can.send_count, 1U);    // 只有 enable 那一帧
+    }
 }
 
 std::uint32_t unitree_crc32(const std::uint8_t *data, std::size_t length)
@@ -1641,6 +1755,8 @@ int main()
     test_dji_torque();
     TEST_SECTION("RoboStride / EL05 frame");
     test_robostride_layout();
+    TEST_SECTION("Motor enable contract");
+    test_motor_enable_contract();
     TEST_SECTION("Unitree timeout protection");
     test_unitree_protection();
     return thmtest::summary();

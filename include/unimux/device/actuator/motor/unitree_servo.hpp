@@ -26,10 +26,35 @@
 namespace unimux::device
 {
 /**
+ * @brief 宇树数字舵机型号参数
+ * @note 手册《无刷数字舵机J288/S288使用手册》里 J288 与 S288 的协议与电气参数完全共用,
+ *       差异只在机械尺寸,所以两个型号的常量取值相同。
+ * @note 手册没有给额定电流、额定力矩与速度量程,本表也不含这些字段;前馈力矩受 16 位量化限制,
+ *       绝对值上限是 2^15/256000 约 0.128 N·m(手册 p7)。
+ */
+struct UnitreeServoType
+{
+    float reduction_ratio;           ///< 减速比,输出端量等于转子端量除以它
+    float torque_raw_per_nm;         ///< 力矩缩放:256000 表示 1 N·m
+    float speed_raw_per_radps;       ///< 速度缩放:2.56/2π 表示 1 rad/s
+    float position_raw_per_rad;      ///< 位置缩放:32768/2π 表示 1 rad
+    float kp_raw_per_unit;           ///< 刚度缩放:1280000 表示 1 N·m/rad
+    float kd_raw_per_unit;           ///< 阻尼缩放:128000000 表示 1 N·m/(rad/s)
+};
+
+/// J288;手册 p7/p8 的协议参数与 S288 完全相同
+inline constexpr UnitreeServoType J288{288.35f, 256000.0f, 2.56f / (2.0f * core::PI),
+                                       32768.0f / (2.0f * core::PI), 1280000.0f, 128000000.0f};
+/// S288;手册未区分 J288 与 S288,取值与 J288 相同
+inline constexpr UnitreeServoType S288{288.35f, 256000.0f, 2.56f / (2.0f * core::PI),
+                                       32768.0f / (2.0f * core::PI), 1280000.0f, 128000000.0f};
+
+/**
  * @brief 宇树舵机的配置
  */
 struct UnitreeServoConfig
 {
+    UnitreeServoType type{J288};                                     ///< 型号参数
     std::uint8_t device_id{0U};                                       ///< 器件号 0 到 14,15 为广播
     core::Duration online_timeout{std::chrono::milliseconds{100}};    ///< 超过此时长没有应答判为离线
     bool is_inverted{false};                                          ///< 是否反向,影响位置与力矩的符号
@@ -37,7 +62,7 @@ struct UnitreeServoConfig
 
 /**
  * @brief 宇树舵机的反馈
- * @note 位置、速度、力矩都是转子端量;输出端量需要除以 REDUCTION_RATIO。
+ * @note 位置、速度、力矩都是转子端量;输出端量需要除以型号的 reduction_ratio。
  */
 struct UnitreeServoFeedback
 {
@@ -62,16 +87,15 @@ struct UnitreeServoFeedback
 class UnitreeServo
 {
 public:
-    static constexpr float REDUCTION_RATIO = 288.35f;    ///< 减速比,输出端量等于转子端量除以它
-    static constexpr std::size_t COMMAND_SIZE = 20U;     ///< 命令帧字节数
-    static constexpr std::size_t FEEDBACK_SIZE = 26U;    ///< 应答帧字节数
+    static constexpr std::size_t COMMAND_SIZE = 20U;     ///< 命令帧字节数,协议级常量,编译期要用
+    static constexpr std::size_t FEEDBACK_SIZE = 26U;    ///< 应答帧字节数,协议级常量,编译期要用
 
     /**
      * @brief 绑定串口端口并配置
      * @param uart 半双工串口端口,生命周期须覆盖本对象
      * @param config 配置
      */
-    UnitreeServo(pal::UARTPort &uart, const UnitreeServoConfig &config) noexcept;
+    explicit UnitreeServo(pal::UARTPort &uart, const UnitreeServoConfig &config) noexcept;
 
     /// 不可拷贝:内部持有端口引用与命令状态
     UnitreeServo(const UnitreeServo &) = delete;

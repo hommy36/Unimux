@@ -24,11 +24,11 @@
 #include "unimux/core/result.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
+#include "unimux/device/sensor/motion/motion.hpp"
 #include "unimux/pal/ports/clock.hpp"
 #include "unimux/pal/ports/exti.hpp"
 #include "unimux/pal/ports/gpio.hpp"
 #include "unimux/pal/ports/spi.hpp"
-#include "unimux/device/sensor/motion/motion.hpp"
 #include <array>
 #include <atomic>
 #include <cstddef>
@@ -123,9 +123,9 @@ public:
      * @param exti 外部中断端口,异步采集需要;nullptr 表示不用中断
      * @param drdy_control 数据就绪的使能回调,为空时写内建寄存器
      */
-    ICM45686(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
-             const ICM45686Config &config, pal::EXTIPort *exti = nullptr,
-             ICM45686DrdyControl drdy_control = {}) noexcept;
+    explicit ICM45686(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
+                      const ICM45686Config &config, pal::EXTIPort *exti = nullptr,
+                      ICM45686DrdyControl drdy_control = {}) noexcept;
 
     /// 不可拷贝:内部持有端口引用与中断链路状态
     ICM45686(const ICM45686 &) = delete;
@@ -260,7 +260,7 @@ private:
      * @return 换算后的样本
      */
     [[nodiscard]] MotionSample to_sample(const std::array<std::uint8_t, BURST_SIZE> &raw,
-                                      core::TimePoint stamp) const noexcept;
+                                         core::TimePoint stamp) const noexcept;
 
     pal::SPIPort &spi_;      ///< SPI 端口
     pal::GPIO &gpio_;        ///< GPIO 端口

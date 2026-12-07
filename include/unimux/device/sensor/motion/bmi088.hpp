@@ -24,11 +24,11 @@
 #include "unimux/core/result.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
+#include "unimux/device/sensor/motion/motion.hpp"
 #include "unimux/pal/ports/clock.hpp"
 #include "unimux/pal/ports/exti.hpp"
 #include "unimux/pal/ports/gpio.hpp"
 #include "unimux/pal/ports/spi.hpp"
-#include "unimux/device/sensor/motion/motion.hpp"
 #include <array>
 #include <atomic>
 #include <cstddef>
@@ -132,10 +132,10 @@ public:
      * @param accel_drdy_control 加速度计数据就绪的使能回调,为空时写内建寄存器
      * @param gyro_drdy_control 陀螺仪数据就绪的使能回调,为空时写内建寄存器
      */
-    BMI088(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
-           const BMI088Config &config, pal::EXTIPort *exti = nullptr,
-           BMI088DrdyControl accel_drdy_control = {},
-           BMI088DrdyControl gyro_drdy_control = {}) noexcept;
+    explicit BMI088(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
+                    const BMI088Config &config, pal::EXTIPort *exti = nullptr,
+                    BMI088DrdyControl accel_drdy_control = {},
+                    BMI088DrdyControl gyro_drdy_control = {}) noexcept;
 
     /// 不可拷贝:内部持有端口引用与中断链路状态
     BMI088(const BMI088 &) = delete;

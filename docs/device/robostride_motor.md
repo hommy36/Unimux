@@ -2,32 +2,41 @@
 
 灵足时代关节电机的私有 CAN 协议。扩展帧,1 Mbps。
 
-EL05(EduLite 05)和 RS 系列(RS00~RS04)用同一套运控帧:力矩前馈放在 29 位 ID 的
+EL05(EduLite 05)和 RS00 系列用同一套运控帧:力矩前馈放在 29 位 ID 的
 bit23~8,数据区只有位置/速度/Kp/Kd。区别只在量程,必须按型号配置。
 
 | 型号 | 力矩 | 速度 | Kp | Kd |
 |---|---|---|---|---|
 | EL05 | ±6 Nm | ±50 rad/s | 0~500 | 0~5 |
-| RS00 / RS01 | ±14 / ±17 Nm | ±33 rad/s | 0~500 | 0~5 |
-| RS02 | ±17 Nm | ±43 rad/s | 0~500 | 0~5 |
-| RS03 / RS04 | ±60 / ±120 Nm | ±15 rad/s | 0~5000 | 0~100 |
+| RS00 | ±14 Nm | ±33 rad/s | 0~500 | 0~5 |
+| RS00CANFD | ±14 Nm | ±33 rad/s | 0~500 | 0~5 |
 
 位置全系一致:`±4π`。
+
+灵足四本手册只覆盖 EL05、RS00、RS00CANFD 三个型号,其它型号在手册里查不到,所以本驱动不提供它们的常量。`RS00CANFD` 的量程与 `RS00` 相同,但走 CANFD 5 Mbps;本驱动只发 CAN 2.0 帧,用它之前要先加 CANFD 支持。
 
 ## 1. 接口
 
 ```cpp
+struct RoboStrideMotorType
+{
+    float torque_max_nm;         // 力矩量程,单位牛米
+    float velocity_max_radps;    // 速度量程,单位弧度每秒
+    float kp_max;                // 位置增益量程
+    float kd_max;                // 速度增益量程
+};
+
+inline constexpr RoboStrideMotorType EL05{6.0f, 50.0f, 500.0f, 5.0f};
+inline constexpr RoboStrideMotorType RS00{14.0f, 33.0f, 500.0f, 5.0f};
+inline constexpr RoboStrideMotorType RS00CANFD{14.0f, 33.0f, 500.0f, 5.0f};
+
 struct RoboStrideMotorConfig
 {
+    RoboStrideMotorType type{EL05};       // 型号量程,决定编解码比例
     std::uint8_t device_id{0x7F};
     std::uint8_t master_id{0xFD};
     core::Duration online_timeout{100 ms};
     bool is_inverted{false};
-
-    float torque_max_nm{6.0f};          // EL05 默认
-    float velocity_max_radps{50.0f};
-    float kp_max{500.0f};
-    float kd_max{5.0f};
 };
 
 class RoboStrideMotor
@@ -92,6 +101,8 @@ bit28~24 类型 2 | bit23~22 模式 | bit21~16 故障 | bit15~8 电机 ID | bit7
 `τ_ff` 就是 ID 里的力矩。`Kp = Kd = 0` 时是纯力矩控制,`set_torque()` 走的就是这条路径。
 位置模式、速度模式由电机内部的曲线循环执行,不在私有协议帧里。
 
+`disable()` 会把位置、速度、力矩前馈、Kp、Kd 五个目标全部清零,之后 `send()` 返回 `NotReady`,不会把电机重新拉起来。
+
 ## 4. 反馈解析
 
 | 字节 | 内容 |
@@ -101,7 +112,7 @@ bit28~24 类型 2 | bit23~22 模式 | bit21~16 故障 | bit15~8 电机 ID | bit7
 | 4~5 | 力矩,按型号量程 |
 | 6~7 | 温度 × 10 |
 
-ID 的 bit21~16 是故障位,bit23~22 是模式(0 复位 / 1 标定 / 2 运行)。
+ID 的 bit21~16 是故障位,bit23~22 是模式(0 复位 / 1 标定 / 2 运行)。字节序拼接与浮点量化走 `unimux/device/detail/codec.hpp`(`unimux::device::detail`)里的 `decode_u16_be` / `float_to_uint` / `uint_to_float`。
 
 装配层把它转成 `MotorFeedback` 喂给 `module::Actuator` 时,`version` 要填
 `feedback_version()`;不填则 Actuator 不做重复帧检查。
@@ -124,7 +135,7 @@ if (!status.is_ok())
     // CAN 发送失败
 }
 
-// 纯力矩
+// 纯力矩:未使能时 send() 返回 NotReady
 joint.set_torque(core::Nm{1.5f});
 status = joint.send();
 if (!status.is_ok())
@@ -136,12 +147,9 @@ if (!status.is_ok())
 joint.set_mit(core::Rad{0.5f}, core::Radps{0.0f}, core::Nm{0.0f}, 30.0f, 1.0f);
 joint.send();
 
-// RS04 要先改量程
-RoboStrideMotorConfig rs04{};
-rs04.torque_max_nm = 120.0f;
-rs04.velocity_max_radps = 15.0f;
-rs04.kp_max = 5000.0f;
-rs04.kd_max = 100.0f;
+// 换型号就换 type,量程跟着型号走
+RoboStrideMotorConfig rs00{};
+rs00.type = RS00;
 ```
 
 ## 6. 协议切换
@@ -156,6 +164,7 @@ rs04.kd_max = 100.0f;
 | 标准帧、帧长不足 8 | `feed()` 返回 `false` |
 | 类型不是 2、电机 ID 或主机 ID 不匹配 | `feed()` 返回 `false` |
 | CAN 发送失败 | 使能/停止/运控返回 CAN 发送的状态码 |
+| 未使能 | `send()` 返回 `NotReady`,不发运控帧 |
 | 超过 `online_timeout` 无反馈 | `is_online()` 返回 `false` |
 | 故障未清除 | 使能可能被电机拒绝,`feedback().fault` 可读 |
 

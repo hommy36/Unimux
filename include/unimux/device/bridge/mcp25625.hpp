@@ -68,8 +68,8 @@ public:
      * @param clock 提供超时计时的时钟
      * @param config 配置
      */
-    MCP25625(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
-             const MCP25625Config &config) noexcept;
+    explicit MCP25625(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
+                      const MCP25625Config &config) noexcept;
 
     /// 不可拷贝:内部持有总线引用
     MCP25625(const MCP25625 &) = delete;

@@ -9,7 +9,7 @@
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 last update: 2026-12-06
 ================================================================================
- * @brief 挑出两个读数里更新的那个
+ * @brief unimux 库文件:device/sensor/motion/motion_collector.cpp
 ================================================================================
  */
 #include "unimux/device/sensor/motion/motion_collector.hpp"
@@ -126,7 +126,7 @@ core::Result<std::size_t> MotionCollector::add(MotionSource &source) noexcept
 }
 
 bool MotionCollector::within(core::TimePoint stamp, core::Duration stale,
-                          core::TimePoint now) const noexcept
+                             core::TimePoint now) const noexcept
 {
     if (now <= stamp)
     {
@@ -240,7 +240,7 @@ core::Status MotionCollector::poll(core::TimePoint now) noexcept
     sample_.is_valid = has_accel_ || has_gyro_ || has_mag_;
 
     return fresh == MotionChannels::None ? core::Status{core::StatusCode::NotReady,
-                                                     core::Source::Device}
-                                      : core::Ok;
+                                                         core::Source::Device}
+                                          : core::Ok;
 }
 }    // namespace unimux::device

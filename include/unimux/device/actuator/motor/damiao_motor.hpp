@@ -26,7 +26,10 @@ namespace unimux::device
 {
 /**
  * @brief 达妙电机型号参数
- * @note 速度上限必须与上位机设置一致,否则反馈解析和控制都会算错。
+ * @note 三个量程必须与上位机(调试助手)里写的 PMAX / VMAX / TMAX 一致,否则反馈解析和控制都会算错。
+ * @warning 达妙 11 份手册都只写「p_des、v_des、t_ff 的范围可由调试助手进行设定」,没有给任何默认值。
+ *          下面两个常量的数值没有手册依据,是调试助手设定过的值;换电机或改上位机配置后必须自己改。
+ *          手册能确证的只有 Kp [0,500] 与 Kd [0,5],它们全系通用,不在本表里。
  */
 struct DaMiaoMotorType
 {
@@ -35,9 +38,9 @@ struct DaMiaoMotorType
     float torque_max_nm;          ///< 力矩量程,单位牛米
 };
 
-/// DM4310,24 V 版本;48 V 版本要把速度量程改为 50
+/// DM-J4310-2EC;量程是调试助手设定值,手册未给默认值,改上位机配置后必须自己改
 inline constexpr DaMiaoMotorType DM4310{12.5f, 30.0f, 10.0f};
-/// DM4340
+/// DM-J4340-2EC;量程是调试助手设定值,手册未给默认值(手册只给额定 12 Nm、峰值 40 Nm),改上位机配置后必须自己改
 inline constexpr DaMiaoMotorType DM4340{12.5f, 10.0f, 28.0f};
 
 /**
@@ -62,7 +65,8 @@ struct DaMiaoMotorFeedback
     float torque_nm{};              ///< 力矩,单位牛米
     float mos_temperature_c{};      ///< MOS 温度,单位摄氏度
     float rotor_temperature_c{};    ///< 转子温度,单位摄氏度
-    std::uint8_t fault{};           ///< 故障字,非 0 表示有故障
+    std::uint8_t state{};           ///< 状态字:0 失能,1 使能;带故障码时为 0
+    std::uint8_t fault{};           ///< 故障码:0 无故障;3/4/5 是校准与传感器类,8~E 是电压电流温度类
     core::TimePoint timestamp{};    ///< 这一帧对应的采样时刻
     bool is_valid{};                ///< 本帧是否有效
 };
@@ -85,11 +89,9 @@ public:
      */
     explicit DaMiaoMotor(pal::CANPort &can, const DaMiaoMotorConfig &config) noexcept;
 
-    /// 不可拷贝也不可移动:内部持有端口引用与命令状态
+    /// 不可拷贝:内部持有端口引用与命令状态
     DaMiaoMotor(const DaMiaoMotor &) = delete;
     DaMiaoMotor &operator=(const DaMiaoMotor &) = delete;
-    DaMiaoMotor(DaMiaoMotor &&) = delete;
-    DaMiaoMotor &operator=(DaMiaoMotor &&) = delete;
 
     /**
      * @brief 发送使能命令
@@ -134,9 +136,10 @@ public:
     /**
      * @brief 打包并发送缓存的 MIT
      * @param now 当前时刻
-     * @return 成功返回 Ok;还没到补发使能的时机返回 NotReady;
+     * @return 成功返回 Ok;未使能或还没到补发使能的时机返回 NotReady;
      *         型号量程非法返回 InvalidArgument;其余原样返回 CAN 发送状态
-     * @note 离线时不发 MIT,按 ENABLE_RETRY_INTERVAL 间隔补发使能。
+     * @note 未使能时不发控制帧也不补发使能:disable() 之后 send() 不会把电机重新拉起来。
+     * @note 已使能但离线时不发 MIT,按 ENABLE_RETRY_INTERVAL 间隔补发使能。
      */
     [[nodiscard]] core::Status send(core::TimePoint now) noexcept;
 

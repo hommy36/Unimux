@@ -1,6 +1,6 @@
 @page device Device 层结构
 
-Device = 芯片驱动与协议。依赖 `Core` 与 `Pal/Ports`，不出现平台宏、不 include HAL 头。
+Device = 芯片驱动与协议。依赖 `Core`、`Algorithm` 与 `Pal/Ports`，不出现平台宏、不 include HAL 头。
 
 ## 一条判据：按装配图里的角色分
 
@@ -30,6 +30,8 @@ Device/
   Link/                      消费 Port 的组件
     can_router               帧 -> handler 注册表
     vofa                     数据 -> 遥测出口
+  Detail/                    Device 内部共享工具,不是对外契约
+    codec.hpp                字节序解码与定点量化
 ```
 
 ## 三条规则
@@ -49,7 +51,7 @@ Device/
 | `Sensor/Distance/` | tof_sense | ❌ 等第二个测距驱动 |
 | `Sensor/Power/` | xd_power_meter | ❌ 等第二个电源计 |
 | `Sensor/Input/` | rc | ❌ 等第二个输入设备 |
-| `Actuator/Led/` | ws2812 | ❌ |
+| `Actuator/Led/` | WS2812SPI、WS2812PWM（共用 `WS2812Pattern`） | ✅ `WS2812Pattern` |
 | `Bridge/` `Link/` | — | 不需要契约 |
 
 **2. 协议不是目录。**
@@ -64,6 +66,27 @@ DBUS / SBUS、CAN / EtherCAT、蓝牙 / 2.4G 都是**实现细节或对端的事
 
 `Sensor/` 与 `Actuator/` 之间不互相 include；`Bridge/` 不认识 `Sensor/`；`Link/` 只认 `Ports`。
 `Module/` 消费 `Sensor/` 与 `Actuator/` 的**契约类型**（`MotionSample`、`MotorFeedback`），不 include 具体型号。
+
+Device 可以用 `Algorithm/` 的纯计算工具（校验和、滤波这类），因为它们不碰时钟也不碰设备；
+但 Device 不依赖 `Module/` 与 `System/`。
+
+## 代码约定
+
+同类设备写出来的代码要长得一样，下面这几条是 Device 层统一的写法。
+
+**include 顺序。** 头文件里 `unimux/...` 按路径字母序排（core → device → pal），标准库头排在最后，中间不加空行。
+`.cpp` 里先 include 自己的头，再 include 其它 `unimux/...` 头，然后空一行，最后是标准库头。
+
+**注释。** 函数与类型用 `/** */` 块注释并带 `@brief`；成员、枚举项与单行说明用 `///`。
+
+**枚举。** 成员统一 PascalCase。厂商惯用的缩写（`DBUS`、`SBUS`、`CAN`）在 PascalCase 下允许整段大写。
+
+**禁拷贝。** 只删拷贝构造与拷贝赋值两个。声明它们之后移动操作本来就不会生成，不必再删。
+
+**文件头。** `.cpp` 用 `@brief unimux 库文件:<相对路径>`；`.hpp` 用 `@file` + `@brief` + `@date`。
+
+**共享工具放 `Detail/`。** `detail/codec.hpp` 收字节序解码与定点量化，驱动只 include 它。
+`detail/` 不是对外契约：Device 层的公开头不 include 它，型号相关的常量也不放进去。
 
 ## 新加一个设备时
 

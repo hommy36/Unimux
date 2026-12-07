@@ -7,14 +7,14 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-
-last update: 2026-12-01
+last update: 2026-12-06
 ================================================================================
- * @brief 提供 ICM45686 惯性传感器的具体实现。
+ * @brief unimux 库文件:device/sensor/motion/icm45686.cpp
 ================================================================================
  */
 #include "unimux/device/sensor/motion/icm45686.hpp"
 #include "unimux/core/units.hpp"
+#include "unimux/device/detail/codec.hpp"
 
 namespace unimux::device
 {
@@ -62,6 +62,9 @@ constexpr std::uint32_t POWER_UP_US = 70'000U;
 
 constexpr float ACCEL_FULL_SCALE_G = 32.0f;
 constexpr float GYRO_FULL_SCALE_DPS = 4000.0f;
+// 温度原始值换算:零点在 25 ℃,每摄氏度 128 个 LSB
+constexpr float TEMP_OFFSET_C = 25.0f;
+constexpr float TEMP_LSB_PER_C = 128.0f;
 
 // PlatformError 的 detail:记录失败发生在哪一步。
 constexpr std::uint8_t STEP_WHO_AM_I = 0x01U;
@@ -71,18 +74,12 @@ constexpr std::uint8_t STEP_INDIRECT = 0x04U;
 constexpr std::uint8_t STEP_POWER = 0x05U;
 constexpr std::uint8_t STEP_READ_DATA = 0x06U;
 
-std::int16_t decode_le(const std::uint8_t *data) noexcept
-{
-    return static_cast<std::int16_t>(static_cast<std::uint16_t>(data[0]) |
-                                     (static_cast<std::uint16_t>(data[1]) << 8U));
-}
-
 float accel_sensitivity(ICM45686AccelRange range) noexcept
 {
     // 满量程从 32 g 开始,每档减半;寄存器高位就是档位序号
     const auto index = static_cast<std::uint8_t>(range) >> 4U;
     const float full_scale_g = ACCEL_FULL_SCALE_G / static_cast<float>(1UL << index);
-    return full_scale_g * 9.80665f / 32768.0f;
+    return full_scale_g * core::GRAVITY / 32768.0f;
 }
 
 float gyro_sensitivity(ICM45686GyroRange range) noexcept
@@ -109,6 +106,7 @@ ICM45686::ICM45686(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
     // 突发读的请求:首字节是寄存器号加读位,其余补 0 产生时钟。
     tx_[0] = static_cast<std::uint8_t>(REG_ACCEL_DATA_X | SPI_READ);
 }
+
 core::Status ICM45686::init() noexcept
 {
     using core::Source;
@@ -194,17 +192,17 @@ core::Status ICM45686::init() noexcept
 }
 
 MotionSample ICM45686::to_sample(const std::array<std::uint8_t, BURST_SIZE> &raw,
-                              core::TimePoint stamp) const noexcept
+                                 core::TimePoint stamp) const noexcept
 {
     MotionSample sample{};
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         sample.accel[axis] =
-            core::Mps2{static_cast<float>(decode_le(&raw[axis * 2U])) * accel_sensitivity_};
+            core::Mps2{static_cast<float>(detail::decode_i16_le(&raw[axis * 2U])) * accel_sensitivity_};
         sample.gyro[axis] =
-            core::Radps{static_cast<float>(decode_le(&raw[6U + axis * 2U])) * gyro_sensitivity_};
+            core::Radps{static_cast<float>(detail::decode_i16_le(&raw[6U + axis * 2U])) * gyro_sensitivity_};
     }
-    sample.temperature = core::Cel{25.0f + static_cast<float>(decode_le(&raw[12U])) / 128.0f};
+    sample.temperature = core::Cel{TEMP_OFFSET_C + static_cast<float>(detail::decode_i16_le(&raw[12U])) / TEMP_LSB_PER_C};
     sample.timestamp = stamp;
     sample.fresh = MotionChannels::Accel | MotionChannels::Gyro;
     sample.is_valid = true;

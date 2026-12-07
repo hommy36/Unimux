@@ -24,16 +24,15 @@ namespace
 constexpr float ENCODER_SPAN = 8192.0f;    // 13 位编码器
 constexpr std::uint8_t SLOTS_PER_FRAME = 4U;
 constexpr std::size_t MAX_MOTORS = 8U;
-constexpr float PI_F = 3.14159265358979323846f;
-constexpr float TWO_PI = 2.0f * PI_F;
+constexpr float TWO_PI = 2.0f * core::PI;
 
 float wrap_pi(float angle) noexcept
 {
-    while (angle > PI_F)
+    while (angle > core::PI)
     {
         angle -= TWO_PI;
     }
-    while (angle < -PI_F)
+    while (angle < -core::PI)
     {
         angle += TWO_PI;
     }
@@ -44,11 +43,11 @@ float wrap_pi(float angle) noexcept
 DJIMotor::DJIMotor(const DJIMotorConfig &config) noexcept
     : config_{config}
 {
-    if (config_.device_id >= 1U && config_.device_id <= MAX_MOTORS)
+    if (config_.device_id >= 1U && config_.device_id <= config_.type.device_id_max)
     {
         feedback_id_ = static_cast<std::uint16_t>(config_.type.feedback_base + config_.device_id);
         command_id_ = config_.device_id <= SLOTS_PER_FRAME ? config_.type.command_id_low
-                                                    : config_.type.command_id_high;
+                                                           : config_.type.command_id_high;
         slot_ = static_cast<std::uint8_t>(((config_.device_id - 1U) % SLOTS_PER_FRAME) + 1U);
     }
 }
@@ -78,7 +77,10 @@ bool DJIMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
     sample.velocity = core::Radps{core::to_radps(velocity_rpm).radps * direction};
     sample.current = core::Ampere{static_cast<float>(current_raw) * config_.type.current_max_a /
                                   config_.type.current_raw_max * direction};
-    sample.temperature = core::Cel{static_cast<float>(frame.data[6])};
+    // M2006 的 C610 反馈帧 DATA[6] 是空字节,读出来不是温度
+    sample.temperature = config_.type.has_temperature
+                                                      ? core::Cel{static_cast<float>(frame.data[6])}
+                                                      : core::Cel{};
     sample.timestamp = now;
     sample.version = feedback_version_ + 1U;
     sample.is_valid = true;

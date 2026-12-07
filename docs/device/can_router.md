@@ -8,7 +8,7 @@
 - `poll(can, budget)` 最多消费 `budget` 帧，避免其他任务一直等到总线读空。返回 `core::Result<std::size_t>`，成功时带本次消费的帧数；队列空（`NotReady`）视为正常收工，其他状态码原样上抛。
 - 处理器在轮询任务内同步运行。没有匹配的帧计入 `dropped()`。
 
-`handler` 是 `core::Callback<void(const pal::CANFrame &)>`，上下文随回调一起传入。
+`handler` 是 `core::Callback<void(const pal::CANFrame &) noexcept>`，上下文随回调一起传入。
 
 ```cpp
 // 注册：非法 ID 或空回调返回 InvalidArgument，ID 已注册返回 Busy，表满返回 Overflow
@@ -37,7 +37,7 @@ FD 帧走独立的表和处理器，和经典路由互不影响：
 
 - `add_fd(pal::CANId, fd_handler)` / `add_masked_fd(...)`，表容量 8，失败原因与经典路由一致。
 - `poll_fd(can, budget)` 消费 FD 帧，返回 `core::Result<std::size_t>`，语义与 `poll` 相同。
-- `fd_handler` 是 `core::Callback<void(const pal::CANFDFrame &)>`。
+- `fd_handler` 是 `core::Callback<void(const pal::CANFDFrame &) noexcept>`。
 - 没有匹配的 FD 帧计入 `fd_dropped()`，经典帧的丢弃仍计入 `dropped()`。
 
 ```cpp

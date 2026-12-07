@@ -18,10 +18,10 @@
  * @note 本类是纯数据逻辑,不碰总线、不建任务、不依赖 Algorithm。
  */
 #pragma once
-#include "unimux/device/sensor/motion/motion.hpp"
 #include "unimux/core/result.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
+#include "unimux/device/sensor/motion/motion.hpp"
 #include <cstddef>
 #include <cstdint>
 

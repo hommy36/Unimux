@@ -5,6 +5,19 @@
 ## 1. 型号与接口
 
 ```cpp
+struct DJIMotorType
+{
+    std::uint16_t feedback_base;          // 反馈帧 ID 基址
+    std::uint16_t command_id_low;         // 器件号 1~4 的命令帧 ID
+    std::uint16_t command_id_high;        // 器件号 5~8 的命令帧 ID
+    float reduction_ratio;                // 减速比
+    float current_max_a;                  // 允许的最大电流,单位安
+    float current_raw_max;                // 电流对应原始值的满量程
+    float torque_constant_nm_per_a;       // 输出轴力矩常数,按电流折算
+    std::uint8_t device_id_max{8U};       // 合法器件号上限,超过即视为未配置
+    bool has_temperature{true};           // 反馈帧 DATA[6] 是否为温度
+};
+
 inline constexpr DJIMotorType M3508{...};
 inline constexpr DJIMotorType M3508P19{...};
 inline constexpr DJIMotorType M2006{...};
@@ -13,11 +26,25 @@ inline constexpr DJIMotorType GM6020{...};
 struct DJIMotorConfig
 {
     DJIMotorType type;
-    std::uint8_t id;                    // 1~8
+    std::uint8_t device_id;               // 1~型号的 device_id_max
     bool is_inverted;
-    core::Duration online_timeout;    // 默认 100 ms
+    core::Duration online_timeout;        // 默认 100 ms
 };
 ```
+
+四个型号的常量取值(力矩常数是输出轴量,按电流折算):
+
+| 型号 | 减速比 | 电流上限 | 电流原始满量程 | 力矩常数 | 器件号上限 | 反馈帧 DATA[6] |
+|---|---|---|---|---|---|---|
+| `M3508` | 1.0 | 20 A | 16384 | 0.02 N·m/A | 8 | 温度 |
+| `M3508P19` | 19.2032 | 20 A | 16384 | 0.3 N·m/A | 8 | 温度 |
+| `M2006` | 36.0 | 10 A | 10000 | 0.18 N·m/A | 8 | 空字节,不是温度 |
+| `GM6020` | 1.0 | 3 A | 16384 | 0.741 N·m/A | 7 | 温度 |
+
+- `M3508` 是直连(不带减速箱),力矩常数按手册 A p.11 取 `0.02` N·m/A;`M3508P19` 是 19.2:1 减速箱版本,减速后是 `0.3` N·m/A。两者不能混用。
+- `M2006` 的 C610 反馈帧 DATA[6] 是空字节,不是温度,所以 `feedback().temperature` 恒为 0。
+- `GM6020` 的合法器件号只有 1~7。器件号超限时电机视为未配置:`feedback_id()` / `command_id()` / `slot()` 都是 0,`feed()` 不解析,`add()` 返回 `InvalidArgument`。
+- 器件号上限按型号取,不是固定 1~8。
 
 ```cpp
 class DJIMotor
@@ -67,18 +94,19 @@ public:
 
 ## 2. 反馈与命令
 
-- 反馈帧 ID = `feedback_base + id`;ID 1~4 走 `command_id_low`,5~8 走 `command_id_high`。
+- 反馈帧 ID = `feedback_base + device_id`;器件号 1~4 走 `command_id_low`,5~8 走 `command_id_high`。
 - 一帧命令承载 4 台电机,每台 2 字节大端有符号电流原始值。
 - 原始值 = `目标电流 / 型号上限 × 原始上限`,使能后才非零。
-- `disable()` 立即把目标电流清零并停止输出。
+- 未使能时该电机在命令帧里的槽位填 0(零电流帧),`DJIMotorBus::send()` 照发,但不会把电机拉起来。
+- `disable()` 立即把目标电流清零;之后 `send()` 不会把电机重新拉起来。
 
 ## 3. 典型用法
 
 ```cpp
-DJIMotor motor{{M3508, 1U, false, 100U}};
+DJIMotor motor{{M3508, 1U, false, core::ms{100}}};    // 器件号 1,超时 100 ms
 DJIMotorBus bus{can1};
 
-// ID 越界返回 InvalidArgument,组内槽位冲突返回 Busy,超过 8 台返回 Overflow
+// 器件号越界返回 InvalidArgument,组内槽位冲突返回 Busy,超过 8 台返回 Overflow
 if (!bus.add(motor).is_ok())
 {
     // 注册失败
@@ -119,12 +147,13 @@ for (;;)
 
 | 情况 | 结果 |
 |---|---|
-| ID 不在 1~8 | 反馈 ID 和命令槽位均为 0,`add()` 返回 `InvalidArgument` |
+| 器件号不在 1~型号上限(GM6020 是 1~7) | 反馈 ID 和命令槽位均为 0,`add()` 返回 `InvalidArgument` |
 | 组内槽位重复 | `add()` 返回 `Busy` |
 | 超过 8 台 | `add()` 返回 `Overflow` |
 | 反馈帧 ID 不匹配 | `feed()` 返回 `false`,状态不变 |
 | 扩展帧或长度小于 7 | `feed()` 返回 `false` |
 | 未使能时设置电流 | 目标电流保持 0 |
+| 未使能时打包命令帧 | 该电机槽位填 0 电流,不会把电机拉起来 |
 | 电流超过型号上限 | 钳位到上限 |
 
 ## 5. 验证清单
