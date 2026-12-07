@@ -6,6 +6,6 @@ var dir_734f0b6390439315d1b2a4cab9a23af7 =
     [ "os", "dir_9d8ce47b2fae173340d99a34c4a19c6d.html", "dir_9d8ce47b2fae173340d99a34c4a19c6d" ],
     [ "params", "dir_a86f16b1c3092683e9355b76b0c4ecde.html", "dir_a86f16b1c3092683e9355b76b0c4ecde" ],
     [ "sampling", "dir_ddbc558b6f0692665a062e33cca359e5.html", "dir_ddbc558b6f0692665a062e33cca359e5" ],
-    [ "runtime.hpp", "runtime_8hpp_source.html", null ],
-    [ "watchdog_supervisor.hpp", "watchdog__supervisor_8hpp_source.html", null ]
+    [ "runtime.hpp", "runtime_8hpp.html", "runtime_8hpp" ],
+    [ "watchdog_supervisor.hpp", "watchdog__supervisor_8hpp.html", "watchdog__supervisor_8hpp" ]
 ];

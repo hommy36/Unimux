@@ -2533,9 +2533,3 @@ details[open]>summary::before {
         display: inline-block;
         transform: rotate(0deg);
 }
-
-#titlearea {
-  border-bottom: none;
-  background-color: var(--nav-background-color);
-  border-right: 1px solid var(--nav-border-color);
-}

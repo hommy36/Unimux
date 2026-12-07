@@ -1,6 +1,9 @@
 var searchData=
 [
-  ['operator_20bool_0',['operator bool',['../classunimux_1_1core_1_1detail_1_1_callback_impl_3_01_noexcept_00_01_inline_bytes_00_01_r_07_args_8_8_8_08_4.html#a49fcd120c01eb444107e2215e05f9a9d',1,'unimux::core::detail::CallbackImpl&lt; Noexcept, InlineBytes, R(Args...)&gt;::operator bool()'],['../classunimux_1_1core_1_1_event_hook.html#a6a176505b162a9c33a81c80992721bbb',1,'unimux::core::EventHook::operator bool()'],['../classunimux_1_1core_1_1_result.html#aaa77ddceaef1dd7d6388c1851bddb5ff',1,'unimux::core::Result::operator bool()'],['../structunimux_1_1core_1_1_status.html#a86779d1a333e517b1c78071d108d5a1b',1,'unimux::core::Status::operator bool()']]],
-  ['operator_28_29_1',['operator()',['../classunimux_1_1core_1_1detail_1_1_callback_impl_3_01_noexcept_00_01_inline_bytes_00_01_r_07_args_8_8_8_08_4.html#a61d02ec6efd388b64529fae5883054ee',1,'unimux::core::detail::CallbackImpl&lt; Noexcept, InlineBytes, R(Args...)&gt;']]],
-  ['operator_3d_2',['operator=',['../classunimux_1_1core_1_1_callback_3_01_r_07_args_8_8_8_08_00_01_inline_bytes_01_4.html#a83a089c9c67c4767613929d89ec7572d',1,'unimux::core::Callback&lt; R(Args...), InlineBytes &gt;::operator=()'],['../classunimux_1_1core_1_1_callback_3_01_r_07_args_8_8_8_08_01noexcept_00_01_inline_bytes_01_4.html#a39d7718f13be530f1514570072e0c679',1,'unimux::core::Callback&lt; R(Args...) noexcept, InlineBytes &gt;::operator=()']]]
+  ['make_5fpin_0',['make_pin',['../namespaceunimux_1_1pal_1_1stm32.html#a7764ee1f98c9e7766795609cca118f10',1,'unimux::pal::stm32']]],
+  ['max_5ftask_5fpriority_1',['max_task_priority',['../namespaceunimux_1_1system.html#a8fe68ffd8d86e731f1081d394e202bd3',1,'unimux::system']]],
+  ['missed_5fat_2',['missed_at',['../classunimux_1_1system_1_1_watchdog_supervisor.html#ac7dadb96bb450f5a8fada637752024a4',1,'unimux::system::WatchdogSupervisor']]],
+  ['mode_3',['mode',['../classunimux_1_1module_1_1_actuator.html#a84fb7adc81d254ff37136fb315cff654',1,'unimux::module::Actuator']]],
+  ['monitor_4',['monitor',['../classunimux_1_1system_1_1_watchdog_supervisor.html#acb8d1ffe63a91e9c9c68a684ce4cca63',1,'unimux::system::WatchdogSupervisor']]],
+  ['mutex_5',['Mutex',['../classunimux_1_1system_1_1_mutex.html#a22357f95a6e78d37225355cc2eacddf1',1,'unimux::system::Mutex::Mutex() noexcept'],['../classunimux_1_1system_1_1_mutex.html#a7d13c83719b1c5c72209072d4e005334',1,'unimux::system::Mutex::Mutex(const Mutex &amp;)=delete']]]
 ];

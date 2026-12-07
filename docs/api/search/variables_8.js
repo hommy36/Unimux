@@ -1,7 +1,9 @@
 var searchData=
 [
-  ['kd_0',['kd',['../structunimux_1_1module_1_1_actuator_gains.html#aa4a8c40b7ef607be8f05c614dda70a94',1,'unimux::module::ActuatorGains::kd'],['../structunimux_1_1module_1_1_actuator_target.html#a330270d47ce99ddf91b8450e81ac603a',1,'unimux::module::ActuatorTarget::kd'],['../structunimux_1_1module_1_1_actuator_command.html#a2c59895b131c9f439196ccf70452ca9e',1,'unimux::module::ActuatorCommand::kd']]],
-  ['kgfcm_1',['kgfcm',['../structunimux_1_1core_1_1_kgfcm.html#a8ba8be55e6f9a51eacde04233abaa4ae',1,'unimux::core::Kgfcm']]],
-  ['ki_2',['ki',['../structunimux_1_1module_1_1_actuator_gains.html#a057a20aabce675b68076a005bc757931',1,'unimux::module::ActuatorGains']]],
-  ['kp_3',['kp',['../structunimux_1_1module_1_1_actuator_gains.html#aa6db49354920c8f50ca63d52ca9b64c3',1,'unimux::module::ActuatorGains::kp'],['../structunimux_1_1module_1_1_actuator_target.html#a7c4208dd47d2c57f2d1ef25373bd2f91',1,'unimux::module::ActuatorTarget::kp'],['../structunimux_1_1module_1_1_actuator_command.html#a729869b986a8b422a15d801fdb88fc0f',1,'unimux::module::ActuatorCommand::kp']]]
+  ['image_5fbytes_0',['IMAGE_BYTES',['../classunimux_1_1system_1_1_param_store.html#ae7d07a4209856544ccaa809740253219',1,'unimux::system::ParamStore']]],
+  ['is_5f9d_1',['is_9d',['../structunimux_1_1module_1_1_attitude_state.html#a786b74582b5421473a10a5713a7054ec',1,'unimux::module::AttitudeState']]],
+  ['is_5factive_2',['is_active',['../structunimux_1_1module_1_1_actuator_command.html#abf8efc48a3e56d147d86738c493ec591',1,'unimux::module::ActuatorCommand']]],
+  ['is_5ffaulty_3',['is_faulty',['../structunimux_1_1system_1_1_health_state.html#af9deef477591ac5a291921e2e5dd2a8b',1,'unimux::system::HealthState']]],
+  ['is_5fsteady_4',['is_steady',['../structunimux_1_1core_1_1_steady_clock.html#a2a10c593fbb0c1ae5191512ab9ed09aa',1,'unimux::core::SteadyClock']]],
+  ['is_5fvalid_5',['is_valid',['../structunimux_1_1device_1_1_motion_sample.html#a07d09863f93f8cb0cd7b4d35441bf19f',1,'unimux::device::MotionSample::is_valid'],['../structunimux_1_1module_1_1_attitude_state.html#a3a6cbf020b2336b42a51e583481ebb8b',1,'unimux::module::AttitudeState::is_valid']]]
 ];

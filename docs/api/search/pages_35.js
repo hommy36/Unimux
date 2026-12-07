@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['依赖规则_0',['依赖规则',['../core.html#autotoc_md596',1,'']]]
+  ['依赖方向_0',['依赖方向',['../index.html#autotoc_md853',1,'']]],
+  ['依赖规则_1',['依赖规则',['../core.html#autotoc_md563',1,'']]]
 ];

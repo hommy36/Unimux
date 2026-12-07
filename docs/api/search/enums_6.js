@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['uartmode_0',['UARTMode',['../namespaceunimux_1_1pal.html#a001d9e3f5bc3eef04647719134761a00',1,'unimux::pal']]]
+  ['timersource_0',['TimerSource',['../namespaceunimux_1_1system.html#a823240b20161f77dbc895b996faf4a75',1,'unimux::system']]]
 ];

@@ -1,16 +1,25 @@
+// ================================================================================
+//
+//           ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+//           ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+//           ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+//           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+//           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+//
+// ================================================================================
 /**
-================================================================================
-
-          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-12-06
-================================================================================
- * @brief unimux 库文件:include/unimux/system/sampling/sample_service.hpp
-================================================================================
+ * @file sample_service.hpp
+ * @brief 采样调度:按各自周期触发不同设备的采样,并记录在线情况。
+ * @date 2026-12-06
+ * @details 不认识任何设备类型:每个通道只登记什么时候读和怎么读,
+ *          读到的数据放队列还是快照由回调决定。可复用的数据通道在 Communication。
+ * @note 下列约定对所有通道一致:
+ *       step 只在同一个任务里调用,调用间隔不大于最小采样周期;
+ *       周期按绝对节拍推进,错过就跳过,不补发也不累积漂移;
+ *       回调返回 false 表示这一拍没有有效样本,例如设备没出新帧,不单独计错误;
+ *       健康查询默认与 step 同任务,跨任务读取时由项目用 Snapshot 发布;
+ *       全部静态分配,不建任务。
  */
 #pragma once
 
@@ -22,43 +31,49 @@ last update: 2026-12-06
 #include <cstddef>
 #include <cstdint>
 
-// 采样调度:按各自周期触发不同设备的采样,并记录在线情况。
-//
-// 不认识任何设备类型:每个通道只登记"什么时候读"和"怎么读",
-// 读到的数据放队列还是快照由回调决定。可复用的数据通道在 Communication。
-//
-// 约定:
-//   - step 只在同一个任务里调用,调用间隔不大于最小采样周期
-//   - 周期按绝对节拍推进,错过就跳过,不补发、不累积漂移
-//   - 回调返回 false 表示这一拍没有有效样本(例如设备没出新帧),不单独计错误
-//   - 健康查询默认与 step 同任务;跨任务读取时由项目用 Snapshot 发布
-//   - 全部静态分配,不建任务
 namespace unimux::system
 {
+/**
+ * @brief 单个采样通道的配置
+ */
 struct SampleChannelConfig
 {
-    const char *name{nullptr};
-    core::Duration period{};     // 采样周期,必须大于 0
-    core::Duration timeout{};    // 多久没有有效样本判为离线,必须大于 0
+    const char *name{nullptr};    ///< 通道名,生命周期需覆盖登记期
+    core::Duration period{};      ///< 采样周期,必须大于 0
+    core::Duration timeout{};     ///< 多久没有有效样本判为离线,必须大于 0
 };
 
+/**
+ * @brief 单个采样通道的健康状态
+ */
 struct SampleHealth
 {
-    const char *name{nullptr};
-    core::TimePoint last_sample{};    // 最后一次拿到有效样本的时刻
-    std::uint32_t samples{0U};        // 累计有效样本数
-    bool has_data{false};
+    const char *name{nullptr};         ///< 通道名
+    core::TimePoint last_sample{};     ///< 最后一次拿到有效样本的时刻
+    std::uint32_t samples{0U};         ///< 累计有效样本数
+    bool has_data{false};              ///< 是否拿到过有效样本
 };
 
+/**
+ * @brief 采样调度服务
+ * @details 每个通道按自己的周期到期,到期就调用登记的回调。
+ *          节拍对齐到绝对时间轴,长时间运行时不会因为 step 的抖动而漂移。
+ */
 class SampleService
 {
 public:
-    // 返回 true 表示这一拍拿到了有效样本并已发布。
+    /// 采样回调,返回 true 表示这一拍拿到了有效样本并已发布
     using SampleFunction = core::Callback<bool(core::TimePoint)>;
 
-    static constexpr std::size_t MAX_CHANNELS = 8U;
+    static constexpr std::size_t MAX_CHANNELS = 8U;    ///< 可登记的通道数上限
 
-    // 返回通道下标。空回调、空名字或周期/超时非正返回 InvalidArgument,表已满返回 Overflow。
+    /**
+     * @brief 登记一个采样通道
+     * @param config 通道配置
+     * @param function 采样回调
+     * @return 通道下标;空回调、空名字或周期与超时非正返回 InvalidArgument,
+     *         表已满返回 Overflow
+     */
     [[nodiscard]] core::Result<std::size_t> add(const SampleChannelConfig &config,
                                                 SampleFunction function) noexcept
     {
@@ -83,7 +98,11 @@ public:
         return count_++;
     }
 
-    // 登记完成后调用。之后的第一拍就会采样。
+    /**
+     * @brief 启动调度
+     * @param now 当前时刻
+     * @note 登记完成后调用,之后的第一拍就会采样。
+     */
     void start(core::TimePoint now) noexcept
     {
         for (std::size_t index = 0U; index < count_; ++index)
@@ -94,7 +113,12 @@ public:
         is_started_ = true;
     }
 
-    // 采集任务每拍调用;start 之前不动作。
+    /**
+     * @brief 推进一拍,触发所有到期的通道
+     * @param now 当前时刻
+     * @note 采集任务每拍调用,start 之前不动作。错过多次也只补最近的一次,
+     *       不补发历史节拍。
+     */
     void step(core::TimePoint now) noexcept
     {
         if (!is_started_)
@@ -122,6 +146,12 @@ public:
         }
     }
 
+    /**
+     * @brief 判断某个通道是否在线
+     * @param index 通道下标
+     * @param now 当前时刻
+     * @return true 表示拿到过样本且未超过 timeout
+     */
     [[nodiscard]] bool is_online(std::size_t index, core::TimePoint now) const noexcept
     {
         if (index >= count_)
@@ -133,7 +163,11 @@ public:
                !core::is_stale(slot.health.last_sample, now, slot.config.timeout);
     }
 
-    // 至少登记了一个通道且全部在线。
+    /**
+     * @brief 判断是否所有通道都在线
+     * @param now 当前时刻
+     * @return true 表示至少登记了一个通道且全部在线
+     */
     [[nodiscard]] bool all_online(core::TimePoint now) const noexcept
     {
         if (count_ == 0U)
@@ -150,16 +184,28 @@ public:
         return true;
     }
 
+    /**
+     * @brief 读取某个通道的健康状态
+     * @param index 通道下标
+     * @return 状态的只读指针;下标越界返回 nullptr
+     */
     [[nodiscard]] const SampleHealth *health(std::size_t index) const noexcept
     {
         return index < count_ ? &slots_[index].health : nullptr;
     }
 
+    /**
+     * @brief 已登记的通道数
+     * @return 通道数
+     */
     [[nodiscard]] std::size_t count() const noexcept
     {
         return count_;
     }
 
+    /**
+     * @brief 清空全部登记与运行状态
+     */
     void reset() noexcept
     {
         for (std::size_t index = 0U; index < MAX_CHANNELS; ++index)
@@ -171,16 +217,19 @@ public:
     }
 
 private:
+    /**
+     * @brief 一个通道的运行时状态
+     */
     struct Slot
     {
-        SampleChannelConfig config{};
-        SampleFunction function{};
-        SampleHealth health{};
-        core::TimePoint last_call{};
+        SampleChannelConfig config{};    ///< 通道配置
+        SampleFunction function{};       ///< 采样回调
+        SampleHealth health{};           ///< 健康状态
+        core::TimePoint last_call{};     ///< 上一拍触发的时刻
     };
 
-    Slot slots_[MAX_CHANNELS]{};
-    std::size_t count_{0U};
-    bool is_started_{false};
+    Slot slots_[MAX_CHANNELS]{};    ///< 通道表
+    std::size_t count_{0U};         ///< 已登记通道数
+    bool is_started_{false};        ///< 是否已启动
 };
 }    // namespace unimux::system

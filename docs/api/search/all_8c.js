@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['流式输出_0',['流式输出',['../md_docs_2pal_2pwm.html#autotoc_md838',1,'']]]
+  ['流式输出_0',['流式输出',['../md_docs_2pal_2pwm.html#autotoc_md805',1,'']]]
 ];

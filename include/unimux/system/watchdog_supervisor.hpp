@@ -1,16 +1,26 @@
+// ================================================================================
+//
+//           ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+//           ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+//           ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+//           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+//           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+//
+// ================================================================================
 /**
-================================================================================
-
-          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-12-06
-================================================================================
- * @brief unimux 库文件:include/unimux/system/watchdog_supervisor.hpp
-================================================================================
+ * @file watchdog_supervisor.hpp
+ * @brief 看门狗监督:所有登记任务都在期限内才喂狗。
+ * @date 2026-12-06
+ * @details add() 登记任务与期限,heartbeat() 由任务自己在每轮开头调用。
+ *          update() 由 Runtime 在主循环里调用,不是每个任务各自喂狗:
+ *          全部任务都在期限内才 kick()。有人超期就不 kick,
+ *          并把超期位图交给 on_miss。
+ * @note 不持有看门狗,WatchdogPort 由调用方传入。
+ * @note 不建第二张期限表:期限与最后报到时刻都读 TaskMonitor 的状态。
+ * @note 从未报到过的任务视为超期,注册之后必须先 heartbeat() 一次。
+ * @note kick() 失败会让 update() 返回 false:喂狗失败必须向上传播,
+ *       不能继续装作健康。
  */
 #pragma once
 #include "unimux/core/callback.hpp"
@@ -23,27 +33,26 @@ last update: 2026-12-06
 #include <cstddef>
 #include <cstdint>
 
-// 看门狗监督:所有注册任务都在期限内才喂狗。
-//
-// 语义:
-//   - add() 注册任务与期限;heartbeat() 由任务自己在每轮开头调用。
-//   - update() 由 Runtime 在主循环里调用,不是每个任务自己喂狗:
-//     全部任务都在期限内才 kick();有人超期就不 kick,并把超期位图交给 on_miss。
-//   - 不持有看门狗:WatchdogPort 由调用方传入。
-//   - 不建第二张期限表:期限与最后报到时刻都读 TaskMonitor 的状态。
-//   - 从未报到过的任务视为超期:注册之后必须先 heartbeat() 一次。
-//   - kick() 失败会让 update() 返回 false:喂狗失败必须向上传播,不能继续装作健康。
 namespace unimux::system
 {
+/**
+ * @brief 看门狗监督
+ * @details 把 TaskMonitor 的期限信息汇总成一次喂狗决策,避免每个任务各自判断。
+ */
 class WatchdogSupervisor
 {
 public:
-    // 超期回调:目标必须 noexcept。位图按注册顺序占位。
+    /// 超期回调,目标必须 noexcept;位图按注册顺序占位
     using FaultHandler = core::Callback<void(std::uint32_t) noexcept>;
 
-    static constexpr std::size_t MAX_TASKS = TaskMonitor::MAX_TASKS;
+    static constexpr std::size_t MAX_TASKS = TaskMonitor::MAX_TASKS;    ///< 可登记任务数上限
 
-    // 返回任务下标;空名字或非正期限返回 InvalidArgument,表已满返回 Overflow。
+    /**
+     * @brief 登记任务与期限
+     * @param name 任务名
+     * @param deadline 期限,必须为正
+     * @return 任务下标;空名字或非正期限返回 InvalidArgument,表已满返回 Overflow
+     */
     [[nodiscard]] core::Result<std::size_t> add(const char *name, core::Duration deadline) noexcept
     {
         if (name == nullptr || deadline <= core::Duration::zero())
@@ -53,22 +62,36 @@ public:
         return monitor_.add(name, deadline);
     }
 
-    // 任务报到:刷新最后报到时刻。
+    /**
+     * @brief 任务报到,刷新最后报到时刻
+     * @param index 任务下标
+     * @param now 当前时刻
+     */
     void heartbeat(std::size_t index, core::TimePoint now) noexcept
     {
         monitor_.begin(index, now);
     }
 
-    // 任务本轮结束:统计本轮耗时。
+    /**
+     * @brief 任务本轮结束,统计耗时
+     * @param index 任务下标
+     * @param now 当前时刻
+     */
     void finish(std::size_t index, core::TimePoint now) noexcept
     {
         monitor_.end(index, now);
     }
 
-    // 返回 true 表示全部任务都在期限内,并且 kick() 成功;
-    // 返回 false 表示有人超期(没有喂狗,on_miss 收到超期位图)或 kick() 失败。
-    // kick_status 非空时写入本次 kick() 的状态:有人超期时保持 Ok,
-    // 调用方据此区分「有人超期」与「喂狗失败」两种 false。
+    /**
+     * @brief 检查期限并在全部按时的情况下喂狗
+     * @param now 当前时刻
+     * @param watchdog 看门狗端口
+     * @param on_miss 超期回调,收到超期位图
+     * @param kick_status 非空时写入本次 feed 的状态
+     * @return true 表示全部任务都在期限内且 kick() 成功;false 表示有人超期
+     *         (此时没有喂狗)或 kick() 失败
+     * @note 有人超期时 kick_status 保持 Ok,调用方据此区分「有人超期」与「喂狗失败」。
+     */
     bool update(core::TimePoint now, pal::WatchdogPort &watchdog, FaultHandler on_miss,
                 core::Status *kick_status = nullptr) noexcept
     {
@@ -90,7 +113,12 @@ public:
         return kicked.is_ok();
     }
 
-    // 当前时刻的超期位图,不喂狗也不通知。
+    /**
+     * @brief 当前时刻的超期位图
+     * @param now 当前时刻
+     * @return 位图,第 i 位对应第 i 个登记任务
+     * @note 只读,不喂狗也不触发回调。写者正在发布某一帧时该任务视为按时。
+     */
     [[nodiscard]] std::uint32_t missed_at(core::TimePoint now) const noexcept
     {
         std::uint32_t missed = 0U;
@@ -111,22 +139,36 @@ public:
         return missed;
     }
 
-    // 最近一次 update() 判定的超期位图。
+    /**
+     * @brief 最近一次 update() 判定的超期位图
+     * @return 位图
+     */
     [[nodiscard]] std::uint32_t last_missed() const noexcept
     {
         return last_missed_;
     }
 
+    /**
+     * @brief 读取内部的执行统计
+     * @return TaskMonitor 的只读引用
+     */
     [[nodiscard]] const TaskMonitor &monitor() const noexcept
     {
         return monitor_;
     }
 
+    /**
+     * @brief 已登记的任务数
+     * @return 任务数
+     */
     [[nodiscard]] std::size_t count() const noexcept
     {
         return monitor_.count();
     }
 
+    /**
+     * @brief 清空登记与超期位图
+     */
     void reset() noexcept
     {
         monitor_.reset();
@@ -134,7 +176,7 @@ public:
     }
 
 private:
-    TaskMonitor monitor_{};
-    std::uint32_t last_missed_{0U};
+    TaskMonitor monitor_{};           ///< 期限与执行统计的唯一来源
+    std::uint32_t last_missed_{0U};    ///< 最近一次判定的超期位图
 };
 }    // namespace unimux::system

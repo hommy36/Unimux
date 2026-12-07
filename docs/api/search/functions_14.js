@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['_7estm32i2c_0',['~STM32I2C',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#af368b2832778a9c068d927eb2c351265',1,'unimux::pal::stm32::STM32I2C']]],
-  ['_7estm32spi_1',['~STM32SPI',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#a0fbcd0c755e7800844e3f63b4f6ad80d',1,'unimux::pal::stm32::STM32SPI']]]
+  ['value_0',['value',['../classunimux_1_1core_1_1_result.html#ad4ca6ce3e268c49a4aa4af9a1fafbd59',1,'unimux::core::Result::value() const noexcept'],['../classunimux_1_1core_1_1_result.html#a9ae508ee4ed151ab2f790a72e687c76d',1,'unimux::core::Result::value() noexcept']]],
+  ['value_5for_1',['value_or',['../classunimux_1_1core_1_1_result.html#aff2de66f7253a43afe8ff741281188d5',1,'unimux::core::Result']]],
+  ['version_2',['version',['../classunimux_1_1core_1_1_latest_value.html#a4c739ff369d172858da7693008c16cd3',1,'unimux::core::LatestValue']]]
 ];

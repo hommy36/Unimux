@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['none_0',['None',['../namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245a6adf97f83acf6453d4a6a4b1070f3754',1,'unimux::core::None'],['../namespaceunimux_1_1core.html#a1c2b95bb646c92eb910762e68b5325bea6adf97f83acf6453d4a6a4b1070f3754',1,'unimux::core::None']]],
-  ['notinitialized_1',['NotInitialized',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0a9646ad3a1c3e708b4fa8b4b4270fbab6',1,'unimux::core']]],
-  ['notready_2',['NotReady',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0add353567e8118a2b8df4e822e59084ab',1,'unimux::core']]]
+  ['mit_0',['MIT',['../namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2a7abc1a233092fc104c7af72a89c0829c',1,'unimux::module']]],
+  ['module_1',['Module',['../namespaceunimux_1_1core.html#a1c2b95bb646c92eb910762e68b5325beae55f75a29310d7b60f7ac1d390c8ae42',1,'unimux::core']]]
 ];

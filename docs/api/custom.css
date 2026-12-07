@@ -1,19 +1,469 @@
 /*
  * unimux 文档外观覆盖。
  * 由 Doxyfile.in 的 HTML_EXTRA_STYLESHEET 引入,在 doxygen.css 之后加载。
- * 只调排版与间距,不覆盖 doxygen 的配色变量,因此明暗两套主题都适用。
+ * 配色只通过 doxygen 1.17 的 CSS 变量表达:亮色写在 html {},暗色写在 html.dark-mode {},
+ * 因此明暗两套主题共用同一套组件规则;侧栏、搜索、标签页都复用这些变量,不用逐个组件硬改颜色。
+ * 骨架(顶栏/侧栏/搜索)由 header.html + FULL_SIDEBAR=NO 提供,这里只负责外观。
  */
 
-/* 侧栏字号:doxygen 默认 level2/level3 只有 10px/9px,中文模块名偏小。 */
-:root {
+/* ------------------------------------------------------------------ */
+/* 1. 亮色主题变量                                                     */
+/* ------------------------------------------------------------------ */
+html {
+	/* 页面 */
+	--page-background-color: #ffffff;
+	--page-foreground-color: #1b2433;
+	--page-secondary-foreground-color: #5a6a82;
+	--page-link-color: #2458c9;
+	--page-visited-link-color: #2458c9;
+	--page-external-link-color: #1c47a6;
+
+	/* 顶栏 */
+	--ux-topbar-bg: #ffffff;
+	--ux-topbar-border: #e3e9f2;
+	--ux-topbar-height: 60px;
+
+	/* 侧栏与导航 */
+	--nav-background-color: #f7f9fc;
+	--nav-foreground-color: #33415c;
+	--nav-border-color: #e3e9f2;
+	--nav-text-normal-color: #2a3648;
+	--nav-breadcrumb-color: #33415c;
+	--nav-breadcrumb-active-bg: #e8effb;
+	--nav-breadcrumb-separator-color: #e3e9f2;
+	--nav-splitbar-bg-color: #eef2f8;
+	--nav-splitbar-handle-color: #c2cfe4;
+	--nav-menu-background-color: #ffffff;
+	--nav-menu-foreground-color: #33415c;
+	--nav-menu-active-bg: #e8effb;
+	--nav-menu-active-color: #2458c9;
+	--nav-arrow-color: #a9b9d3;
+	--nav-arrow-selected-color: #2458c9;
+	/* 侧栏字号:doxygen 默认 level2/level3 只有 10px/9px,中文模块名偏小。 */
 	--nav-font-size-level1: 14px;
-	--nav-font-size-level2: 12px;
-	--nav-font-size-level3: 11px;
+	--nav-font-size-level2: 13px;
+	--nav-font-size-level3: 12px;
+
+	/* 同步图标 */
+	--sync-icon-border-color: #d7e0ee;
+	--sync-icon-background-color: #ffffff;
+	--sync-icon-selected-background-color: #e8effb;
+	--sync-icon-color: #c2cfe4;
+	--sync-icon-selected-color: #2458c9;
+
+	/* 标题区与页脚 */
+	--header-background-color: #f7f9fc;
+	--header-separator-color: #e3e9f2;
+	--group-header-separator-color: #e3e9f2;
+	--group-header-color: #2458c9;
+	--title-background-color: transparent;
+	--title-separator-color: #e3e9f2;
+	--footer-foreground-color: #5a6a82;
+	--citation-label-color: #33415c;
+
+	/* 引用块 */
+	--blockquote-background-color: #f7f9fc;
+	--blockquote-border-color: #c7d5ec;
+
+	/* 滚动条与图标 */
+	--scrollbar-thumb-color: #c7d5ec;
+	--scrollbar-background-color: #f7f9fc;
+	--icon-background-color: #2458c9;
+	--icon-foreground-color: #ffffff;
+	--icon-folder-open-fill-color: #c7d5ec;
+	--icon-folder-fill-color: #dbe5f5;
+	--icon-folder-border-color: #2458c9;
+	--icon-doc-fill-color: #dbe5f5;
+	--icon-doc-border-color: #2458c9;
+
+	/* 成员声明与详细文档 */
+	--memdecl-background-color: #f7f9fc;
+	--memdecl-foreground-color: #4a576b;
+	--memdecl-template-color: #2458c9;
+	--memdecl-border-color: #e3e9f2;
+	--memdef-border-color: #dbe3ef;
+	--memdef-title-background-color: #eef3fb;
+	--memdef-proto-background-color: #f3f6fc;
+	--memdef-proto-text-color: #1b2433;
+	--memdef-param-name-color: #8a3b12;
+	--memdef-template-color: #2458c9;
+
+	/* 表格 */
+	--table-cell-border-color: #e3e9f2;
+	--table-header-background-color: #eef3fb;
+	--table-header-foreground-color: #1b2433;
+
+	/* 标签 */
+	--label-background-color: #2458c9;
+	--label-left-top-border-color: #1c47a6;
+	--label-right-bottom-border-color: #c7d5ec;
+	--label-foreground-color: #ffffff;
+
+	/* 目录 */
+	--toc-background-color: #f7f9fc;
+	--toc-border-color: #e3e9f2;
+	--toc-header-color: #2458c9;
+
+	/* 搜索 */
+	--search-background-color: #ffffff;
+	--search-foreground-color: #6b7a92;
+	--search-active-color: #1b2433;
+	--search-box-border-color: #d5deeb;
+	--search-filter-background-color: rgba(255, 255, 255, .96);
+	--search-filter-foreground-color: #1b2433;
+	--search-filter-border-color: #d5deeb;
+	--search-filter-highlight-text-color: #ffffff;
+	--search-filter-highlight-bg-color: #2458c9;
+	--search-results-background-color: rgba(255, 255, 255, .98);
+	--search-results-foreground-color: #2458c9;
+	--search-results-border-color: #d5deeb;
+	--search-close-icon-bg-color: #8a97ab;
+	--search-close-icon-fg-color: #ffffff;
+
+	/* 代码片段 */
+	--fragment-background-color: #f7f9fc;
+	--fragment-foreground-color: #1b2433;
+	--fragment-border-color: #e3e9f2;
+	--fragment-lineno-border-color: #e3e9f2;
+	--fragment-lineno-background-color: #eef2f8;
+	--fragment-lineno-foreground-color: #6b7a92;
+	--fragment-copy-ok-color: #1f9d55;
+
+	/* 提示气泡 */
+	--tooltip-foreground-color: #1b2433;
+	--tooltip-background-color: rgba(255, 255, 255, .98);
+	--tooltip-arrow-background-color: #ffffff;
+	--tooltip-border-color: #d5deeb;
+	--tooltip-doc-color: #5a6a82;
+	--tooltip-declaration-color: #1c7a4a;
+	--tooltip-link-color: #2458c9;
+
+	/* 字体:统一到系统字体栈并补 CJK,离线可用,不引入网络字体。 */
+	--font-family-normal: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+	--font-family-title: var(--font-family-normal);
+	--font-family-nav: var(--font-family-normal);
+	--font-family-toc: var(--font-family-normal);
+	--font-family-search: var(--font-family-normal);
+	--font-family-tooltip: var(--font-family-normal);
+	--font-family-monospace: "JetBrains Mono", "Cascadia Mono", Consolas, Monaco, "Noto Sans Mono", "Noto Sans Mono CJK SC", monospace;
 }
 
+/* ------------------------------------------------------------------ */
+/* 2. 暗色主题变量(与亮色同名,只换值)                                  */
+/* ------------------------------------------------------------------ */
+html.dark-mode {
+	--page-background-color: #0f131a;
+	--page-foreground-color: #d8e0ec;
+	--page-secondary-foreground-color: #93a2b8;
+	--page-link-color: #7fb0ff;
+	--page-visited-link-color: #7fb0ff;
+	--page-external-link-color: #a5c6ff;
+
+	--ux-topbar-bg: #0f131a;
+	--ux-topbar-border: #232c3b;
+
+	--nav-background-color: #131923;
+	--nav-foreground-color: #9db1d4;
+	--nav-border-color: #232c3b;
+	--nav-text-normal-color: #c7d3e6;
+	--nav-breadcrumb-color: #9db1d4;
+	--nav-breadcrumb-active-bg: #1c2536;
+	--nav-breadcrumb-separator-color: #232c3b;
+	--nav-splitbar-bg-color: #171e2a;
+	--nav-splitbar-handle-color: #33415c;
+	--nav-menu-background-color: #0f131a;
+	--nav-menu-foreground-color: #c7d3e6;
+	--nav-menu-active-bg: #1c2536;
+	--nav-menu-active-color: #7fb0ff;
+	--nav-arrow-color: #4b5b7a;
+	--nav-arrow-selected-color: #7fb0ff;
+
+	--sync-icon-border-color: #232c3b;
+	--sync-icon-background-color: #131923;
+	--sync-icon-selected-background-color: #1c2536;
+	--sync-icon-color: #33415c;
+	--sync-icon-selected-color: #7fb0ff;
+
+	--header-background-color: #131923;
+	--header-separator-color: #232c3b;
+	--group-header-separator-color: #232c3b;
+	--group-header-color: #7fb0ff;
+	--title-background-color: transparent;
+	--title-separator-color: #232c3b;
+	--footer-foreground-color: #8b9bb3;
+	--citation-label-color: #9db1d4;
+
+	--blockquote-background-color: #131923;
+	--blockquote-border-color: #2c3a52;
+
+	--scrollbar-thumb-color: #2c3a52;
+	--scrollbar-background-color: #0f131a;
+	--icon-background-color: #3b6fd4;
+	--icon-foreground-color: #ffffff;
+	--icon-folder-open-fill-color: #2c3a52;
+	--icon-folder-fill-color: #232c3b;
+	--icon-folder-border-color: #7fb0ff;
+	--icon-doc-fill-color: #232c3b;
+	--icon-doc-border-color: #7fb0ff;
+
+	--memdecl-background-color: #131923;
+	--memdecl-foreground-color: #b6c2d6;
+	--memdecl-template-color: #7fb0ff;
+	--memdecl-border-color: #232c3b;
+	--memdef-border-color: #283347;
+	--memdef-title-background-color: #182030;
+	--memdef-proto-background-color: #161e2c;
+	--memdef-proto-text-color: #d8e0ec;
+	--memdef-param-name-color: #e0a070;
+	--memdef-template-color: #7fb0ff;
+
+	--table-cell-border-color: #232c3b;
+	--table-header-background-color: #182030;
+	--table-header-foreground-color: #d8e0ec;
+
+	--label-background-color: #2b56b0;
+	--label-left-top-border-color: #3b6fd4;
+	--label-right-bottom-border-color: #232c3b;
+	--label-foreground-color: #ffffff;
+
+	--toc-background-color: #131923;
+	--toc-border-color: #232c3b;
+	--toc-header-color: #7fb0ff;
+
+	--search-background-color: #0f131a;
+	--search-foreground-color: #93a2b8;
+	--search-active-color: #e6edf7;
+	--search-box-border-color: #2c3a52;
+	--search-filter-background-color: #131923;
+	--search-filter-foreground-color: #d8e0ec;
+	--search-filter-border-color: #2c3a52;
+	--search-filter-highlight-text-color: #ffffff;
+	--search-filter-highlight-bg-color: #2b56b0;
+	--search-results-background-color: #131923;
+	--search-results-foreground-color: #7fb0ff;
+	--search-results-border-color: #2c3a52;
+	--search-close-icon-bg-color: #55657f;
+	--search-close-icon-fg-color: #0f131a;
+
+	--fragment-background-color: #131923;
+	--fragment-foreground-color: #d8e0ec;
+	--fragment-border-color: #232c3b;
+	--fragment-lineno-border-color: #232c3b;
+	--fragment-lineno-background-color: #171e2a;
+	--fragment-lineno-foreground-color: #7c8ba3;
+	--fragment-copy-ok-color: #3ecf8e;
+
+	--tooltip-foreground-color: #d8e0ec;
+	--tooltip-background-color: #182030;
+	--tooltip-arrow-background-color: #182030;
+	--tooltip-border-color: #2c3a52;
+	--tooltip-doc-color: #93a2b8;
+	--tooltip-declaration-color: #56d364;
+	--tooltip-link-color: #7fb0ff;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. 顶栏(#top 内:品牌区 + 模块入口 + doxygen 自带的 #main-nav 搜索)   */
+/* ------------------------------------------------------------------ */
+#top {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	min-height: var(--ux-topbar-height);
+	padding: 10px 20px;
+	background-color: var(--ux-topbar-bg);
+	border-bottom: 1px solid var(--ux-topbar-border);
+}
+
+#titlearea {
+	flex: 0 0 auto;
+	margin: 0;
+	padding: 0;
+	border-bottom: 0;
+	background-color: transparent;
+}
+
+#titlearea table {
+	border-collapse: collapse;
+}
+
+#projectalign {
+	padding-left: 0;
+	vertical-align: middle;
+}
+
+#projectname {
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: .01em;
+}
+
+#projectnumber {
+	margin-left: 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--page-secondary-foreground-color);
+}
+
+#projectbrief {
+	margin-top: 2px;
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--page-secondary-foreground-color);
+}
+
+.ux-nav {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.ux-nav::-webkit-scrollbar {
+	display: none;
+}
+
+.ux-nav-link {
+	flex: 0 0 auto;
+	padding: 6px 10px;
+	border-radius: 8px;
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--page-secondary-foreground-color);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.ux-nav-link:hover {
+	background-color: var(--nav-menu-active-bg);
+	color: var(--page-link-color);
+}
+
+.ux-nav-link-active {
+	background-color: var(--nav-menu-active-bg);
+	color: var(--nav-menu-active-color);
+	font-weight: 600;
+}
+
+/* 仓库链接:默认不显示,topbar.js 读到 UNIMUX_DOC_REPO_URL 才加 ux-repo-visible。 */
+.ux-repo {
+	display: none;
+}
+
+.ux-repo.ux-repo-visible {
+	display: inline-flex;
+}
+
+/* doxygen 自带的导航条:这里只放搜索框,去掉它自己的底边与底色。 */
+#main-nav {
+	flex: 0 0 auto;
+	margin-left: auto;
+	border-bottom: 0;
+	background-color: transparent;
+}
+
+#main-nav .sm-dox,
+#main-nav #main-menu {
+	background-color: transparent;
+}
+
+#searchBoxPos2 {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	float: none !important;
+}
+
+#MSearchBox {
+	border-radius: 8px;
+	background-color: var(--search-background-color);
+}
+
+#MSearchField {
+	font-size: 13px;
+}
+
+/* 暗色切换按钮:darkmode_toggle.js 注入到搜索框旁边。 */
+dark-mode-toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	margin-left: 0 !important;
+	padding-top: 0 !important;
+	border-radius: 8px;
+	float: none !important;
+	color: var(--page-secondary-foreground-color);
+	cursor: pointer;
+}
+
+dark-mode-toggle:hover {
+	background-color: var(--nav-menu-active-bg);
+	color: var(--page-link-color);
+}
+
+dark-mode-toggle:focus-visible {
+	outline: 2px solid var(--page-link-color);
+	outline-offset: 2px;
+}
+
+/* 桌面端不需要移动端汉堡条(它只在 <768px 出现)。 */
+@media (min-width: 768px) {
+	#main-nav-mobile {
+		display: none;
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. 侧栏                                                             */
+/* ------------------------------------------------------------------ */
+#side-nav {
+	padding-right: 0;
+	background-color: var(--nav-background-color);
+	border-right: 1px solid var(--nav-border-color);
+}
+
+#nav-tree {
+	padding: 8px 6px 8px 8px;
+	background-color: var(--nav-background-color);
+	border-right: 0;
+}
+
+#nav-tree .label {
+	font-family: var(--font-family-nav);
+	font-size: 13px;
+	line-height: 24px;
+	color: var(--nav-text-normal-color);
+}
+
+#nav-tree .selected {
+	background-color: var(--nav-menu-active-bg);
+	border-radius: 6px;
+}
+
+#nav-tree .selected a {
+	color: var(--nav-menu-active-color);
+	font-weight: 600;
+}
+
+#nav-tree a:hover {
+	color: var(--page-link-color);
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. 正文排版                                                         */
+/* ------------------------------------------------------------------ */
 /* 正文最大宽度:超宽屏上行长过长,读起来累。 */
 div.contents {
 	max-width: 1200px;
+	margin: 16px auto 32px;
+	padding: 0 20px;
 }
 
 /* markdown 正文:doxygen 默认 14px/22px,对中文偏紧。 */
@@ -31,6 +481,84 @@ div.textblock h4 {
 	line-height: 1.4;
 }
 
+div.header {
+	background-color: transparent;
+	border-bottom: 0;
+}
+
+div.headertitle {
+	padding: 16px 20px 0;
+}
+
+div.headertitle .title {
+	font-size: 22px;
+	font-weight: 700;
+	color: var(--page-foreground-color);
+}
+
+h1.groupheader,
+h2.groupheader {
+	color: var(--group-header-color);
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. 代码                                                             */
+/* ------------------------------------------------------------------ */
+/* 代码块:加圆角,窄屏下允许横向滚动,字号不跟着正文放大。 */
+div.fragment {
+	padding: 12px 14px;
+	border-radius: 8px;
+	overflow-x: auto;
+	font-size: 13.5px;
+	line-height: 1.6;
+}
+
+pre.fragment {
+	font-family: var(--font-family-monospace);
+}
+
+span.tt {
+	padding: 1px 4px;
+	border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. 成员卡片与表格                                                   */
+/* ------------------------------------------------------------------ */
+table.memberdecls {
+	border: 1px solid var(--memdecl-border-color);
+	border-radius: 10px;
+	overflow: hidden;
+}
+
+.memItemLeft,
+.memItemRight,
+.memTemplParams {
+	padding: 6px 10px;
+}
+
+.memitem {
+	margin-bottom: 16px;
+	border-radius: 10px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+}
+
+.memtitle {
+	border-top-left-radius: 10px;
+	border-top-right-radius: 10px;
+	font-size: 15px;
+}
+
+.memproto {
+	padding: 10px 12px;
+}
+
+.memdoc {
+	padding: 10px 14px 6px;
+	border-bottom-left-radius: 10px;
+	border-bottom-right-radius: 10px;
+}
+
 /* markdown 表格:默认 padding 只有 3px 7px,单元格挤在一起。 */
 table.markdownTable td,
 table.markdownTable th {
@@ -39,13 +567,147 @@ table.markdownTable th {
 }
 
 table.markdownTable th {
+	background-color: var(--table-header-background-color);
+	color: var(--table-header-foreground-color);
 	font-weight: 600;
 }
 
-/* 代码块:加圆角,窄屏下允许横向滚动,字号不跟着正文放大。 */
-div.fragment {
-	border-radius: 6px;
-	overflow-x: auto;
-	font-size: 13.5px;
-	line-height: 1.6;
+/* 暗色下 graphviz 图是透明底 + 深色字,给一块浅色底板才看得清。 */
+html.dark-mode .dotgraph img {
+	padding: 8px;
+	border-radius: 8px;
+	background-color: #ffffff;
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. 首页(docs/README.md 里的原始 HTML)                               */
+/* ------------------------------------------------------------------ */
+.ux-hero {
+	margin: 8px 0 24px;
+	padding: 28px 28px 24px;
+	border: 1px solid var(--memdecl-border-color);
+	border-radius: 16px;
+	background-color: var(--nav-background-color);
+}
+
+.ux-hero-title {
+	margin: 0;
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.ux-hero-sub {
+	margin: 10px 0 0;
+	font-size: 16px;
+	line-height: 1.7;
+	color: var(--page-secondary-foreground-color);
+}
+
+.ux-hero-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.ux-chip {
+	padding: 4px 10px;
+	border: 1px solid var(--memdecl-border-color);
+	border-radius: 999px;
+	font-size: 12px;
+	color: var(--page-secondary-foreground-color);
+	background-color: var(--page-background-color);
+}
+
+.ux-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 16px;
+	margin: 24px 0;
+}
+
+.ux-card {
+	display: flex;
+	flex-direction: column;
+	padding: 18px 20px;
+	border: 1px solid var(--memdecl-border-color);
+	border-radius: 12px;
+	background-color: var(--page-background-color);
+	transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.ux-card:hover {
+	border-color: var(--page-link-color);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
+	transform: translateY(-1px);
+}
+
+.ux-card-title {
+	margin: 0 0 6px;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.ux-card-desc {
+	margin: 0 0 12px;
+	font-size: 14px;
+	line-height: 1.7;
+	color: var(--page-secondary-foreground-color);
+}
+
+.ux-card-link {
+	margin-top: auto;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. 响应式与打印                                                     */
+/* ------------------------------------------------------------------ */
+@media (max-width: 767px) {
+	#top {
+		flex-wrap: wrap;
+		gap: 8px;
+		padding: 8px 12px;
+	}
+
+	#titlearea {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	#projectbrief {
+		display: none;
+	}
+
+	.ux-nav {
+		order: 3;
+		flex: 1 1 100%;
+	}
+
+	#main-nav {
+		margin-left: 0;
+	}
+
+	div.contents {
+		padding: 0 12px;
+	}
+
+	.ux-hero {
+		padding: 20px 18px;
+	}
+
+	.ux-hero-title {
+		font-size: 26px;
+	}
+}
+
+@media print {
+	#top,
+	#side-nav,
+	#nav-path,
+	.ux-nav {
+		display: none !important;
+	}
 }

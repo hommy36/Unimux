@@ -25,7 +25,8 @@
 var NAVTREE =
 [
   [ "unimux", "index.html", [
-    [ "模块", "index.html#autotoc_md886", null ],
+    [ "依赖方向", "index.html#autotoc_md853", null ],
+    [ "模块索引", "index.html#autotoc_md854", null ],
     [ "Algorithm 概览", "algorithm.html", "algorithm" ],
     [ "Core 概览", "core.html", "core" ],
     [ "Device 层结构", "device.html", "device" ],
@@ -70,11 +71,13 @@ var NAVTREEINDEX =
 "accel__gate_8hpp_source.html",
 "classunimux_1_1module_1_1_attitude.html#a246848a7277727710114720573700e5c",
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i_w_d_g.html#a707e928f1ee6c45eb0a12af899d5928a",
-"functions_vars.html",
-"md_docs_2algorithm_2trapezoidal.html",
-"md_docs_2pal_2can.html#autotoc_md762",
-"namespaceunimux_1_1pal_1_1stm32.html#a7764ee1f98c9e7766795609cca118f10",
-"structunimux_1_1device_1_1_t_o_f_sense_sample.html"
+"classunimux_1_1system_1_1_runtime.html#aee40c90129fd31d1be860932f951c292",
+"functions_rela.html",
+"md_docs_2algorithm_2s__curve.html#autotoc_md457",
+"md_docs_2pal_2adc.html#autotoc_md720",
+"namespaceunimux_1_1pal.html#ab4d7f423b0d38d1ef49548e4414ae1dc",
+"structunimux_1_1device_1_1_da_miao_motor_feedback.html",
+"tof__sense_8hpp_source.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

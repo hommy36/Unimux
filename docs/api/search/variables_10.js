@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['timestamp_0',['timestamp',['../structunimux_1_1module_1_1_attitude_state.html#a45847a16f2314b419994767fbebd09bb',1,'unimux::module::AttitudeState']]],
-  ['torque_1',['torque',['../structunimux_1_1module_1_1_actuator_target.html#a4bc80a9f1613af1d1b139d37f04d233d',1,'unimux::module::ActuatorTarget::torque'],['../structunimux_1_1module_1_1_actuator_command.html#a90a68b377b15a9ae28253bf1013003f2',1,'unimux::module::ActuatorCommand::torque']]],
-  ['torque_5flimit_2',['torque_limit',['../structunimux_1_1module_1_1_actuator_params.html#ab194b6483cf64f9accf1c6dcd50fc279',1,'unimux::module::ActuatorParams']]]
+  ['rad_0',['rad',['../structunimux_1_1core_1_1_rad.html#ac893470f4bd43c7b44bd85c408224df7',1,'unimux::core::Rad']]],
+  ['radps_1',['radps',['../structunimux_1_1core_1_1_radps.html#a26cd82fe07897b5bfc743e227f5b4f23',1,'unimux::core::Radps']]],
+  ['rpm_2',['rpm',['../structunimux_1_1core_1_1_rpm.html#adede6f16794b84f87178f2f1648eacbb',1,'unimux::core::Rpm']]],
+  ['runs_3',['runs',['../structunimux_1_1system_1_1_task_health.html#a57d9f041c83f704413a21f9ee51e5cd3',1,'unimux::system::TaskHealth']]]
 ];
