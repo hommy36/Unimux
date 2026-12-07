@@ -2,7 +2,7 @@ var searchData=
 [
   ['kalman_20hpp_0',['kalman.hpp',['../md_docs_2algorithm_2kalman.html',1,'algorithm']]],
   ['kalman_2ehpp_1',['kalman.hpp',['../kalman_8hpp.html',1,'']]],
-  ['kalmanfilter_2',['KalmanFilter',['../structunimux_1_1algorithm_1_1_kalman_filter.html',1,'unimux::algorithm']]],
+  ['kalmanfilter_2',['KalmanFilter',['../structunimux_1_1algorithm_1_1_kalman_filter.html',1,'unimux::algorithm::KalmanFilter&lt; StateDim, MeasureDim, ControlDim &gt;'],['../structunimux_1_1algorithm_1_1_kalman_filter.html#a7c876616db0f06c2515cef415c12e359',1,'unimux::algorithm::KalmanFilter::KalmanFilter()']]],
   ['kd_3',['kd',['../structunimux_1_1module_1_1_actuator_gains.html#aa4a8c40b7ef607be8f05c614dda70a94',1,'unimux::module::ActuatorGains::kd'],['../structunimux_1_1module_1_1_actuator_target.html#a330270d47ce99ddf91b8450e81ac603a',1,'unimux::module::ActuatorTarget::kd'],['../structunimux_1_1module_1_1_actuator_command.html#a2c59895b131c9f439196ccf70452ca9e',1,'unimux::module::ActuatorCommand::kd']]],
   ['kd_5fmax_4',['kd_max',['../structunimux_1_1device_1_1_robo_stride_motor_config.html#ae8d9e1f2451145640a9aa75f1ffb622d',1,'unimux::device::RoboStrideMotorConfig']]],
   ['keyboard_5',['keyboard',['../structunimux_1_1device_1_1_r_c_state.html#a3d991890b9a9219cd60d77d3fd4fc93d',1,'unimux::device::RCState']]],

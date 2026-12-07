@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['ms_0',['ms',['../namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec',1,'unimux::core']]]
+  ['logsink_0',['LogSink',['../namespaceunimux_1_1core.html#a0d29e017d469cf0c2e8223d3d901fda5',1,'unimux::core']]]
 ];

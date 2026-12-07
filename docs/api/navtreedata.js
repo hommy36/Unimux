@@ -80,9 +80,9 @@ var NAVTREEINDEX =
 "md_docs_2device_2robostride__motor.html#autotoc_md404",
 "namespaceunimux_1_1core.html#a90f28afcfd3bb1ae0bedf046cd18492f",
 "structunimux_1_1algorithm_1_1_attitude_e_s_k_f.html#a409b1bd5f85504301cde25accb7f6ac6",
-"structunimux_1_1device_1_1_d_j_i_motor_config.html#a8d862a60219aa9a91d48d8bf4af69aea",
-"structunimux_1_1device_1_1_unitree_servo_feedback.html#a042be409d5ee007ae973cdb86cde59f5",
-"structunimux_1_1system_1_1_sample_health.html"
+"structunimux_1_1core_1_1_volt.html#a33d463dfad510b4f2b51f455add6882e",
+"structunimux_1_1device_1_1_t_o_f_sense_config.html#a8a724f7955d915f983dcaecb74381010",
+"structunimux_1_1system_1_1_runtime_config.html#a22a6e62ffe1ac6e8b31e612a12b42fa0"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

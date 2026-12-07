@@ -145,35 +145,259 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::Quaternion Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>四元数  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="quaternion_8hpp_source.html">quaternion.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ad6d54b02ce5aa34f616e30bd853808ea" id="r_ad6d54b02ce5aa34f616e30bd853808ea"><td class="memItemLeft"><a id="ad6d54b02ce5aa34f616e30bd853808ea" name="ad6d54b02ce5aa34f616e30bd853808ea"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a>&#160;</td><td class="memItemRight"><b>operator*</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a> &amp;other) const</td></tr>
-<tr class="memitem:a3554e9ba3eb6ceb95805464bfe0c2cf5" id="r_a3554e9ba3eb6ceb95805464bfe0c2cf5"><td class="memItemLeft"><a id="a3554e9ba3eb6ceb95805464bfe0c2cf5" name="a3554e9ba3eb6ceb95805464bfe0c2cf5"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a>&#160;</td><td class="memItemRight"><b>conjugate</b> () const</td></tr>
-<tr class="memitem:ae833b2bca618030eec1d121d3abe0b5c" id="r_ae833b2bca618030eec1d121d3abe0b5c"><td class="memItemLeft"><a id="ae833b2bca618030eec1d121d3abe0b5c" name="ae833b2bca618030eec1d121d3abe0b5c"></a>
-constexpr float&#160;</td><td class="memItemRight"><b>norm_squared</b> () const</td></tr>
-<tr class="memitem:ad6da3163ec85a5cd16bb1548babe7437" id="r_ad6da3163ec85a5cd16bb1548babe7437"><td class="memItemLeft"><a id="ad6da3163ec85a5cd16bb1548babe7437" name="ad6da3163ec85a5cd16bb1548babe7437"></a>
-float&#160;</td><td class="memItemRight"><b>norm</b> () const</td></tr>
-<tr class="memitem:a99f684827b043a9ab9601fc074c09481" id="r_a99f684827b043a9ab9601fc074c09481"><td class="memItemLeft"><a id="a99f684827b043a9ab9601fc074c09481" name="a99f684827b043a9ab9601fc074c09481"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a>&#160;</td><td class="memItemRight"><b>normalized</b> () const</td></tr>
-<tr class="memitem:a2b58337f31fff57b1ad0bf2a28dced92" id="r_a2b58337f31fff57b1ad0bf2a28dced92"><td class="memItemLeft"><a id="a2b58337f31fff57b1ad0bf2a28dced92" name="a2b58337f31fff57b1ad0bf2a28dced92"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a>&#160;</td><td class="memItemRight"><b>rotate</b> (<a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> v) const</td></tr>
-<tr class="memitem:a78f7e27905d1ef63f28942e33898cb5d" id="r_a78f7e27905d1ef63f28942e33898cb5d"><td class="memItemLeft"><a id="a78f7e27905d1ef63f28942e33898cb5d" name="a78f7e27905d1ef63f28942e33898cb5d"></a>
-bool&#160;</td><td class="memItemRight"><b>is_finite</b> () const</td></tr>
+<tr class="memitem:ad6d54b02ce5aa34f616e30bd853808ea" id="r_ad6d54b02ce5aa34f616e30bd853808ea"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad6d54b02ce5aa34f616e30bd853808ea">operator*</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a> &amp;other) const</td></tr>
+<tr class="memdesc:ad6d54b02ce5aa34f616e30bd853808ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">四元数乘法,即旋转的复合  <br /></td></tr>
+<tr class="memitem:a3554e9ba3eb6ceb95805464bfe0c2cf5" id="r_a3554e9ba3eb6ceb95805464bfe0c2cf5"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3554e9ba3eb6ceb95805464bfe0c2cf5">conjugate</a> () const</td></tr>
+<tr class="memdesc:a3554e9ba3eb6ceb95805464bfe0c2cf5"><td class="mdescLeft">&#160;</td><td class="mdescRight">求共轭,即反向旋转  <br /></td></tr>
+<tr class="memitem:ae833b2bca618030eec1d121d3abe0b5c" id="r_ae833b2bca618030eec1d121d3abe0b5c"><td class="memItemLeft">constexpr float&#160;</td><td class="memItemRight"><a class="el" href="#ae833b2bca618030eec1d121d3abe0b5c">norm_squared</a> () const</td></tr>
+<tr class="memdesc:ae833b2bca618030eec1d121d3abe0b5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">模长平方  <br /></td></tr>
+<tr class="memitem:ad6da3163ec85a5cd16bb1548babe7437" id="r_ad6da3163ec85a5cd16bb1548babe7437"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#ad6da3163ec85a5cd16bb1548babe7437">norm</a> () const</td></tr>
+<tr class="memdesc:ad6da3163ec85a5cd16bb1548babe7437"><td class="mdescLeft">&#160;</td><td class="mdescRight">模长  <br /></td></tr>
+<tr class="memitem:a99f684827b043a9ab9601fc074c09481" id="r_a99f684827b043a9ab9601fc074c09481"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a>&#160;</td><td class="memItemRight"><a class="el" href="#a99f684827b043a9ab9601fc074c09481">normalized</a> () const</td></tr>
+<tr class="memdesc:a99f684827b043a9ab9601fc074c09481"><td class="mdescLeft">&#160;</td><td class="mdescRight">归一化  <br /></td></tr>
+<tr class="memitem:a2b58337f31fff57b1ad0bf2a28dced92" id="r_a2b58337f31fff57b1ad0bf2a28dced92"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2b58337f31fff57b1ad0bf2a28dced92">rotate</a> (<a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> v) const</td></tr>
+<tr class="memdesc:a2b58337f31fff57b1ad0bf2a28dced92"><td class="mdescLeft">&#160;</td><td class="mdescRight">按本单位四元数旋转向量  <br /></td></tr>
+<tr class="memitem:a78f7e27905d1ef63f28942e33898cb5d" id="r_a78f7e27905d1ef63f28942e33898cb5d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a78f7e27905d1ef63f28942e33898cb5d">is_finite</a> () const</td></tr>
+<tr class="memdesc:a78f7e27905d1ef63f28942e33898cb5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断四个分量是否都是有限值  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a6ed6d7531be46b9c5eabbcd628bbc18c" id="r_a6ed6d7531be46b9c5eabbcd628bbc18c"><td class="memItemLeft"><a id="a6ed6d7531be46b9c5eabbcd628bbc18c" name="a6ed6d7531be46b9c5eabbcd628bbc18c"></a>
 float&#160;</td><td class="memItemRight"><b>w</b> {1.0f}</td></tr>
+<tr class="memdesc:a6ed6d7531be46b9c5eabbcd628bbc18c"><td class="mdescLeft">&#160;</td><td class="mdescRight">标量部分 <br /></td></tr>
 <tr class="memitem:a869daa959e74b6cd4d510a16aecd875c" id="r_a869daa959e74b6cd4d510a16aecd875c"><td class="memItemLeft"><a id="a869daa959e74b6cd4d510a16aecd875c" name="a869daa959e74b6cd4d510a16aecd875c"></a>
 float&#160;</td><td class="memItemRight"><b>x</b> {0.0f}</td></tr>
+<tr class="memdesc:a869daa959e74b6cd4d510a16aecd875c"><td class="mdescLeft">&#160;</td><td class="mdescRight">向量部分 x 分量 <br /></td></tr>
 <tr class="memitem:a49d41dd36761a606d8f8a07a2d75d012" id="r_a49d41dd36761a606d8f8a07a2d75d012"><td class="memItemLeft"><a id="a49d41dd36761a606d8f8a07a2d75d012" name="a49d41dd36761a606d8f8a07a2d75d012"></a>
 float&#160;</td><td class="memItemRight"><b>y</b> {0.0f}</td></tr>
+<tr class="memdesc:a49d41dd36761a606d8f8a07a2d75d012"><td class="mdescLeft">&#160;</td><td class="mdescRight">向量部分 y 分量 <br /></td></tr>
 <tr class="memitem:a2075fe1120ca9a03b6f6a4031c972a9e" id="r_a2075fe1120ca9a03b6f6a4031c972a9e"><td class="memItemLeft"><a id="a2075fe1120ca9a03b6f6a4031c972a9e" name="a2075fe1120ca9a03b6f6a4031c972a9e"></a>
 float&#160;</td><td class="memItemRight"><b>z</b> {0.0f}</td></tr>
+<tr class="memdesc:a2075fe1120ca9a03b6f6a4031c972a9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">向量部分 z 分量 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>四元数 </p>
+<dl class="section note"><dt>Note</dt><dd>默认构造是单位四元数,表示没有旋转。 </dd></dl>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a3554e9ba3eb6ceb95805464bfe0c2cf5" name="a3554e9ba3eb6ceb95805464bfe0c2cf5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3554e9ba3eb6ceb95805464bfe0c2cf5">&#9670;&#160;</a></span>conjugate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a> unimux::algorithm::Quaternion::conjugate </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>求共轭,即反向旋转 </p>
+<dl class="section return"><dt>Returns</dt><dd>共轭四元数 </dd></dl>
+
+</div>
+</div>
+<a id="a78f7e27905d1ef63f28942e33898cb5d" name="a78f7e27905d1ef63f28942e33898cb5d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78f7e27905d1ef63f28942e33898cb5d">&#9670;&#160;</a></span>is_finite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::algorithm::Quaternion::is_finite </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断四个分量是否都是有限值 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示有限 </dd></dl>
+
+</div>
+</div>
+<a id="ad6da3163ec85a5cd16bb1548babe7437" name="ad6da3163ec85a5cd16bb1548babe7437"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6da3163ec85a5cd16bb1548babe7437">&#9670;&#160;</a></span>norm()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float unimux::algorithm::Quaternion::norm </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>模长 </p>
+<dl class="section return"><dt>Returns</dt><dd>欧几里得范数 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>用 hypot 串联避免平方和溢出。 </dd></dl>
+
+</div>
+</div>
+<a id="ae833b2bca618030eec1d121d3abe0b5c" name="ae833b2bca618030eec1d121d3abe0b5c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae833b2bca618030eec1d121d3abe0b5c">&#9670;&#160;</a></span>norm_squared()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float unimux::algorithm::Quaternion::norm_squared </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>模长平方 </p>
+<dl class="section return"><dt>Returns</dt><dd>四个分量的平方和 </dd></dl>
+
+</div>
+</div>
+<a id="a99f684827b043a9ab9601fc074c09481" name="a99f684827b043a9ab9601fc074c09481"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99f684827b043a9ab9601fc074c09481">&#9670;&#160;</a></span>normalized()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a> unimux::algorithm::Quaternion::normalized </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>归一化 </p>
+<dl class="section return"><dt>Returns</dt><dd>单位四元数;模长为零、接近零或含非有限分量时各分量为 NaN </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>先按最大分量缩放,避免平方和溢出或下溢。 </dd></dl>
+
+</div>
+</div>
+<a id="ad6d54b02ce5aa34f616e30bd853808ea" name="ad6d54b02ce5aa34f616e30bd853808ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6d54b02ce5aa34f616e30bd853808ea">&#9670;&#160;</a></span>operator*()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a> unimux::algorithm::Quaternion::operator* </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">Quaternion</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>四元数乘法,即旋转的复合 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>右乘的四元数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>复合后的四元数 </dd></dl>
+
+</div>
+</div>
+<a id="a2b58337f31fff57b1ad0bf2a28dced92" name="a2b58337f31fff57b1ad0bf2a28dced92"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b58337f31fff57b1ad0bf2a28dced92">&#9670;&#160;</a></span>rotate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a> unimux::algorithm::Quaternion::rotate </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a></td>          <td class="paramname"><span class="paramname"><em>v</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>按本单位四元数旋转向量 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">v</td><td>待旋转的向量 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>旋转后的向量 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>调用前先归一化,本函数只断言模长平方接近 1。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/math/<a class="el" href="quaternion_8hpp_source.html">quaternion.hpp</a></li>
 </ul>

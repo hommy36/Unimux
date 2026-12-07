@@ -145,12 +145,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::KalmanFilter&lt; StateDim, MeasureDim, ControlDim &gt; Struct Template Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>线性 Kalman 滤波器  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="kalman_8hpp_source.html">kalman.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::algorithm::KalmanFilter&lt; StateDim, MeasureDim, ControlDim &gt;:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1algorithm_1_1_kalman_filter__coll__graph.png" border="0" usemap="#aunimux_1_1algorithm_1_1_kalman_filter_3_01_state_dim_00_01_measure_dim_00_01_control_dim_01_4_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1algorithm_1_1_kalman_filter_3_01_state_dim_00_01_measure_dim_00_01_control_dim_01_4_coll__map" id="aunimux_1_1algorithm_1_1_kalman_filter_3_01_state_dim_00_01_measure_dim_00_01_control_dim_01_4_coll__map">
-<area shape="rect" title=" " alt="" coords="277,154,460,209"/>
+<area shape="rect" title="线性 Kalman 滤波器" alt="" coords="277,154,460,209"/>
 <area shape="rect" href="structunimux_1_1algorithm_1_1_matrix.html" title=" " alt="" coords="29,5,180,45"/>
 <area shape="poly" title=" " alt="" coords="194,46,255,74,305,112,345,152,342,156,302,116,252,78,192,51"/>
 <area shape="rect" href="structunimux_1_1algorithm_1_1_matrix.html" title=" " alt="" coords="5,89,204,129"/>
@@ -168,50 +173,74 @@ Collaboration diagram for unimux::algorithm::KalmanFilter&lt; StateDim, MeasureD
 Public Types</h2></td></tr>
 <tr class="memitem:ad611c755516a942f1c74012fadb7d817" id="r_ad611c755516a942f1c74012fadb7d817"><td class="memItemLeft"><a id="ad611c755516a942f1c74012fadb7d817" name="ad611c755516a942f1c74012fadb7d817"></a>
 using&#160;</td><td class="memItemRight"><b>StateVector</b> = <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt;StateDim, 1&gt;</td></tr>
+<tr class="memdesc:ad611c755516a942f1c74012fadb7d817"><td class="mdescLeft">&#160;</td><td class="mdescRight">状态向量的列向量形态 <br /></td></tr>
 <tr class="memitem:a714cd541841a86770420344f7d337d4e" id="r_a714cd541841a86770420344f7d337d4e"><td class="memItemLeft"><a id="a714cd541841a86770420344f7d337d4e" name="a714cd541841a86770420344f7d337d4e"></a>
 using&#160;</td><td class="memItemRight"><b>StateMatrix</b> = <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt;StateDim, StateDim&gt;</td></tr>
+<tr class="memdesc:a714cd541841a86770420344f7d337d4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">方阵,用作协方差与状态转移 <br /></td></tr>
 <tr class="memitem:ab24d296b977d0b6f424cc6cea40cc3e7" id="r_ab24d296b977d0b6f424cc6cea40cc3e7"><td class="memItemLeft"><a id="ab24d296b977d0b6f424cc6cea40cc3e7" name="ab24d296b977d0b6f424cc6cea40cc3e7"></a>
 using&#160;</td><td class="memItemRight"><b>MeasureVector</b> = <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt;MeasureDim, 1&gt;</td></tr>
+<tr class="memdesc:ab24d296b977d0b6f424cc6cea40cc3e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">量测向量的列向量形态 <br /></td></tr>
 <tr class="memitem:a109b051bb6a57b2b5f4250d6f43cb07b" id="r_a109b051bb6a57b2b5f4250d6f43cb07b"><td class="memItemLeft"><a id="a109b051bb6a57b2b5f4250d6f43cb07b" name="a109b051bb6a57b2b5f4250d6f43cb07b"></a>
 using&#160;</td><td class="memItemRight"><b>MeasureMatrix</b> = <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt;MeasureDim, MeasureDim&gt;</td></tr>
+<tr class="memdesc:a109b051bb6a57b2b5f4250d6f43cb07b"><td class="mdescLeft">&#160;</td><td class="mdescRight">量测空间的方阵,用作噪声协方差 <br /></td></tr>
 <tr class="memitem:ac23390ed1d0c65d406b78216c1cdd223" id="r_ac23390ed1d0c65d406b78216c1cdd223"><td class="memItemLeft"><a id="ac23390ed1d0c65d406b78216c1cdd223" name="ac23390ed1d0c65d406b78216c1cdd223"></a>
 using&#160;</td><td class="memItemRight"><b>GainMatrix</b> = <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt;StateDim, MeasureDim&gt;</td></tr>
-<tr class="memitem:aa41e01b62ba891223dceba533ef73eed" id="r_aa41e01b62ba891223dceba533ef73eed"><td class="memItemLeft"><a id="aa41e01b62ba891223dceba533ef73eed" name="aa41e01b62ba891223dceba533ef73eed"></a>
-using&#160;</td><td class="memItemRight"><b>ObservationMatrix</b> = <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt;MeasureDim, StateDim&gt;</td></tr>
-<tr class="memitem:ad77cee89ad1c50d2f6321d238ed06568" id="r_ad77cee89ad1c50d2f6321d238ed06568"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ad77cee89ad1c50d2f6321d238ed06568">InputVector</a></td></tr>
+<tr class="memdesc:ac23390ed1d0c65d406b78216c1cdd223"><td class="mdescLeft">&#160;</td><td class="mdescRight">卡尔曼增益 <br /></td></tr>
+<tr class="memitem:aa41e01b62ba891223dceba533ef73eed" id="r_aa41e01b62ba891223dceba533ef73eed"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#aa41e01b62ba891223dceba533ef73eed">ObservationMatrix</a> = <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt;MeasureDim, StateDim&gt;</td></tr>
+<tr class="memitem:a2e55aea67383f190b7d1512961890389" id="r_a2e55aea67383f190b7d1512961890389"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a2e55aea67383f190b7d1512961890389">InputVector</a></td></tr>
+<tr class="memdesc:a2e55aea67383f190b7d1512961890389"><td class="mdescLeft">&#160;</td><td class="mdescRight">输入向量;控制维度为 0 时是占位类型  <br /></td></tr>
 <tr class="memitem:a8f86a515f855acc91efa064ba7185dd0" id="r_a8f86a515f855acc91efa064ba7185dd0"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a8f86a515f855acc91efa064ba7185dd0">InputMatrix</a></td></tr>
+<tr class="memdesc:a8f86a515f855acc91efa064ba7185dd0"><td class="mdescLeft">&#160;</td><td class="mdescRight">输入矩阵;控制维度为 0 时是占位类型  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a7c876616db0f06c2515cef415c12e359" id="r_a7c876616db0f06c2515cef415c12e359"><td class="memItemLeft"><a id="a7c876616db0f06c2515cef415c12e359" name="a7c876616db0f06c2515cef415c12e359"></a>
-&#160;</td><td class="memItemRight"><b>KalmanFilter</b> (const StateVector &amp;initial_state, const StateMatrix &amp;initial_covariance)</td></tr>
-<tr class="memitem:a554238919b584d3e2ac1bf87e8f9525f" id="r_a554238919b584d3e2ac1bf87e8f9525f"><td class="memItemLeft"><a id="a554238919b584d3e2ac1bf87e8f9525f" name="a554238919b584d3e2ac1bf87e8f9525f"></a>
-bool&#160;</td><td class="memItemRight"><b>predict</b> ()</td></tr>
-<tr class="memitem:aa636e9d813987aea3c89a096079ef6bf" id="r_aa636e9d813987aea3c89a096079ef6bf"><td class="memItemLeft"><a id="aa636e9d813987aea3c89a096079ef6bf" name="aa636e9d813987aea3c89a096079ef6bf"></a>
-bool&#160;</td><td class="memItemRight"><b>predict_covariance</b> ()</td></tr>
-<tr class="memitem:a984ba66941b5f44d862f797fd2ffa69f" id="r_a984ba66941b5f44d862f797fd2ffa69f"><td class="memItemLeft"><a id="a984ba66941b5f44d862f797fd2ffa69f" name="a984ba66941b5f44d862f797fd2ffa69f"></a>
-bool&#160;</td><td class="memItemRight"><b>predict</b> (const InputVector &amp;u)</td></tr>
-<tr class="memitem:aa9f38da3f9695817911f74138ef14bc7" id="r_aa9f38da3f9695817911f74138ef14bc7"><td class="memItemLeft"><a id="aa9f38da3f9695817911f74138ef14bc7" name="aa9f38da3f9695817911f74138ef14bc7"></a>
-bool&#160;</td><td class="memItemRight"><b>correct</b> (const MeasureVector &amp;z)</td></tr>
+<tr class="memitem:a7c876616db0f06c2515cef415c12e359" id="r_a7c876616db0f06c2515cef415c12e359"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7c876616db0f06c2515cef415c12e359">KalmanFilter</a> (const <a class="el" href="#ad611c755516a942f1c74012fadb7d817">StateVector</a> &amp;initial_state, const <a class="el" href="#a714cd541841a86770420344f7d337d4e">StateMatrix</a> &amp;initial_covariance)</td></tr>
+<tr class="memdesc:a7c876616db0f06c2515cef415c12e359"><td class="mdescLeft">&#160;</td><td class="mdescRight">用初始状态与初始协方差构造  <br /></td></tr>
+<tr class="memitem:a554238919b584d3e2ac1bf87e8f9525f" id="r_a554238919b584d3e2ac1bf87e8f9525f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a554238919b584d3e2ac1bf87e8f9525f">predict</a> ()</td></tr>
+<tr class="memdesc:a554238919b584d3e2ac1bf87e8f9525f"><td class="mdescLeft">&#160;</td><td class="mdescRight">预测一步,状态与协方差同时推进  <br /></td></tr>
+<tr class="memitem:aa636e9d813987aea3c89a096079ef6bf" id="r_aa636e9d813987aea3c89a096079ef6bf"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aa636e9d813987aea3c89a096079ef6bf">predict_covariance</a> ()</td></tr>
+<tr class="memdesc:aa636e9d813987aea3c89a096079ef6bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">只传播协方差,不动状态  <br /></td></tr>
+<tr class="memitem:a984ba66941b5f44d862f797fd2ffa69f" id="r_a984ba66941b5f44d862f797fd2ffa69f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a984ba66941b5f44d862f797fd2ffa69f">predict</a> (const <a class="el" href="#a2e55aea67383f190b7d1512961890389">InputVector</a> &amp;u)</td></tr>
+<tr class="memdesc:a984ba66941b5f44d862f797fd2ffa69f"><td class="mdescLeft">&#160;</td><td class="mdescRight">带已知输入的预测  <br /></td></tr>
+<tr class="memitem:aa9f38da3f9695817911f74138ef14bc7" id="r_aa9f38da3f9695817911f74138ef14bc7"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aa9f38da3f9695817911f74138ef14bc7">correct</a> (const <a class="el" href="#ab24d296b977d0b6f424cc6cea40cc3e7">MeasureVector</a> &amp;z)</td></tr>
+<tr class="memdesc:aa9f38da3f9695817911f74138ef14bc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">用量测校正状态  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ab09c4950effa3a16443719385564534d" id="r_ab09c4950effa3a16443719385564534d"><td class="memItemLeft"><a id="ab09c4950effa3a16443719385564534d" name="ab09c4950effa3a16443719385564534d"></a>
-StateVector&#160;</td><td class="memItemRight"><b>x_</b></td></tr>
+<a class="el" href="#ad611c755516a942f1c74012fadb7d817">StateVector</a>&#160;</td><td class="memItemRight"><b>x_</b></td></tr>
+<tr class="memdesc:ab09c4950effa3a16443719385564534d"><td class="mdescLeft">&#160;</td><td class="mdescRight">当前状态 <br /></td></tr>
 <tr class="memitem:a8d28ba26b47bf7b7467908422aafc011" id="r_a8d28ba26b47bf7b7467908422aafc011"><td class="memItemLeft"><a id="a8d28ba26b47bf7b7467908422aafc011" name="a8d28ba26b47bf7b7467908422aafc011"></a>
-StateMatrix&#160;</td><td class="memItemRight"><b>P_</b></td></tr>
+<a class="el" href="#a714cd541841a86770420344f7d337d4e">StateMatrix</a>&#160;</td><td class="memItemRight"><b>P_</b></td></tr>
+<tr class="memdesc:a8d28ba26b47bf7b7467908422aafc011"><td class="mdescLeft">&#160;</td><td class="mdescRight">当前协方差 <br /></td></tr>
 <tr class="memitem:abd70c402a7f29c20f6527f4f8e0ea0a0" id="r_abd70c402a7f29c20f6527f4f8e0ea0a0"><td class="memItemLeft"><a id="abd70c402a7f29c20f6527f4f8e0ea0a0" name="abd70c402a7f29c20f6527f4f8e0ea0a0"></a>
-StateMatrix&#160;</td><td class="memItemRight"><b>A_</b></td></tr>
+<a class="el" href="#a714cd541841a86770420344f7d337d4e">StateMatrix</a>&#160;</td><td class="memItemRight"><b>A_</b></td></tr>
+<tr class="memdesc:abd70c402a7f29c20f6527f4f8e0ea0a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">状态转移矩阵 <br /></td></tr>
 <tr class="memitem:aa4ae6651dc45120c3ca3135eb726f5e1" id="r_aa4ae6651dc45120c3ca3135eb726f5e1"><td class="memItemLeft"><a id="aa4ae6651dc45120c3ca3135eb726f5e1" name="aa4ae6651dc45120c3ca3135eb726f5e1"></a>
-StateMatrix&#160;</td><td class="memItemRight"><b>Q_</b></td></tr>
+<a class="el" href="#a714cd541841a86770420344f7d337d4e">StateMatrix</a>&#160;</td><td class="memItemRight"><b>Q_</b></td></tr>
+<tr class="memdesc:aa4ae6651dc45120c3ca3135eb726f5e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">过程噪声协方差 <br /></td></tr>
 <tr class="memitem:ad8584b3f49c7e817ee21701e71967034" id="r_ad8584b3f49c7e817ee21701e71967034"><td class="memItemLeft"><a id="ad8584b3f49c7e817ee21701e71967034" name="ad8584b3f49c7e817ee21701e71967034"></a>
-ObservationMatrix&#160;</td><td class="memItemRight"><b>H_</b></td></tr>
+<a class="el" href="#aa41e01b62ba891223dceba533ef73eed">ObservationMatrix</a>&#160;</td><td class="memItemRight"><b>H_</b></td></tr>
+<tr class="memdesc:ad8584b3f49c7e817ee21701e71967034"><td class="mdescLeft">&#160;</td><td class="mdescRight">观测矩阵 <br /></td></tr>
 <tr class="memitem:a35bb1df5db8855567d5d3cc3d818b024" id="r_a35bb1df5db8855567d5d3cc3d818b024"><td class="memItemLeft"><a id="a35bb1df5db8855567d5d3cc3d818b024" name="a35bb1df5db8855567d5d3cc3d818b024"></a>
-MeasureMatrix&#160;</td><td class="memItemRight"><b>R_</b></td></tr>
+<a class="el" href="#a109b051bb6a57b2b5f4250d6f43cb07b">MeasureMatrix</a>&#160;</td><td class="memItemRight"><b>R_</b></td></tr>
+<tr class="memdesc:a35bb1df5db8855567d5d3cc3d818b024"><td class="mdescLeft">&#160;</td><td class="mdescRight">量测噪声协方差 <br /></td></tr>
 <tr class="memitem:a257addff1d937778e6b4dd61124b3d60" id="r_a257addff1d937778e6b4dd61124b3d60"><td class="memItemLeft"><a id="a257addff1d937778e6b4dd61124b3d60" name="a257addff1d937778e6b4dd61124b3d60"></a>
-InputMatrix&#160;</td><td class="memItemRight"><b>B_</b></td></tr>
+<a class="el" href="#a8f86a515f855acc91efa064ba7185dd0">InputMatrix</a>&#160;</td><td class="memItemRight"><b>B_</b></td></tr>
+<tr class="memdesc:a257addff1d937778e6b4dd61124b3d60"><td class="mdescLeft">&#160;</td><td class="mdescRight">控制矩阵,控制维度为 0 时不使用 <br /></td></tr>
 </table>
-<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><div class="compoundTemplParams">template&lt;std::size_t StateDim, std::size_t MeasureDim, std::size_t ControlDim = 0U&gt;<br />
+struct unimux::algorithm::KalmanFilter&lt; StateDim, MeasureDim, ControlDim &gt;</div><p>线性 Kalman 滤波器 </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">StateDim</td><td>状态维度 </td></tr>
+    <tr><td class="paramname">MeasureDim</td><td>量测维度 </td></tr>
+    <tr><td class="paramname">ControlDim</td><td>控制维度,0 表示没有控制输入 </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="a8f86a515f855acc91efa064ba7185dd0" name="a8f86a515f855acc91efa064ba7185dd0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8f86a515f855acc91efa064ba7185dd0">&#9670;&#160;</a></span>InputMatrix</h2>
 
@@ -228,12 +257,14 @@ template&lt;std::size_t StateDim, std::size_t MeasureDim, std::size_t ControlDim
 <b>Initial value:</b><div class="fragment"><div class="line"> </div>
 <div class="line">std::conditional_t&lt;(ControlDim &gt; 0U), <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix&lt;StateDim, ControlDim&gt;</a>, <a class="code hl_struct" href="structunimux_1_1algorithm_1_1detail_1_1_no_input.html">detail::NoInput</a>&gt;</div>
 <div class="ttc" id="astructunimux_1_1algorithm_1_1_matrix_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a></div><div class="ttdef"><b>Definition</b> matrix.hpp:34</div></div>
-<div class="ttc" id="astructunimux_1_1algorithm_1_1detail_1_1_no_input_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1detail_1_1_no_input.html">unimux::algorithm::detail::NoInput</a></div><div class="ttdef"><b>Definition</b> kalman.hpp:34</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1detail_1_1_no_input_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1detail_1_1_no_input.html">unimux::algorithm::detail::NoInput</a></div><div class="ttdoc">控制维度为零时的占位类型</div><div class="ttdef"><b>Definition</b> kalman.hpp:37</div></div>
 </div><!-- fragment -->
+<p>输入矩阵;控制维度为 0 时是占位类型 </p>
+
 </div>
 </div>
-<a id="ad77cee89ad1c50d2f6321d238ed06568" name="ad77cee89ad1c50d2f6321d238ed06568"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad77cee89ad1c50d2f6321d238ed06568">&#9670;&#160;</a></span>InputVector</h2>
+<a id="a2e55aea67383f190b7d1512961890389" name="a2e55aea67383f190b7d1512961890389"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e55aea67383f190b7d1512961890389">&#9670;&#160;</a></span>InputVector</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -245,9 +276,205 @@ template&lt;std::size_t StateDim, std::size_t MeasureDim, std::size_t ControlDim
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">                                </div>
+<b>Initial value:</b><div class="fragment"><div class="line"> </div>
 <div class="line">std::conditional_t&lt;(ControlDim &gt; 0U), <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix&lt;ControlDim, 1&gt;</a>, <a class="code hl_struct" href="structunimux_1_1algorithm_1_1detail_1_1_no_input.html">detail::NoInput</a>&gt;</div>
 </div><!-- fragment -->
+<p>输入向量;控制维度为 0 时是占位类型 </p>
+
+</div>
+</div>
+<a id="aa41e01b62ba891223dceba533ef73eed" name="aa41e01b62ba891223dceba533ef73eed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa41e01b62ba891223dceba533ef73eed">&#9670;&#160;</a></span>ObservationMatrix</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t StateDim, std::size_t MeasureDim, std::size_t ControlDim = 0U&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="structunimux_1_1algorithm_1_1_kalman_filter.html">unimux::algorithm::KalmanFilter</a>&lt; StateDim, MeasureDim, ControlDim &gt;::ObservationMatrix = <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt;MeasureDim, StateDim&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>观测矩阵 </p>
+
+</div>
+</div>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a7c876616db0f06c2515cef415c12e359" name="a7c876616db0f06c2515cef415c12e359"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c876616db0f06c2515cef415c12e359">&#9670;&#160;</a></span>KalmanFilter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t StateDim, std::size_t MeasureDim, std::size_t ControlDim = 0U&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_kalman_filter.html">unimux::algorithm::KalmanFilter</a>&lt; StateDim, MeasureDim, ControlDim &gt;::KalmanFilter </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#ad611c755516a942f1c74012fadb7d817">StateVector</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>initial_state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a714cd541841a86770420344f7d337d4e">StateMatrix</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>initial_covariance</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>用初始状态与初始协方差构造 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">initial_state</td><td>初始状态 </td></tr>
+    <tr><td class="paramname">initial_covariance</td><td>初始协方差 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>初始协方差应当对称半正定,构造时不检查。 A 默认单位阵,B、H、Q、R 默认零阵,调用方按模型填写。 </dd></dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="aa9f38da3f9695817911f74138ef14bc7" name="aa9f38da3f9695817911f74138ef14bc7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa9f38da3f9695817911f74138ef14bc7">&#9670;&#160;</a></span>correct()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t StateDim, std::size_t MeasureDim, std::size_t ControlDim = 0U&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="structunimux_1_1algorithm_1_1_kalman_filter.html">unimux::algorithm::KalmanFilter</a>&lt; StateDim, MeasureDim, ControlDim &gt;::correct </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#ab24d296b977d0b6f424cc6cea40cc3e7">MeasureVector</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>z</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>用量测校正状态 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">z</td><td>量测向量 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示成功;量测非有限、新息协方差非正定或中间量非有限时返回 false, 状态不变 </dd></dl>
+
+</div>
+</div>
+<a id="a554238919b584d3e2ac1bf87e8f9525f" name="a554238919b584d3e2ac1bf87e8f9525f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a554238919b584d3e2ac1bf87e8f9525f">&#9670;&#160;</a></span>predict() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t StateDim, std::size_t MeasureDim, std::size_t ControlDim = 0U&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="structunimux_1_1algorithm_1_1_kalman_filter.html">unimux::algorithm::KalmanFilter</a>&lt; StateDim, MeasureDim, ControlDim &gt;::predict </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>预测一步,状态与协方差同时推进 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示成功;中间量非有限时返回 false,状态与协方差都不变 </dd></dl>
+
+</div>
+</div>
+<a id="a984ba66941b5f44d862f797fd2ffa69f" name="a984ba66941b5f44d862f797fd2ffa69f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a984ba66941b5f44d862f797fd2ffa69f">&#9670;&#160;</a></span>predict() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t StateDim, std::size_t MeasureDim, std::size_t ControlDim = 0U&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="structunimux_1_1algorithm_1_1_kalman_filter.html">unimux::algorithm::KalmanFilter</a>&lt; StateDim, MeasureDim, ControlDim &gt;::predict </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a2e55aea67383f190b7d1512961890389">InputVector</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>u</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>带已知输入的预测 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">u</td><td>控制输入 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示成功;输入或中间量非有限时返回 false </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>仅在控制维度大于 0 时可用。 </dd></dl>
+
+</div>
+</div>
+<a id="aa636e9d813987aea3c89a096079ef6bf" name="aa636e9d813987aea3c89a096079ef6bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa636e9d813987aea3c89a096079ef6bf">&#9670;&#160;</a></span>predict_covariance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t StateDim, std::size_t MeasureDim, std::size_t ControlDim = 0U&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="structunimux_1_1algorithm_1_1_kalman_filter.html">unimux::algorithm::KalmanFilter</a>&lt; StateDim, MeasureDim, ControlDim &gt;::predict_covariance </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>只传播协方差,不动状态 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示成功;中间量非有限时返回 false </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>供扩展 Kalman 滤波使用:调用方先做非线性状态传播,再调用本函数。 </dd></dl>
+
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>

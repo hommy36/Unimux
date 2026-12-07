@@ -8,11 +8,12 @@
 //            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 //
 // ================================================================================
-
 /**
  * @file quaternion.hpp
  * @brief 提供四元数与 ZYX 欧拉角之间的互转。
  * @date 2026-12-06
+ * @details 右手系四元数,旋转顺序为 Rz(yaw) 乘 Ry(pitch) 乘 Rx(roll)。
+ *          模长与归一化都做了溢出保护,极大或极小的分量也能得到正确结果。
  */
 #pragma once
 #include "unimux/core/assert.hpp"
@@ -21,23 +22,34 @@
 #include <cmath>
 #include <limits>
 
-// 右手系四元数,旋转顺序 Rz(yaw) * Ry(pitch) * Rx(roll)。
 namespace unimux::algorithm
 {
+/**
+ * @brief ZYX 顺序的欧拉角
+ */
 struct EulerZYX
 {
-    float yaw_rad{0.0f};
-    float pitch_rad{0.0f};
-    float roll_rad{0.0f};
+    float yaw_rad{0.0f};      ///< 偏航角,绕 z 轴,单位弧度
+    float pitch_rad{0.0f};    ///< 俯仰角,绕 y 轴,单位弧度
+    float roll_rad{0.0f};     ///< 横滚角,绕 x 轴,单位弧度
 };
 
+/**
+ * @brief 四元数
+ * @note 默认构造是单位四元数,表示没有旋转。
+ */
 struct Quaternion
 {
-    float w{1.0f};
-    float x{0.0f};
-    float y{0.0f};
-    float z{0.0f};
+    float w{1.0f};    ///< 标量部分
+    float x{0.0f};    ///< 向量部分 x 分量
+    float y{0.0f};    ///< 向量部分 y 分量
+    float z{0.0f};    ///< 向量部分 z 分量
 
+    /**
+     * @brief 四元数乘法,即旋转的复合
+     * @param other 右乘的四元数
+     * @return 复合后的四元数
+     */
     constexpr Quaternion operator*(const Quaternion &other) const
     {
         return {w * other.w - x * other.x - y * other.y - z * other.z,
@@ -46,24 +58,39 @@ struct Quaternion
                 w * other.z + x * other.y - y * other.x + z * other.w};
     }
 
+    /**
+     * @brief 求共轭,即反向旋转
+     * @return 共轭四元数
+     */
     constexpr Quaternion conjugate() const
     {
         return {w, -x, -y, -z};
     }
 
+    /**
+     * @brief 模长平方
+     * @return 四个分量的平方和
+     */
     constexpr float norm_squared() const
     {
         return w * w + x * x + y * y + z * z;
     }
 
-    // 模长。用 hypot 串联避免平方和溢出。
+    /**
+     * @brief 模长
+     * @return 欧几里得范数
+     * @note 用 hypot 串联避免平方和溢出。
+     */
     float norm() const
     {
         return std::hypot(std::hypot(w, x), std::hypot(y, z));
     }
 
-    // 归一化。先按最大分量缩放,避免平方和溢出或下溢。
-    // 模长为零、接近零或含非有限分量时返回各分量为 NaN 的四元数。
+    /**
+     * @brief 归一化
+     * @return 单位四元数;模长为零、接近零或含非有限分量时各分量为 NaN
+     * @note 先按最大分量缩放,避免平方和溢出或下溢。
+     */
     Quaternion normalized() const
     {
         const float NaN = std::numeric_limits<float>::quiet_NaN();
@@ -82,7 +109,12 @@ struct Quaternion
         return {scaled.w / length, scaled.x / length, scaled.y / length, scaled.z / length};
     }
 
-    // 按单位四元数旋转向量。调用前先归一化。
+    /**
+     * @brief 按本单位四元数旋转向量
+     * @param v 待旋转的向量
+     * @return 旋转后的向量
+     * @note 调用前先归一化,本函数只断言模长平方接近 1。
+     */
     Vec3 rotate(Vec3 v) const
     {
         UNIMUX_ASSERT(std::fabs(norm_squared() - 1.0f) < 1e-2f);
@@ -91,13 +123,21 @@ struct Quaternion
         return v + twice_cross * w + axis.cross(twice_cross);
     }
 
+    /**
+     * @brief 判断四个分量是否都是有限值
+     * @return true 表示有限
+     */
     bool is_finite() const
     {
         return std::isfinite(w) && std::isfinite(x) && std::isfinite(y) && std::isfinite(z);
     }
 };
 
-// Exp(φ):旋转向量到四元数。角度极小时返回单位四元数。
+/**
+ * @brief 旋转向量到四元数,即指数映射
+ * @param phi 旋转向量,方向为转轴,模长为转角,单位弧度
+ * @return 对应的四元数;角度极小时返回单位四元数
+ */
 inline Quaternion exp_map(Vec3 phi)
 {
     const float angle = phi.length();
@@ -110,7 +150,11 @@ inline Quaternion exp_map(Vec3 phi)
     return Quaternion{std::cos(half), phi.x * scale, phi.y * scale, phi.z * scale};
 }
 
-// 欧拉角转四元数。输入含 NaN 时结果各分量为 NaN。
+/**
+ * @brief 欧拉角转四元数
+ * @param euler ZYX 顺序的欧拉角
+ * @return 归一化后的四元数;输入含 NaN 时各分量为 NaN
+ */
 inline Quaternion euler_to_quat(EulerZYX euler)
 {
     const float half_yaw = 0.5f * euler.yaw_rad;
@@ -132,9 +176,13 @@ inline Quaternion euler_to_quat(EulerZYX euler)
     return result.normalized();
 }
 
-// 四元数转欧拉角,内部先归一化。
-// pitch 接近 ±pi/2 时存在万向节锁:yaw 与 roll 只以差值出现,此时约定 roll = 0,
-// 用剩余的组合角表示 yaw,保证转换前后是同一个旋转。
+/**
+ * @brief 四元数转欧拉角
+ * @param quaternion 待转换的四元数,内部会先归一化
+ * @return ZYX 顺序的欧拉角
+ * @note pitch 接近正负 90 度时存在万向节锁:yaw 与 roll 只以和或差出现。
+ *       此时约定 roll 为 0,用剩余的组合角表示 yaw,保证转换前后是同一个旋转。
+ */
 inline EulerZYX quat_to_euler(Quaternion quaternion)
 {
     const Quaternion unit = quaternion.normalized();

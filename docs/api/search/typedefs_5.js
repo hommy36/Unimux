@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['handler_0',['Handler',['../classunimux_1_1device_1_1_c_a_n_router.html#aa6b4bb4009377b44b1109e216943b55e',1,'unimux::device::CANRouter']]]
+  ['gainmatrix_0',['GainMatrix',['../structunimux_1_1algorithm_1_1_kalman_filter.html#ac23390ed1d0c65d406b78216c1cdd223',1,'unimux::algorithm::KalmanFilter']]]
 ];
