@@ -1,12 +1,10 @@
 var searchData=
 [
-  ['last_5fduration_0',['last_duration',['../structunimux_1_1system_1_1_task_health.html#a57cacdd4f762f2eac3c6753d4bdad1d9',1,'unimux::system::TaskHealth']]],
-  ['last_5finput_5f_1',['last_input_',['../structunimux_1_1algorithm_1_1_first_order_high_pass.html#aa255503659e371f7a0a6c4e65addcbb1',1,'unimux::algorithm::FirstOrderHighPass']]],
-  ['last_5finterval_2',['last_interval',['../structunimux_1_1system_1_1_task_health.html#a36250603946561ec89c32b9c0358b297',1,'unimux::system::TaskHealth']]],
-  ['last_5fsample_3',['last_sample',['../structunimux_1_1system_1_1_sample_health.html#a13c6ce0f014205d8bf46cfec65fb2398',1,'unimux::system::SampleHealth']]],
-  ['last_5fstart_4',['last_start',['../structunimux_1_1system_1_1_task_health.html#a6747f02968f5de571bf849a4356830de',1,'unimux::system::TaskHealth']]],
-  ['latch_5',['latch',['../structunimux_1_1system_1_1_health_source_config.html#abbaf3bc1d8d3fea851e8108b3dc27cd2',1,'unimux::system::HealthSourceConfig']]],
-  ['led_5fmax_6',['LED_MAX',['../classunimux_1_1device_1_1_w_s2812_pattern.html#a9222689696d851c02f2467d911161aa5',1,'unimux::device::WS2812Pattern::LED_MAX'],['../classunimux_1_1device_1_1_w_s2812_s_p_i.html#a92da7097d610f55706026b78386b86dd',1,'unimux::device::WS2812SPI::LED_MAX'],['../classunimux_1_1device_1_1_w_s2812_p_w_m.html#af79b2d983d6d75902db7df86c7bb7cf6',1,'unimux::device::WS2812PWM::LED_MAX']]],
-  ['limit_5fangle_5frad_7',['limit_angle_rad',['../structunimux_1_1algorithm_1_1_accel_gate_params.html#ade4fcef095e981ce9d7bac398a3cd991',1,'unimux::algorithm::AccelGateParams']]],
-  ['lost_5fframes_8',['LOST_FRAMES',['../classunimux_1_1device_1_1_r_c.html#a2dacbe213ade978ac5c49132e84afbea',1,'unimux::device::RC']]]
+  ['kd_0',['kd',['../structunimux_1_1module_1_1_actuator_gains.html#aa4a8c40b7ef607be8f05c614dda70a94',1,'unimux::module::ActuatorGains::kd'],['../structunimux_1_1module_1_1_actuator_target.html#a330270d47ce99ddf91b8450e81ac603a',1,'unimux::module::ActuatorTarget::kd'],['../structunimux_1_1module_1_1_actuator_command.html#a2c59895b131c9f439196ccf70452ca9e',1,'unimux::module::ActuatorCommand::kd']]],
+  ['kd_5fmax_1',['kd_max',['../structunimux_1_1device_1_1_robo_stride_motor_config.html#ae8d9e1f2451145640a9aa75f1ffb622d',1,'unimux::device::RoboStrideMotorConfig']]],
+  ['keyboard_2',['keyboard',['../structunimux_1_1device_1_1_r_c_state.html#a3d991890b9a9219cd60d77d3fd4fc93d',1,'unimux::device::RCState']]],
+  ['kgfcm_3',['kgfcm',['../structunimux_1_1core_1_1_kgfcm.html#a8ba8be55e6f9a51eacde04233abaa4ae',1,'unimux::core::Kgfcm']]],
+  ['ki_4',['ki',['../structunimux_1_1algorithm_1_1_mahony_params.html#a98da229dcc07902330e810561e2f14b0',1,'unimux::algorithm::MahonyParams::ki'],['../structunimux_1_1module_1_1_actuator_gains.html#a057a20aabce675b68076a005bc757931',1,'unimux::module::ActuatorGains::ki']]],
+  ['kp_5',['kp',['../structunimux_1_1algorithm_1_1_mahony_params.html#a62d1d2ee42a071d338d6620d8555f578',1,'unimux::algorithm::MahonyParams::kp'],['../structunimux_1_1module_1_1_actuator_gains.html#aa6db49354920c8f50ca63d52ca9b64c3',1,'unimux::module::ActuatorGains::kp'],['../structunimux_1_1module_1_1_actuator_target.html#a7c4208dd47d2c57f2d1ef25373bd2f91',1,'unimux::module::ActuatorTarget::kp'],['../structunimux_1_1module_1_1_actuator_command.html#a729869b986a8b422a15d801fdb88fc0f',1,'unimux::module::ActuatorCommand::kp']]],
+  ['kp_5fmax_6',['kp_max',['../structunimux_1_1device_1_1_robo_stride_motor_config.html#a99a100eab01e644837d585c904e9b8f3',1,'unimux::device::RoboStrideMotorConfig']]]
 ];

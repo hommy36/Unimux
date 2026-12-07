@@ -145,22 +145,237 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::algorithm::TrajectoryRunner&lt; T &gt; Class Template Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>单条轨迹的播放器  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="online_8hpp_source.html">online.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a7cb9f6c1cfdcb48f88f369ee20f24441" id="r_a7cb9f6c1cfdcb48f88f369ee20f24441"><td class="memItemLeft"><a id="a7cb9f6c1cfdcb48f88f369ee20f24441" name="a7cb9f6c1cfdcb48f88f369ee20f24441"></a>
-PlanStatus&#160;</td><td class="memItemRight"><b>start</b> (const T &amp;trajectory) noexcept</td></tr>
-<tr class="memitem:a950e31bf0f39b308d810dd4ddf07b7c8" id="r_a950e31bf0f39b308d810dd4ddf07b7c8"><td class="memItemLeft"><a id="a950e31bf0f39b308d810dd4ddf07b7c8" name="a950e31bf0f39b308d810dd4ddf07b7c8"></a>
-PlanStatus&#160;</td><td class="memItemRight"><b>advance</b> (float dt, <a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> &amp;out) noexcept</td></tr>
-<tr class="memitem:a596a03e7da8948bb9a0c7cc19bcd54cb" id="r_a596a03e7da8948bb9a0c7cc19bcd54cb"><td class="memItemLeft"><a id="a596a03e7da8948bb9a0c7cc19bcd54cb" name="a596a03e7da8948bb9a0c7cc19bcd54cb"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><b>current</b> () const noexcept</td></tr>
-<tr class="memitem:a7e7ae185cdb3a34dc0cb9d2c58a13b66" id="r_a7e7ae185cdb3a34dc0cb9d2c58a13b66"><td class="memItemLeft"><a id="a7e7ae185cdb3a34dc0cb9d2c58a13b66" name="a7e7ae185cdb3a34dc0cb9d2c58a13b66"></a>
-float&#160;</td><td class="memItemRight"><b>elapsed</b> () const noexcept</td></tr>
-<tr class="memitem:a29038359730b31a36dc319dd9aa0e598" id="r_a29038359730b31a36dc319dd9aa0e598"><td class="memItemLeft"><a id="a29038359730b31a36dc319dd9aa0e598" name="a29038359730b31a36dc319dd9aa0e598"></a>
-RunnerState&#160;</td><td class="memItemRight"><b>state</b> () const noexcept</td></tr>
-<tr class="memitem:af675181b90c8834029544970911722c1" id="r_af675181b90c8834029544970911722c1"><td class="memItemLeft"><a id="af675181b90c8834029544970911722c1" name="af675181b90c8834029544970911722c1"></a>
-bool&#160;</td><td class="memItemRight"><b>is_finished</b> () const noexcept</td></tr>
+<tr class="memitem:a7cb9f6c1cfdcb48f88f369ee20f24441" id="r_a7cb9f6c1cfdcb48f88f369ee20f24441"><td class="memItemLeft"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7cb9f6c1cfdcb48f88f369ee20f24441">start</a> (const T &amp;trajectory) noexcept</td></tr>
+<tr class="memdesc:a7cb9f6c1cfdcb48f88f369ee20f24441"><td class="mdescLeft">&#160;</td><td class="mdescRight">安装新轨迹并把时间归零  <br /></td></tr>
+<tr class="memitem:a950e31bf0f39b308d810dd4ddf07b7c8" id="r_a950e31bf0f39b308d810dd4ddf07b7c8"><td class="memItemLeft"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="#a950e31bf0f39b308d810dd4ddf07b7c8">advance</a> (float dt, <a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> &amp;out) noexcept</td></tr>
+<tr class="memdesc:a950e31bf0f39b308d810dd4ddf07b7c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">推进相对时间并返回样本  <br /></td></tr>
+<tr class="memitem:a596a03e7da8948bb9a0c7cc19bcd54cb" id="r_a596a03e7da8948bb9a0c7cc19bcd54cb"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><a class="el" href="#a596a03e7da8948bb9a0c7cc19bcd54cb">current</a> () const noexcept</td></tr>
+<tr class="memdesc:a596a03e7da8948bb9a0c7cc19bcd54cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取本拍的样本  <br /></td></tr>
+<tr class="memitem:a7e7ae185cdb3a34dc0cb9d2c58a13b66" id="r_a7e7ae185cdb3a34dc0cb9d2c58a13b66"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a7e7ae185cdb3a34dc0cb9d2c58a13b66">elapsed</a> () const noexcept</td></tr>
+<tr class="memdesc:a7e7ae185cdb3a34dc0cb9d2c58a13b66"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取已播放的相对时间  <br /></td></tr>
+<tr class="memitem:a29038359730b31a36dc319dd9aa0e598" id="r_a29038359730b31a36dc319dd9aa0e598"><td class="memItemLeft"><a class="el" href="online_8hpp.html#ac83cb0c80a4eea9e72f0fcef6f7c5b21">RunnerState</a>&#160;</td><td class="memItemRight"><a class="el" href="#a29038359730b31a36dc319dd9aa0e598">state</a> () const noexcept</td></tr>
+<tr class="memdesc:a29038359730b31a36dc319dd9aa0e598"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取运行状态  <br /></td></tr>
+<tr class="memitem:af675181b90c8834029544970911722c1" id="r_af675181b90c8834029544970911722c1"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#af675181b90c8834029544970911722c1">is_finished</a> () const noexcept</td></tr>
+<tr class="memdesc:af675181b90c8834029544970911722c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">参考轨迹是否已走完  <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><div class="compoundTemplParams">template&lt;TrajectoryLike T&gt;<br />
+class unimux::algorithm::TrajectoryRunner&lt; T &gt;</div><p>单条轨迹的播放器 </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>轨迹类型</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>按值持有轨迹,只负责时间游标,不决定轨迹形状。 </p><dl class="section note"><dt>Note</dt><dd>is_finished 只表示参考轨迹走完,不代表机构到位。 </dd></dl>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a950e31bf0f39b308d810dd4ddf07b7c8" name="a950e31bf0f39b308d810dd4ddf07b7c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a950e31bf0f39b308d810dd4ddf07b7c8">&#9670;&#160;</a></span>advance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;TrajectoryLike T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a> <a class="el" href="classunimux_1_1algorithm_1_1_trajectory_runner.html">unimux::algorithm::TrajectoryRunner</a>&lt; T &gt;::advance </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>推进相对时间并返回样本 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dt</td><td>推进量,必须非负 </td></tr>
+    <tr><td class="paramname">out</td><td>输出参数,写入本拍的样本 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;未装载轨迹或 dt 非法返回 InvalidArgument </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>已完成时保持终点样本。 </dd></dl>
+
+</div>
+</div>
+<a id="a596a03e7da8948bb9a0c7cc19bcd54cb" name="a596a03e7da8948bb9a0c7cc19bcd54cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a596a03e7da8948bb9a0c7cc19bcd54cb">&#9670;&#160;</a></span>current()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;TrajectoryLike T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> <a class="el" href="classunimux_1_1algorithm_1_1_trajectory_runner.html">unimux::algorithm::TrajectoryRunner</a>&lt; T &gt;::current </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取本拍的样本 </p>
+<dl class="section return"><dt>Returns</dt><dd>最近一次采样结果 </dd></dl>
+
+</div>
+</div>
+<a id="a7e7ae185cdb3a34dc0cb9d2c58a13b66" name="a7e7ae185cdb3a34dc0cb9d2c58a13b66"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e7ae185cdb3a34dc0cb9d2c58a13b66">&#9670;&#160;</a></span>elapsed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;TrajectoryLike T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float <a class="el" href="classunimux_1_1algorithm_1_1_trajectory_runner.html">unimux::algorithm::TrajectoryRunner</a>&lt; T &gt;::elapsed </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取已播放的相对时间 </p>
+<dl class="section return"><dt>Returns</dt><dd>时间,单位秒 </dd></dl>
+
+</div>
+</div>
+<a id="af675181b90c8834029544970911722c1" name="af675181b90c8834029544970911722c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af675181b90c8834029544970911722c1">&#9670;&#160;</a></span>is_finished()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;TrajectoryLike T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="classunimux_1_1algorithm_1_1_trajectory_runner.html">unimux::algorithm::TrajectoryRunner</a>&lt; T &gt;::is_finished </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>参考轨迹是否已走完 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已走完 </dd></dl>
+
+</div>
+</div>
+<a id="a7cb9f6c1cfdcb48f88f369ee20f24441" name="a7cb9f6c1cfdcb48f88f369ee20f24441"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7cb9f6c1cfdcb48f88f369ee20f24441">&#9670;&#160;</a></span>start()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;TrajectoryLike T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a> <a class="el" href="classunimux_1_1algorithm_1_1_trajectory_runner.html">unimux::algorithm::TrajectoryRunner</a>&lt; T &gt;::start </td>
+          <td>(</td>
+          <td class="paramtype">const T &amp;</td>          <td class="paramname"><span class="paramname"><em>trajectory</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>安装新轨迹并把时间归零 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">trajectory</td><td>待播放的轨迹 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;轨迹无效或时长非法返回 InvalidArgument </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>失败时保持原轨迹和游标。 </dd></dl>
+
+</div>
+</div>
+<a id="a29038359730b31a36dc319dd9aa0e598" name="a29038359730b31a36dc319dd9aa0e598"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29038359730b31a36dc319dd9aa0e598">&#9670;&#160;</a></span>state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;TrajectoryLike T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="online_8hpp.html#ac83cb0c80a4eea9e72f0fcef6f7c5b21">RunnerState</a> <a class="el" href="classunimux_1_1algorithm_1_1_trajectory_runner.html">unimux::algorithm::TrajectoryRunner</a>&lt; T &gt;::state </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取运行状态 </p>
+<dl class="section return"><dt>Returns</dt><dd>当前状态 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/algorithm/planner/<a class="el" href="online_8hpp_source.html">online.hpp</a></li>
 </ul>

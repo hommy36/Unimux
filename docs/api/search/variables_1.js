@@ -1,7 +1,7 @@
 var searchData=
 [
   ['b_5f_0',['B_',['../structunimux_1_1algorithm_1_1_kalman_filter.html#a257addff1d937778e6b4dd61124b3d60',1,'unimux::algorithm::KalmanFilter']]],
-  ['b_5f_1',['b_',['../structunimux_1_1algorithm_1_1_mahony.html#a4f58dc832b63745a0b9ccf4bd337c496',1,'unimux::algorithm::Mahony']]],
+  ['b_5f_1',['b_',['../structunimux_1_1algorithm_1_1_attitude_e_s_k_f.html#a9f5f210ab4930091f4c965487e0f2088',1,'unimux::algorithm::AttitudeESKF::b_'],['../structunimux_1_1algorithm_1_1_mahony.html#a4f58dc832b63745a0b9ccf4bd337c496',1,'unimux::algorithm::Mahony::b_']]],
   ['begin_2',['begin',['../structunimux_1_1core_1_1_ring_view.html#af2ae007ad46b49cc1dcd5df1fca83541',1,'unimux::core::RingView']]],
   ['biquad_5fmin_5ffrequency_5fratio_3',['BIQUAD_MIN_FREQUENCY_RATIO',['../biquad_8hpp.html#a988b0f16fc8fa1e1610b9292803b75d8',1,'unimux::algorithm']]],
   ['bitrate_4',['bitrate',['../structunimux_1_1device_1_1_m_c_p25625_config.html#a3a4d6379b191b6d247df3bbe4b005be3',1,'unimux::device::MCP25625Config']]],

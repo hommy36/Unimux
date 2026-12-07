@@ -145,24 +145,260 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::algorithm::OnlinePlanner Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>从当前参考状态出发连续生成梯形轨迹的在线规划器  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="online_8hpp_source.html">online.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aa4146e1383557af38fb82b342f06075d" id="r_aa4146e1383557af38fb82b342f06075d"><td class="memItemLeft"><a id="aa4146e1383557af38fb82b342f06075d" name="aa4146e1383557af38fb82b342f06075d"></a>
-&#160;</td><td class="memItemRight"><b>OnlinePlanner</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_online_planner_params.html">OnlinePlannerParams</a> &amp;params) noexcept</td></tr>
-<tr class="memitem:aba786172ae8ebeb503c8423ec7bc0450" id="r_aba786172ae8ebeb503c8423ec7bc0450"><td class="memItemLeft"><a id="aba786172ae8ebeb503c8423ec7bc0450" name="aba786172ae8ebeb503c8423ec7bc0450"></a>
-PlanStatus&#160;</td><td class="memItemRight"><b>reset</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> &amp;reference) noexcept</td></tr>
-<tr class="memitem:a5d772c65e3992f22735a4d8232c849c1" id="r_a5d772c65e3992f22735a4d8232c849c1"><td class="memItemLeft"><a id="a5d772c65e3992f22735a4d8232c849c1" name="a5d772c65e3992f22735a4d8232c849c1"></a>
-PlanStatus&#160;</td><td class="memItemRight"><b>set_target</b> (float target) noexcept</td></tr>
-<tr class="memitem:ac4fd1bed289bc021d4bd370aa25352e5" id="r_ac4fd1bed289bc021d4bd370aa25352e5"><td class="memItemLeft"><a id="ac4fd1bed289bc021d4bd370aa25352e5" name="ac4fd1bed289bc021d4bd370aa25352e5"></a>
-PlanStatus&#160;</td><td class="memItemRight"><b>update</b> (float dt, <a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> &amp;out) noexcept</td></tr>
-<tr class="memitem:ae306d6f7d4cbdc6f0f2ea358b51cd788" id="r_ae306d6f7d4cbdc6f0f2ea358b51cd788"><td class="memItemLeft"><a id="ae306d6f7d4cbdc6f0f2ea358b51cd788" name="ae306d6f7d4cbdc6f0f2ea358b51cd788"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><b>current</b> () const noexcept</td></tr>
-<tr class="memitem:a5af6f355b6c8cf26e442a8b1ea2f302a" id="r_a5af6f355b6c8cf26e442a8b1ea2f302a"><td class="memItemLeft"><a id="a5af6f355b6c8cf26e442a8b1ea2f302a" name="a5af6f355b6c8cf26e442a8b1ea2f302a"></a>
-bool&#160;</td><td class="memItemRight"><b>is_finished</b> () const noexcept</td></tr>
-<tr class="memitem:acb09a7beb940bff0df25ecf49dab9a83" id="r_acb09a7beb940bff0df25ecf49dab9a83"><td class="memItemLeft"><a id="acb09a7beb940bff0df25ecf49dab9a83" name="acb09a7beb940bff0df25ecf49dab9a83"></a>
-PlanStatus&#160;</td><td class="memItemRight"><b>last_status</b> () const noexcept</td></tr>
+<tr class="memitem:aa4146e1383557af38fb82b342f06075d" id="r_aa4146e1383557af38fb82b342f06075d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa4146e1383557af38fb82b342f06075d">OnlinePlanner</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_online_planner_params.html">OnlinePlannerParams</a> &amp;params) noexcept</td></tr>
+<tr class="memdesc:aa4146e1383557af38fb82b342f06075d"><td class="mdescLeft">&#160;</td><td class="mdescRight">用配置构造  <br /></td></tr>
+<tr class="memitem:aba786172ae8ebeb503c8423ec7bc0450" id="r_aba786172ae8ebeb503c8423ec7bc0450"><td class="memItemLeft"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="#aba786172ae8ebeb503c8423ec7bc0450">reset</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> &amp;reference) noexcept</td></tr>
+<tr class="memdesc:aba786172ae8ebeb503c8423ec7bc0450"><td class="mdescLeft">&#160;</td><td class="mdescRight">显式锚定到给定参考状态  <br /></td></tr>
+<tr class="memitem:a5d772c65e3992f22735a4d8232c849c1" id="r_a5d772c65e3992f22735a4d8232c849c1"><td class="memItemLeft"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5d772c65e3992f22735a4d8232c849c1">set_target</a> (float target) noexcept</td></tr>
+<tr class="memdesc:a5d772c65e3992f22735a4d8232c849c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置新目标并立即求解  <br /></td></tr>
+<tr class="memitem:ac4fd1bed289bc021d4bd370aa25352e5" id="r_ac4fd1bed289bc021d4bd370aa25352e5"><td class="memItemLeft"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac4fd1bed289bc021d4bd370aa25352e5">update</a> (float dt, <a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> &amp;out) noexcept</td></tr>
+<tr class="memdesc:ac4fd1bed289bc021d4bd370aa25352e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">推进一拍并输出参考样本  <br /></td></tr>
+<tr class="memitem:ae306d6f7d4cbdc6f0f2ea358b51cd788" id="r_ae306d6f7d4cbdc6f0f2ea358b51cd788"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae306d6f7d4cbdc6f0f2ea358b51cd788">current</a> () const noexcept</td></tr>
+<tr class="memdesc:ae306d6f7d4cbdc6f0f2ea358b51cd788"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取本拍的参考样本  <br /></td></tr>
+<tr class="memitem:a5af6f355b6c8cf26e442a8b1ea2f302a" id="r_a5af6f355b6c8cf26e442a8b1ea2f302a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5af6f355b6c8cf26e442a8b1ea2f302a">is_finished</a> () const noexcept</td></tr>
+<tr class="memdesc:a5af6f355b6c8cf26e442a8b1ea2f302a"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否已到达目标  <br /></td></tr>
+<tr class="memitem:acb09a7beb940bff0df25ecf49dab9a83" id="r_acb09a7beb940bff0df25ecf49dab9a83"><td class="memItemLeft"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a>&#160;</td><td class="memItemRight"><a class="el" href="#acb09a7beb940bff0df25ecf49dab9a83">last_status</a> () const noexcept</td></tr>
+<tr class="memdesc:acb09a7beb940bff0df25ecf49dab9a83"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取最近一次求解状态  <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>从当前参考状态出发连续生成梯形轨迹的在线规划器 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="aa4146e1383557af38fb82b342f06075d" name="aa4146e1383557af38fb82b342f06075d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4146e1383557af38fb82b342f06075d">&#9670;&#160;</a></span>OnlinePlanner()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::algorithm::OnlinePlanner::OnlinePlanner </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_online_planner_params.html">OnlinePlannerParams</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>params</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel explicit">explicit</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>用配置构造 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">params</td><td>配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ae306d6f7d4cbdc6f0f2ea358b51cd788" name="ae306d6f7d4cbdc6f0f2ea358b51cd788"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae306d6f7d4cbdc6f0f2ea358b51cd788">&#9670;&#160;</a></span>current()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> unimux::algorithm::OnlinePlanner::current </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取本拍的参考样本 </p>
+<dl class="section return"><dt>Returns</dt><dd>最近一次参考样本 </dd></dl>
+
+</div>
+</div>
+<a id="a5af6f355b6c8cf26e442a8b1ea2f302a" name="a5af6f355b6c8cf26e442a8b1ea2f302a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5af6f355b6c8cf26e442a8b1ea2f302a">&#9670;&#160;</a></span>is_finished()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::algorithm::OnlinePlanner::is_finished </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>是否已到达目标 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已完成 </dd></dl>
+
+</div>
+</div>
+<a id="acb09a7beb940bff0df25ecf49dab9a83" name="acb09a7beb940bff0df25ecf49dab9a83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb09a7beb940bff0df25ecf49dab9a83">&#9670;&#160;</a></span>last_status()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a> unimux::algorithm::OnlinePlanner::last_status </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取最近一次求解状态 </p>
+<dl class="section return"><dt>Returns</dt><dd>状态码 </dd></dl>
+
+</div>
+</div>
+<a id="aba786172ae8ebeb503c8423ec7bc0450" name="aba786172ae8ebeb503c8423ec7bc0450"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba786172ae8ebeb503c8423ec7bc0450">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a> unimux::algorithm::OnlinePlanner::reset </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>reference</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>显式锚定到给定参考状态 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">reference</td><td>参考状态 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;状态含非有限分量时返回 InvalidArgument </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>清空目标和轨迹,之后 update 只保持当前状态。 </dd></dl>
+
+</div>
+</div>
+<a id="a5d772c65e3992f22735a4d8232c849c1" name="a5d772c65e3992f22735a4d8232c849c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d772c65e3992f22735a4d8232c849c1">&#9670;&#160;</a></span>set_target()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a> unimux::algorithm::OnlinePlanner::set_target </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>target</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>设置新目标并立即求解 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">target</td><td>目标位置 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>求解状态 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>新目标被拒绝时保留当前轨迹和游标。 目标变化不超过 replan_tolerance 时不重建,直接返回 Ok。 </dd></dl>
+
+</div>
+</div>
+<a id="ac4fd1bed289bc021d4bd370aa25352e5" name="ac4fd1bed289bc021d4bd370aa25352e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4fd1bed289bc021d4bd370aa25352e5">&#9670;&#160;</a></span>update()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a> unimux::algorithm::OnlinePlanner::update </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>推进一拍并输出参考样本 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dt</td><td>推进量,必须非负 </td></tr>
+    <tr><td class="paramname">out</td><td>输出参数,写入本拍的参考样本 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;dt 非法返回 InvalidArgument; 刹停后的重建失败时返回对应状态 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>没有目标或已完成时只保持当前状态。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/algorithm/planner/<a class="el" href="online_8hpp_source.html">online.hpp</a></li>
 </ul>

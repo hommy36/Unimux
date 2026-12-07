@@ -155,336 +155,389 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('algorithm_2pla
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">//</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// ================================================================================</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#pragma once</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="math_8hpp.html">unimux/algorithm/math/math.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="assert_8hpp.html">unimux/core/assert.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;array&gt;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;cmath&gt;</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &lt;limits&gt;</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="comment">// 一维运动规划的基础定义:状态、约束、求解状态、分段恒 jerk 内核、限变化率。</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="comment">// 本文件不生成任何轨迹形状,只提供轨迹对象共用的词汇和最小运动学工具。</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword">namespace </span>unimux::algorithm</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>{</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="comment">// 某一时刻的完整运动状态。位置单位随机构而定,平移为 m,旋转为 rad。</span></div>
-<div class="foldopen" id="foldopen00032" data-start="{" data-end="};">
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_state.html">   32</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>{</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keywordtype">float</span> position{0.0f};</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keywordtype">float</span> velocity{0.0f};</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <span class="keywordtype">float</span> acceleration{0.0f};</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>};</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="math_8hpp.html">unimux/algorithm/math/math.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="assert_8hpp.html">unimux/core/assert.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;array&gt;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;cmath&gt;</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &lt;limits&gt;</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="keyword">namespace </span>unimux::algorithm</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>{</div>
+<div class="foldopen" id="foldopen00033" data-start="{" data-end="};">
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_state.html">   33</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>{</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_state.html#a4cf05d1ed7ab72cff987bdd882e61553">   35</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_state.html#a4cf05d1ed7ab72cff987bdd882e61553">position</a>{0.0f};        </div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_state.html#a60517899afff5434ea8c17c6a63f8d45">   36</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_state.html#a60517899afff5434ea8c17c6a63f8d45">velocity</a>{0.0f};        </div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_state.html#ace5df895913047b4fb805d27ac40148e">   37</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_state.html#ace5df895913047b4fb805d27ac40148e">acceleration</a>{0.0f};    </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>};</div>
 </div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">// 采样输出。jerk 是段的属性,不参与状态的连续性判断。</span></div>
-<div class="foldopen" id="foldopen00040" data-start="{" data-end="};">
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_sample.html">   40</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a></div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>{</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> state{};</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keywordtype">float</span> jerk{0.0f};</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>};</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span></div>
+<div class="foldopen" id="foldopen00044" data-start="{" data-end="};">
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_sample.html">   44</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>{</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_sample.html#abf9af8622a04743600dbeeda8e170a99">   46</a></span>    <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_sample.html#abf9af8622a04743600dbeeda8e170a99">state</a>{};    </div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_sample.html#abb5be5be47964648017fe4fb92b8087e">   47</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_sample.html#abb5be5be47964648017fe4fb92b8087e">jerk</a>{0.0f};       </div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>};</div>
 </div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="comment">// 速度与加速度约束。Jerk 约束单独定义,避免梯形算法收到用不上的字段。</span></div>
-<div class="foldopen" id="foldopen00047" data-start="{" data-end="};">
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">   47</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>{</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="keywordtype">float</span> max_velocity{0.0f};</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="keywordtype">float</span> max_acceleration{0.0f};</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>};</div>
-</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span> </div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span></div>
 <div class="foldopen" id="foldopen00053" data-start="{" data-end="};">
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_jerk_limits.html">   53</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_jerk_limits.html">JerkLimits</a></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">   53</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a></div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>{</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keywordtype">float</span> max_velocity{0.0f};</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keywordtype">float</span> max_acceleration{0.0f};</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="keywordtype">float</span> max_jerk{0.0f};</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>};</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_kinematic_limits.html#aa49c2c0d8c5cacb5d61bddf7437d64d9">   55</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_kinematic_limits.html#aa49c2c0d8c5cacb5d61bddf7437d64d9">max_velocity</a>{0.0f};        </div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_kinematic_limits.html#a20c51f8ba8d8b4580917bff0d9d6ee0f">   56</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_kinematic_limits.html#a20c51f8ba8d8b4580917bff0d9d6ee0f">max_acceleration</a>{0.0f};    </div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>};</div>
 </div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="comment">// 允许的位置区间,只在刹停和在线重规划时检查。</span></div>
-<div class="foldopen" id="foldopen00061" data-start="{" data-end="};">
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_range.html">   61</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_range.html">MotionRange</a></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>{</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="keywordtype">float</span> min_position{0.0f};</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keywordtype">float</span> max_position{0.0f};</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>};</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span></div>
+<div class="foldopen" id="foldopen00063" data-start="{" data-end="};">
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_jerk_limits.html">   63</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_jerk_limits.html">JerkLimits</a></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>{</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_jerk_limits.html#a00ba1d1ba8c003ab731bfd44277e9d8c">   65</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_jerk_limits.html#a00ba1d1ba8c003ab731bfd44277e9d8c">max_velocity</a>{0.0f};        </div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_jerk_limits.html#a984a887ec6770bdbd8d9f5905d96268e">   66</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_jerk_limits.html#a984a887ec6770bdbd8d9f5905d96268e">max_acceleration</a>{0.0f};    </div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_jerk_limits.html#a74eb1ca9c7ee353fce00e6255715e8ef">   67</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_jerk_limits.html#a74eb1ca9c7ee353fce00e6255715e8ef">max_jerk</a>{0.0f};            </div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>};</div>
 </div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="comment">// 轨迹求解结果。属于数学求解状态,不是设备故障码。</span></div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="keyword">enum class</span> PlanStatus : std::uint8_t</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>{</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    Ok,                     <span class="comment">// 求解成功</span></div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    InvalidArgument,        <span class="comment">// 参数非有限、上限非正、时长非正</span></div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    UnsupportedBoundary,    <span class="comment">// 该轨迹明确不支持这组边界</span></div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    Infeasible,             <span class="comment">// 数学上做不到,例如初速度过大刹不住</span></div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    NumericalFailure        <span class="comment">// 有限输入但中间计算溢出或失去精度</span></div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>};</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="comment">// 恒 jerk 段。只存起点和 jerk,终点由公式推出,不重复保存。</span></div>
-<div class="foldopen" id="foldopen00078" data-start="{" data-end="};">
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">   78</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">ConstantJerkSegment</a></div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>{</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    <span class="keywordtype">float</span> duration{0.0f};</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    <span class="keywordtype">float</span> start_displacement{0.0f};</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    <span class="keywordtype">float</span> start_velocity{0.0f};</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    <span class="keywordtype">float</span> start_acceleration{0.0f};</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="keywordtype">float</span> jerk{0.0f};</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>};</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span></div>
+<div class="foldopen" id="foldopen00074" data-start="{" data-end="};">
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_range.html">   74</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_range.html">MotionRange</a></div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>{</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_range.html#a218cffcba059f989e83a131d27faaccc">   76</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_range.html#a218cffcba059f989e83a131d27faaccc">min_position</a>{0.0f};    </div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_motion_range.html#ac65ba1ccc415dd0148444091ae820df2">   77</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_range.html#ac65ba1ccc415dd0148444091ae820df2">max_position</a>{0.0f};    </div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>};</div>
 </div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span> </div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="comment">// 固定容量的分段恒 jerk 轨迹内核。梯形用 3 段,S 曲线用 7 段。</span></div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="comment">// 保证段内公式正确、段间位置与速度连续;不保证加速度连续,也不保证 jerk 有界。</span></div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="keyword">template</span> &lt;std::<span class="keywordtype">size_t</span> Capacity&gt;</div>
-<div class="foldopen" id="foldopen00090" data-start="{" data-end="};">
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">   90</a></span><span class="keyword">class </span><a class="code hl_class" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">PiecewiseTrajectory</a></div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>{</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <span class="keyword">static_assert</span>(Capacity &gt; 0U, <span class="stringliteral">&quot;至少要有一段&quot;</span>);</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span> </div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t capacity = Capacity;</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="comment">// 设置起点并清空所有段。起点非有限时轨迹保持无效。</span></div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keywordtype">void</span> reset(<span class="keyword">const</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> &amp;initial) <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    {</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>        initial_ = initial;</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>        count_ = 0U;</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        duration_ = 0.0f;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>        is_valid_ = std::isfinite(initial.position) &amp;&amp; std::isfinite(initial.velocity) &amp;&amp;</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>                    std::isfinite(initial.acceleration);</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    }</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span> </div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <span class="comment">// 追加一段。start_acceleration 由轨迹构造者给出:梯形允许跳变,S 曲线必须连续。</span></div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    <span class="comment">// 零时长段直接跳过。容量不足、参数非有限或累加溢出返回 false 且不修改。</span></div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    <span class="keywordtype">bool</span> append(<span class="keywordtype">float</span> duration, <span class="keywordtype">float</span> start_acceleration, <span class="keywordtype">float</span> jerk) <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    {</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>        <span class="keywordflow">if</span> (!is_valid_ || count_ &gt;= Capacity || !std::isfinite(duration) || duration &lt; 0.0f ||</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>            !std::isfinite(start_acceleration) || !std::isfinite(jerk))</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        {</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>        }</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>        <span class="keywordflow">if</span> (duration == 0.0f)</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        {</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        }</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span> </div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> total = duration_ + duration;</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>        <span class="keywordflow">if</span> (!std::isfinite(total))</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        {</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        }</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span> </div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>        <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">ConstantJerkSegment</a> segment{};</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>        segment.duration = duration;</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>        segment.start_acceleration = start_acceleration;</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>        segment.jerk = jerk;</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span> </div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>        <span class="keywordflow">if</span> (count_ == 0U)</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>        {</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>            segment.start_displacement = initial_.position;</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>            segment.start_velocity = initial_.velocity;</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>        }</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>        <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>        {</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>            <span class="keyword">const</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">ConstantJerkSegment</a> &amp;previous = segments_[count_ - 1U];</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>            <span class="keyword">const</span> <span class="keywordtype">float</span> t = previous.duration;</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>            <span class="keyword">const</span> <span class="keywordtype">float</span> t2 = t * t;</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>            segment.start_displacement =</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>                previous.start_displacement + previous.start_velocity * t +</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>                0.5f * previous.start_acceleration * t2 + previous.jerk * t2 * t / 6.0f;</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>            segment.start_velocity = previous.start_velocity + previous.start_acceleration * t +</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>                                     0.5f * previous.jerk * t2;</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>        }</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span> </div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>        <span class="keywordflow">if</span> (!std::isfinite(segment.start_displacement) || !std::isfinite(segment.start_velocity))</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span></div>
+<div class="foldopen" id="foldopen00084" data-start="{" data-end="};">
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno"><a class="line" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">   84</a></span><span class="keyword">enum class</span> <a class="code hl_enumeration" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">PlanStatus</a> : std::uint8_t</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>{</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno"><a class="line" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0aa60852f204ed8028c1c58808b746d115">   86</a></span>    Ok,                     </div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno"><a class="line" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a253ca7dd096ee0956cccee4d376cab8b">   87</a></span>    <a class="code hl_enumvalue" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a253ca7dd096ee0956cccee4d376cab8b">InvalidArgument</a>,        </div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno"><a class="line" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a47a45ed3045745bf7e679105ecbfec29">   88</a></span>    <a class="code hl_enumvalue" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a47a45ed3045745bf7e679105ecbfec29">UnsupportedBoundary</a>,    </div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno"><a class="line" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a54def92f4c562f166a6abbcbceadeb46">   89</a></span>    <a class="code hl_enumvalue" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a54def92f4c562f166a6abbcbceadeb46">Infeasible</a>,             </div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno"><a class="line" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a90842896f33c1b69d2c2e1d0e1e5ddb0">   90</a></span>    <a class="code hl_enumvalue" href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a90842896f33c1b69d2c2e1d0e1e5ddb0">NumericalFailure</a>        </div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>};</div>
+</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span></div>
+<div class="foldopen" id="foldopen00097" data-start="{" data-end="};">
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">   97</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">ConstantJerkSegment</a></div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>{</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#abcdead93cc657cf7c8f24da4b49f26fc">   99</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#abcdead93cc657cf7c8f24da4b49f26fc">duration</a>{0.0f};               </div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a0375d887c596c124c834b1c6f8af4022">  100</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a0375d887c596c124c834b1c6f8af4022">start_displacement</a>{0.0f};     </div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a2439ae22b5e85ee6ef2004d7820d1c98">  101</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a2439ae22b5e85ee6ef2004d7820d1c98">start_velocity</a>{0.0f};         </div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#ac67845b9f623b86490de3dbec047a445">  102</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#ac67845b9f623b86490de3dbec047a445">start_acceleration</a>{0.0f};     </div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a3fb7a17d99dcd64012aec2726e1bc33a">  103</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a3fb7a17d99dcd64012aec2726e1bc33a">jerk</a>{0.0f};                   </div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>};</div>
+</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span></div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="keyword">template</span> &lt;std::<span class="keywordtype">size_t</span> Capacity&gt;</div>
+<div class="foldopen" id="foldopen00113" data-start="{" data-end="};">
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">  113</a></span><span class="keyword">class </span><a class="code hl_class" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">PiecewiseTrajectory</a></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>{</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    <span class="keyword">static_assert</span>(Capacity &gt; 0U, <span class="stringliteral">&quot;至少要有一段&quot;</span>);</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span> </div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#ac5a133f6a283d3c52f4e1f25429df57b">  118</a></span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t <a class="code hl_variable" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#ac5a133f6a283d3c52f4e1f25429df57b">capacity</a> = Capacity;    </div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span></div>
+<div class="foldopen" id="foldopen00125" data-start="{" data-end="}">
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a25af99230dd9a8b9d1e2dbf0aaa3f517">  125</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a25af99230dd9a8b9d1e2dbf0aaa3f517">reset</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> &amp;initial) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    {</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>        initial_ = initial;</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>        count_ = 0U;</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>        duration_ = 0.0f;</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>        is_valid_ = std::isfinite(initial.position) &amp;&amp; std::isfinite(initial.velocity) &amp;&amp;</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>                    std::isfinite(initial.acceleration);</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    }</div>
+</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span></div>
+<div class="foldopen" id="foldopen00142" data-start="{" data-end="}">
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a2d918360ba9410e96f46fbaf74a44312">  142</a></span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a2d918360ba9410e96f46fbaf74a44312">append</a>(<span class="keywordtype">float</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">duration</a>, <span class="keywordtype">float</span> start_acceleration, <span class="keywordtype">float</span> jerk) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    {</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>        <span class="keywordflow">if</span> (!is_valid_ || count_ &gt;= Capacity || !std::isfinite(<a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">duration</a>) || <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">duration</a> &lt; 0.0f ||</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>            !std::isfinite(start_acceleration) || !std::isfinite(jerk))</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>        {</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>        }</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">duration</a> == 0.0f)</div>
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>        {</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>        }</div>
 <div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span> </div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>        segments_[count_] = segment;</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        ++count_;</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        duration_ = total;</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    }</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> total = duration_ + <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">duration</a>;</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        <span class="keywordflow">if</span> (!std::isfinite(total))</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        {</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>        }</div>
 <div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span> </div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    <span class="comment">// 纯查询。时间被截断到 [0, duration_]:区间外返回边界状态和零 jerk。</span></div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    [[nodiscard]] <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> sample(<span class="keywordtype">float</span> time) <span class="keyword">const</span> <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    {</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        <span class="keywordflow">if</span> (!is_valid_ || !std::isfinite(time))</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        {</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>            <span class="keywordflow">return</span> invalid_sample();</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>        }</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>        <span class="keywordflow">if</span> (count_ == 0U)</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>        {</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>            <span class="keywordflow">return</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>{initial_, 0.0f};</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>        }</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        <span class="keywordflow">if</span> (time &lt; 0.0f)</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        {</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>            <span class="keywordflow">return</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>{initial_, 0.0f};</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>        }</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>        <span class="keywordflow">if</span> (time &gt;= duration_)</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>        {</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>            <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> out = evaluate(segments_[count_ - 1U], segments_[count_ - 1U].duration);</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>            out.jerk = 0.0f;</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>            <span class="keywordflow">return</span> out;</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>        <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">ConstantJerkSegment</a> segment{};</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#abcdead93cc657cf7c8f24da4b49f26fc">duration</a> = <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">duration</a>;</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#ac67845b9f623b86490de3dbec047a445">start_acceleration</a> = start_acceleration;</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a3fb7a17d99dcd64012aec2726e1bc33a">jerk</a> = jerk;</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span> </div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        <span class="keywordflow">if</span> (count_ == 0U)</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>        {</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>            segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a0375d887c596c124c834b1c6f8af4022">start_displacement</a> = initial_.position;</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>            segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a2439ae22b5e85ee6ef2004d7820d1c98">start_velocity</a> = initial_.velocity;</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>        }</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>        <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        {</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>            <span class="keyword">const</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">ConstantJerkSegment</a> &amp;previous = segments_[count_ - 1U];</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>            <span class="keyword">const</span> <span class="keywordtype">float</span> t = previous.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#abcdead93cc657cf7c8f24da4b49f26fc">duration</a>;</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>            <span class="keyword">const</span> <span class="keywordtype">float</span> t2 = t * t;</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>            segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a0375d887c596c124c834b1c6f8af4022">start_displacement</a> =</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>                previous.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a0375d887c596c124c834b1c6f8af4022">start_displacement</a> + previous.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a2439ae22b5e85ee6ef2004d7820d1c98">start_velocity</a> * t +</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>                0.5f * previous.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#ac67845b9f623b86490de3dbec047a445">start_acceleration</a> * t2 + previous.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a3fb7a17d99dcd64012aec2726e1bc33a">jerk</a> * t2 * t / 6.0f;</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>            segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a2439ae22b5e85ee6ef2004d7820d1c98">start_velocity</a> = previous.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a2439ae22b5e85ee6ef2004d7820d1c98">start_velocity</a> + previous.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#ac67845b9f623b86490de3dbec047a445">start_acceleration</a> * t +</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>                                     0.5f * previous.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a3fb7a17d99dcd64012aec2726e1bc33a">jerk</a> * t2;</div>
 <div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>        }</div>
 <div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span> </div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>        <span class="comment">// 阶段边界取右侧段,保证加速度和 jerk 在切换点的定义唯一。</span></div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>        <span class="keywordtype">float</span> local = time;</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>        <span class="keywordflow">for</span> (std::size_t i = 0U; i &lt; count_; ++i)</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        {</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>            <span class="keyword">const</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">ConstantJerkSegment</a> &amp;segment = segments_[i];</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>            <span class="keywordflow">if</span> (local &lt; segment.duration)</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>            {</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>                <span class="keywordflow">return</span> evaluate(segment, local);</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>            }</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>            local -= segment.duration;</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>        }</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span> </div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>        <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> out = evaluate(segments_[count_ - 1U], segments_[count_ - 1U].duration);</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>        out.jerk = 0.0f;</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        <span class="keywordflow">return</span> out;</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    }</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span> </div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    [[nodiscard]] <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> end_state() <span class="keyword">const</span> <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    {</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>        <span class="keywordflow">if</span> (!is_valid_)</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>        {</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>            <span class="keyword">const</span> <span class="keywordtype">float</span> nan = std::numeric_limits&lt;float&gt;::quiet_NaN();</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>            <span class="keywordflow">return</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>{nan, nan, nan};</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>        <span class="keywordflow">if</span> (!std::isfinite(segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a0375d887c596c124c834b1c6f8af4022">start_displacement</a>) || !std::isfinite(segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a2439ae22b5e85ee6ef2004d7820d1c98">start_velocity</a>))</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>        {</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        }</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span> </div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        segments_[count_] = segment;</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>        ++count_;</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        duration_ = total;</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    }</div>
+</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span></div>
+<div class="foldopen" id="foldopen00200" data-start="{" data-end="}">
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a6a61ce54c2d7418825f98c10f5c0f460">  200</a></span>    [[nodiscard]] <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a6a61ce54c2d7418825f98c10f5c0f460">sample</a>(<span class="keywordtype">float</span> time) <span class="keyword">const</span> <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    {</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>        <span class="keywordflow">if</span> (!is_valid_ || !std::isfinite(time))</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        {</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>            <span class="keywordflow">return</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#ae804adbbaba6cf65ed072b43c27b6ccf">invalid_sample</a>();</div>
 <div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        }</div>
 <div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        <span class="keywordflow">if</span> (count_ == 0U)</div>
 <div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>        {</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>            <span class="keywordflow">return</span> initial_;</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>            <span class="keywordflow">return</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>{initial_, 0.0f};</div>
 <div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>        }</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>        <span class="keywordflow">return</span> sample(duration_).state;</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    }</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span> </div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    [[nodiscard]] <span class="keywordtype">float</span> duration() <span class="keyword">const</span> <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    {</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>        <span class="keywordflow">return</span> duration_;</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    }</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    [[nodiscard]] std::size_t segment_count() <span class="keyword">const</span> <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    {</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>        <span class="keywordflow">return</span> count_;</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    }</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    [[nodiscard]] <span class="keywordtype">bool</span> is_valid() <span class="keyword">const</span> <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    {</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>        <span class="keywordflow">return</span> is_valid_;</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    }</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span> </div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    [[nodiscard]] <span class="keyword">static</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> invalid_sample() <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    {</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> nan = std::numeric_limits&lt;float&gt;::quiet_NaN();</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>        <span class="keywordflow">return</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>{<a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>{nan, nan, nan}, nan};</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    }</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span> </div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    [[nodiscard]] <span class="keyword">static</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> evaluate(<span class="keyword">const</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">ConstantJerkSegment</a> &amp;segment,</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>                                               <span class="keywordtype">float</span> local_time) <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    {</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> t = local_time;</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> t2 = t * t;</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> t3 = t2 * t;</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span> </div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>        <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> out{};</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>        out.state.position = segment.start_displacement + segment.start_velocity * t +</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>                             0.5f * segment.start_acceleration * t2 + segment.jerk * t3 / 6.0f;</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>        out.state.velocity =</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>            segment.start_velocity + segment.start_acceleration * t + 0.5f * segment.jerk * t2;</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>        out.state.acceleration = segment.start_acceleration + segment.jerk * t;</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>        out.jerk = segment.jerk;</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>        <span class="keywordflow">return</span> out;</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    }</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span> </div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    std::array&lt;ConstantJerkSegment, Capacity&gt; segments_{};</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> initial_{};</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    std::size_t count_{0U};</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    <span class="keywordtype">float</span> duration_{0.0f};</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    <span class="keywordtype">bool</span> is_valid_{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>};</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>        <span class="keywordflow">if</span> (time &lt; 0.0f)</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>        {</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>            <span class="keywordflow">return</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>{initial_, 0.0f};</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>        }</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>        <span class="keywordflow">if</span> (time &gt;= duration_)</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>        {</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>            <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> out = evaluate(segments_[count_ - 1U], segments_[count_ - 1U].<a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">duration</a>);</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>            out.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_sample.html#abb5be5be47964648017fe4fb92b8087e">jerk</a> = 0.0f;</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>            <span class="keywordflow">return</span> out;</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>        }</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span> </div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>        <span class="comment">// 阶段边界取右侧段,保证加速度和 jerk 在切换点的定义唯一。</span></div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>        <span class="keywordtype">float</span> local = time;</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>        <span class="keywordflow">for</span> (std::size_t i = 0U; i &lt; count_; ++i)</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>        {</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>            <span class="keyword">const</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">ConstantJerkSegment</a> &amp;segment = segments_[i];</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>            <span class="keywordflow">if</span> (local &lt; segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#abcdead93cc657cf7c8f24da4b49f26fc">duration</a>)</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>            {</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>                <span class="keywordflow">return</span> evaluate(segment, local);</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>            }</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>            local -= segment.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#abcdead93cc657cf7c8f24da4b49f26fc">duration</a>;</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>        }</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span> </div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>        <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> out = evaluate(segments_[count_ - 1U], segments_[count_ - 1U].<a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">duration</a>);</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>        out.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_sample.html#abb5be5be47964648017fe4fb92b8087e">jerk</a> = 0.0f;</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>        <span class="keywordflow">return</span> out;</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    }</div>
 </div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span> </div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span><span class="comment">// 连续标量指令的限变化率。限制每秒变化量,不限制幅值。</span></div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span><span class="comment">// 非有限输入或非正 dt 返回 NaN,内部状态不变。</span></div>
-<div class="foldopen" id="foldopen00259" data-start="{" data-end="};">
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_rate_limiter.html">  259</a></span><span class="keyword">class </span>RateLimiter</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>{</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>    <span class="keyword">explicit</span> RateLimiter(<span class="keywordtype">float</span> max_rate, <span class="keywordtype">float</span> initial = 0.0f) noexcept</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>        : max_rate_{max_rate}, value_{initial}</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    {</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(max_rate) &amp;&amp; max_rate &gt; 0.0f);</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(initial));</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    }</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span> </div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    <span class="keywordtype">float</span> update(<span class="keywordtype">float</span> target, <span class="keywordtype">float</span> dt) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span></div>
+<div class="foldopen" id="foldopen00242" data-start="{" data-end="}">
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a2f9c1ac890022bc924e711eb0144d9f9">  242</a></span>    [[nodiscard]] <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a2f9c1ac890022bc924e711eb0144d9f9">end_state</a>() const noexcept</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    {</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>        <span class="keywordflow">if</span> (!is_valid_)</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>        {</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>            <span class="keyword">const</span> <span class="keywordtype">float</span> nan = std::numeric_limits&lt;float&gt;::quiet_NaN();</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>            <span class="keywordflow">return</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>{nan, nan, nan};</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>        }</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>        <span class="keywordflow">if</span> (count_ == 0U)</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>        {</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>            <span class="keywordflow">return</span> initial_;</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>        }</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>        <span class="keywordflow">return</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a6a61ce54c2d7418825f98c10f5c0f460">sample</a>(duration_).<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_sample.html#abf9af8622a04743600dbeeda8e170a99">state</a>;</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    }</div>
+</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span></div>
+<div class="foldopen" id="foldopen00260" data-start="{" data-end="}">
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">  260</a></span>    [[nodiscard]] <span class="keywordtype">float</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">duration</a>() const noexcept</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    {</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>        <span class="keywordflow">return</span> duration_;</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    }</div>
+</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span></div>
+<div class="foldopen" id="foldopen00269" data-start="{" data-end="}">
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a3980a260487e9293dae721a789271019">  269</a></span>    [[nodiscard]] std::size_t <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a3980a260487e9293dae721a789271019">segment_count</a>() const noexcept</div>
 <div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>    {</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>        <span class="keywordflow">if</span> (!std::isfinite(target) || !std::isfinite(dt) || dt &lt;= 0.0f)</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>        {</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>            <span class="keywordflow">return</span> std::numeric_limits&lt;float&gt;::quiet_NaN();</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>        }</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span> </div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> max_step = max_rate_ * dt;</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> delta = target - value_;</div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>        <span class="keywordflow">if</span> (!std::isfinite(max_step) || !std::isfinite(delta))</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>        {</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>            <span class="keywordflow">return</span> std::numeric_limits&lt;float&gt;::quiet_NaN();</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>        }</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span> </div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> candidate = value_ + <a class="code hl_function" href="math_8hpp.html#a5c1882b8f15d7876d81c8db5a3b59bad">clamp</a>(delta, -max_step, max_step);</div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>        <span class="keywordflow">if</span> (!std::isfinite(candidate))</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>        {</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>            <span class="keywordflow">return</span> std::numeric_limits&lt;float&gt;::quiet_NaN();</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>        }</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span> </div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        value_ = candidate;</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>        <span class="keywordflow">return</span> value_;</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    }</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span> </div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>    <span class="keywordtype">void</span> reset(<span class="keywordtype">float</span> value) <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    {</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(value));</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>        value_ = value;</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>    }</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span> </div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    <span class="keywordtype">void</span> set_max_rate(<span class="keywordtype">float</span> max_rate) <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    {</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(max_rate) &amp;&amp; max_rate &gt; 0.0f);</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>        max_rate_ = max_rate;</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    }</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span> </div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    [[nodiscard]] <span class="keywordtype">float</span> value() <span class="keyword">const</span> <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    {</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>        <span class="keywordflow">return</span> value_;</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    }</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    [[nodiscard]] <span class="keywordtype">float</span> max_rate() <span class="keyword">const</span> <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    {</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>        <span class="keywordflow">return</span> max_rate_;</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>    }</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span> </div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    <span class="keywordtype">float</span> max_rate_;</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>    <span class="keywordtype">float</span> value_;</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>};</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>        <span class="keywordflow">return</span> count_;</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    }</div>
 </div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>}    <span class="comment">// namespace unimux::algorithm</span></div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span></div>
+<div class="foldopen" id="foldopen00278" data-start="{" data-end="}">
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a3d354b1178869928cac181dbedb73190">  278</a></span>    [[nodiscard]] <span class="keywordtype">bool</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a3d354b1178869928cac181dbedb73190">is_valid</a>() const noexcept</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>    {</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>        <span class="keywordflow">return</span> is_valid_;</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    }</div>
+</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span></div>
+<div class="foldopen" id="foldopen00287" data-start="{" data-end="}">
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#ae804adbbaba6cf65ed072b43c27b6ccf">  287</a></span>    [[nodiscard]] <span class="keyword">static</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#ae804adbbaba6cf65ed072b43c27b6ccf">invalid_sample</a>() noexcept</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>    {</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> nan = std::numeric_limits&lt;float&gt;::quiet_NaN();</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>        <span class="keywordflow">return</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>{<a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>{nan, nan, nan}, nan};</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    }</div>
+</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span> </div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    [[nodiscard]] <span class="keyword">static</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> evaluate(<span class="keyword">const</span> <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">ConstantJerkSegment</a> &amp;segment,</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>                                               <span class="keywordtype">float</span> local_time) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    {</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> t = local_time;</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> t2 = t * t;</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> t3 = t2 * t;</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span> </div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>        <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> out{};</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>        out.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_sample.html#abf9af8622a04743600dbeeda8e170a99">state</a>.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_state.html#a4cf05d1ed7ab72cff987bdd882e61553">position</a> = segment.start_displacement + segment.start_velocity * t +</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>                             0.5f * segment.start_acceleration * t2 + segment.jerk * t3 / 6.0f;</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>        out.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_sample.html#abf9af8622a04743600dbeeda8e170a99">state</a>.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_state.html#a60517899afff5434ea8c17c6a63f8d45">velocity</a> =</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>            segment.start_velocity + segment.start_acceleration * t + 0.5f * segment.jerk * t2;</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>        out.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_sample.html#abf9af8622a04743600dbeeda8e170a99">state</a>.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_state.html#ace5df895913047b4fb805d27ac40148e">acceleration</a> = segment.start_acceleration + segment.jerk * t;</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>        out.<a class="code hl_variable" href="structunimux_1_1algorithm_1_1_motion_sample.html#abb5be5be47964648017fe4fb92b8087e">jerk</a> = segment.jerk;</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>        <span class="keywordflow">return</span> out;</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    }</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span> </div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>    std::array&lt;ConstantJerkSegment, Capacity&gt; segments_{};    </div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>    MotionState initial_{};                                   </div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    std::size_t count_{0U};                                   </div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>    <span class="keywordtype">float</span> duration_{0.0f};                                    </div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    <span class="keywordtype">bool</span> is_valid_{<span class="keyword">false</span>};                                    </div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>};</div>
+</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span></div>
+<div class="foldopen" id="foldopen00328" data-start="{" data-end="};">
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_rate_limiter.html">  328</a></span><span class="keyword">class </span><a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#ae1131f58eb6b768fb15d94355d999082">RateLimiter</a></div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>{</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span><span class="keyword">public</span>:</div>
+<div class="foldopen" id="foldopen00336" data-start="{" data-end="}">
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_rate_limiter.html#ae1131f58eb6b768fb15d94355d999082">  336</a></span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#ae1131f58eb6b768fb15d94355d999082">RateLimiter</a>(<span class="keywordtype">float</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">max_rate</a>, <span class="keywordtype">float</span> initial = 0.0f) noexcept</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>        : max_rate_{<a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">max_rate</a>}, value_{initial}</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>    {</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(<a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">max_rate</a>) &amp;&amp; <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">max_rate</a> &gt; 0.0f);</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(initial));</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>    }</div>
+</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span></div>
+<div class="foldopen" id="foldopen00349" data-start="{" data-end="}">
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_rate_limiter.html#ac08b510dca856a0f61dfb6369eee6112">  349</a></span>    <span class="keywordtype">float</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#ac08b510dca856a0f61dfb6369eee6112">update</a>(<span class="keywordtype">float</span> target, <span class="keywordtype">float</span> dt) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>    {</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>        <span class="keywordflow">if</span> (!std::isfinite(target) || !std::isfinite(dt) || dt &lt;= 0.0f)</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>        {</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>            <span class="keywordflow">return</span> std::numeric_limits&lt;float&gt;::quiet_NaN();</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>        }</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span> </div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> max_step = max_rate_ * dt;</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> delta = target - value_;</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>        <span class="keywordflow">if</span> (!std::isfinite(max_step) || !std::isfinite(delta))</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>        {</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>            <span class="keywordflow">return</span> std::numeric_limits&lt;float&gt;::quiet_NaN();</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>        }</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span> </div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> candidate = value_ + <a class="code hl_function" href="math_8hpp.html#a5c1882b8f15d7876d81c8db5a3b59bad">clamp</a>(delta, -max_step, max_step);</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>        <span class="keywordflow">if</span> (!std::isfinite(candidate))</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>        {</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>            <span class="keywordflow">return</span> std::numeric_limits&lt;float&gt;::quiet_NaN();</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>        }</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span> </div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>        value_ = candidate;</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>        <span class="keywordflow">return</span> value_;</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>    }</div>
+</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span></div>
+<div class="foldopen" id="foldopen00377" data-start="{" data-end="}">
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a08b8b1d3a9a6ed3737332ebabd565879">  377</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a08b8b1d3a9a6ed3737332ebabd565879">reset</a>(<span class="keywordtype">float</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a52a617b92b720dd7b2df972a5ded6666">value</a>) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>    {</div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(<a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a52a617b92b720dd7b2df972a5ded6666">value</a>));</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>        value_ = <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a52a617b92b720dd7b2df972a5ded6666">value</a>;</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>    }</div>
+</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span></div>
+<div class="foldopen" id="foldopen00387" data-start="{" data-end="}">
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a8078f914cad6d9db5340ce36560b32c7">  387</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a8078f914cad6d9db5340ce36560b32c7">set_max_rate</a>(<span class="keywordtype">float</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">max_rate</a>) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>    {</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(<a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">max_rate</a>) &amp;&amp; <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">max_rate</a> &gt; 0.0f);</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>        max_rate_ = <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">max_rate</a>;</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>    }</div>
+</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span></div>
+<div class="foldopen" id="foldopen00397" data-start="{" data-end="}">
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a52a617b92b720dd7b2df972a5ded6666">  397</a></span>    [[nodiscard]] <span class="keywordtype">float</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a52a617b92b720dd7b2df972a5ded6666">value</a>() const noexcept</div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>    {</div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>        <span class="keywordflow">return</span> value_;</div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>    }</div>
+</div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span></div>
+<div class="foldopen" id="foldopen00406" data-start="{" data-end="}">
+<div class="line"><a id="l00406" name="l00406"></a><span class="lineno"><a class="line" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">  406</a></span>    [[nodiscard]] <span class="keywordtype">float</span> <a class="code hl_function" href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">max_rate</a>() const noexcept</div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>    {</div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>        <span class="keywordflow">return</span> max_rate_;</div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>    }</div>
+</div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span> </div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>    <span class="keywordtype">float</span> max_rate_;      </div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>    <span class="keywordtype">float</span> value_;         </div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>};</div>
+</div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>}    <span class="comment">// namespace unimux::algorithm</span></div>
+<div class="ttc" id="aalgorithm_2planner_2motion_8hpp_html_a087262f41aa469f163350efb916c94b0"><div class="ttname"><a href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0">unimux::algorithm::PlanStatus</a></div><div class="ttdeci">PlanStatus</div><div class="ttdoc">轨迹求解结果</div><div class="ttdef"><b>Definition</b> motion.hpp:85</div></div>
+<div class="ttc" id="aalgorithm_2planner_2motion_8hpp_html_a087262f41aa469f163350efb916c94b0a253ca7dd096ee0956cccee4d376cab8b"><div class="ttname"><a href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a253ca7dd096ee0956cccee4d376cab8b">unimux::algorithm::PlanStatus::InvalidArgument</a></div><div class="ttdeci">@ InvalidArgument</div><div class="ttdoc">参数非有限、上限非正或时长非正</div><div class="ttdef"><b>Definition</b> motion.hpp:87</div></div>
+<div class="ttc" id="aalgorithm_2planner_2motion_8hpp_html_a087262f41aa469f163350efb916c94b0a47a45ed3045745bf7e679105ecbfec29"><div class="ttname"><a href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a47a45ed3045745bf7e679105ecbfec29">unimux::algorithm::PlanStatus::UnsupportedBoundary</a></div><div class="ttdeci">@ UnsupportedBoundary</div><div class="ttdoc">该轨迹明确不支持这组边界</div><div class="ttdef"><b>Definition</b> motion.hpp:88</div></div>
+<div class="ttc" id="aalgorithm_2planner_2motion_8hpp_html_a087262f41aa469f163350efb916c94b0a54def92f4c562f166a6abbcbceadeb46"><div class="ttname"><a href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a54def92f4c562f166a6abbcbceadeb46">unimux::algorithm::PlanStatus::Infeasible</a></div><div class="ttdeci">@ Infeasible</div><div class="ttdoc">数学上做不到,例如初速度过大刹不住</div><div class="ttdef"><b>Definition</b> motion.hpp:89</div></div>
+<div class="ttc" id="aalgorithm_2planner_2motion_8hpp_html_a087262f41aa469f163350efb916c94b0a90842896f33c1b69d2c2e1d0e1e5ddb0"><div class="ttname"><a href="algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a90842896f33c1b69d2c2e1d0e1e5ddb0">unimux::algorithm::PlanStatus::NumericalFailure</a></div><div class="ttdeci">@ NumericalFailure</div><div class="ttdoc">有限输入但中间计算溢出或失去精度</div><div class="ttdef"><b>Definition</b> motion.hpp:90</div></div>
 <div class="ttc" id="aassert_8hpp_html"><div class="ttname"><a href="assert_8hpp.html">assert.hpp</a></div><div class="ttdoc">提供断言宏 UNIMUX_ASSERT(expr) 与失败处理入口 assert_fail。</div></div>
 <div class="ttc" id="aassert_8hpp_html_a742dde6694a47d012ba326fd72964025"><div class="ttname"><a href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a></div><div class="ttdeci">#define UNIMUX_ASSERT(expr)</div><div class="ttdoc">断言宏 UNIMUX_ASSERT(expr)</div><div class="ttdef"><b>Definition</b> assert.hpp:81</div></div>
-<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory</a></div><div class="ttdef"><b>Definition</b> motion.hpp:91</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory</a></div><div class="ttdoc">固定容量的分段恒 jerk 轨迹内核</div><div class="ttdef"><b>Definition</b> motion.hpp:114</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html_a25af99230dd9a8b9d1e2dbf0aaa3f517"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a25af99230dd9a8b9d1e2dbf0aaa3f517">unimux::algorithm::PiecewiseTrajectory::reset</a></div><div class="ttdeci">void reset(const MotionState &amp;initial) noexcept</div><div class="ttdoc">设置起点并清空所有段</div><div class="ttdef"><b>Definition</b> motion.hpp:125</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html_a2d918360ba9410e96f46fbaf74a44312"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a2d918360ba9410e96f46fbaf74a44312">unimux::algorithm::PiecewiseTrajectory::append</a></div><div class="ttdeci">bool append(float duration, float start_acceleration, float jerk) noexcept</div><div class="ttdoc">追加一段</div><div class="ttdef"><b>Definition</b> motion.hpp:142</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html_a2f9c1ac890022bc924e711eb0144d9f9"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a2f9c1ac890022bc924e711eb0144d9f9">unimux::algorithm::PiecewiseTrajectory::end_state</a></div><div class="ttdeci">MotionState end_state() const noexcept</div><div class="ttdoc">读取终点状态</div><div class="ttdef"><b>Definition</b> motion.hpp:242</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html_a3980a260487e9293dae721a789271019"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a3980a260487e9293dae721a789271019">unimux::algorithm::PiecewiseTrajectory::segment_count</a></div><div class="ttdeci">std::size_t segment_count() const noexcept</div><div class="ttdoc">读取已追加的段数</div><div class="ttdef"><b>Definition</b> motion.hpp:269</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html_a3d354b1178869928cac181dbedb73190"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a3d354b1178869928cac181dbedb73190">unimux::algorithm::PiecewiseTrajectory::is_valid</a></div><div class="ttdeci">bool is_valid() const noexcept</div><div class="ttdoc">轨迹是否可用</div><div class="ttdef"><b>Definition</b> motion.hpp:278</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html_a6a61ce54c2d7418825f98c10f5c0f460"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a6a61ce54c2d7418825f98c10f5c0f460">unimux::algorithm::PiecewiseTrajectory::sample</a></div><div class="ttdeci">MotionSample sample(float time) const noexcept</div><div class="ttdoc">在给定时刻采样</div><div class="ttdef"><b>Definition</b> motion.hpp:200</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html_ac5a133f6a283d3c52f4e1f25429df57b"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#ac5a133f6a283d3c52f4e1f25429df57b">unimux::algorithm::PiecewiseTrajectory::capacity</a></div><div class="ttdeci">static constexpr std::size_t capacity</div><div class="ttdoc">段数上限</div><div class="ttdef"><b>Definition</b> motion.hpp:118</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html_ae804adbbaba6cf65ed072b43c27b6ccf"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#ae804adbbaba6cf65ed072b43c27b6ccf">unimux::algorithm::PiecewiseTrajectory::invalid_sample</a></div><div class="ttdeci">static MotionSample invalid_sample() noexcept</div><div class="ttdoc">构造一个各分量都为 NaN 的样本</div><div class="ttdef"><b>Definition</b> motion.hpp:287</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_piecewise_trajectory_html_aec579eaae6c5f0b1042ec3da9cc5eace"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#aec579eaae6c5f0b1042ec3da9cc5eace">unimux::algorithm::PiecewiseTrajectory::duration</a></div><div class="ttdeci">float duration() const noexcept</div><div class="ttdoc">读取总时长</div><div class="ttdef"><b>Definition</b> motion.hpp:260</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_rate_limiter_html_a08b8b1d3a9a6ed3737332ebabd565879"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_rate_limiter.html#a08b8b1d3a9a6ed3737332ebabd565879">unimux::algorithm::RateLimiter::reset</a></div><div class="ttdeci">void reset(float value) noexcept</div><div class="ttdoc">复位输出值</div><div class="ttdef"><b>Definition</b> motion.hpp:377</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_rate_limiter_html_a303563a1e1bfa0fb0b39eb438c1e5c25"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_rate_limiter.html#a303563a1e1bfa0fb0b39eb438c1e5c25">unimux::algorithm::RateLimiter::max_rate</a></div><div class="ttdeci">float max_rate() const noexcept</div><div class="ttdoc">读取最大变化率</div><div class="ttdef"><b>Definition</b> motion.hpp:406</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_rate_limiter_html_a52a617b92b720dd7b2df972a5ded6666"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_rate_limiter.html#a52a617b92b720dd7b2df972a5ded6666">unimux::algorithm::RateLimiter::value</a></div><div class="ttdeci">float value() const noexcept</div><div class="ttdoc">读取当前输出</div><div class="ttdef"><b>Definition</b> motion.hpp:397</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_rate_limiter_html_a8078f914cad6d9db5340ce36560b32c7"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_rate_limiter.html#a8078f914cad6d9db5340ce36560b32c7">unimux::algorithm::RateLimiter::set_max_rate</a></div><div class="ttdeci">void set_max_rate(float max_rate) noexcept</div><div class="ttdoc">修改最大变化率</div><div class="ttdef"><b>Definition</b> motion.hpp:387</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_rate_limiter_html_ac08b510dca856a0f61dfb6369eee6112"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_rate_limiter.html#ac08b510dca856a0f61dfb6369eee6112">unimux::algorithm::RateLimiter::update</a></div><div class="ttdeci">float update(float target, float dt) noexcept</div><div class="ttdoc">推进一拍</div><div class="ttdef"><b>Definition</b> motion.hpp:349</div></div>
+<div class="ttc" id="aclassunimux_1_1algorithm_1_1_rate_limiter_html_ae1131f58eb6b768fb15d94355d999082"><div class="ttname"><a href="classunimux_1_1algorithm_1_1_rate_limiter.html#ae1131f58eb6b768fb15d94355d999082">unimux::algorithm::RateLimiter::RateLimiter</a></div><div class="ttdeci">RateLimiter(float max_rate, float initial=0.0f) noexcept</div><div class="ttdoc">用最大变化率与初值构造</div><div class="ttdef"><b>Definition</b> motion.hpp:336</div></div>
 <div class="ttc" id="amath_8hpp_html"><div class="ttname"><a href="math_8hpp.html">math.hpp</a></div><div class="ttdoc">提供角度归约、限幅、插值、死区与容差等标量工具。</div></div>
 <div class="ttc" id="amath_8hpp_html_a5c1882b8f15d7876d81c8db5a3b59bad"><div class="ttname"><a href="math_8hpp.html#a5c1882b8f15d7876d81c8db5a3b59bad">unimux::algorithm::clamp</a></div><div class="ttdeci">constexpr float clamp(float value, float low, float high)</div><div class="ttdoc">把值限制到闭区间</div><div class="ttdef"><b>Definition</b> math.hpp:73</div></div>
-<div class="ttc" id="astructunimux_1_1algorithm_1_1_constant_jerk_segment_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">unimux::algorithm::ConstantJerkSegment</a></div><div class="ttdef"><b>Definition</b> motion.hpp:79</div></div>
-<div class="ttc" id="astructunimux_1_1algorithm_1_1_jerk_limits_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_jerk_limits.html">unimux::algorithm::JerkLimits</a></div><div class="ttdef"><b>Definition</b> motion.hpp:54</div></div>
-<div class="ttc" id="astructunimux_1_1algorithm_1_1_kinematic_limits_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_kinematic_limits.html">unimux::algorithm::KinematicLimits</a></div><div class="ttdef"><b>Definition</b> motion.hpp:48</div></div>
-<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_range_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_range.html">unimux::algorithm::MotionRange</a></div><div class="ttdef"><b>Definition</b> motion.hpp:62</div></div>
-<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_sample_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_sample.html">unimux::algorithm::MotionSample</a></div><div class="ttdef"><b>Definition</b> motion.hpp:41</div></div>
-<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_state_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_state.html">unimux::algorithm::MotionState</a></div><div class="ttdef"><b>Definition</b> motion.hpp:33</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_constant_jerk_segment_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">unimux::algorithm::ConstantJerkSegment</a></div><div class="ttdoc">一段恒 jerk 的轨迹</div><div class="ttdef"><b>Definition</b> motion.hpp:98</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_constant_jerk_segment_html_a0375d887c596c124c834b1c6f8af4022"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a0375d887c596c124c834b1c6f8af4022">unimux::algorithm::ConstantJerkSegment::start_displacement</a></div><div class="ttdeci">float start_displacement</div><div class="ttdoc">段起点的位移</div><div class="ttdef"><b>Definition</b> motion.hpp:100</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_constant_jerk_segment_html_a2439ae22b5e85ee6ef2004d7820d1c98"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a2439ae22b5e85ee6ef2004d7820d1c98">unimux::algorithm::ConstantJerkSegment::start_velocity</a></div><div class="ttdeci">float start_velocity</div><div class="ttdoc">段起点的速度</div><div class="ttdef"><b>Definition</b> motion.hpp:101</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_constant_jerk_segment_html_a3fb7a17d99dcd64012aec2726e1bc33a"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#a3fb7a17d99dcd64012aec2726e1bc33a">unimux::algorithm::ConstantJerkSegment::jerk</a></div><div class="ttdeci">float jerk</div><div class="ttdoc">本段的 jerk</div><div class="ttdef"><b>Definition</b> motion.hpp:103</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_constant_jerk_segment_html_abcdead93cc657cf7c8f24da4b49f26fc"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#abcdead93cc657cf7c8f24da4b49f26fc">unimux::algorithm::ConstantJerkSegment::duration</a></div><div class="ttdeci">float duration</div><div class="ttdoc">本段时长</div><div class="ttdef"><b>Definition</b> motion.hpp:99</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_constant_jerk_segment_html_ac67845b9f623b86490de3dbec047a445"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#ac67845b9f623b86490de3dbec047a445">unimux::algorithm::ConstantJerkSegment::start_acceleration</a></div><div class="ttdeci">float start_acceleration</div><div class="ttdoc">段起点的加速度</div><div class="ttdef"><b>Definition</b> motion.hpp:102</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_jerk_limits_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_jerk_limits.html">unimux::algorithm::JerkLimits</a></div><div class="ttdoc">在速度与加速度之上再加 jerk 约束</div><div class="ttdef"><b>Definition</b> motion.hpp:64</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_jerk_limits_html_a00ba1d1ba8c003ab731bfd44277e9d8c"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_jerk_limits.html#a00ba1d1ba8c003ab731bfd44277e9d8c">unimux::algorithm::JerkLimits::max_velocity</a></div><div class="ttdeci">float max_velocity</div><div class="ttdoc">速度上限的绝对值</div><div class="ttdef"><b>Definition</b> motion.hpp:65</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_jerk_limits_html_a74eb1ca9c7ee353fce00e6255715e8ef"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_jerk_limits.html#a74eb1ca9c7ee353fce00e6255715e8ef">unimux::algorithm::JerkLimits::max_jerk</a></div><div class="ttdeci">float max_jerk</div><div class="ttdoc">jerk 上限的绝对值</div><div class="ttdef"><b>Definition</b> motion.hpp:67</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_jerk_limits_html_a984a887ec6770bdbd8d9f5905d96268e"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_jerk_limits.html#a984a887ec6770bdbd8d9f5905d96268e">unimux::algorithm::JerkLimits::max_acceleration</a></div><div class="ttdeci">float max_acceleration</div><div class="ttdoc">加速度上限的绝对值</div><div class="ttdef"><b>Definition</b> motion.hpp:66</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_kinematic_limits_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_kinematic_limits.html">unimux::algorithm::KinematicLimits</a></div><div class="ttdoc">速度与加速度约束</div><div class="ttdef"><b>Definition</b> motion.hpp:54</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_kinematic_limits_html_a20c51f8ba8d8b4580917bff0d9d6ee0f"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_kinematic_limits.html#a20c51f8ba8d8b4580917bff0d9d6ee0f">unimux::algorithm::KinematicLimits::max_acceleration</a></div><div class="ttdeci">float max_acceleration</div><div class="ttdoc">加速度上限的绝对值</div><div class="ttdef"><b>Definition</b> motion.hpp:56</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_kinematic_limits_html_aa49c2c0d8c5cacb5d61bddf7437d64d9"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_kinematic_limits.html#aa49c2c0d8c5cacb5d61bddf7437d64d9">unimux::algorithm::KinematicLimits::max_velocity</a></div><div class="ttdeci">float max_velocity</div><div class="ttdoc">速度上限的绝对值</div><div class="ttdef"><b>Definition</b> motion.hpp:55</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_range_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_range.html">unimux::algorithm::MotionRange</a></div><div class="ttdoc">允许的位置区间</div><div class="ttdef"><b>Definition</b> motion.hpp:75</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_range_html_a218cffcba059f989e83a131d27faaccc"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_range.html#a218cffcba059f989e83a131d27faaccc">unimux::algorithm::MotionRange::min_position</a></div><div class="ttdeci">float min_position</div><div class="ttdoc">位置下界</div><div class="ttdef"><b>Definition</b> motion.hpp:76</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_range_html_ac65ba1ccc415dd0148444091ae820df2"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_range.html#ac65ba1ccc415dd0148444091ae820df2">unimux::algorithm::MotionRange::max_position</a></div><div class="ttdeci">float max_position</div><div class="ttdoc">位置上界</div><div class="ttdef"><b>Definition</b> motion.hpp:77</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_sample_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_sample.html">unimux::algorithm::MotionSample</a></div><div class="ttdoc">一次采样输出</div><div class="ttdef"><b>Definition</b> motion.hpp:45</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_sample_html_abb5be5be47964648017fe4fb92b8087e"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_sample.html#abb5be5be47964648017fe4fb92b8087e">unimux::algorithm::MotionSample::jerk</a></div><div class="ttdeci">float jerk</div><div class="ttdoc">该时刻所在段的 jerk</div><div class="ttdef"><b>Definition</b> motion.hpp:47</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_sample_html_abf9af8622a04743600dbeeda8e170a99"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_sample.html#abf9af8622a04743600dbeeda8e170a99">unimux::algorithm::MotionSample::state</a></div><div class="ttdeci">MotionState state</div><div class="ttdoc">该时刻的运动状态</div><div class="ttdef"><b>Definition</b> motion.hpp:46</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_state_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_state.html">unimux::algorithm::MotionState</a></div><div class="ttdoc">某一时刻的完整运动状态</div><div class="ttdef"><b>Definition</b> motion.hpp:34</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_state_html_a4cf05d1ed7ab72cff987bdd882e61553"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_state.html#a4cf05d1ed7ab72cff987bdd882e61553">unimux::algorithm::MotionState::position</a></div><div class="ttdeci">float position</div><div class="ttdoc">位置</div><div class="ttdef"><b>Definition</b> motion.hpp:35</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_state_html_a60517899afff5434ea8c17c6a63f8d45"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_state.html#a60517899afff5434ea8c17c6a63f8d45">unimux::algorithm::MotionState::velocity</a></div><div class="ttdeci">float velocity</div><div class="ttdoc">速度</div><div class="ttdef"><b>Definition</b> motion.hpp:36</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_motion_state_html_ace5df895913047b4fb805d27ac40148e"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_motion_state.html#ace5df895913047b4fb805d27ac40148e">unimux::algorithm::MotionState::acceleration</a></div><div class="ttdeci">float acceleration</div><div class="ttdoc">加速度</div><div class="ttdef"><b>Definition</b> motion.hpp:37</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

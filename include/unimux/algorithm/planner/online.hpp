@@ -8,11 +8,14 @@
 //            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 //
 // ================================================================================
-
 /**
  * @file online.hpp
  * @brief 提供轨迹播放与在线重规划。
  * @date 2026-12-06
+ * @details 分为两层:TrajectoryRunner 持有单条轨迹并按相对时间推进;
+ *          OnlinePlanner 在 Runner 之上根据当前参考状态重建轨迹,支持中途换目标。
+ * @note 两个类的操作都由同一执行上下文调用。重建从当前参考样本出发,
+ *       实测状态通过 reset 锚定。
  */
 #pragma once
 #include "unimux/algorithm/planner/motion.hpp"
@@ -23,19 +26,22 @@
 #include <concepts>
 #include <cstdint>
 
-// 轨迹播放与在线重规划。
-// TrajectoryRunner:持有单条轨迹,按相对时间推进。
-// OnlinePlanner:在 Runner 之上根据当前参考状态重建轨迹,支持中途换目标。
 namespace unimux::algorithm
 {
+/**
+ * @brief 播放器的运行状态
+ */
 enum class RunnerState : std::uint8_t
 {
-    Idle,
-    Running,
-    Finished
+    Idle,        ///< 还没装载轨迹
+    Running,     ///< 正在推进
+    Finished     ///< 参考轨迹已走完
 };
 
-// 能被 Runner 播放的轨迹应满足的最小接口。
+/**
+ * @brief 能被播放器播放的轨迹应满足的最小接口
+ * @tparam T 轨迹类型
+ */
 template <typename T>
 concept TrajectoryLike = requires(const T &trajectory, float time) {
     { trajectory.sample(time) } -> std::same_as<MotionSample>;
@@ -43,13 +49,22 @@ concept TrajectoryLike = requires(const T &trajectory, float time) {
     { trajectory.is_valid() } -> std::convertible_to<bool>;
 };
 
-// 单条轨迹的播放器。按值持有轨迹,只负责时间游标,不决定轨迹形状。
-// is_finished 只表示参考轨迹走完,不代表机构到位。
+/**
+ * @brief 单条轨迹的播放器
+ * @tparam T 轨迹类型
+ * @details 按值持有轨迹,只负责时间游标,不决定轨迹形状。
+ * @note is_finished 只表示参考轨迹走完,不代表机构到位。
+ */
 template <TrajectoryLike T>
 class TrajectoryRunner
 {
 public:
-    // 验证后安装新轨迹,时间归零。失败时保持原轨迹和游标。
+    /**
+     * @brief 安装新轨迹并把时间归零
+     * @param trajectory 待播放的轨迹
+     * @return 成功返回 Ok;轨迹无效或时长非法返回 InvalidArgument
+     * @note 失败时保持原轨迹和游标。
+     */
     PlanStatus start(const T &trajectory) noexcept
     {
         if (!trajectory.is_valid() || !std::isfinite(trajectory.duration()) || trajectory.duration() < 0.0f)
@@ -63,7 +78,13 @@ public:
         return PlanStatus::Ok;
     }
 
-    // 推进相对时间并返回样本。已完成时保持终点样本。
+    /**
+     * @brief 推进相对时间并返回样本
+     * @param dt 推进量,必须非负
+     * @param out 输出参数,写入本拍的样本
+     * @return 成功返回 Ok;未装载轨迹或 dt 非法返回 InvalidArgument
+     * @note 已完成时保持终点样本。
+     */
     PlanStatus advance(float dt, MotionSample &out) noexcept
     {
         if (state_ == RunnerState::Idle)
@@ -94,48 +115,78 @@ public:
         return PlanStatus::Ok;
     }
 
+    /**
+     * @brief 读取本拍的样本
+     * @return 最近一次采样结果
+     */
     [[nodiscard]] MotionSample current() const noexcept
     {
         return current_;
     }
+
+    /**
+     * @brief 读取已播放的相对时间
+     * @return 时间,单位秒
+     */
     [[nodiscard]] float elapsed() const noexcept
     {
         return elapsed_;
     }
+
+    /**
+     * @brief 读取运行状态
+     * @return 当前状态
+     */
     [[nodiscard]] RunnerState state() const noexcept
     {
         return state_;
     }
+
+    /**
+     * @brief 参考轨迹是否已走完
+     * @return true 表示已走完
+     */
     [[nodiscard]] bool is_finished() const noexcept
     {
         return state_ == RunnerState::Finished;
     }
 
 private:
-    T trajectory_{};
-    MotionSample current_{};
-    float elapsed_{0.0f};
-    RunnerState state_{RunnerState::Idle};
+    T trajectory_{};                      ///< 当前播放的轨迹
+    MotionSample current_{};              ///< 最近一次采样结果
+    float elapsed_{0.0f};                 ///< 已播放的相对时间
+    RunnerState state_{RunnerState::Idle};    ///< 运行状态
 };
 
+/**
+ * @brief 无法直达时的处理策略
+ */
 enum class ReplanPolicy : std::uint8_t
 {
-    DirectOrStop,    // 无法直达时先刹停,停稳后再追目标
-    DirectOnly       // 无法直达时直接返回 infeasible
+    DirectOrStop,    ///< 无法直达时先刹停,停稳后再追目标
+    DirectOnly       ///< 无法直达时直接返回 Infeasible
 };
 
+/**
+ * @brief 在线规划器的配置
+ */
 struct OnlinePlannerParams
 {
-    KinematicLimits limits{};
-    ReplanPolicy policy{ReplanPolicy::DirectOrStop};
-    float replan_tolerance{1.0e-4f};
+    KinematicLimits limits{};                    ///< 速度与加速度约束
+    ReplanPolicy policy{ReplanPolicy::DirectOrStop};    ///< 无法直达时的处理策略
+    float replan_tolerance{1.0e-4f};             ///< 目标变化小于此值时不重建轨迹
 };
 
-// 从当前参考状态出发连续生成梯形轨迹的在线规划器。
-// 所有操作由同一执行上下文调用。重建从当前参考样本出发，实测状态通过 reset 锚定。
+/**
+ * @brief 从当前参考状态出发连续生成梯形轨迹的在线规划器
+ */
 class OnlinePlanner
 {
 public:
+    /**
+     * @brief 用配置构造
+     * @param params 配置
+     */
     explicit OnlinePlanner(const OnlinePlannerParams &params) noexcept
         : params_{params}
     {
@@ -147,7 +198,12 @@ public:
                       params.replan_tolerance >= 0.0f);
     }
 
-    // 显式锚定到给定参考状态。清空目标和轨迹,update 只保持当前状态。
+    /**
+     * @brief 显式锚定到给定参考状态
+     * @param reference 参考状态
+     * @return 成功返回 Ok;状态含非有限分量时返回 InvalidArgument
+     * @note 清空目标和轨迹,之后 update 只保持当前状态。
+     */
     PlanStatus reset(const MotionState &reference) noexcept
     {
         if (!finite_state(reference))
@@ -165,7 +221,13 @@ public:
         return PlanStatus::Ok;
     }
 
-    // 立即求解。新目标被拒绝时，保留当前轨迹和游标。
+    /**
+     * @brief 设置新目标并立即求解
+     * @param target 目标位置
+     * @return 求解状态
+     * @note 新目标被拒绝时保留当前轨迹和游标。
+     *       目标变化不超过 replan_tolerance 时不重建,直接返回 Ok。
+     */
     PlanStatus set_target(float target) noexcept
     {
         if (!std::isfinite(target))
@@ -185,6 +247,14 @@ public:
         return last_status_;
     }
 
+    /**
+     * @brief 推进一拍并输出参考样本
+     * @param dt 推进量,必须非负
+     * @param out 输出参数,写入本拍的参考样本
+     * @return 成功返回 Ok;dt 非法返回 InvalidArgument;
+     *         刹停后的重建失败时返回对应状态
+     * @note 没有目标或已完成时只保持当前状态。
+     */
     PlanStatus update(float dt, MotionSample &out) noexcept
     {
         if (!std::isfinite(dt) || dt < 0.0f)
@@ -225,26 +295,51 @@ public:
         return PlanStatus::Ok;
     }
 
+    /**
+     * @brief 读取本拍的参考样本
+     * @return 最近一次参考样本
+     */
     [[nodiscard]] MotionSample current() const noexcept
     {
         return sample_;
     }
+
+    /**
+     * @brief 是否已到达目标
+     * @return true 表示已完成
+     */
     [[nodiscard]] bool is_finished() const noexcept
     {
         return is_finished_;
     }
+
+    /**
+     * @brief 读取最近一次求解状态
+     * @return 状态码
+     */
     [[nodiscard]] PlanStatus last_status() const noexcept
     {
         return last_status_;
     }
 
 private:
+    /**
+     * @brief 判断状态三个分量是否都是有限值
+     * @param state 待检查的状态
+     * @return true 表示有限
+     */
     [[nodiscard]] static bool finite_state(const MotionState &state) noexcept
     {
         return std::isfinite(state.position) && std::isfinite(state.velocity) &&
                std::isfinite(state.acceleration);
     }
 
+    /**
+     * @brief 从当前参考样本重建轨迹
+     * @param target 目标位置
+     * @return 求解状态
+     * @note 无直达解且策略为 DirectOrStop 时改用刹停;刹停成功则等待停稳后再追目标。
+     */
     PlanStatus rebuild(float target) noexcept
     {
         TrapezoidalTrajectory candidate;
@@ -266,14 +361,14 @@ private:
         return status;
     }
 
-    OnlinePlannerParams params_{};
-    TrapezoidalTrajectory trajectory_{};
-    MotionSample sample_{};
-    float target_{0.0f};
-    float elapsed_{0.0f};
-    bool has_target_{false};
-    bool is_stopping_{false};
-    bool is_finished_{true};
-    PlanStatus last_status_{PlanStatus::Ok};
+    OnlinePlannerParams params_{};        ///< 配置副本
+    TrapezoidalTrajectory trajectory_{};    ///< 当前轨迹
+    MotionSample sample_{};               ///< 当前参考样本
+    float target_{0.0f};                  ///< 当前目标位置
+    float elapsed_{0.0f};                 ///< 当前轨迹已播放的时间
+    bool has_target_{false};              ///< 是否有目标
+    bool is_stopping_{false};             ///< 是否正在执行刹停
+    bool is_finished_{true};              ///< 是否已完成
+    PlanStatus last_status_{PlanStatus::Ok};    ///< 最近一次求解状态
 };
 }    // namespace unimux::algorithm

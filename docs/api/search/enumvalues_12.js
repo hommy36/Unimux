@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['warn_0',['Warn',['../namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245a56525ae64d370c0b448ac0d60710ef17',1,'unimux::core']]]
+  ['velocity_0',['Velocity',['../namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2a88156d46910a2d733443c339a9231d12',1,'unimux::module']]]
 ];

@@ -145,21 +145,34 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::ConstantJerkSegment Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>一段恒 jerk 的轨迹  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="algorithm_2planner_2motion_8hpp_source.html">motion.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:abcdead93cc657cf7c8f24da4b49f26fc" id="r_abcdead93cc657cf7c8f24da4b49f26fc"><td class="memItemLeft"><a id="abcdead93cc657cf7c8f24da4b49f26fc" name="abcdead93cc657cf7c8f24da4b49f26fc"></a>
 float&#160;</td><td class="memItemRight"><b>duration</b> {0.0f}</td></tr>
+<tr class="memdesc:abcdead93cc657cf7c8f24da4b49f26fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">本段时长 <br /></td></tr>
 <tr class="memitem:a0375d887c596c124c834b1c6f8af4022" id="r_a0375d887c596c124c834b1c6f8af4022"><td class="memItemLeft"><a id="a0375d887c596c124c834b1c6f8af4022" name="a0375d887c596c124c834b1c6f8af4022"></a>
 float&#160;</td><td class="memItemRight"><b>start_displacement</b> {0.0f}</td></tr>
+<tr class="memdesc:a0375d887c596c124c834b1c6f8af4022"><td class="mdescLeft">&#160;</td><td class="mdescRight">段起点的位移 <br /></td></tr>
 <tr class="memitem:a2439ae22b5e85ee6ef2004d7820d1c98" id="r_a2439ae22b5e85ee6ef2004d7820d1c98"><td class="memItemLeft"><a id="a2439ae22b5e85ee6ef2004d7820d1c98" name="a2439ae22b5e85ee6ef2004d7820d1c98"></a>
 float&#160;</td><td class="memItemRight"><b>start_velocity</b> {0.0f}</td></tr>
+<tr class="memdesc:a2439ae22b5e85ee6ef2004d7820d1c98"><td class="mdescLeft">&#160;</td><td class="mdescRight">段起点的速度 <br /></td></tr>
 <tr class="memitem:ac67845b9f623b86490de3dbec047a445" id="r_ac67845b9f623b86490de3dbec047a445"><td class="memItemLeft"><a id="ac67845b9f623b86490de3dbec047a445" name="ac67845b9f623b86490de3dbec047a445"></a>
 float&#160;</td><td class="memItemRight"><b>start_acceleration</b> {0.0f}</td></tr>
+<tr class="memdesc:ac67845b9f623b86490de3dbec047a445"><td class="mdescLeft">&#160;</td><td class="mdescRight">段起点的加速度 <br /></td></tr>
 <tr class="memitem:a3fb7a17d99dcd64012aec2726e1bc33a" id="r_a3fb7a17d99dcd64012aec2726e1bc33a"><td class="memItemLeft"><a id="a3fb7a17d99dcd64012aec2726e1bc33a" name="a3fb7a17d99dcd64012aec2726e1bc33a"></a>
 float&#160;</td><td class="memItemRight"><b>jerk</b> {0.0f}</td></tr>
+<tr class="memdesc:a3fb7a17d99dcd64012aec2726e1bc33a"><td class="mdescLeft">&#160;</td><td class="mdescRight">本段的 jerk <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>一段恒 jerk 的轨迹 </p>
+<dl class="section note"><dt>Note</dt><dd>只存起点和 jerk,终点由公式推出,不重复保存。 </dd></dl>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/planner/<a class="el" href="algorithm_2planner_2motion_8hpp_source.html">motion.hpp</a></li>
 </ul>
 </div><!-- contents -->

@@ -145,13 +145,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::MotionSample Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>一次采样输出  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="algorithm_2planner_2motion_8hpp_source.html">motion.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::algorithm::MotionSample:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1algorithm_1_1_motion_sample__coll__graph.png" border="0" usemap="#aunimux_1_1algorithm_1_1_motion_sample_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1algorithm_1_1_motion_sample_coll__map" id="aunimux_1_1algorithm_1_1_motion_sample_coll__map">
-<area shape="rect" title=" " alt="" coords="5,116,139,156"/>
-<area shape="rect" href="structunimux_1_1algorithm_1_1_motion_state.html" title=" " alt="" coords="5,5,139,45"/>
+<area shape="rect" title="一次采样输出" alt="" coords="5,116,139,156"/>
+<area shape="rect" href="structunimux_1_1algorithm_1_1_motion_state.html" title="某一时刻的完整运动状态" alt="" coords="5,5,139,45"/>
 <area shape="poly" title=" " alt="" coords="75,59,75,116,69,116,69,59"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -160,10 +165,15 @@ Collaboration diagram for unimux::algorithm::MotionSample:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:abf9af8622a04743600dbeeda8e170a99" id="r_abf9af8622a04743600dbeeda8e170a99"><td class="memItemLeft"><a id="abf9af8622a04743600dbeeda8e170a99" name="abf9af8622a04743600dbeeda8e170a99"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>&#160;</td><td class="memItemRight"><b>state</b> {}</td></tr>
+<tr class="memdesc:abf9af8622a04743600dbeeda8e170a99"><td class="mdescLeft">&#160;</td><td class="mdescRight">该时刻的运动状态 <br /></td></tr>
 <tr class="memitem:abb5be5be47964648017fe4fb92b8087e" id="r_abb5be5be47964648017fe4fb92b8087e"><td class="memItemLeft"><a id="abb5be5be47964648017fe4fb92b8087e" name="abb5be5be47964648017fe4fb92b8087e"></a>
 float&#160;</td><td class="memItemRight"><b>jerk</b> {0.0f}</td></tr>
+<tr class="memdesc:abb5be5be47964648017fe4fb92b8087e"><td class="mdescLeft">&#160;</td><td class="mdescRight">该时刻所在段的 jerk <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>一次采样输出 </p>
+<dl class="section note"><dt>Note</dt><dd>jerk 是段的属性,不参与状态的连续性判断。 </dd></dl>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/planner/<a class="el" href="algorithm_2planner_2motion_8hpp_source.html">motion.hpp</a></li>
 </ul>
 </div><!-- contents -->

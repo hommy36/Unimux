@@ -194,31 +194,186 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AMatrix_3C_20Rows_2C_20Cols_20_3E" id="r_unimux_3A_3Aalgorithm_3A_3AMatrix_3C_20Rows_2C_20Cols_20_3E"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix&lt; Rows, Cols &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">定长矩阵  <a href="structunimux_1_1algorithm_1_1_matrix.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ac1632ff41fd76110ed70f9c7ad68fe43" id="r_ac1632ff41fd76110ed70f9c7ad68fe43"><td class="memTemplParams" colspan="2"><a id="ac1632ff41fd76110ed70f9c7ad68fe43" name="ac1632ff41fd76110ed70f9c7ad68fe43"></a>
-template&lt;std::size_t Rows, std::size_t Cols&gt; </td></tr>
-<tr class="memitem:ac1632ff41fd76110ed70f9c7ad68fe43 template"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt;&#160;</td><td class="memItemRight"><b>unimux::algorithm::operator*</b> (float scale, const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt; &amp;matrix)</td></tr>
-<tr class="memitem:a01c6c90724ebef72f366600e65be5ac4" id="r_a01c6c90724ebef72f366600e65be5ac4"><td class="memTemplParams" colspan="2"><a id="a01c6c90724ebef72f366600e65be5ac4" name="a01c6c90724ebef72f366600e65be5ac4"></a>
-template&lt;std::size_t Rows, std::size_t Cols&gt; </td></tr>
-<tr class="memitem:a01c6c90724ebef72f366600e65be5ac4 template"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt;&#160;</td><td class="memItemRight"><b>unimux::algorithm::detail::nan_result</b> ()</td></tr>
-<tr class="memitem:a8b22f827fd4070e6a8c25e45f204f432" id="r_a8b22f827fd4070e6a8c25e45f204f432"><td class="memTemplParams" colspan="2"><a id="a8b22f827fd4070e6a8c25e45f204f432" name="a8b22f827fd4070e6a8c25e45f204f432"></a>
-template&lt;std::size_t N, std::size_t M&gt; </td></tr>
-<tr class="memitem:a8b22f827fd4070e6a8c25e45f204f432 template"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, M &gt;&#160;</td><td class="memItemRight"><b>unimux::algorithm::solve</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, N &gt; &amp;a, const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, M &gt; &amp;b)</td></tr>
-<tr class="memitem:ab367c3dfc6d000cc68eaad1a4ff9b7e9" id="r_ab367c3dfc6d000cc68eaad1a4ff9b7e9"><td class="memTemplParams" colspan="2"><a id="ab367c3dfc6d000cc68eaad1a4ff9b7e9" name="ab367c3dfc6d000cc68eaad1a4ff9b7e9"></a>
-template&lt;std::size_t N, std::size_t M&gt; </td></tr>
-<tr class="memitem:ab367c3dfc6d000cc68eaad1a4ff9b7e9 template"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, M &gt;&#160;</td><td class="memItemRight"><b>unimux::algorithm::solve_spd</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, N &gt; &amp;a, const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, M &gt; &amp;b)</td></tr>
+<tr class="memitem:ac1632ff41fd76110ed70f9c7ad68fe43" id="r_ac1632ff41fd76110ed70f9c7ad68fe43"><td class="memTemplParams" colspan="2">template&lt;std::size_t Rows, std::size_t Cols&gt; </td></tr>
+<tr class="memitem:ac1632ff41fd76110ed70f9c7ad68fe43 template"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac1632ff41fd76110ed70f9c7ad68fe43">unimux::algorithm::operator*</a> (float scale, const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt; &amp;matrix)</td></tr>
+<tr class="memdesc:ac1632ff41fd76110ed70f9c7ad68fe43"><td class="mdescLeft">&#160;</td><td class="mdescRight">标量在左的乘法  <br /></td></tr>
+<tr class="memitem:a01c6c90724ebef72f366600e65be5ac4" id="r_a01c6c90724ebef72f366600e65be5ac4"><td class="memTemplParams" colspan="2">template&lt;std::size_t Rows, std::size_t Cols&gt; </td></tr>
+<tr class="memitem:a01c6c90724ebef72f366600e65be5ac4 template"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a01c6c90724ebef72f366600e65be5ac4">unimux::algorithm::detail::nan_result</a> ()</td></tr>
+<tr class="memdesc:a01c6c90724ebef72f366600e65be5ac4"><td class="mdescLeft">&#160;</td><td class="mdescRight">构造各元素为 NaN 的矩阵  <br /></td></tr>
+<tr class="memitem:a8b22f827fd4070e6a8c25e45f204f432" id="r_a8b22f827fd4070e6a8c25e45f204f432"><td class="memTemplParams" colspan="2">template&lt;std::size_t N, std::size_t M&gt; </td></tr>
+<tr class="memitem:a8b22f827fd4070e6a8c25e45f204f432 template"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, M &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8b22f827fd4070e6a8c25e45f204f432">unimux::algorithm::solve</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, N &gt; &amp;a, const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, M &gt; &amp;b)</td></tr>
+<tr class="memdesc:a8b22f827fd4070e6a8c25e45f204f432"><td class="mdescLeft">&#160;</td><td class="mdescRight">解线性方程组 A 乘 X 等于 B  <br /></td></tr>
+<tr class="memitem:ab367c3dfc6d000cc68eaad1a4ff9b7e9" id="r_ab367c3dfc6d000cc68eaad1a4ff9b7e9"><td class="memTemplParams" colspan="2">template&lt;std::size_t N, std::size_t M&gt; </td></tr>
+<tr class="memitem:ab367c3dfc6d000cc68eaad1a4ff9b7e9 template"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, M &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab367c3dfc6d000cc68eaad1a4ff9b7e9">unimux::algorithm::solve_spd</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, N &gt; &amp;a, const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, M &gt; &amp;b)</td></tr>
+<tr class="memdesc:ab367c3dfc6d000cc68eaad1a4ff9b7e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">解对称正定的线性方程组  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a9e3ae72b316bb4a6fa9c036f4f1e0dba" id="r_a9e3ae72b316bb4a6fa9c036f4f1e0dba"><td class="memItemLeft"><a id="a9e3ae72b316bb4a6fa9c036f4f1e0dba" name="a9e3ae72b316bb4a6fa9c036f4f1e0dba"></a>
 constexpr float&#160;</td><td class="memItemRight"><b>unimux::algorithm::MATRIX_SINGULAR_TOLERANCE</b> = 1.0e-6f</td></tr>
+<tr class="memdesc:a9e3ae72b316bb4a6fa9c036f4f1e0dba"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断矩阵奇异用的相对阈值:主元绝对值小于最大元素乘该值时视作奇异 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供定长矩阵,含行列式、转置、逆、LU 与 Cholesky 求解。 </p>
 <dl class="section date"><dt>Date</dt><dd>2026-12-06 </dd></dl>
-</div></div><!-- contents -->
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a01c6c90724ebef72f366600e65be5ac4" name="a01c6c90724ebef72f366600e65be5ac4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01c6c90724ebef72f366600e65be5ac4">&#9670;&#160;</a></span>nan_result()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">Matrix&lt; Rows, Cols &gt; unimux::algorithm::detail::nan_result </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>构造各元素为 NaN 的矩阵 </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Rows</td><td>行数 </td></tr>
+    <tr><td class="paramname">Cols</td><td>列数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>全 NaN 矩阵 </dd></dl>
+
+</div>
+</div>
+<a id="ac1632ff41fd76110ed70f9c7ad68fe43" name="ac1632ff41fd76110ed70f9c7ad68fe43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1632ff41fd76110ed70f9c7ad68fe43">&#9670;&#160;</a></span>operator*()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Matrix&lt; Rows, Cols &gt; unimux::algorithm::operator* </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>scale</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>matrix</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>标量在左的乘法 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">scale</td><td>缩放系数 </td></tr>
+    <tr><td class="paramname">matrix</td><td>被缩放的矩阵 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>缩放结果 </dd></dl>
+
+</div>
+</div>
+<a id="a8b22f827fd4070e6a8c25e45f204f432" name="a8b22f827fd4070e6a8c25e45f204f432"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b22f827fd4070e6a8c25e45f204f432">&#9670;&#160;</a></span>solve()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t N, std::size_t M&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">Matrix&lt; N, M &gt; unimux::algorithm::solve </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, N &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, M &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>解线性方程组 A 乘 X 等于 B </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">N</td><td>系数矩阵的阶数 </td></tr>
+    <tr><td class="paramname">M</td><td>右端项的列数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>系数矩阵,可为非对称 </td></tr>
+    <tr><td class="paramname">b</td><td>右端项 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>解矩阵;输入非有限或奇异时返回全 NaN 矩阵 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>带部分主元的 LU 分解,不假设对称性。 </dd></dl>
+
+</div>
+</div>
+<a id="ab367c3dfc6d000cc68eaad1a4ff9b7e9" name="ab367c3dfc6d000cc68eaad1a4ff9b7e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab367c3dfc6d000cc68eaad1a4ff9b7e9">&#9670;&#160;</a></span>solve_spd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t N, std::size_t M&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">Matrix&lt; N, M &gt; unimux::algorithm::solve_spd </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, N &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; N, M &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>解对称正定的线性方程组 </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">N</td><td>系数矩阵的阶数 </td></tr>
+    <tr><td class="paramname">M</td><td>右端项的列数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>系数矩阵,必须对称正定 </td></tr>
+    <tr><td class="paramname">b</td><td>右端项 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>解矩阵;输入非正定或含非有限元素时返回全 NaN 矩阵 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>用 Cholesky 分解,比通用 LU 更快也更稳定。 </dd></dl>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>

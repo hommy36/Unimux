@@ -31,5 +31,6 @@ var searchData=
   ['crc8_5freflected_28',['crc8_reflected',['../checksum_8hpp.html#ac9ae4a3efa87a6621201e171120733cc',1,'unimux::algorithm']]],
   ['criticalsection_29',['CriticalSection',['../classunimux_1_1system_1_1_critical_section.html#af330285d400c2890aaec5fe5c4373ac3',1,'unimux::system::CriticalSection::CriticalSection() noexcept'],['../classunimux_1_1system_1_1_critical_section.html#ac073b34be9f8ca3f92a0ca5225857034',1,'unimux::system::CriticalSection::CriticalSection(const CriticalSection &amp;)=delete']]],
   ['cross_30',['cross',['../structunimux_1_1algorithm_1_1_vec3.html#a73c6b51ff22a58c6aa0d795443731095',1,'unimux::algorithm::Vec3']]],
-  ['cspin_31',['CSPin',['../classunimux_1_1pal_1_1_c_s_pin.html#ab3320050a812b17972c96ea945f3fbf8',1,'unimux::pal::CSPin']]]
+  ['cspin_31',['CSPin',['../classunimux_1_1pal_1_1_c_s_pin.html#ab3320050a812b17972c96ea945f3fbf8',1,'unimux::pal::CSPin']]],
+  ['current_32',['current',['../classunimux_1_1algorithm_1_1_trajectory_runner.html#a596a03e7da8948bb9a0c7cc19bcd54cb',1,'unimux::algorithm::TrajectoryRunner::current()'],['../classunimux_1_1algorithm_1_1_online_planner.html#ae306d6f7d4cbdc6f0f2ea358b51cd788',1,'unimux::algorithm::OnlinePlanner::current()']]]
 ];

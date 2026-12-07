@@ -145,13 +145,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::OnlinePlannerParams Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>在线规划器的配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="online_8hpp_source.html">online.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::algorithm::OnlinePlannerParams:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1algorithm_1_1_online_planner_params__coll__graph.png" border="0" usemap="#aunimux_1_1algorithm_1_1_online_planner_params_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1algorithm_1_1_online_planner_params_coll__map" id="aunimux_1_1algorithm_1_1_online_planner_params_coll__map">
-<area shape="rect" title=" " alt="" coords="5,116,153,156"/>
-<area shape="rect" href="structunimux_1_1algorithm_1_1_kinematic_limits.html" title=" " alt="" coords="13,5,146,45"/>
+<area shape="rect" title="在线规划器的配置" alt="" coords="5,116,153,156"/>
+<area shape="rect" href="structunimux_1_1algorithm_1_1_kinematic_limits.html" title="速度与加速度约束" alt="" coords="13,5,146,45"/>
 <area shape="poly" title=" " alt="" coords="82,59,82,116,77,116,77,59"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -160,12 +165,17 @@ Collaboration diagram for unimux::algorithm::OnlinePlannerParams:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:af7ecdc5512c5099371beaa2d76f0f178" id="r_af7ecdc5512c5099371beaa2d76f0f178"><td class="memItemLeft"><a id="af7ecdc5512c5099371beaa2d76f0f178" name="af7ecdc5512c5099371beaa2d76f0f178"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a>&#160;</td><td class="memItemRight"><b>limits</b> {}</td></tr>
+<tr class="memdesc:af7ecdc5512c5099371beaa2d76f0f178"><td class="mdescLeft">&#160;</td><td class="mdescRight">速度与加速度约束 <br /></td></tr>
 <tr class="memitem:a0457491d72e009cce572565aac9a482f" id="r_a0457491d72e009cce572565aac9a482f"><td class="memItemLeft"><a id="a0457491d72e009cce572565aac9a482f" name="a0457491d72e009cce572565aac9a482f"></a>
-ReplanPolicy&#160;</td><td class="memItemRight"><b>policy</b> {ReplanPolicy::DirectOrStop}</td></tr>
+<a class="el" href="online_8hpp.html#a285f8b0a79b6cf7aab98a17ec81650b7">ReplanPolicy</a>&#160;</td><td class="memItemRight"><b>policy</b> {<a class="el" href="online_8hpp.html#a285f8b0a79b6cf7aab98a17ec81650b7a06d66e76decd479567b84da27628975c">ReplanPolicy::DirectOrStop</a>}</td></tr>
+<tr class="memdesc:a0457491d72e009cce572565aac9a482f"><td class="mdescLeft">&#160;</td><td class="mdescRight">无法直达时的处理策略 <br /></td></tr>
 <tr class="memitem:ae5d0862602140e74dd583368f9706dc4" id="r_ae5d0862602140e74dd583368f9706dc4"><td class="memItemLeft"><a id="ae5d0862602140e74dd583368f9706dc4" name="ae5d0862602140e74dd583368f9706dc4"></a>
 float&#160;</td><td class="memItemRight"><b>replan_tolerance</b> {1.0e-4f}</td></tr>
+<tr class="memdesc:ae5d0862602140e74dd583368f9706dc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">目标变化小于此值时不重建轨迹 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>在线规划器的配置 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/planner/<a class="el" href="online_8hpp_source.html">online.hpp</a></li>
 </ul>
 </div><!-- contents -->

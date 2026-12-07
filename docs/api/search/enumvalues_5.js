@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['gyro_0',['Gyro',['../namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4aaf613d2d84bfcc9538ab8da90946cadac',1,'unimux::device']]]
+  ['finished_0',['Finished',['../online_8hpp.html#ac83cb0c80a4eea9e72f0fcef6f7c5b21a8f3d10eb21bd36347c258679eba9e92b',1,'unimux::algorithm']]]
 ];

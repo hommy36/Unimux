@@ -145,12 +145,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::AttitudeESKFParams Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>姿态误差状态滤波器的配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="attitude__eskf_8hpp_source.html">attitude_eskf.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::algorithm::AttitudeESKFParams:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1algorithm_1_1_attitude_e_s_k_f_params__coll__graph.png" border="0" usemap="#aunimux_1_1algorithm_1_1_attitude_e_s_k_f_params_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1algorithm_1_1_attitude_e_s_k_f_params_coll__map" id="aunimux_1_1algorithm_1_1_attitude_e_s_k_f_params_coll__map">
-<area shape="rect" title=" " alt="" coords="13,121,160,161"/>
+<area shape="rect" title="姿态误差状态滤波器的配置" alt="" coords="13,121,160,161"/>
 <area shape="rect" href="structunimux_1_1algorithm_1_1_vec3.html" title="三维向量" alt="" coords="5,5,168,31"/>
 <area shape="poly" title=" " alt="" coords="89,45,89,121,84,121,84,45"/>
 </map>
@@ -160,28 +165,42 @@ Collaboration diagram for unimux::algorithm::AttitudeESKFParams:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a923fe0468a80babd60d107df99919b95" id="r_a923fe0468a80babd60d107df99919b95"><td class="memItemLeft"><a id="a923fe0468a80babd60d107df99919b95" name="a923fe0468a80babd60d107df99919b95"></a>
 float&#160;</td><td class="memItemRight"><b>gyro_noise_density</b> {5.0e-4f}</td></tr>
+<tr class="memdesc:a923fe0468a80babd60d107df99919b95"><td class="mdescLeft">&#160;</td><td class="mdescRight">陀螺噪声密度,单位 (rad/s)/sqrt(Hz) <br /></td></tr>
 <tr class="memitem:ada2e35c006b414255b02b0706c4c62dd" id="r_ada2e35c006b414255b02b0706c4c62dd"><td class="memItemLeft"><a id="ada2e35c006b414255b02b0706c4c62dd" name="ada2e35c006b414255b02b0706c4c62dd"></a>
 float&#160;</td><td class="memItemRight"><b>gyro_bias_random_walk</b> {1.0e-5f}</td></tr>
+<tr class="memdesc:ada2e35c006b414255b02b0706c4c62dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">零偏随机游走,单位 rad/s^2/sqrt(Hz) <br /></td></tr>
 <tr class="memitem:a9c434df573d6deee6c6b404b2433a65f" id="r_a9c434df573d6deee6c6b404b2433a65f"><td class="memItemLeft"><a id="a9c434df573d6deee6c6b404b2433a65f" name="a9c434df573d6deee6c6b404b2433a65f"></a>
 float&#160;</td><td class="memItemRight"><b>accel_direction_noise_rad</b> {0.03f}</td></tr>
+<tr class="memdesc:a9c434df573d6deee6c6b404b2433a65f"><td class="mdescLeft">&#160;</td><td class="mdescRight">归一化重力方向的测量标准差,约 1.72 度 <br /></td></tr>
 <tr class="memitem:ada1f853908458f5b350fd575188364e1" id="r_ada1f853908458f5b350fd575188364e1"><td class="memItemLeft"><a id="ada1f853908458f5b350fd575188364e1" name="ada1f853908458f5b350fd575188364e1"></a>
 float&#160;</td><td class="memItemRight"><b>mag_heading_noise_rad</b> {0.087f}</td></tr>
+<tr class="memdesc:ada1f853908458f5b350fd575188364e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">磁航向的测量标准差,约 5 度 <br /></td></tr>
 <tr class="memitem:ac30a719b014c4d399c09f755e3d10474" id="r_ac30a719b014c4d399c09f755e3d10474"><td class="memItemLeft"><a id="ac30a719b014c4d399c09f755e3d10474" name="ac30a719b014c4d399c09f755e3d10474"></a>
 float&#160;</td><td class="memItemRight"><b>initial_tilt_std_rad</b> {0.035f}</td></tr>
+<tr class="memdesc:ac30a719b014c4d399c09f755e3d10474"><td class="mdescLeft">&#160;</td><td class="mdescRight">初始横滚与俯仰标准差,约 2 度 <br /></td></tr>
 <tr class="memitem:a09f16575bed2c0e14fb20b44b1fa7448" id="r_a09f16575bed2c0e14fb20b44b1fa7448"><td class="memItemLeft"><a id="a09f16575bed2c0e14fb20b44b1fa7448" name="a09f16575bed2c0e14fb20b44b1fa7448"></a>
 float&#160;</td><td class="memItemRight"><b>initial_yaw_std_rad</b> {0.02f}</td></tr>
+<tr class="memdesc:a09f16575bed2c0e14fb20b44b1fa7448"><td class="mdescLeft">&#160;</td><td class="mdescRight">初始偏航标准差,约 1.15 度 <br /></td></tr>
 <tr class="memitem:ad2c6d038cb2e31355bfc9f835d1c6c9f" id="r_ad2c6d038cb2e31355bfc9f835d1c6c9f"><td class="memItemLeft"><a id="ad2c6d038cb2e31355bfc9f835d1c6c9f" name="ad2c6d038cb2e31355bfc9f835d1c6c9f"></a>
 float&#160;</td><td class="memItemRight"><b>initial_gyro_bias_std_rads</b> {0.001f}</td></tr>
+<tr class="memdesc:ad2c6d038cb2e31355bfc9f835d1c6c9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">初始零偏标准差,单位 rad/s <br /></td></tr>
 <tr class="memitem:a13a5d4f6849c08646d1105b47326e780" id="r_a13a5d4f6849c08646d1105b47326e780"><td class="memItemLeft"><a id="a13a5d4f6849c08646d1105b47326e780" name="a13a5d4f6849c08646d1105b47326e780"></a>
 float&#160;</td><td class="memItemRight"><b>gravity</b> {9.80665f}</td></tr>
+<tr class="memdesc:a13a5d4f6849c08646d1105b47326e780"><td class="mdescLeft">&#160;</td><td class="mdescRight">当地重力加速度,单位 m/s^2 <br /></td></tr>
 <tr class="memitem:a9028ffd197cbacac55a5e9ac17456ad9" id="r_a9028ffd197cbacac55a5e9ac17456ad9"><td class="memItemLeft"><a id="a9028ffd197cbacac55a5e9ac17456ad9" name="a9028ffd197cbacac55a5e9ac17456ad9"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a>&#160;</td><td class="memItemRight"><b>gravity_direction</b> {0.0f, 0.0f, 1.0f}</td></tr>
+<tr class="memdesc:a9028ffd197cbacac55a5e9ac17456ad9"><td class="mdescLeft">&#160;</td><td class="mdescRight">导航系单位重力方向 <br /></td></tr>
 <tr class="memitem:ab74d64ca0f2bd09421945dc3586d2d0b" id="r_ab74d64ca0f2bd09421945dc3586d2d0b"><td class="memItemLeft"><a id="ab74d64ca0f2bd09421945dc3586d2d0b" name="ab74d64ca0f2bd09421945dc3586d2d0b"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">Vec3</a>&#160;</td><td class="memItemRight"><b>mag_direction</b> {1.0f, 0.0f, 0.0f}</td></tr>
+<tr class="memdesc:ab74d64ca0f2bd09421945dc3586d2d0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">导航系磁场水平方向 <br /></td></tr>
 <tr class="memitem:ab624ec9ce910054170b928d1755ddc47" id="r_ab624ec9ce910054170b928d1755ddc47"><td class="memItemLeft"><a id="ab624ec9ce910054170b928d1755ddc47" name="ab624ec9ce910054170b928d1755ddc47"></a>
 bool&#160;</td><td class="memItemRight"><b>is_z_bias_estimated</b> {false}</td></tr>
+<tr class="memdesc:ab624ec9ce910054170b928d1755ddc47"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否在线估计 Z 零偏;关闭时该维方差恒为 0 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>姿态误差状态滤波器的配置 </p>
+<dl class="section note"><dt>Note</dt><dd>噪声密度与随机游走按连续时间给定,内部会乘 dt 或 sqrt(dt) 离散化。 </dd></dl>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/estimation/filter/<a class="el" href="attitude__eskf_8hpp_source.html">attitude_eskf.hpp</a></li>
 </ul>
 </div><!-- contents -->

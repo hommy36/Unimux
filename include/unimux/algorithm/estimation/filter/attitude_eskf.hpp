@@ -33,29 +33,39 @@
 // 滤波器退化为 5 维 + 可选磁航向。
 namespace unimux::algorithm
 {
+/**
+ * @brief 姿态误差状态滤波器的配置
+ * @note 噪声密度与随机游走按连续时间给定,内部会乘 dt 或 sqrt(dt) 离散化。
+ */
 struct AttitudeESKFParams
 {
-    float gyro_noise_density{5.0e-4f};           // (rad/s)/sqrt(Hz)
-    float gyro_bias_random_walk{1.0e-5f};        // rad/s^2/sqrt(Hz)
-    float accel_direction_noise_rad{0.03f};      // 归一化重力方向测量标准差,约 1.72°
-    float mag_heading_noise_rad{0.087f};         // 磁航向测量标准差,约 5°
-    float initial_tilt_std_rad{0.035f};          // 初始横滚/俯仰标准差,约 2°
-    float initial_yaw_std_rad{0.02f};            // 初始偏航标准差,约 1.15°
-    float initial_gyro_bias_std_rads{0.001f};    // 初始零偏标准差
-    float gravity{9.80665f};                     // 当地重力加速度
-    Vec3 gravity_direction{0.0f, 0.0f, 1.0f};    // 导航系单位重力方向
-    Vec3 mag_direction{1.0f, 0.0f, 0.0f};        // 导航系磁场水平方向
-    bool is_z_bias_estimated{false};             // 是否在线估计 Z 零偏
+    float gyro_noise_density{5.0e-4f};           ///< 陀螺噪声密度,单位 (rad/s)/sqrt(Hz)
+    float gyro_bias_random_walk{1.0e-5f};        ///< 零偏随机游走,单位 rad/s^2/sqrt(Hz)
+    float accel_direction_noise_rad{0.03f};      ///< 归一化重力方向的测量标准差,约 1.72 度
+    float mag_heading_noise_rad{0.087f};         ///< 磁航向的测量标准差,约 5 度
+    float initial_tilt_std_rad{0.035f};          ///< 初始横滚与俯仰标准差,约 2 度
+    float initial_yaw_std_rad{0.02f};            ///< 初始偏航标准差,约 1.15 度
+    float initial_gyro_bias_std_rads{0.001f};    ///< 初始零偏标准差,单位 rad/s
+    float gravity{9.80665f};                     ///< 当地重力加速度,单位 m/s^2
+    Vec3 gravity_direction{0.0f, 0.0f, 1.0f};    ///< 导航系单位重力方向
+    Vec3 mag_direction{1.0f, 0.0f, 0.0f};        ///< 导航系磁场水平方向
+    bool is_z_bias_estimated{false};             ///< 是否在线估计 Z 零偏;关闭时该维方差恒为 0
 };
 
+/**
+ * @brief 姿态误差状态 Kalman 滤波器
+ * @details 误差状态 6 维:姿态误差 3 加陀螺零偏误差 3。
+ *          is_z_bias_estimated 为 false 时第 6 维方差恒为 0,Z 零偏只由 set_z_gyro_bias 提供,
+ *          滤波器退化为 5 维加可选磁航向。
+ */
 struct AttitudeESKF
 {
-    static constexpr std::size_t ERROR_DIM = 6U;
-    using ErrorVector = Matrix<ERROR_DIM, 1>;
-    using ErrorMatrix = Matrix<ERROR_DIM, ERROR_DIM>;
-    using MeasureVector = Matrix<3, 1>;
-    using MeasureMatrix = Matrix<3, 3>;
-    using ObservationMatrix = Matrix<3, ERROR_DIM>;
+    static constexpr std::size_t ERROR_DIM = 6U;    ///< 误差状态维数:姿态误差 3 加零偏误差 3
+    using ErrorVector = Matrix<ERROR_DIM, 1>;    ///< 误差状态向量
+    using ErrorMatrix = Matrix<ERROR_DIM, ERROR_DIM>;    ///< 误差状态的方阵,用作协方差与转移矩阵
+    using MeasureVector = Matrix<3, 1>;    ///< 加速度量测向量
+    using MeasureMatrix = Matrix<3, 3>;    ///< 加速度量测的方阵,用作噪声协方差
+    using ObservationMatrix = Matrix<3, ERROR_DIM>;    ///< 观测矩阵
 
     /// 初始姿态与初始零偏;is_z_bias_estimated = false 时 bz 由 set_z_gyro_bias 单独维护。
     AttitudeESKF(const AttitudeESKFParams &params, const Quaternion &initial_attitude,
@@ -320,6 +330,10 @@ struct AttitudeESKF
         b_.z = bias_rads;
     }
 
+    /**
+     * @brief 按配置的初始标准差重建协方差
+     * @note 关闭 Z 零偏估计时第 6 维对角元置 0,不让它获得方差。
+     */
     void reset_covariance()
     {
         // P₀ = diag(σtilt², σtilt², σyaw², σbg², σbg², σbg²)
@@ -336,9 +350,9 @@ struct AttitudeESKF
         P_(5, 5) = params_.is_z_bias_estimated ? bias : 0.0f;
     }
 
-    Quaternion q_;     // 名义姿态,机体系到导航系
-    Vec3 b_;           // 陀螺零偏
-    ErrorMatrix P_;    // 误差状态协方差
+    Quaternion q_;     ///< 名义姿态,机体系到导航系
+    Vec3 b_;           ///< 陀螺零偏,单位 rad/s
+    ErrorMatrix P_;    ///< 误差状态协方差
 
 private:
     static Matrix<3, 3> skew(Vec3 vector)

@@ -145,55 +145,695 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::Matrix&lt; Rows, Cols &gt; Struct Template Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>定长矩阵  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="matrix_8hpp_source.html">matrix.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a72259f47acb230efcbd1f4c286a89e6f" id="r_a72259f47acb230efcbd1f4c286a89e6f"><td class="memItemLeft"><a id="a72259f47acb230efcbd1f4c286a89e6f" name="a72259f47acb230efcbd1f4c286a89e6f"></a>
-constexpr float &amp;&#160;</td><td class="memItemRight"><b>operator()</b> (std::size_t row, std::size_t col)</td></tr>
-<tr class="memitem:a65e14cee76d72c99d8103d5dc4076925" id="r_a65e14cee76d72c99d8103d5dc4076925"><td class="memItemLeft"><a id="a65e14cee76d72c99d8103d5dc4076925" name="a65e14cee76d72c99d8103d5dc4076925"></a>
-constexpr float&#160;</td><td class="memItemRight"><b>operator()</b> (std::size_t row, std::size_t col) const</td></tr>
-<tr class="memitem:a6e006cf1a287ba2e11c352e58c816aca" id="r_a6e006cf1a287ba2e11c352e58c816aca"><td class="memItemLeft"><a id="a6e006cf1a287ba2e11c352e58c816aca" name="a6e006cf1a287ba2e11c352e58c816aca"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><b>operator+</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;other) const</td></tr>
-<tr class="memitem:ae031860f4f93dd28d552817ccb597e30" id="r_ae031860f4f93dd28d552817ccb597e30"><td class="memItemLeft"><a id="ae031860f4f93dd28d552817ccb597e30" name="ae031860f4f93dd28d552817ccb597e30"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><b>operator-</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;other) const</td></tr>
-<tr class="memitem:adefd46123b2eb4795146e710b0aec6f2" id="r_adefd46123b2eb4795146e710b0aec6f2"><td class="memItemLeft"><a id="adefd46123b2eb4795146e710b0aec6f2" name="adefd46123b2eb4795146e710b0aec6f2"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><b>operator-</b> () const</td></tr>
-<tr class="memitem:af7d3d6fe33484d3761465a49c1b3caec" id="r_af7d3d6fe33484d3761465a49c1b3caec"><td class="memItemLeft"><a id="af7d3d6fe33484d3761465a49c1b3caec" name="af7d3d6fe33484d3761465a49c1b3caec"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;&#160;</td><td class="memItemRight"><b>operator+=</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;other)</td></tr>
-<tr class="memitem:a5f6b758c98b27199b41f98f124bbfc1a" id="r_a5f6b758c98b27199b41f98f124bbfc1a"><td class="memItemLeft"><a id="a5f6b758c98b27199b41f98f124bbfc1a" name="a5f6b758c98b27199b41f98f124bbfc1a"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;&#160;</td><td class="memItemRight"><b>operator-=</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;other)</td></tr>
-<tr class="memitem:a4112ffa5d44e93701273e8cd541346c3" id="r_a4112ffa5d44e93701273e8cd541346c3"><td class="memItemLeft"><a id="a4112ffa5d44e93701273e8cd541346c3" name="a4112ffa5d44e93701273e8cd541346c3"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><b>operator*</b> (float scale) const</td></tr>
-<tr class="memitem:a6dfc58e04a8cb4ad95e99365944a3105" id="r_a6dfc58e04a8cb4ad95e99365944a3105"><td class="memItemLeft"><a id="a6dfc58e04a8cb4ad95e99365944a3105" name="a6dfc58e04a8cb4ad95e99365944a3105"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><b>operator/</b> (float divisor) const</td></tr>
-<tr class="memitem:a7189262b390ba898feb53314d558cdab" id="r_a7189262b390ba898feb53314d558cdab"><td class="memItemLeft"><a id="a7189262b390ba898feb53314d558cdab" name="a7189262b390ba898feb53314d558cdab"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;&#160;</td><td class="memItemRight"><b>operator*=</b> (float scale)</td></tr>
-<tr class="memitem:a89e50d8156ae133cc3fc1a95a43b5a48" id="r_a89e50d8156ae133cc3fc1a95a43b5a48"><td class="memTemplParams" colspan="2"><a id="a89e50d8156ae133cc3fc1a95a43b5a48" name="a89e50d8156ae133cc3fc1a95a43b5a48"></a>
-template&lt;std::size_t OtherCols&gt; </td></tr>
-<tr class="memitem:a89e50d8156ae133cc3fc1a95a43b5a48 template"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, OtherCols &gt;&#160;</td><td class="memItemRight"><b>operator*</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Cols, OtherCols &gt; &amp;other) const</td></tr>
-<tr class="memitem:ab285e84cac93b05b80e40e9f34c4f1eb" id="r_ab285e84cac93b05b80e40e9f34c4f1eb"><td class="memItemLeft"><a id="ab285e84cac93b05b80e40e9f34c4f1eb" name="ab285e84cac93b05b80e40e9f34c4f1eb"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Cols, Rows &gt;&#160;</td><td class="memItemRight"><b>transposed</b> () const</td></tr>
-<tr class="memitem:a7b326ca322ff4adb1b84520fbb038381" id="r_a7b326ca322ff4adb1b84520fbb038381"><td class="memItemLeft"><a id="a7b326ca322ff4adb1b84520fbb038381" name="a7b326ca322ff4adb1b84520fbb038381"></a>
-constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Cols, Rows &gt;&#160;</td><td class="memItemRight"><b>T</b> () const</td></tr>
-<tr class="memitem:aacb90030f6c7712640f38502907785ef" id="r_aacb90030f6c7712640f38502907785ef"><td class="memItemLeft"><a id="aacb90030f6c7712640f38502907785ef" name="aacb90030f6c7712640f38502907785ef"></a>
-float&#160;</td><td class="memItemRight"><b>determinant</b> () const</td></tr>
-<tr class="memitem:a44d1d9c9fd65f28b39ef4da3a3c074ee" id="r_a44d1d9c9fd65f28b39ef4da3a3c074ee"><td class="memItemLeft"><a id="a44d1d9c9fd65f28b39ef4da3a3c074ee" name="a44d1d9c9fd65f28b39ef4da3a3c074ee"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><b>inverse</b> () const</td></tr>
-<tr class="memitem:a2042b198f27a04bb77b82574b440e1c0" id="r_a2042b198f27a04bb77b82574b440e1c0"><td class="memItemLeft"><a id="a2042b198f27a04bb77b82574b440e1c0" name="a2042b198f27a04bb77b82574b440e1c0"></a>
-bool&#160;</td><td class="memItemRight"><b>is_finite</b> () const</td></tr>
+<tr class="memitem:a72259f47acb230efcbd1f4c286a89e6f" id="r_a72259f47acb230efcbd1f4c286a89e6f"><td class="memItemLeft">constexpr float &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a72259f47acb230efcbd1f4c286a89e6f">operator()</a> (std::size_t row, std::size_t col)</td></tr>
+<tr class="memdesc:a72259f47acb230efcbd1f4c286a89e6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">元素访问  <br /></td></tr>
+<tr class="memitem:a65e14cee76d72c99d8103d5dc4076925" id="r_a65e14cee76d72c99d8103d5dc4076925"><td class="memItemLeft">constexpr float&#160;</td><td class="memItemRight"><a class="el" href="#a65e14cee76d72c99d8103d5dc4076925">operator()</a> (std::size_t row, std::size_t col) const</td></tr>
+<tr class="memdesc:a65e14cee76d72c99d8103d5dc4076925"><td class="mdescLeft">&#160;</td><td class="mdescRight">元素访问,只读  <br /></td></tr>
+<tr class="memitem:a6e006cf1a287ba2e11c352e58c816aca" id="r_a6e006cf1a287ba2e11c352e58c816aca"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6e006cf1a287ba2e11c352e58c816aca">operator+</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;other) const</td></tr>
+<tr class="memdesc:a6e006cf1a287ba2e11c352e58c816aca"><td class="mdescLeft">&#160;</td><td class="mdescRight">逐元素相加  <br /></td></tr>
+<tr class="memitem:ae031860f4f93dd28d552817ccb597e30" id="r_ae031860f4f93dd28d552817ccb597e30"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae031860f4f93dd28d552817ccb597e30">operator-</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;other) const</td></tr>
+<tr class="memdesc:ae031860f4f93dd28d552817ccb597e30"><td class="mdescLeft">&#160;</td><td class="mdescRight">逐元素相减  <br /></td></tr>
+<tr class="memitem:adefd46123b2eb4795146e710b0aec6f2" id="r_adefd46123b2eb4795146e710b0aec6f2"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><a class="el" href="#adefd46123b2eb4795146e710b0aec6f2">operator-</a> () const</td></tr>
+<tr class="memdesc:adefd46123b2eb4795146e710b0aec6f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">逐元素取反  <br /></td></tr>
+<tr class="memitem:af7d3d6fe33484d3761465a49c1b3caec" id="r_af7d3d6fe33484d3761465a49c1b3caec"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#af7d3d6fe33484d3761465a49c1b3caec">operator+=</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;other)</td></tr>
+<tr class="memdesc:af7d3d6fe33484d3761465a49c1b3caec"><td class="mdescLeft">&#160;</td><td class="mdescRight">就地相加  <br /></td></tr>
+<tr class="memitem:a5f6b758c98b27199b41f98f124bbfc1a" id="r_a5f6b758c98b27199b41f98f124bbfc1a"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a5f6b758c98b27199b41f98f124bbfc1a">operator-=</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;other)</td></tr>
+<tr class="memdesc:a5f6b758c98b27199b41f98f124bbfc1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">就地相减  <br /></td></tr>
+<tr class="memitem:a4112ffa5d44e93701273e8cd541346c3" id="r_a4112ffa5d44e93701273e8cd541346c3"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4112ffa5d44e93701273e8cd541346c3">operator*</a> (float scale) const</td></tr>
+<tr class="memdesc:a4112ffa5d44e93701273e8cd541346c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">逐元素乘以标量  <br /></td></tr>
+<tr class="memitem:a6dfc58e04a8cb4ad95e99365944a3105" id="r_a6dfc58e04a8cb4ad95e99365944a3105"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6dfc58e04a8cb4ad95e99365944a3105">operator/</a> (float divisor) const</td></tr>
+<tr class="memdesc:a6dfc58e04a8cb4ad95e99365944a3105"><td class="mdescLeft">&#160;</td><td class="mdescRight">逐元素除以标量  <br /></td></tr>
+<tr class="memitem:a7189262b390ba898feb53314d558cdab" id="r_a7189262b390ba898feb53314d558cdab"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a7189262b390ba898feb53314d558cdab">operator*=</a> (float scale)</td></tr>
+<tr class="memdesc:a7189262b390ba898feb53314d558cdab"><td class="mdescLeft">&#160;</td><td class="mdescRight">就地缩放  <br /></td></tr>
+<tr class="memitem:a89e50d8156ae133cc3fc1a95a43b5a48" id="r_a89e50d8156ae133cc3fc1a95a43b5a48"><td class="memTemplParams" colspan="2">template&lt;std::size_t OtherCols&gt; </td></tr>
+<tr class="memitem:a89e50d8156ae133cc3fc1a95a43b5a48 template"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, OtherCols &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a89e50d8156ae133cc3fc1a95a43b5a48">operator*</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Cols, OtherCols &gt; &amp;other) const</td></tr>
+<tr class="memdesc:a89e50d8156ae133cc3fc1a95a43b5a48"><td class="mdescLeft">&#160;</td><td class="mdescRight">矩阵乘法  <br /></td></tr>
+<tr class="memitem:ab285e84cac93b05b80e40e9f34c4f1eb" id="r_ab285e84cac93b05b80e40e9f34c4f1eb"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Cols, Rows &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab285e84cac93b05b80e40e9f34c4f1eb">transposed</a> () const</td></tr>
+<tr class="memdesc:ab285e84cac93b05b80e40e9f34c4f1eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">求转置  <br /></td></tr>
+<tr class="memitem:a7b326ca322ff4adb1b84520fbb038381" id="r_a7b326ca322ff4adb1b84520fbb038381"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Cols, Rows &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7b326ca322ff4adb1b84520fbb038381">T</a> () const</td></tr>
+<tr class="memdesc:a7b326ca322ff4adb1b84520fbb038381"><td class="mdescLeft">&#160;</td><td class="mdescRight">求转置,与 transposed 等价  <br /></td></tr>
+<tr class="memitem:aacb90030f6c7712640f38502907785ef" id="r_aacb90030f6c7712640f38502907785ef"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#aacb90030f6c7712640f38502907785ef">determinant</a> () const</td></tr>
+<tr class="memdesc:aacb90030f6c7712640f38502907785ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">求行列式  <br /></td></tr>
+<tr class="memitem:a44d1d9c9fd65f28b39ef4da3a3c074ee" id="r_a44d1d9c9fd65f28b39ef4da3a3c074ee"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><a class="el" href="#a44d1d9c9fd65f28b39ef4da3a3c074ee">inverse</a> () const</td></tr>
+<tr class="memdesc:a44d1d9c9fd65f28b39ef4da3a3c074ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">求逆  <br /></td></tr>
+<tr class="memitem:a2042b198f27a04bb77b82574b440e1c0" id="r_a2042b198f27a04bb77b82574b440e1c0"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2042b198f27a04bb77b82574b440e1c0">is_finite</a> () const</td></tr>
+<tr class="memdesc:a2042b198f27a04bb77b82574b440e1c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断全部元素是否都是有限值  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a73eabe35c0ec6725f30616d94db9dca1" id="r_a73eabe35c0ec6725f30616d94db9dca1"><td class="memItemLeft"><a id="a73eabe35c0ec6725f30616d94db9dca1" name="a73eabe35c0ec6725f30616d94db9dca1"></a>
-static constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><b>identity</b> ()</td></tr>
-<tr class="memitem:a75b56991774511d30ef2530e05214b14" id="r_a75b56991774511d30ef2530e05214b14"><td class="memItemLeft"><a id="a75b56991774511d30ef2530e05214b14" name="a75b56991774511d30ef2530e05214b14"></a>
-static constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><b>I</b> ()</td></tr>
+<tr class="memitem:a73eabe35c0ec6725f30616d94db9dca1" id="r_a73eabe35c0ec6725f30616d94db9dca1"><td class="memItemLeft">static constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><a class="el" href="#a73eabe35c0ec6725f30616d94db9dca1">identity</a> ()</td></tr>
+<tr class="memdesc:a73eabe35c0ec6725f30616d94db9dca1"><td class="mdescLeft">&#160;</td><td class="mdescRight">构造单位阵  <br /></td></tr>
+<tr class="memitem:a75b56991774511d30ef2530e05214b14" id="r_a75b56991774511d30ef2530e05214b14"><td class="memItemLeft">static constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&#160;</td><td class="memItemRight"><a class="el" href="#a75b56991774511d30ef2530e05214b14">I</a> ()</td></tr>
+<tr class="memdesc:a75b56991774511d30ef2530e05214b14"><td class="mdescLeft">&#160;</td><td class="mdescRight">构造单位阵,与 identity 等价  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a60f03c861aa84d83fb96fd7b24b52a41" id="r_a60f03c861aa84d83fb96fd7b24b52a41"><td class="memItemLeft"><a id="a60f03c861aa84d83fb96fd7b24b52a41" name="a60f03c861aa84d83fb96fd7b24b52a41"></a>
 std::array&lt; float, Rows *Cols &gt;&#160;</td><td class="memItemRight"><b>data</b> {}</td></tr>
+<tr class="memdesc:a60f03c861aa84d83fb96fd7b24b52a41"><td class="mdescLeft">&#160;</td><td class="mdescRight">行主序存储的全部元素 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><div class="compoundTemplParams">template&lt;std::size_t Rows, std::size_t Cols&gt;<br />
+struct unimux::algorithm::Matrix&lt; Rows, Cols &gt;</div><p>定长矩阵 </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Rows</td><td>行数,编译期确定 </td></tr>
+    <tr><td class="paramname">Cols</td><td>列数,编译期确定</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>行主序,元素一律 float,内联存储、无内部堆分配。 乘法、转置、逆与线性求解都靠编译器展开或固定次数循环。 </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="aacb90030f6c7712640f38502907785ef" name="aacb90030f6c7712640f38502907785ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aacb90030f6c7712640f38502907785ef">&#9670;&#160;</a></span>determinant()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::determinant </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>求行列式 </p>
+<dl class="section return"><dt>Returns</dt><dd>行列式 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>带部分主元的消元,过程不改动自身;非方阵时行为未定义。 </dd></dl>
+
+</div>
+</div>
+<a id="a75b56991774511d30ef2530e05214b14" name="a75b56991774511d30ef2530e05214b14"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75b56991774511d30ef2530e05214b14">&#9670;&#160;</a></span>I()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::I </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>构造单位阵,与 identity 等价 </p>
+<dl class="section return"><dt>Returns</dt><dd>单位阵 </dd></dl>
+
+</div>
+</div>
+<a id="a73eabe35c0ec6725f30616d94db9dca1" name="a73eabe35c0ec6725f30616d94db9dca1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73eabe35c0ec6725f30616d94db9dca1">&#9670;&#160;</a></span>identity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::identity </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>构造单位阵 </p>
+<dl class="section return"><dt>Returns</dt><dd>对角线为 1、其余为 0 的矩阵 </dd></dl>
+
+</div>
+</div>
+<a id="a44d1d9c9fd65f28b39ef4da3a3c074ee" name="a44d1d9c9fd65f28b39ef4da3a3c074ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44d1d9c9fd65f28b39ef4da3a3c074ee">&#9670;&#160;</a></span>inverse()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::inverse </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>求逆 </p>
+<dl class="section return"><dt>Returns</dt><dd>逆矩阵;输入奇异或含非有限元素时各元素为 NaN,由调用方用 is_finite 判断 </dd></dl>
+
+</div>
+</div>
+<a id="a2042b198f27a04bb77b82574b440e1c0" name="a2042b198f27a04bb77b82574b440e1c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2042b198f27a04bb77b82574b440e1c0">&#9670;&#160;</a></span>is_finite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::is_finite </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断全部元素是否都是有限值 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示有限 </dd></dl>
+
+</div>
+</div>
+<a id="a72259f47acb230efcbd1f4c286a89e6f" name="a72259f47acb230efcbd1f4c286a89e6f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72259f47acb230efcbd1f4c286a89e6f">&#9670;&#160;</a></span>operator()() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float &amp; <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator() </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>row</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>col</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>元素访问 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">row</td><td>行下标 </td></tr>
+    <tr><td class="paramname">col</td><td>列下标 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>元素的可写引用 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>越界触发断言。 </dd></dl>
+
+</div>
+</div>
+<a id="a65e14cee76d72c99d8103d5dc4076925" name="a65e14cee76d72c99d8103d5dc4076925"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65e14cee76d72c99d8103d5dc4076925">&#9670;&#160;</a></span>operator()() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator() </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>row</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>col</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>元素访问,只读 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">row</td><td>行下标 </td></tr>
+    <tr><td class="paramname">col</td><td>列下标 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>元素的副本 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>越界触发断言。 </dd></dl>
+
+</div>
+</div>
+<a id="a89e50d8156ae133cc3fc1a95a43b5a48" name="a89e50d8156ae133cc3fc1a95a43b5a48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89e50d8156ae133cc3fc1a95a43b5a48">&#9670;&#160;</a></span>operator*() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<div class="memtemplate">
+template&lt;std::size_t OtherCols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, OtherCols &gt; <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator* </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Cols, OtherCols &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>矩阵乘法 </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">OtherCols</td><td>右操作数的列数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>右操作数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>尺寸为 Rows 乘 OtherCols 的乘积 </dd></dl>
+
+</div>
+</div>
+<a id="a4112ffa5d44e93701273e8cd541346c3" name="a4112ffa5d44e93701273e8cd541346c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4112ffa5d44e93701273e8cd541346c3">&#9670;&#160;</a></span>operator*() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator* </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>scale</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>逐元素乘以标量 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">scale</td><td>缩放系数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>缩放结果 </dd></dl>
+
+</div>
+</div>
+<a id="a7189262b390ba898feb53314d558cdab" name="a7189262b390ba898feb53314d558cdab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7189262b390ba898feb53314d558cdab">&#9670;&#160;</a></span>operator*=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp; <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator*= </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>scale</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>就地缩放 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">scale</td><td>缩放系数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>自身的引用 </dd></dl>
+
+</div>
+</div>
+<a id="a6e006cf1a287ba2e11c352e58c816aca" name="a6e006cf1a287ba2e11c352e58c816aca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e006cf1a287ba2e11c352e58c816aca">&#9670;&#160;</a></span>operator+()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator+ </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>逐元素相加 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>另一个同尺寸矩阵 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>相加结果 </dd></dl>
+
+</div>
+</div>
+<a id="af7d3d6fe33484d3761465a49c1b3caec" name="af7d3d6fe33484d3761465a49c1b3caec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7d3d6fe33484d3761465a49c1b3caec">&#9670;&#160;</a></span>operator+=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp; <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator+= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>就地相加 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>另一个同尺寸矩阵 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>自身的引用 </dd></dl>
+
+</div>
+</div>
+<a id="adefd46123b2eb4795146e710b0aec6f2" name="adefd46123b2eb4795146e710b0aec6f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adefd46123b2eb4795146e710b0aec6f2">&#9670;&#160;</a></span>operator-() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator- </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>逐元素取反 </p>
+<dl class="section return"><dt>Returns</dt><dd>取反结果 </dd></dl>
+
+</div>
+</div>
+<a id="ae031860f4f93dd28d552817ccb597e30" name="ae031860f4f93dd28d552817ccb597e30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae031860f4f93dd28d552817ccb597e30">&#9670;&#160;</a></span>operator-() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator- </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>逐元素相减 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>另一个同尺寸矩阵 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>相减结果 </dd></dl>
+
+</div>
+</div>
+<a id="a5f6b758c98b27199b41f98f124bbfc1a" name="a5f6b758c98b27199b41f98f124bbfc1a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f6b758c98b27199b41f98f124bbfc1a">&#9670;&#160;</a></span>operator-=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> &amp; <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator-= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Rows, Cols &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>就地相减 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>另一个同尺寸矩阵 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>自身的引用 </dd></dl>
+
+</div>
+</div>
+<a id="a6dfc58e04a8cb4ad95e99365944a3105" name="a6dfc58e04a8cb4ad95e99365944a3105"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6dfc58e04a8cb4ad95e99365944a3105">&#9670;&#160;</a></span>operator/()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a> <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::operator/ </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>divisor</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>逐元素除以标量 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">divisor</td><td>除数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>相除结果 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>只拒绝精确的零,小除数合法。 </dd></dl>
+
+</div>
+</div>
+<a id="a7b326ca322ff4adb1b84520fbb038381" name="a7b326ca322ff4adb1b84520fbb038381"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b326ca322ff4adb1b84520fbb038381">&#9670;&#160;</a></span>T()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Cols, Rows &gt; <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::T </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>求转置,与 transposed 等价 </p>
+<dl class="section return"><dt>Returns</dt><dd>转置矩阵 </dd></dl>
+
+</div>
+</div>
+<a id="ab285e84cac93b05b80e40e9f34c4f1eb" name="ab285e84cac93b05b80e40e9f34c4f1eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab285e84cac93b05b80e40e9f34c4f1eb">&#9670;&#160;</a></span>transposed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Rows, std::size_t Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">Matrix</a>&lt; Cols, Rows &gt; <a class="el" href="structunimux_1_1algorithm_1_1_matrix.html">unimux::algorithm::Matrix</a>&lt; Rows, Cols &gt;::transposed </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>求转置 </p>
+<dl class="section return"><dt>Returns</dt><dd>尺寸为 Cols 乘 Rows 的转置矩阵 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/math/<a class="el" href="matrix_8hpp_source.html">matrix.hpp</a></li>
 </ul>

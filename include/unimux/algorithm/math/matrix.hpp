@@ -26,29 +26,54 @@
 // 矩阵乘法、转置、逆、线性求解都靠编译器展开或固定次数循环,没有动态内存。
 namespace unimux::algorithm
 {
-// 判断矩阵奇异用的相对阈值:主元绝对值小于 max|a| * 该值时视作奇异。
+/// 判断矩阵奇异用的相对阈值:主元绝对值小于最大元素乘该值时视作奇异
 inline constexpr float MATRIX_SINGULAR_TOLERANCE = 1.0e-6f;
 
 template <std::size_t Rows, std::size_t Cols>
+/**
+ * @brief 定长矩阵
+ * @tparam Rows 行数,编译期确定
+ * @tparam Cols 列数,编译期确定
+ * @details 行主序,元素一律 float,内联存储、无内部堆分配。
+ *          乘法、转置、逆与线性求解都靠编译器展开或固定次数循环。
+ */
 struct Matrix
 {
     static_assert(Rows > 0 && Cols > 0, "matrix dimensions must be positive");
 
-    std::array<float, Rows * Cols> data{};
+    std::array<float, Rows * Cols> data{};    ///< 行主序存储的全部元素
 
-    // 元素访问,行主序。越界触发断言。
+/**
+     * @brief 元素访问
+     * @param row 行下标
+     * @param col 列下标
+     * @return 元素的可写引用
+     * @note 越界触发断言。
+     */
     constexpr float &operator()(std::size_t row, std::size_t col)
     {
         UNIMUX_ASSERT(row < Rows && col < Cols);
         return data[row * Cols + col];
     }
 
+/**
+     * @brief 元素访问,只读
+     * @param row 行下标
+     * @param col 列下标
+     * @return 元素的副本
+     * @note 越界触发断言。
+     */
     constexpr float operator()(std::size_t row, std::size_t col) const
     {
         UNIMUX_ASSERT(row < Rows && col < Cols);
         return data[row * Cols + col];
     }
 
+/**
+     * @brief 逐元素相加
+     * @param other 另一个同尺寸矩阵
+     * @return 相加结果
+     */
     constexpr Matrix operator+(const Matrix &other) const
     {
         Matrix result;
@@ -59,6 +84,11 @@ struct Matrix
         return result;
     }
 
+/**
+     * @brief 逐元素相减
+     * @param other 另一个同尺寸矩阵
+     * @return 相减结果
+     */
     constexpr Matrix operator-(const Matrix &other) const
     {
         Matrix result;
@@ -69,6 +99,10 @@ struct Matrix
         return result;
     }
 
+/**
+     * @brief 逐元素取反
+     * @return 取反结果
+     */
     constexpr Matrix operator-() const
     {
         Matrix result;
@@ -79,6 +113,11 @@ struct Matrix
         return result;
     }
 
+/**
+     * @brief 就地相加
+     * @param other 另一个同尺寸矩阵
+     * @return 自身的引用
+     */
     constexpr Matrix &operator+=(const Matrix &other)
     {
         for (std::size_t i = 0; i < data.size(); ++i)
@@ -88,6 +127,11 @@ struct Matrix
         return *this;
     }
 
+/**
+     * @brief 就地相减
+     * @param other 另一个同尺寸矩阵
+     * @return 自身的引用
+     */
     constexpr Matrix &operator-=(const Matrix &other)
     {
         for (std::size_t i = 0; i < data.size(); ++i)
@@ -97,6 +141,11 @@ struct Matrix
         return *this;
     }
 
+/**
+     * @brief 逐元素乘以标量
+     * @param scale 缩放系数
+     * @return 缩放结果
+     */
     constexpr Matrix operator*(float scale) const
     {
         Matrix result;
@@ -107,7 +156,12 @@ struct Matrix
         return result;
     }
 
-    // 标量除法。只拒绝精确的零,小除数合法。
+/**
+     * @brief 逐元素除以标量
+     * @param divisor 除数
+     * @return 相除结果
+     * @note 只拒绝精确的零,小除数合法。
+     */
     constexpr Matrix operator/(float divisor) const
     {
         UNIMUX_ASSERT(divisor != 0.0f);
@@ -119,6 +173,11 @@ struct Matrix
         return result;
     }
 
+/**
+     * @brief 就地缩放
+     * @param scale 缩放系数
+     * @return 自身的引用
+     */
     constexpr Matrix &operator*=(float scale)
     {
         for (std::size_t i = 0; i < data.size(); ++i)
@@ -132,6 +191,12 @@ struct Matrix
     // 内部直接读写 data,不经过带断言的 operator(),避免热点循环里出现函数调用。
     // 内层用四个独立累加器打断 vfma 的串行依赖,Matlab 式单累加器在 M7 上会把
     // 每次乘加的延迟暴露成吞吐瓶颈。
+/**
+     * @brief 矩阵乘法
+     * @tparam OtherCols 右操作数的列数
+     * @param other 右操作数
+     * @return 尺寸为 Rows 乘 OtherCols 的乘积
+     */
     template <std::size_t OtherCols>
     constexpr Matrix<Rows, OtherCols> operator*(const Matrix<Cols, OtherCols> &other) const
     {
@@ -163,6 +228,10 @@ struct Matrix
         return result;
     }
 
+/**
+     * @brief 求转置
+     * @return 尺寸为 Cols 乘 Rows 的转置矩阵
+     */
     constexpr Matrix<Cols, Rows> transposed() const
     {
         Matrix<Cols, Rows> result;
@@ -177,6 +246,10 @@ struct Matrix
     }
 
     // 单位矩阵。仅方阵可用。
+/**
+     * @brief 构造单位阵
+     * @return 对角线为 1、其余为 0 的矩阵
+     */
     static constexpr Matrix identity()
         requires(Rows == Cols)
     {
@@ -189,6 +262,10 @@ struct Matrix
     }
 
     // transposed() 的短别名,对应数学记号 Aᵀ
+/**
+     * @brief 求转置,与 transposed 等价
+     * @return 转置矩阵
+     */
     constexpr Matrix<Cols, Rows> T() const
     {
         return transposed();
@@ -199,6 +276,10 @@ struct Matrix
     // 函数名会被预处理替换掉。本项目不包含该头;C++ 的 <complex> 与 GCC 的
     // C++ <complex.h> 包装也不定义它。调用方如果必须在同一 TU 里引入 C 的
     // <complex.h>,请在包含之后加 #undef I。
+/**
+     * @brief 构造单位阵,与 identity 等价
+     * @return 单位阵
+     */
     static constexpr Matrix I()
         requires(Rows == Cols)
     {
@@ -206,6 +287,11 @@ struct Matrix
     }
 
     // 行列式,高斯消元。奇异矩阵返回 0。
+/**
+     * @brief 求行列式
+     * @return 行列式
+     * @note 带部分主元的消元,过程不改动自身;非方阵时行为未定义。
+     */
     float determinant() const
         requires(Rows == Cols)
     {
@@ -253,7 +339,10 @@ struct Matrix
     }
 
     // 逆矩阵。1×1 到 4×4 用闭式公式,5×5 及以上用高斯-约当。
-    // 输入含非有限元素或奇异时返回各元素为 NaN 的矩阵,由调用方用 is_finite 判断。
+/**
+     * @brief 求逆
+     * @return 逆矩阵;输入奇异或含非有限元素时各元素为 NaN,由调用方用 is_finite 判断
+     */
     Matrix inverse() const
         requires(Rows == Cols)
     {
@@ -276,6 +365,10 @@ struct Matrix
         }
     }
 
+/**
+     * @brief 判断全部元素是否都是有限值
+     * @return true 表示有限
+     */
     bool is_finite() const
     {
         for (float value : data)
@@ -596,6 +689,12 @@ private:
 
 // 标量在左的乘法,让 2.0f * m 和 m * 2.0f 一致。
 template <std::size_t Rows, std::size_t Cols>
+/**
+ * @brief 标量在左的乘法
+ * @param scale 缩放系数
+ * @param matrix 被缩放的矩阵
+ * @return 缩放结果
+ */
 constexpr Matrix<Rows, Cols> operator*(float scale, const Matrix<Rows, Cols> &matrix)
 {
     return matrix * scale;
@@ -603,6 +702,12 @@ constexpr Matrix<Rows, Cols> operator*(float scale, const Matrix<Rows, Cols> &ma
 
 namespace detail
 {
+/**
+ * @brief 构造各元素为 NaN 的矩阵
+ * @tparam Rows 行数
+ * @tparam Cols 列数
+ * @return 全 NaN 矩阵
+ */
 template <std::size_t Rows, std::size_t Cols>
 Matrix<Rows, Cols> nan_result()
 {
@@ -612,8 +717,15 @@ Matrix<Rows, Cols> nan_result()
 }
 }    // namespace detail
 
-// 解 A * X = B。A 为 N×N,B 为 N×M,X 为 N×M。
-// 带部分主元的 LU 分解,不假设对称性。失败返回 NaN 矩阵。
+/**
+ * @brief 解线性方程组 A 乘 X 等于 B
+ * @tparam N 系数矩阵的阶数
+ * @tparam M 右端项的列数
+ * @param a 系数矩阵,可为非对称
+ * @param b 右端项
+ * @return 解矩阵;输入非有限或奇异时返回全 NaN 矩阵
+ * @note 带部分主元的 LU 分解,不假设对称性。
+ */
 template <std::size_t N, std::size_t M>
 Matrix<N, M> solve(const Matrix<N, N> &a, const Matrix<N, M> &b)
 {
@@ -706,7 +818,15 @@ Matrix<N, M> solve(const Matrix<N, N> &a, const Matrix<N, M> &b)
     return result.is_finite() ? result : detail::nan_result<N, M>();
 }
 
-// 解 A * X = B,A 必须对称正定。用 Cholesky 分解,非正定返回 NaN 矩阵。
+/**
+ * @brief 解对称正定的线性方程组
+ * @tparam N 系数矩阵的阶数
+ * @tparam M 右端项的列数
+ * @param a 系数矩阵,必须对称正定
+ * @param b 右端项
+ * @return 解矩阵;输入非正定或含非有限元素时返回全 NaN 矩阵
+ * @note 用 Cholesky 分解,比通用 LU 更快也更稳定。
+ */
 template <std::size_t N, std::size_t M>
 Matrix<N, M> solve_spd(const Matrix<N, N> &a, const Matrix<N, M> &b)
 {

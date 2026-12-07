@@ -2,7 +2,7 @@ var searchData=
 [
   ['b：队列_20唤醒_0',['范式 B：队列 + 唤醒',['../md_docs_2core_2event__hook.html#autotoc_md284',1,'']]],
   ['b_5f_1',['B_',['../structunimux_1_1algorithm_1_1_kalman_filter.html#a257addff1d937778e6b4dd61124b3d60',1,'unimux::algorithm::KalmanFilter']]],
-  ['b_5f_2',['b_',['../structunimux_1_1algorithm_1_1_mahony.html#a4f58dc832b63745a0b9ccf4bd337c496',1,'unimux::algorithm::Mahony']]],
+  ['b_5f_2',['b_',['../structunimux_1_1algorithm_1_1_attitude_e_s_k_f.html#a9f5f210ab4930091f4c965487e0f2088',1,'unimux::algorithm::AttitudeESKF::b_'],['../structunimux_1_1algorithm_1_1_mahony.html#a4f58dc832b63745a0b9ccf4bd337c496',1,'unimux::algorithm::Mahony::b_']]],
   ['back_5fposition_3',['back_position',['../classunimux_1_1core_1_1_ring_buffer.html#ad856177bf2608c4ee5be239992372244',1,'unimux::core::RingBuffer']]],
   ['bad_5fframe_5fcount_4',['bad_frame_count',['../classunimux_1_1device_1_1_t_o_f_sense.html#a49620b4e4ea83dc6156e07f6e190aaf2',1,'unimux::device::TOFSense']]],
   ['band_5fpass_20hpp_5',['band_pass.hpp',['../md_docs_2algorithm_2band__pass.html',1,'algorithm']]],

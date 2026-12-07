@@ -145,6 +145,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('conceptunimux_
   <div class="headertitle"><div class="title">unimux::algorithm::TrajectoryLike Concept Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>能被播放器播放的轨迹应满足的最小接口  
+<a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="online_8hpp_source.html">online.hpp</a>&gt;</code></p>
 <h2 id="header-conceptdef" class="groupheader">Concept definition</h2>
 <div class="fragment"><div class="line"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> T&gt;</div>
 <div class="line"><span class="keyword">concept </span><a class="code hl_concept" href="conceptunimux_1_1algorithm_1_1_trajectory_like.html">TrajectoryLike</a> = <span class="keyword">requires</span>(<span class="keyword">const</span> T &amp;trajectory, <span class="keywordtype">float</span> time) {</div>
@@ -152,8 +157,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('conceptunimux_
 <div class="line">    { trajectory.duration() } -&gt; std::convertible_to&lt;float&gt;;</div>
 <div class="line">    { trajectory.is_valid() } -&gt; std::convertible_to&lt;bool&gt;;</div>
 <div class="line">}</div>
-<div class="ttc" id="aconceptunimux_1_1algorithm_1_1_trajectory_like_html"><div class="ttname"><a href="conceptunimux_1_1algorithm_1_1_trajectory_like.html">unimux::algorithm::TrajectoryLike</a></div><div class="ttdef"><b>Definition</b> online.hpp:40</div></div>
-</div><!-- fragment --></div><!-- contents -->
+<div class="ttc" id="aconceptunimux_1_1algorithm_1_1_trajectory_like_html"><div class="ttname"><a href="conceptunimux_1_1algorithm_1_1_trajectory_like.html">unimux::algorithm::TrajectoryLike</a></div><div class="ttdoc">能被播放器播放的轨迹应满足的最小接口</div><div class="ttdef"><b>Definition</b> online.hpp:46</div></div>
+</div><!-- fragment --><a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>能被播放器播放的轨迹应满足的最小接口 </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>轨迹类型 </td></tr>
+  </table>
+  </dd>
+</dl>
+</div></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
 <!-- HTML footer for doxygen 1.17.0-->

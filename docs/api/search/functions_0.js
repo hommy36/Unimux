@@ -9,13 +9,14 @@ var searchData=
   ['add_5fmasked_6',['add_masked',['../classunimux_1_1device_1_1_c_a_n_router.html#ac9733c28fb073b7e2ee3f8df2125fde4',1,'unimux::device::CANRouter']]],
   ['add_5fmasked_5ffd_7',['add_masked_fd',['../classunimux_1_1device_1_1_c_a_n_router.html#a85095beaf71c6078a427c25cb52c8983',1,'unimux::device::CANRouter']]],
   ['add_5ftask_8',['add_task',['../classunimux_1_1system_1_1_runtime.html#aed222fa24fcd4faa035d4cc4d9b2f323',1,'unimux::system::Runtime']]],
-  ['advance_9',['advance',['../namespaceunimux_1_1system_1_1host.html#a4334f0c6c63b36ad233ab6a68623ca4e',1,'unimux::system::host']]],
+  ['advance_9',['advance',['../classunimux_1_1algorithm_1_1_trajectory_runner.html#a950e31bf0f39b308d810dd4ddf07b7c8',1,'unimux::algorithm::TrajectoryRunner::advance()'],['../namespaceunimux_1_1system_1_1host.html#a4334f0c6c63b36ad233ab6a68623ca4e',1,'unimux::system::host::advance()']]],
   ['all_5fonline_10',['all_online',['../classunimux_1_1system_1_1_sample_service.html#a8ba38f385cc49e052a42d08c69df06b0',1,'unimux::system::SampleService']]],
   ['angle_5fdiff_11',['angle_diff',['../math_8hpp.html#acdfdbca7082e9d5cbaa4ef7e9ca02c2c',1,'unimux::algorithm']]],
-  ['assert_5ffail_12',['assert_fail',['../namespaceunimux_1_1core.html#a784c419358e53c6d613681ed21a619a8',1,'unimux::core']]],
-  ['attach_13',['attach',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i.html#a3b7a7a5b8612e2539bcd9b6fd00a47fc',1,'unimux::pal::stm32::STM32EXTI::attach()'],['../classunimux_1_1pal_1_1_e_x_t_i_port.html#a3bdac3c1b0dc0612c47daa64909fe56b',1,'unimux::pal::EXTIPort::attach()']]],
-  ['attitude_14',['Attitude',['../classunimux_1_1module_1_1_attitude.html#a34c1fc8c2df9ddeb988e1b43bbb70dba',1,'unimux::module::Attitude']]],
-  ['attitudeeskf_15',['AttitudeESKF',['../structunimux_1_1algorithm_1_1_attitude_e_s_k_f.html#aba5d7ac9ad21926e1cfa895553e5668f',1,'unimux::algorithm::AttitudeESKF']]],
-  ['average_16',['average',['../structunimux_1_1algorithm_1_1_fade_statistics.html#a3d633beb091aab5e550f52564b82a99b',1,'unimux::algorithm::FadeStatistics::average()'],['../structunimux_1_1algorithm_1_1_full_statistics.html#ac9c9cc930cc6d44d4c3f130c8a1db83a',1,'unimux::algorithm::FullStatistics::average()'],['../structunimux_1_1algorithm_1_1_window_statistics.html#a628a696b7d37589acc81e9c7b2a737bd',1,'unimux::algorithm::WindowStatistics::average()']]],
-  ['average_5fstandard_5ferror_17',['average_standard_error',['../structunimux_1_1algorithm_1_1_full_statistics.html#abdb268dd5001de25a97f14fe96605726',1,'unimux::algorithm::FullStatistics']]]
+  ['append_12',['append',['../classunimux_1_1algorithm_1_1_piecewise_trajectory.html#a2d918360ba9410e96f46fbaf74a44312',1,'unimux::algorithm::PiecewiseTrajectory']]],
+  ['assert_5ffail_13',['assert_fail',['../namespaceunimux_1_1core.html#a784c419358e53c6d613681ed21a619a8',1,'unimux::core']]],
+  ['attach_14',['attach',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i.html#a3b7a7a5b8612e2539bcd9b6fd00a47fc',1,'unimux::pal::stm32::STM32EXTI::attach()'],['../classunimux_1_1pal_1_1_e_x_t_i_port.html#a3bdac3c1b0dc0612c47daa64909fe56b',1,'unimux::pal::EXTIPort::attach()']]],
+  ['attitude_15',['Attitude',['../classunimux_1_1module_1_1_attitude.html#a34c1fc8c2df9ddeb988e1b43bbb70dba',1,'unimux::module::Attitude']]],
+  ['attitudeeskf_16',['AttitudeESKF',['../structunimux_1_1algorithm_1_1_attitude_e_s_k_f.html#aba5d7ac9ad21926e1cfa895553e5668f',1,'unimux::algorithm::AttitudeESKF']]],
+  ['average_17',['average',['../structunimux_1_1algorithm_1_1_fade_statistics.html#a3d633beb091aab5e550f52564b82a99b',1,'unimux::algorithm::FadeStatistics::average()'],['../structunimux_1_1algorithm_1_1_full_statistics.html#ac9c9cc930cc6d44d4c3f130c8a1db83a',1,'unimux::algorithm::FullStatistics::average()'],['../structunimux_1_1algorithm_1_1_window_statistics.html#a628a696b7d37589acc81e9c7b2a737bd',1,'unimux::algorithm::WindowStatistics::average()']]],
+  ['average_5fstandard_5ferror_18',['average_standard_error',['../structunimux_1_1algorithm_1_1_full_statistics.html#abdb268dd5001de25a97f14fe96605726',1,'unimux::algorithm::FullStatistics']]]
 ];

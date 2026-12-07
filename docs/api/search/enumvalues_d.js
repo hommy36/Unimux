@@ -1,21 +1,7 @@
 var searchData=
 [
-  ['range1000_0',['Range1000',['../namespaceunimux_1_1device.html#a26dc904451e505db0226447024cf9682a7c179b49af6bf079c15979d2a19c0e14',1,'unimux::device::Range1000'],['../namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51aa7c179b49af6bf079c15979d2a19c0e14',1,'unimux::device::Range1000']]],
-  ['range125_1',['Range125',['../namespaceunimux_1_1device.html#a26dc904451e505db0226447024cf9682ae4cf7c418d692499514e27ed798374e0',1,'unimux::device::Range125'],['../namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51aae4cf7c418d692499514e27ed798374e0',1,'unimux::device::Range125']]],
-  ['range12g_2',['Range12G',['../namespaceunimux_1_1device.html#a419b2342f8eb6c90d265891de8c09f11a11660978482cef879c000d5a702b887f',1,'unimux::device']]],
-  ['range15_5f625_3',['Range15_625',['../namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51aaa4db6864d254bf7a1a651a6ec4771673',1,'unimux::device']]],
-  ['range16g_4',['Range16G',['../namespaceunimux_1_1device.html#a4d046752db1afe834e44fe726a3ad411a91633859c9f59b6780028a9d1fd31dc5',1,'unimux::device']]],
-  ['range2000_5',['Range2000',['../namespaceunimux_1_1device.html#a26dc904451e505db0226447024cf9682aa51bd93a8c711cd34bcb698a105895cd',1,'unimux::device::Range2000'],['../namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51aaa51bd93a8c711cd34bcb698a105895cd',1,'unimux::device::Range2000']]],
-  ['range24g_6',['Range24G',['../namespaceunimux_1_1device.html#a419b2342f8eb6c90d265891de8c09f11ae2d17e30eb7e7e8a5d2cf826ba89278e',1,'unimux::device']]],
-  ['range250_7',['Range250',['../namespaceunimux_1_1device.html#a26dc904451e505db0226447024cf9682a97e2681c55a2a858fd7b941c86f73ec7',1,'unimux::device::Range250'],['../namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51aa97e2681c55a2a858fd7b941c86f73ec7',1,'unimux::device::Range250']]],
-  ['range2g_8',['Range2G',['../namespaceunimux_1_1device.html#a4d046752db1afe834e44fe726a3ad411aff0afee2f39bec351c552fdefddbf4eb',1,'unimux::device']]],
-  ['range31_5f25_9',['Range31_25',['../namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51aae9b2b81df65daaa4fcb2fabf7643ec4e',1,'unimux::device']]],
-  ['range32g_10',['Range32G',['../namespaceunimux_1_1device.html#a4d046752db1afe834e44fe726a3ad411a4479a20f947613574171eef816b319ce',1,'unimux::device']]],
-  ['range3g_11',['Range3G',['../namespaceunimux_1_1device.html#a419b2342f8eb6c90d265891de8c09f11a869f5f6ba10a3e6794827ec4ed6fcb22',1,'unimux::device']]],
-  ['range4000_12',['Range4000',['../namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51aa94d4a7c97bde9fc83a5866a251bce3ca',1,'unimux::device']]],
-  ['range4g_13',['Range4G',['../namespaceunimux_1_1device.html#a4d046752db1afe834e44fe726a3ad411ab7a0c88d00346b895a5845667eafa6b2',1,'unimux::device']]],
-  ['range500_14',['Range500',['../namespaceunimux_1_1device.html#a26dc904451e505db0226447024cf9682ab3051f7401e3eefa3b91c340b3d20f9d',1,'unimux::device::Range500'],['../namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51aab3051f7401e3eefa3b91c340b3d20f9d',1,'unimux::device::Range500']]],
-  ['range62_5f5_15',['Range62_5',['../namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51aaecd89993c2c3e52ae2728d92fa75e20c',1,'unimux::device']]],
-  ['range6g_16',['Range6G',['../namespaceunimux_1_1device.html#a419b2342f8eb6c90d265891de8c09f11af11c8f46f73777ca1537fcd4d8e091fc',1,'unimux::device']]],
-  ['range8g_17',['Range8G',['../namespaceunimux_1_1device.html#a4d046752db1afe834e44fe726a3ad411ad9a603f54d566d1ac3ba8dd06123befb',1,'unimux::device']]]
+  ['pal_0',['Pal',['../namespaceunimux_1_1core.html#a1c2b95bb646c92eb910762e68b5325bea1a578e9cabdf1fecf8e7963f26171265',1,'unimux::core']]],
+  ['periodic_1',['Periodic',['../namespaceunimux_1_1system.html#a823240b20161f77dbc895b996faf4a75acdcc32a064503184053bd2018d1c0e7e',1,'unimux::system']]],
+  ['platformerror_2',['PlatformError',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0aba8ea63548a12106e8f5aed4e964ae6a',1,'unimux::core']]],
+  ['position_3',['Position',['../namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2a52f5e0bc3859bc5f5e25130b6c7e8881',1,'unimux::module']]]
 ];

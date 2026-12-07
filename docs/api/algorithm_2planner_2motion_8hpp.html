@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('algorithm_2pla
 </div><!--header-->
 <div class="contents">
 
-<p>提供一维运动状态、运动约束与分段恒 jerk 内核。  
+<p>提供一维运动规划的基础定义:状态、约束、求解状态、分段恒 jerk 内核、限变化率。  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="math_8hpp_source.html">unimux/algorithm/math/math.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="assert_8hpp_source.html">unimux/core/assert.hpp</a>&quot;</code><br />
@@ -160,7 +160,7 @@ Include dependency graph for motion.hpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="algorithm_2planner_2motion_8hpp__incl.png" border="0" usemap="#ainclude_2unimux_2algorithm_2planner_2motion_8hpp" loading="lazy" alt=""/></div>
 <map name="ainclude_2unimux_2algorithm_2planner_2motion_8hpp" id="ainclude_2unimux_2algorithm_2planner_2motion_8hpp">
-<area shape="rect" title="提供一维运动状态、运动约束与分段恒 jerk 内核。" alt="" coords="246,5,413,45"/>
+<area shape="rect" title="提供一维运动规划的基础定义:状态、约束、求解状态、分段恒 jerk 内核、限变化率。" alt="" coords="246,5,413,45"/>
 <area shape="rect" href="math_8hpp.html" title="提供角度归约、限幅、插值、死区与容差等标量工具。" alt="" coords="87,93,241,133"/>
 <area shape="poly" title=" " alt="" coords="294,48,214,89,211,85,292,43"/>
 <area shape="rect" title=" " alt="" coords="5,181,64,207"/>
@@ -187,7 +187,7 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="algorithm_2planner_2motion_8hpp__dep__incl.png" border="0" usemap="#ainclude_2unimux_2algorithm_2planner_2motion_8hppdep" loading="lazy" alt=""/></div>
 <map name="ainclude_2unimux_2algorithm_2planner_2motion_8hppdep" id="ainclude_2unimux_2algorithm_2planner_2motion_8hppdep">
-<area shape="rect" title="提供一维运动状态、运动约束与分段恒 jerk 内核。" alt="" coords="122,5,288,45"/>
+<area shape="rect" title="提供一维运动规划的基础定义:状态、约束、求解状态、分段恒 jerk 内核、限变化率。" alt="" coords="122,5,288,45"/>
 <area shape="rect" href="online_8hpp.html" title="提供轨迹播放与在线重规划。" alt="" coords="156,181,323,221"/>
 <area shape="poly" title=" " alt="" coords="109,48,64,62,27,81,16,92,9,104,9,117,17,132,37,147,72,162,157,183,156,189,70,167,35,152,12,135,4,118,4,103,11,89,24,77,62,57,108,42"/>
 <area shape="rect" href="quintic_8hpp.html" title="提供五次多项式边界插值。" alt="" coords="27,93,194,133"/>
@@ -205,30 +205,78 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AMotionState" id="r_unimux_3A_3Aalgorithm_3A_3AMotionState"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">unimux::algorithm::MotionState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">某一时刻的完整运动状态  <a href="structunimux_1_1algorithm_1_1_motion_state.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AMotionSample" id="r_unimux_3A_3Aalgorithm_3A_3AMotionSample"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">unimux::algorithm::MotionSample</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">一次采样输出  <a href="structunimux_1_1algorithm_1_1_motion_sample.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AKinematicLimits" id="r_unimux_3A_3Aalgorithm_3A_3AKinematicLimits"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">unimux::algorithm::KinematicLimits</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">速度与加速度约束  <a href="structunimux_1_1algorithm_1_1_kinematic_limits.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AJerkLimits" id="r_unimux_3A_3Aalgorithm_3A_3AJerkLimits"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_jerk_limits.html">unimux::algorithm::JerkLimits</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">在速度与加速度之上再加 jerk 约束  <a href="structunimux_1_1algorithm_1_1_jerk_limits.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AMotionRange" id="r_unimux_3A_3Aalgorithm_3A_3AMotionRange"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_motion_range.html">unimux::algorithm::MotionRange</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">允许的位置区间  <a href="structunimux_1_1algorithm_1_1_motion_range.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AConstantJerkSegment" id="r_unimux_3A_3Aalgorithm_3A_3AConstantJerkSegment"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html">unimux::algorithm::ConstantJerkSegment</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">一段恒 jerk 的轨迹  <a href="structunimux_1_1algorithm_1_1_constant_jerk_segment.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3APiecewiseTrajectory_3C_20Capacity_20_3E" id="r_unimux_3A_3Aalgorithm_3A_3APiecewiseTrajectory_3C_20Capacity_20_3E"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory&lt; Capacity &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">固定容量的分段恒 jerk 轨迹内核  <a href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3ARateLimiter" id="r_unimux_3A_3Aalgorithm_3A_3ARateLimiter"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1algorithm_1_1_rate_limiter.html">unimux::algorithm::RateLimiter</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">连续标量指令的限变化率  <a href="classunimux_1_1algorithm_1_1_rate_limiter.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:a087262f41aa469f163350efb916c94b0" id="r_a087262f41aa469f163350efb916c94b0"><td class="memItemLeft"><a id="a087262f41aa469f163350efb916c94b0" name="a087262f41aa469f163350efb916c94b0"></a>enum class &#160;</td><td class="memItemRight"><b>PlanStatus</b> : std::uint8_t { <br />
-&#160;&#160;<b>Ok</b>
-, <b>InvalidArgument</b>
-, <b>UnsupportedBoundary</b>
-, <b>Infeasible</b>
+<tr class="memitem:a087262f41aa469f163350efb916c94b0" id="r_a087262f41aa469f163350efb916c94b0"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a087262f41aa469f163350efb916c94b0">unimux::algorithm::PlanStatus</a> : std::uint8_t { <br />
+&#160;&#160;<a class="el" href="#a087262f41aa469f163350efb916c94b0aa60852f204ed8028c1c58808b746d115">Ok</a>
+, <a class="el" href="#a087262f41aa469f163350efb916c94b0a253ca7dd096ee0956cccee4d376cab8b">InvalidArgument</a>
+, <a class="el" href="#a087262f41aa469f163350efb916c94b0a47a45ed3045745bf7e679105ecbfec29">UnsupportedBoundary</a>
+, <a class="el" href="#a087262f41aa469f163350efb916c94b0a54def92f4c562f166a6abbcbceadeb46">Infeasible</a>
 , <br />
-&#160;&#160;<b>NumericalFailure</b>
+&#160;&#160;<a class="el" href="#a087262f41aa469f163350efb916c94b0a90842896f33c1b69d2c2e1d0e1e5ddb0">NumericalFailure</a>
 <br />
  }</td></tr>
+<tr class="memdesc:a087262f41aa469f163350efb916c94b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">轨迹求解结果  <a href="#a087262f41aa469f163350efb916c94b0">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>提供一维运动状态、运动约束与分段恒 jerk 内核。 </p>
-<dl class="section date"><dt>Date</dt><dd>2026-12-06 </dd></dl>
-</div></div><!-- contents -->
+<div class="textblock"><p>提供一维运动规划的基础定义:状态、约束、求解状态、分段恒 jerk 内核、限变化率。 </p>
+<dl class="section date"><dt>Date</dt><dd>2026-12-06</dd></dl>
+<p>本文件不生成任何轨迹形状,只提供轨迹对象共用的词汇和最小运动学工具。 位置单位随机构而定,平移为米,旋转为弧度。 </p>
+</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="a087262f41aa469f163350efb916c94b0" name="a087262f41aa469f163350efb916c94b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a087262f41aa469f163350efb916c94b0">&#9670;&#160;</a></span>PlanStatus</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a087262f41aa469f163350efb916c94b0">unimux::algorithm::PlanStatus</a> : std::uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>轨迹求解结果 </p>
+<dl class="section note"><dt>Note</dt><dd>属于数学求解状态,不是设备故障码。 </dd></dl>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a087262f41aa469f163350efb916c94b0aa60852f204ed8028c1c58808b746d115" name="a087262f41aa469f163350efb916c94b0aa60852f204ed8028c1c58808b746d115"></a>Ok&#160;</td><td class="fielddoc"><p>求解成功 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a087262f41aa469f163350efb916c94b0a253ca7dd096ee0956cccee4d376cab8b" name="a087262f41aa469f163350efb916c94b0a253ca7dd096ee0956cccee4d376cab8b"></a>InvalidArgument&#160;</td><td class="fielddoc"><p>参数非有限、上限非正或时长非正 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a087262f41aa469f163350efb916c94b0a47a45ed3045745bf7e679105ecbfec29" name="a087262f41aa469f163350efb916c94b0a47a45ed3045745bf7e679105ecbfec29"></a>UnsupportedBoundary&#160;</td><td class="fielddoc"><p>该轨迹明确不支持这组边界 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a087262f41aa469f163350efb916c94b0a54def92f4c562f166a6abbcbceadeb46" name="a087262f41aa469f163350efb916c94b0a54def92f4c562f166a6abbcbceadeb46"></a>Infeasible&#160;</td><td class="fielddoc"><p>数学上做不到,例如初速度过大刹不住 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a087262f41aa469f163350efb916c94b0a90842896f33c1b69d2c2e1d0e1e5ddb0" name="a087262f41aa469f163350efb916c94b0a90842896f33c1b69d2c2e1d0e1e5ddb0"></a>NumericalFailure&#160;</td><td class="fielddoc"><p>有限输入但中间计算溢出或失去精度 </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>

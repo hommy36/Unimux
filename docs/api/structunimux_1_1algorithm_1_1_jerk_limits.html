@@ -145,17 +145,28 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::JerkLimits Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>在速度与加速度之上再加 jerk 约束  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="algorithm_2planner_2motion_8hpp_source.html">motion.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a00ba1d1ba8c003ab731bfd44277e9d8c" id="r_a00ba1d1ba8c003ab731bfd44277e9d8c"><td class="memItemLeft"><a id="a00ba1d1ba8c003ab731bfd44277e9d8c" name="a00ba1d1ba8c003ab731bfd44277e9d8c"></a>
 float&#160;</td><td class="memItemRight"><b>max_velocity</b> {0.0f}</td></tr>
+<tr class="memdesc:a00ba1d1ba8c003ab731bfd44277e9d8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">速度上限的绝对值 <br /></td></tr>
 <tr class="memitem:a984a887ec6770bdbd8d9f5905d96268e" id="r_a984a887ec6770bdbd8d9f5905d96268e"><td class="memItemLeft"><a id="a984a887ec6770bdbd8d9f5905d96268e" name="a984a887ec6770bdbd8d9f5905d96268e"></a>
 float&#160;</td><td class="memItemRight"><b>max_acceleration</b> {0.0f}</td></tr>
+<tr class="memdesc:a984a887ec6770bdbd8d9f5905d96268e"><td class="mdescLeft">&#160;</td><td class="mdescRight">加速度上限的绝对值 <br /></td></tr>
 <tr class="memitem:a74eb1ca9c7ee353fce00e6255715e8ef" id="r_a74eb1ca9c7ee353fce00e6255715e8ef"><td class="memItemLeft"><a id="a74eb1ca9c7ee353fce00e6255715e8ef" name="a74eb1ca9c7ee353fce00e6255715e8ef"></a>
 float&#160;</td><td class="memItemRight"><b>max_jerk</b> {0.0f}</td></tr>
+<tr class="memdesc:a74eb1ca9c7ee353fce00e6255715e8ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">jerk 上限的绝对值 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>在速度与加速度之上再加 jerk 约束 </p>
+<dl class="section note"><dt>Note</dt><dd>与 <a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html" title="速度与加速度约束">KinematicLimits</a> 分开定义,避免梯形算法收到用不上的字段。 </dd></dl>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/planner/<a class="el" href="algorithm_2planner_2motion_8hpp_source.html">motion.hpp</a></li>
 </ul>
 </div><!-- contents -->

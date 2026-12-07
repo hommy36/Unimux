@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['value_0',['value',['../classunimux_1_1core_1_1_result.html#ad4ca6ce3e268c49a4aa4af9a1fafbd59',1,'unimux::core::Result::value() const noexcept'],['../classunimux_1_1core_1_1_result.html#a9ae508ee4ed151ab2f790a72e687c76d',1,'unimux::core::Result::value() noexcept']]],
+  ['value_0',['value',['../classunimux_1_1algorithm_1_1_rate_limiter.html#a52a617b92b720dd7b2df972a5ded6666',1,'unimux::algorithm::RateLimiter::value()'],['../classunimux_1_1core_1_1_result.html#ad4ca6ce3e268c49a4aa4af9a1fafbd59',1,'unimux::core::Result::value() const noexcept'],['../classunimux_1_1core_1_1_result.html#a9ae508ee4ed151ab2f790a72e687c76d',1,'unimux::core::Result::value() noexcept']]],
   ['value_5for_1',['value_or',['../classunimux_1_1core_1_1_result.html#aff2de66f7253a43afe8ff741281188d5',1,'unimux::core::Result']]],
   ['variance_2',['variance',['../structunimux_1_1algorithm_1_1_fade_statistics.html#ac86cd1813bfacc75bc0e683323725f8e',1,'unimux::algorithm::FadeStatistics::variance()'],['../structunimux_1_1algorithm_1_1_full_statistics.html#a4681806b7cc748c2999f4ca95b6adc37',1,'unimux::algorithm::FullStatistics::variance()'],['../structunimux_1_1algorithm_1_1_window_statistics.html#ad71c746729a8df14e43e2baccc454fb1',1,'unimux::algorithm::WindowStatistics::variance()']]],
   ['version_3',['version',['../classunimux_1_1core_1_1_latest_value.html#a4c739ff369d172858da7693008c16cd3',1,'unimux::core::LatestValue']]],

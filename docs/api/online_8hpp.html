@@ -160,7 +160,7 @@ Include dependency graph for online.hpp:</div>
 <div class="center"><img src="online_8hpp__incl.png" border="0" usemap="#ainclude_2unimux_2algorithm_2planner_2online_8hpp" loading="lazy" alt=""/></div>
 <map name="ainclude_2unimux_2algorithm_2planner_2online_8hpp" id="ainclude_2unimux_2algorithm_2planner_2online_8hpp">
 <area shape="rect" title="提供轨迹播放与在线重规划。" alt="" coords="459,5,626,45"/>
-<area shape="rect" href="algorithm_2planner_2motion_8hpp.html" title="提供一维运动状态、运动约束与分段恒 jerk 内核。" alt="" coords="278,181,445,221"/>
+<area shape="rect" href="algorithm_2planner_2motion_8hpp.html" title="提供一维运动规划的基础定义:状态、约束、求解状态、分段恒 jerk 内核、限变化率。" alt="" coords="278,181,445,221"/>
 <area shape="poly" title=" " alt="" coords="463,48,422,67,389,95,378,112,371,130,364,168,359,167,366,129,373,109,385,92,420,62,460,43"/>
 <area shape="rect" title=" " alt="" coords="5,357,64,383"/>
 <area shape="poly" title=" " alt="" coords="460,43,379,62,285,90,187,130,141,155,98,184,73,203,56,220,43,241,32,270,27,308,31,344,26,344,22,308,27,269,38,239,52,217,69,199,94,179,138,151,185,125,283,85,377,56,459,38"/>
@@ -200,27 +200,97 @@ Include dependency graph for online.hpp:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3ATrajectoryRunner_3C_20T_20_3E" id="r_unimux_3A_3Aalgorithm_3A_3ATrajectoryRunner_3C_20T_20_3E"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1algorithm_1_1_trajectory_runner.html">unimux::algorithm::TrajectoryRunner&lt; T &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">单条轨迹的播放器  <a href="classunimux_1_1algorithm_1_1_trajectory_runner.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AOnlinePlannerParams" id="r_unimux_3A_3Aalgorithm_3A_3AOnlinePlannerParams"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_online_planner_params.html">unimux::algorithm::OnlinePlannerParams</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">在线规划器的配置  <a href="structunimux_1_1algorithm_1_1_online_planner_params.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AOnlinePlanner" id="r_unimux_3A_3Aalgorithm_3A_3AOnlinePlanner"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1algorithm_1_1_online_planner.html">unimux::algorithm::OnlinePlanner</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">从当前参考状态出发连续生成梯形轨迹的在线规划器  <a href="classunimux_1_1algorithm_1_1_online_planner.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-concepts" class="groupheader"><a id="concepts" name="concepts"></a>
 Concepts</h2></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3ATrajectoryLike" id="r_unimux_3A_3Aalgorithm_3A_3ATrajectoryLike"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="conceptunimux_1_1algorithm_1_1_trajectory_like.html">unimux::algorithm::TrajectoryLike</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">能被播放器播放的轨迹应满足的最小接口 <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:ac83cb0c80a4eea9e72f0fcef6f7c5b21" id="r_ac83cb0c80a4eea9e72f0fcef6f7c5b21"><td class="memItemLeft"><a id="ac83cb0c80a4eea9e72f0fcef6f7c5b21" name="ac83cb0c80a4eea9e72f0fcef6f7c5b21"></a>enum class &#160;</td><td class="memItemRight"><b>RunnerState</b> : std::uint8_t { <b>Idle</b>
-, <b>Running</b>
-, <b>Finished</b>
+<tr class="memitem:ac83cb0c80a4eea9e72f0fcef6f7c5b21" id="r_ac83cb0c80a4eea9e72f0fcef6f7c5b21"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ac83cb0c80a4eea9e72f0fcef6f7c5b21">unimux::algorithm::RunnerState</a> : std::uint8_t { <a class="el" href="#ac83cb0c80a4eea9e72f0fcef6f7c5b21ae599161956d626eda4cb0a5ffb85271c">Idle</a>
+, <a class="el" href="#ac83cb0c80a4eea9e72f0fcef6f7c5b21a5bda814c4aedb126839228f1a3d92f09">Running</a>
+, <a class="el" href="#ac83cb0c80a4eea9e72f0fcef6f7c5b21a8f3d10eb21bd36347c258679eba9e92b">Finished</a>
  }</td></tr>
-<tr class="memitem:a285f8b0a79b6cf7aab98a17ec81650b7" id="r_a285f8b0a79b6cf7aab98a17ec81650b7"><td class="memItemLeft"><a id="a285f8b0a79b6cf7aab98a17ec81650b7" name="a285f8b0a79b6cf7aab98a17ec81650b7"></a>enum class &#160;</td><td class="memItemRight"><b>ReplanPolicy</b> : std::uint8_t { <b>DirectOrStop</b>
-, <b>DirectOnly</b>
+<tr class="memdesc:ac83cb0c80a4eea9e72f0fcef6f7c5b21"><td class="mdescLeft">&#160;</td><td class="mdescRight">播放器的运行状态  <a href="#ac83cb0c80a4eea9e72f0fcef6f7c5b21">More...</a><br /></td></tr>
+<tr class="memitem:a285f8b0a79b6cf7aab98a17ec81650b7" id="r_a285f8b0a79b6cf7aab98a17ec81650b7"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a285f8b0a79b6cf7aab98a17ec81650b7">unimux::algorithm::ReplanPolicy</a> : std::uint8_t { <a class="el" href="#a285f8b0a79b6cf7aab98a17ec81650b7a06d66e76decd479567b84da27628975c">DirectOrStop</a>
+, <a class="el" href="#a285f8b0a79b6cf7aab98a17ec81650b7ac3f43f6722b620d8e00a8e31f1ef03ec">DirectOnly</a>
  }</td></tr>
+<tr class="memdesc:a285f8b0a79b6cf7aab98a17ec81650b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">无法直达时的处理策略  <a href="#a285f8b0a79b6cf7aab98a17ec81650b7">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供轨迹播放与在线重规划。 </p>
-<dl class="section date"><dt>Date</dt><dd>2026-12-06 </dd></dl>
-</div></div><!-- contents -->
+<dl class="section date"><dt>Date</dt><dd>2026-12-06</dd></dl>
+<p>分为两层:TrajectoryRunner 持有单条轨迹并按相对时间推进; OnlinePlanner 在 Runner 之上根据当前参考状态重建轨迹,支持中途换目标。 </p><dl class="section note"><dt>Note</dt><dd>两个类的操作都由同一执行上下文调用。重建从当前参考样本出发, 实测状态通过 reset 锚定。 </dd></dl>
+</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="a285f8b0a79b6cf7aab98a17ec81650b7" name="a285f8b0a79b6cf7aab98a17ec81650b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a285f8b0a79b6cf7aab98a17ec81650b7">&#9670;&#160;</a></span>ReplanPolicy</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a285f8b0a79b6cf7aab98a17ec81650b7">unimux::algorithm::ReplanPolicy</a> : std::uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>无法直达时的处理策略 </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a285f8b0a79b6cf7aab98a17ec81650b7a06d66e76decd479567b84da27628975c" name="a285f8b0a79b6cf7aab98a17ec81650b7a06d66e76decd479567b84da27628975c"></a>DirectOrStop&#160;</td><td class="fielddoc"><p>无法直达时先刹停,停稳后再追目标 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a285f8b0a79b6cf7aab98a17ec81650b7ac3f43f6722b620d8e00a8e31f1ef03ec" name="a285f8b0a79b6cf7aab98a17ec81650b7ac3f43f6722b620d8e00a8e31f1ef03ec"></a>DirectOnly&#160;</td><td class="fielddoc"><p>无法直达时直接返回 Infeasible </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ac83cb0c80a4eea9e72f0fcef6f7c5b21" name="ac83cb0c80a4eea9e72f0fcef6f7c5b21"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac83cb0c80a4eea9e72f0fcef6f7c5b21">&#9670;&#160;</a></span>RunnerState</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ac83cb0c80a4eea9e72f0fcef6f7c5b21">unimux::algorithm::RunnerState</a> : std::uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>播放器的运行状态 </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ac83cb0c80a4eea9e72f0fcef6f7c5b21ae599161956d626eda4cb0a5ffb85271c" name="ac83cb0c80a4eea9e72f0fcef6f7c5b21ae599161956d626eda4cb0a5ffb85271c"></a>Idle&#160;</td><td class="fielddoc"><p>还没装载轨迹 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ac83cb0c80a4eea9e72f0fcef6f7c5b21a5bda814c4aedb126839228f1a3d92f09" name="ac83cb0c80a4eea9e72f0fcef6f7c5b21a5bda814c4aedb126839228f1a3d92f09"></a>Running&#160;</td><td class="fielddoc"><p>正在推进 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ac83cb0c80a4eea9e72f0fcef6f7c5b21a8f3d10eb21bd36347c258679eba9e92b" name="ac83cb0c80a4eea9e72f0fcef6f7c5b21a8f3d10eb21bd36347c258679eba9e92b"></a>Finished&#160;</td><td class="fielddoc"><p>参考轨迹已走完 </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>

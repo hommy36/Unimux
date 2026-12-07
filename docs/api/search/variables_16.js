@@ -1,5 +1,8 @@
 var searchData=
 [
-  ['x_0',['x',['../structunimux_1_1algorithm_1_1_quaternion.html#a869daa959e74b6cd4d510a16aecd875c',1,'unimux::algorithm::Quaternion::x'],['../structunimux_1_1algorithm_1_1_vec3.html#a4b4e9c0b2987663efc7a47810825fdf9',1,'unimux::algorithm::Vec3::x']]],
-  ['x_5f_1',['x_',['../structunimux_1_1algorithm_1_1_kalman_filter.html#ab09c4950effa3a16443719385564534d',1,'unimux::algorithm::KalmanFilter']]]
+  ['w_0',['w',['../structunimux_1_1algorithm_1_1_quaternion.html#a6ed6d7531be46b9c5eabbcd628bbc18c',1,'unimux::algorithm::Quaternion']]],
+  ['warning_1',['warning',['../structunimux_1_1device_1_1_unitree_servo_feedback.html#a042be409d5ee007ae973cdb86cde59f5',1,'unimux::device::UnitreeServoFeedback']]],
+  ['watchdog_5ffault_2',['WATCHDOG_FAULT',['../classunimux_1_1system_1_1_runtime.html#a23985a1b9eddaba46365b374be7973ac',1,'unimux::system::Runtime']]],
+  ['wheel_3',['wheel',['../structunimux_1_1device_1_1_r_c_state.html#ad5b44f55a8b869e40d417f1584c8eaff',1,'unimux::device::RCState']]],
+  ['winding_5ftemperature_5fc_4',['winding_temperature_c',['../structunimux_1_1device_1_1_unitree_servo_feedback.html#acaaeba6493adb5496811a232fc8f0df0',1,'unimux::device::UnitreeServoFeedback']]]
 ];

@@ -145,34 +145,322 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::algorithm::PiecewiseTrajectory&lt; Capacity &gt; Class Template Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>固定容量的分段恒 jerk 轨迹内核  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="algorithm_2planner_2motion_8hpp_source.html">motion.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a25af99230dd9a8b9d1e2dbf0aaa3f517" id="r_a25af99230dd9a8b9d1e2dbf0aaa3f517"><td class="memItemLeft"><a id="a25af99230dd9a8b9d1e2dbf0aaa3f517" name="a25af99230dd9a8b9d1e2dbf0aaa3f517"></a>
-void&#160;</td><td class="memItemRight"><b>reset</b> (const <a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> &amp;initial) noexcept</td></tr>
-<tr class="memitem:a2d918360ba9410e96f46fbaf74a44312" id="r_a2d918360ba9410e96f46fbaf74a44312"><td class="memItemLeft"><a id="a2d918360ba9410e96f46fbaf74a44312" name="a2d918360ba9410e96f46fbaf74a44312"></a>
-bool&#160;</td><td class="memItemRight"><b>append</b> (float duration, float start_acceleration, float jerk) noexcept</td></tr>
-<tr class="memitem:a6a61ce54c2d7418825f98c10f5c0f460" id="r_a6a61ce54c2d7418825f98c10f5c0f460"><td class="memItemLeft"><a id="a6a61ce54c2d7418825f98c10f5c0f460" name="a6a61ce54c2d7418825f98c10f5c0f460"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><b>sample</b> (float time) const noexcept</td></tr>
-<tr class="memitem:a2f9c1ac890022bc924e711eb0144d9f9" id="r_a2f9c1ac890022bc924e711eb0144d9f9"><td class="memItemLeft"><a id="a2f9c1ac890022bc924e711eb0144d9f9" name="a2f9c1ac890022bc924e711eb0144d9f9"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>&#160;</td><td class="memItemRight"><b>end_state</b> () const noexcept</td></tr>
-<tr class="memitem:aec579eaae6c5f0b1042ec3da9cc5eace" id="r_aec579eaae6c5f0b1042ec3da9cc5eace"><td class="memItemLeft"><a id="aec579eaae6c5f0b1042ec3da9cc5eace" name="aec579eaae6c5f0b1042ec3da9cc5eace"></a>
-float&#160;</td><td class="memItemRight"><b>duration</b> () const noexcept</td></tr>
-<tr class="memitem:a3980a260487e9293dae721a789271019" id="r_a3980a260487e9293dae721a789271019"><td class="memItemLeft"><a id="a3980a260487e9293dae721a789271019" name="a3980a260487e9293dae721a789271019"></a>
-std::size_t&#160;</td><td class="memItemRight"><b>segment_count</b> () const noexcept</td></tr>
-<tr class="memitem:a3d354b1178869928cac181dbedb73190" id="r_a3d354b1178869928cac181dbedb73190"><td class="memItemLeft"><a id="a3d354b1178869928cac181dbedb73190" name="a3d354b1178869928cac181dbedb73190"></a>
-bool&#160;</td><td class="memItemRight"><b>is_valid</b> () const noexcept</td></tr>
+<tr class="memitem:a25af99230dd9a8b9d1e2dbf0aaa3f517" id="r_a25af99230dd9a8b9d1e2dbf0aaa3f517"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a25af99230dd9a8b9d1e2dbf0aaa3f517">reset</a> (const <a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> &amp;initial) noexcept</td></tr>
+<tr class="memdesc:a25af99230dd9a8b9d1e2dbf0aaa3f517"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置起点并清空所有段  <br /></td></tr>
+<tr class="memitem:a2d918360ba9410e96f46fbaf74a44312" id="r_a2d918360ba9410e96f46fbaf74a44312"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2d918360ba9410e96f46fbaf74a44312">append</a> (float duration, float start_acceleration, float jerk) noexcept</td></tr>
+<tr class="memdesc:a2d918360ba9410e96f46fbaf74a44312"><td class="mdescLeft">&#160;</td><td class="mdescRight">追加一段  <br /></td></tr>
+<tr class="memitem:a6a61ce54c2d7418825f98c10f5c0f460" id="r_a6a61ce54c2d7418825f98c10f5c0f460"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6a61ce54c2d7418825f98c10f5c0f460">sample</a> (float time) const noexcept</td></tr>
+<tr class="memdesc:a6a61ce54c2d7418825f98c10f5c0f460"><td class="mdescLeft">&#160;</td><td class="mdescRight">在给定时刻采样  <br /></td></tr>
+<tr class="memitem:a2f9c1ac890022bc924e711eb0144d9f9" id="r_a2f9c1ac890022bc924e711eb0144d9f9"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2f9c1ac890022bc924e711eb0144d9f9">end_state</a> () const noexcept</td></tr>
+<tr class="memdesc:a2f9c1ac890022bc924e711eb0144d9f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取终点状态  <br /></td></tr>
+<tr class="memitem:aec579eaae6c5f0b1042ec3da9cc5eace" id="r_aec579eaae6c5f0b1042ec3da9cc5eace"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#aec579eaae6c5f0b1042ec3da9cc5eace">duration</a> () const noexcept</td></tr>
+<tr class="memdesc:aec579eaae6c5f0b1042ec3da9cc5eace"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取总时长  <br /></td></tr>
+<tr class="memitem:a3980a260487e9293dae721a789271019" id="r_a3980a260487e9293dae721a789271019"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a3980a260487e9293dae721a789271019">segment_count</a> () const noexcept</td></tr>
+<tr class="memdesc:a3980a260487e9293dae721a789271019"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取已追加的段数  <br /></td></tr>
+<tr class="memitem:a3d354b1178869928cac181dbedb73190" id="r_a3d354b1178869928cac181dbedb73190"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a3d354b1178869928cac181dbedb73190">is_valid</a> () const noexcept</td></tr>
+<tr class="memdesc:a3d354b1178869928cac181dbedb73190"><td class="mdescLeft">&#160;</td><td class="mdescRight">轨迹是否可用  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:ae804adbbaba6cf65ed072b43c27b6ccf" id="r_ae804adbbaba6cf65ed072b43c27b6ccf"><td class="memItemLeft"><a id="ae804adbbaba6cf65ed072b43c27b6ccf" name="ae804adbbaba6cf65ed072b43c27b6ccf"></a>
-static <a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><b>invalid_sample</b> () noexcept</td></tr>
+<tr class="memitem:ae804adbbaba6cf65ed072b43c27b6ccf" id="r_ae804adbbaba6cf65ed072b43c27b6ccf"><td class="memItemLeft">static <a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae804adbbaba6cf65ed072b43c27b6ccf">invalid_sample</a> () noexcept</td></tr>
+<tr class="memdesc:ae804adbbaba6cf65ed072b43c27b6ccf"><td class="mdescLeft">&#160;</td><td class="mdescRight">构造一个各分量都为 NaN 的样本  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:ac5a133f6a283d3c52f4e1f25429df57b" id="r_ac5a133f6a283d3c52f4e1f25429df57b"><td class="memItemLeft"><a id="ac5a133f6a283d3c52f4e1f25429df57b" name="ac5a133f6a283d3c52f4e1f25429df57b"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>capacity</b> = Capacity</td></tr>
+<tr class="memdesc:ac5a133f6a283d3c52f4e1f25429df57b"><td class="mdescLeft">&#160;</td><td class="mdescRight">段数上限 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><div class="compoundTemplParams">template&lt;std::size_t Capacity&gt;<br />
+class unimux::algorithm::PiecewiseTrajectory&lt; Capacity &gt;</div><p>固定容量的分段恒 jerk 轨迹内核 </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Capacity</td><td>段数上限,梯形用 3 段,S 曲线用 7 段</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>保证段内公式正确、段间位置与速度连续; 不保证加速度连续,也不保证 jerk 有界。 </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a2d918360ba9410e96f46fbaf74a44312" name="a2d918360ba9410e96f46fbaf74a44312"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d918360ba9410e96f46fbaf74a44312">&#9670;&#160;</a></span>append()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Capacity&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory</a>&lt; Capacity &gt;::append </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>duration</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>start_acceleration</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>jerk</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>追加一段 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">duration</td><td>段时长,为 0 时直接跳过 </td></tr>
+    <tr><td class="paramname">start_acceleration</td><td>段起点的加速度 </td></tr>
+    <tr><td class="paramname">jerk</td><td>本段的 jerk </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已追加;容量不足、参数非有限或累加溢出时返回 false 且不修改 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>start_acceleration 由轨迹构造者给出:梯形允许跳变,S 曲线必须连续。 </dd></dl>
+
+</div>
+</div>
+<a id="aec579eaae6c5f0b1042ec3da9cc5eace" name="aec579eaae6c5f0b1042ec3da9cc5eace"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec579eaae6c5f0b1042ec3da9cc5eace">&#9670;&#160;</a></span>duration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Capacity&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float <a class="el" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory</a>&lt; Capacity &gt;::duration </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取总时长 </p>
+<dl class="section return"><dt>Returns</dt><dd>各段时长之和 </dd></dl>
+
+</div>
+</div>
+<a id="a2f9c1ac890022bc924e711eb0144d9f9" name="a2f9c1ac890022bc924e711eb0144d9f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f9c1ac890022bc924e711eb0144d9f9">&#9670;&#160;</a></span>end_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Capacity&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> <a class="el" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory</a>&lt; Capacity &gt;::end_state </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取终点状态 </p>
+<dl class="section return"><dt>Returns</dt><dd>终点状态;轨迹无效时三个分量都是 NaN,没有段时返回起点 </dd></dl>
+
+</div>
+</div>
+<a id="ae804adbbaba6cf65ed072b43c27b6ccf" name="ae804adbbaba6cf65ed072b43c27b6ccf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae804adbbaba6cf65ed072b43c27b6ccf">&#9670;&#160;</a></span>invalid_sample()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Capacity&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> <a class="el" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory</a>&lt; Capacity &gt;::invalid_sample </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>构造一个各分量都为 NaN 的样本 </p>
+<dl class="section return"><dt>Returns</dt><dd>无效样本 </dd></dl>
+
+</div>
+</div>
+<a id="a3d354b1178869928cac181dbedb73190" name="a3d354b1178869928cac181dbedb73190"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d354b1178869928cac181dbedb73190">&#9670;&#160;</a></span>is_valid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Capacity&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory</a>&lt; Capacity &gt;::is_valid </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>轨迹是否可用 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示起点有限 </dd></dl>
+
+</div>
+</div>
+<a id="a25af99230dd9a8b9d1e2dbf0aaa3f517" name="a25af99230dd9a8b9d1e2dbf0aaa3f517"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a25af99230dd9a8b9d1e2dbf0aaa3f517">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Capacity&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory</a>&lt; Capacity &gt;::reset </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>initial</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>设置起点并清空所有段 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">initial</td><td>起始状态 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>起点含非有限分量时轨迹保持无效。 </dd></dl>
+
+</div>
+</div>
+<a id="a6a61ce54c2d7418825f98c10f5c0f460" name="a6a61ce54c2d7418825f98c10f5c0f460"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a61ce54c2d7418825f98c10f5c0f460">&#9670;&#160;</a></span>sample()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Capacity&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> <a class="el" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory</a>&lt; Capacity &gt;::sample </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>time</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>在给定时刻采样 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">time</td><td>相对轨迹起点的时间,单位秒 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>采样结果;轨迹无效或时间非有限时返回无效样本 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>纯查询。时间被截断到 0 与总时长之间:区间外返回边界状态和零 jerk。 阶段边界取右侧段,保证加速度和 jerk 在切换点的定义唯一。 </dd></dl>
+
+</div>
+</div>
+<a id="a3980a260487e9293dae721a789271019" name="a3980a260487e9293dae721a789271019"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3980a260487e9293dae721a789271019">&#9670;&#160;</a></span>segment_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::size_t Capacity&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t <a class="el" href="classunimux_1_1algorithm_1_1_piecewise_trajectory.html">unimux::algorithm::PiecewiseTrajectory</a>&lt; Capacity &gt;::segment_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取已追加的段数 </p>
+<dl class="section return"><dt>Returns</dt><dd>段数 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/algorithm/planner/<a class="el" href="algorithm_2planner_2motion_8hpp_source.html">motion.hpp</a></li>
 </ul>
