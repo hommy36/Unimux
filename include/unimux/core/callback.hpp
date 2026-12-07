@@ -1,15 +1,18 @@
-/**
-================================================================================
+// ================================================================================
+//
+//           ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+//           ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+//           ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+//           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+//           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+//
+// ================================================================================
 
-          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-12-06
-================================================================================
+/**
+ * @file callback.hpp
  * @brief 提供统一的回调类型 Callback。
+ * @date 2026-12-06
  * @note 两种入口共用一个类型:
  *       - 函数指针入口 (函数指针, context):原样塞进内联负载,适合回调体本身是实质逻辑、
  *         需要跨 C 边界,或捕获状态超过内联负载的场景;
@@ -19,7 +22,6 @@ last update: 2026-12-06
  *       析构钩子,才能守住「零堆分配、无常驻钩子」的约束。
  * @note 是否能在中断里安全调用取决于目标函数本身,与本类型无关;ISR 用的 noexcept
  *       特化会在编译期拒绝可能抛出的目标。
-================================================================================
  */
 #pragma once
 #include <cstddef>
@@ -45,11 +47,18 @@ namespace detail
 template <bool Noexcept, std::size_t InlineBytes, class Signature>
 class CallbackImpl;
 
+/**
+ * @brief 两种 Callback 共用的实现，按函数签名特化
+ * @tparam Noexcept true 表示目标必须 noexcept，且 operator() 也 noexcept
+ * @tparam InlineBytes 内联负载字节数
+ * @tparam R 回调函数返回值类型
+ * @tparam Args 回调函数参数类型
+ */
 template <bool Noexcept, std::size_t InlineBytes, class R, class... Args>
 class CallbackImpl<Noexcept, InlineBytes, R(Args...)>
 {
 public:
-    // 函数指针入口的函数类型,第一个参数固定是 void *context
+    /// 函数指针入口的函数类型，第一个参数固定是 void *context
     using Function = std::conditional_t<Noexcept,
                                         R (*)(void *context, Args...) noexcept,
                                         R (*)(void *context, Args...)>;
@@ -58,6 +67,10 @@ public:
 
     constexpr CallbackImpl() noexcept = default;
 
+    /**
+     * @brief 构造空回调
+     * @note 形参未命名；用于让空回调可以直接用 nullptr 构造
+     */
     constexpr CallbackImpl(std::nullptr_t) noexcept
     {
     }
@@ -204,15 +217,18 @@ template <class R, class... Args, std::size_t InlineBytes>
 class Callback<R(Args...), InlineBytes> : public detail::CallbackImpl<false, InlineBytes, R(Args...)>
 {
 public:
-    // 函数指针入口的函数类型,第一个参数固定是 void *context
-    using Function = R (*)(void *context, Args...);
-    using Base = detail::CallbackImpl<false, InlineBytes, R(Args...)>;
+    using Function = R (*)(void *context, Args...);   ///< 函数指针入口的函数类型，第一个参数固定是 void *context
+    using Base = detail::CallbackImpl<false, InlineBytes, R(Args...)>;   ///< 实现基类
 
     using Base::Base;
 
     constexpr Callback() noexcept = default;
 
-    // 解绑。等价于 reset(),让「清空回调」可以直接写成 = nullptr。
+    /**
+     * @brief 解绑，等价于 reset()
+     * @note 让「清空回调」可以直接写成 = nullptr
+     * @return Callback& 本对象
+     */
     constexpr Callback &operator=(std::nullptr_t) noexcept
     {
         Base::reset();
@@ -234,8 +250,8 @@ template <class R, class... Args, std::size_t InlineBytes>
 class Callback<R(Args...) noexcept, InlineBytes> : public detail::CallbackImpl<true, InlineBytes, R(Args...)>
 {
 public:
-    using Function = R (*)(void *context, Args...) noexcept;
-    using Base = detail::CallbackImpl<true, InlineBytes, R(Args...)>;
+    using Function = R (*)(void *context, Args...) noexcept;   ///< 函数指针入口的函数类型，第一个参数固定是 void *context
+    using Base = detail::CallbackImpl<true, InlineBytes, R(Args...)>;   ///< 实现基类
 
     using Base::Base;
 
@@ -254,7 +270,11 @@ public:
                       "可能从中断触发的回调目标必须声明 noexcept");
     }
 
-    // 解绑。等价于 reset(),让「清空回调」可以直接写成 = nullptr。
+    /**
+     * @brief 解绑，等价于 reset()
+     * @note 让「清空回调」可以直接写成 = nullptr
+     * @return Callback& 本对象
+     */
     constexpr Callback &operator=(std::nullptr_t) noexcept
     {
         Base::reset();

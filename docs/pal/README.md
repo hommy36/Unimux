@@ -1,4 +1,4 @@
-# Pal 说明
+@page pal Pal 说明
 
 `Unimux/Pal` 按平台契约与芯片实现分两层，旧的 `Pal/Inc`、`Pal/Src` 已移除。
 
@@ -49,3 +49,35 @@ USB CDC 后端（`include/unimux/pal/platform/stm32/hal1/stm32_usb_cdc.hpp、pal
 ## 验证
 
 主机侧通过假端口验证 Device。Chassis 和 Booster 可启用 `UNIMUX_BOARD_LINK_CHECK` 验证应用侧头文件和链接。外设时序需要在实板上验证。
+
+## 文档索引
+
+@subpage md_docs_2pal_2adc
+
+@subpage md_docs_2pal_2can
+
+@subpage md_docs_2pal_2clock
+
+@subpage md_docs_2pal_2exti
+
+@subpage md_docs_2pal_2flash
+
+@subpage md_docs_2pal_2gpio
+
+@subpage md_docs_2pal_2hal2
+
+@subpage md_docs_2pal_2i2c
+
+@subpage md_docs_2pal_2platform
+
+@subpage md_docs_2pal_2pwm
+
+@subpage md_docs_2pal_2spi
+
+@subpage md_docs_2pal_2timer
+
+@subpage md_docs_2pal_2uart
+
+@subpage md_docs_2pal_2usb__cdc
+
+@subpage md_docs_2pal_2watchdog

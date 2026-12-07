@@ -1,4 +1,4 @@
-# Algorithm 概览
+@page algorithm Algorithm 概览
 
 纯计算层：输入数值，输出数值，不读时钟、不访问设备、不做内存分配。命名空间 `unimux::algorithm`，只依赖 `unimux::core`。
 
@@ -58,3 +58,53 @@ ctest --test-dir build/tests -C Debug --output-on-failure
 ```
 
 Algorithm 目前 1545 项检查，覆盖标量函数边界、向量运算、四元数往返、万向节锁、矩阵乘法、转置与单位阵别名、各尺寸求逆（含量级参差、极端缩放和非有限输入）、LU 与 Cholesky 求解、极端数值、一阶与二阶滤波器的阶跃、频响、大基线衰减和低频稳定性、低频直流增益与恒定输入残差、参数重配与中间溢出保护、二阶带通的 -3 dB 边界、加速度门控的模长判据与迟滞、PID 的限幅与抗饱和、限变化率与分段恒 jerk 内核、梯形/五次/S 曲线的边界、退化分支与失败保持、在线重规划的直达与刹停策略、三种在线统计的均值方差与滑窗极值、Kalman 的预测校正与奇异拒绝、姿态 ESKF 的倾斜收敛、陀螺积分、磁航向修正与 Z 零偏开关、VQF 的陀螺积分、六轴/九轴收敛、静止检测、非法输入拒绝与复位、CRC 与奇偶校验。同一份测试可用 `arm-none-eabi-g++` 交叉编译。
+
+## 文档索引
+
+@subpage md_docs_2algorithm_2accel__gate
+
+@subpage md_docs_2algorithm_2attitude__eskf
+
+@subpage md_docs_2algorithm_2band__pass
+
+@subpage md_docs_2algorithm_2biquad
+
+@subpage md_docs_2algorithm_2checksum
+
+@subpage md_docs_2algorithm_2fade
+
+@subpage md_docs_2algorithm_2full
+
+@subpage md_docs_2algorithm_2high__pass
+
+@subpage md_docs_2algorithm_2kalman
+
+@subpage md_docs_2algorithm_2low__pass
+
+@subpage md_docs_2algorithm_2mahony
+
+@subpage md_docs_2algorithm_2math
+
+@subpage md_docs_2algorithm_2matrix
+
+@subpage md_docs_2algorithm_2motion
+
+@subpage md_docs_2algorithm_2notch
+
+@subpage md_docs_2algorithm_2online
+
+@subpage md_docs_2algorithm_2pid
+
+@subpage md_docs_2algorithm_2quaternion
+
+@subpage md_docs_2algorithm_2quintic
+
+@subpage md_docs_2algorithm_2s__curve
+
+@subpage md_docs_2algorithm_2trapezoidal
+
+@subpage md_docs_2algorithm_2vec3
+
+@subpage md_docs_2algorithm_2vqf
+
+@subpage md_docs_2algorithm_2window

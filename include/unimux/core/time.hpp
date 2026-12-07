@@ -1,16 +1,18 @@
-/**
-================================================================================
+// ================================================================================
+//
+//           ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
+//           ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
+//           ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
+//           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
+//           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
+//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
+//
+// ================================================================================
 
-          ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-          ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-          ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-          ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-          ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-           ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-11-27
-================================================================================
+/**
+ * @file time.hpp
  * @brief 提供统一的时钟支持。
-================================================================================
+ * @date 2026-11-27
  */
 #pragma once
 #include <chrono>
@@ -24,19 +26,19 @@ namespace unimux::core
  */
 struct SteadyClock
 {
-    using duration = std::chrono::microseconds;                           // 时间单位
-    using rep = duration::rep;                                            // 时间单位的表示类型
-    using period = duration::period;                                      // 时间单位的周期
-    using time_point = std::chrono::time_point<SteadyClock, duration>;    // 时间点
-    static constexpr bool is_steady = true;                               // 是否单调
+    using duration = std::chrono::microseconds;                           ///< 时间单位
+    using rep = duration::rep;                                            ///< 时间单位的表示类型
+    using period = duration::period;                                      ///< 时间单位的周期
+    using time_point = std::chrono::time_point<SteadyClock, duration>;    ///< 时间点
+    static constexpr bool is_steady = true;                               ///< 是否单调
 };
 
-using Duration = SteadyClock::duration;
-using TimePoint = SteadyClock::time_point;
+using Duration = SteadyClock::duration;      ///< 时间长度，微秒
+using TimePoint = SteadyClock::time_point;   ///< 时间点，微秒
 
 // 短别名:core::ms{5} 等价于 std::chrono::milliseconds{5}
-using sec = std::chrono::seconds;
-using ms = std::chrono::milliseconds;
+using sec = std::chrono::seconds;            ///< 秒，短别名
+using ms = std::chrono::milliseconds;        ///< 毫秒，短别名
 
 /**
  * @brief 检查时间戳是否过期

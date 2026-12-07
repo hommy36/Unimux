@@ -1,0 +1,25 @@
+var units_8hpp =
+[
+    [ "unimux::core::Rad", "structunimux_1_1core_1_1_rad.html", "structunimux_1_1core_1_1_rad" ],
+    [ "unimux::core::Deg", "structunimux_1_1core_1_1_deg.html", "structunimux_1_1core_1_1_deg" ],
+    [ "unimux::core::Radps", "structunimux_1_1core_1_1_radps.html", "structunimux_1_1core_1_1_radps" ],
+    [ "unimux::core::Rpm", "structunimux_1_1core_1_1_rpm.html", "structunimux_1_1core_1_1_rpm" ],
+    [ "unimux::core::Ampere", "structunimux_1_1core_1_1_ampere.html", "structunimux_1_1core_1_1_ampere" ],
+    [ "unimux::core::Volt", "structunimux_1_1core_1_1_volt.html", "structunimux_1_1core_1_1_volt" ],
+    [ "unimux::core::Nm", "structunimux_1_1core_1_1_nm.html", "structunimux_1_1core_1_1_nm" ],
+    [ "unimux::core::Kgfcm", "structunimux_1_1core_1_1_kgfcm.html", "structunimux_1_1core_1_1_kgfcm" ],
+    [ "unimux::core::Cel", "structunimux_1_1core_1_1_cel.html", "structunimux_1_1core_1_1_cel" ],
+    [ "unimux::core::Mps2", "structunimux_1_1core_1_1_mps2.html", "structunimux_1_1core_1_1_mps2" ],
+    [ "unimux::core::Gravity", "structunimux_1_1core_1_1_gravity.html", "structunimux_1_1core_1_1_gravity" ],
+    [ "unimux::core::uT", "structunimux_1_1core_1_1u_t.html", "structunimux_1_1core_1_1u_t" ],
+    [ "unimux::core::to_deg", "namespaceunimux_1_1core.html#adbc9d0b2b6a0be6bc8bd3a20cd4fe546", null ],
+    [ "unimux::core::to_gravity", "namespaceunimux_1_1core.html#aef2ae7123c179852678df747983321d9", null ],
+    [ "unimux::core::to_kgfcm", "namespaceunimux_1_1core.html#aeb459359aeced2a80380ae940f5833b5", null ],
+    [ "unimux::core::to_mps2", "namespaceunimux_1_1core.html#aa94979986015480494ba99ca58e72cce", null ],
+    [ "unimux::core::to_nm", "namespaceunimux_1_1core.html#aca8e1d397c40ab25133325dcdc4379f7", null ],
+    [ "unimux::core::to_rad", "namespaceunimux_1_1core.html#ad0d71a5926f720d89968ad8e06050a04", null ],
+    [ "unimux::core::to_radps", "namespaceunimux_1_1core.html#a052d72eddff5ebc0a6c0b2fa29284625", null ],
+    [ "unimux::core::to_rpm", "namespaceunimux_1_1core.html#a3f447c105bfa40e5ef47acf990acc219", null ],
+    [ "unimux::core::GRAVITY", "namespaceunimux_1_1core.html#a433fe281eeab3c23607f1d70b7691a27", null ],
+    [ "unimux::core::PI", "namespaceunimux_1_1core.html#a28ae8ea82b1da35043179df18f81c798", null ]
+];

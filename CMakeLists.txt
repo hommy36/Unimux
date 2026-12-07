@@ -199,12 +199,14 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/unimuxConfig.cmake
 
 # ---- API 文档 --------------------------------------------------------
 # Doxygen 只在主机侧生成:固件工程是交叉编译,用不到。
-# 找不到 doxygen 时静默跳过,不阻塞配置。生成物落在构建树的 doc/ 下。
+# 找不到 doxygen 时静默跳过,不阻塞配置。生成物落在仓库的 docs/api/ 下,便于随仓库发布;
+# 警告日志留在构建树,不进发布目录。
 # 必须放在后端分支之前:主机工程没有 stm32cubemx,会在分支里 return()。
 if(NOT CMAKE_CROSSCOMPILING)
     find_package(Doxygen QUIET)
     if(DOXYGEN_EXECUTABLE)
-        set(UNIMUX_DOC_OUTPUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/doc)
+        set(UNIMUX_DOC_OUTPUT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/docs/api)
+        set(UNIMUX_DOC_WARN_LOG ${CMAKE_CURRENT_BINARY_DIR}/doxygen-warnings.log)
         configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in
                        ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
         add_custom_target(docs

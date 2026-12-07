@@ -1,0 +1,51 @@
+/*
+ * unimux 文档外观覆盖。
+ * 由 Doxyfile.in 的 HTML_EXTRA_STYLESHEET 引入,在 doxygen.css 之后加载。
+ * 只调排版与间距,不覆盖 doxygen 的配色变量,因此明暗两套主题都适用。
+ */
+
+/* 侧栏字号:doxygen 默认 level2/level3 只有 10px/9px,中文模块名偏小。 */
+:root {
+	--nav-font-size-level1: 14px;
+	--nav-font-size-level2: 12px;
+	--nav-font-size-level3: 11px;
+}
+
+/* 正文最大宽度:超宽屏上行长过长,读起来累。 */
+div.contents {
+	max-width: 1200px;
+}
+
+/* markdown 正文:doxygen 默认 14px/22px,对中文偏紧。 */
+div.textblock {
+	font-size: 15px;
+	line-height: 1.8;
+}
+
+div.textblock h1,
+div.textblock h2,
+div.textblock h3,
+div.textblock h4 {
+	margin-top: 1.6em;
+	margin-bottom: 0.6em;
+	line-height: 1.4;
+}
+
+/* markdown 表格:默认 padding 只有 3px 7px,单元格挤在一起。 */
+table.markdownTable td,
+table.markdownTable th {
+	padding: 8px 12px;
+	vertical-align: top;
+}
+
+table.markdownTable th {
+	font-weight: 600;
+}
+
+/* 代码块:加圆角,窄屏下允许横向滚动,字号不跟着正文放大。 */
+div.fragment {
+	border-radius: 6px;
+	overflow-x: auto;
+	font-size: 13.5px;
+	line-height: 1.6;
+}

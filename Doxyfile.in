@@ -1,6 +1,7 @@
 # unimux 的 Doxygen 配置模板。CMake 用 configure_file(@ONLY) 展开下列变量:
 #   @CMAKE_CURRENT_SOURCE_DIR@  源码树根
-#   @UNIMUX_DOC_OUTPUT_DIR@    生成目录
+#   @UNIMUX_DOC_OUTPUT_DIR@    生成目录(仓库内,随仓库发布)
+#   @UNIMUX_DOC_WARN_LOG@     警告日志路径(构建树,不进发布目录)
 #   @UNIMUX_VERSION@           库版本号(取自 include/unimux/core/version.hpp)
 
 PROJECT_NAME           = "unimux"
@@ -14,11 +15,17 @@ OUTPUT_DIRECTORY       = @UNIMUX_DOC_OUTPUT_DIR@
 INPUT                  = @CMAKE_CURRENT_SOURCE_DIR@/include \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs
 
-# 变更记录不是 API 文档,单独留在仓库里。
-EXCLUDE                = @CMAKE_CURRENT_SOURCE_DIR@/docs/migration
+# 变更记录不是 API 文档,单独留在仓库里;生成目录也在 docs 下,必须一并排除,
+# 否则下次生成会把上一轮的产物读回 INPUT。
+EXCLUDE                = @CMAKE_CURRENT_SOURCE_DIR@/docs/migration \
+                         @UNIMUX_DOC_OUTPUT_DIR@
 
 FILE_PATTERNS          = *.hpp *.h *.md
 RECURSIVE              = YES
+
+# 仓库根没有 README,首页取 docs/README.md。它用 @subpage 挂 6 个模块页,
+# 侧栏因此保持「模块 → 文档」两级。
+USE_MDFILE_AS_MAINPAGE = @CMAKE_CURRENT_SOURCE_DIR@/docs/README.md
 
 # docs 下多个子目录都叫 README.md,按路径命名才不会互相覆盖。
 FULL_PATH_NAMES        = YES
@@ -37,11 +44,18 @@ INTERNAL_DOCS          = NO
 
 # 基线阶段保留全部警告:没写文档的成员逐条记进日志,用来量缺口。
 WARN_IF_UNDOCUMENTED   = YES
-WARN_LOGFILE           = @UNIMUX_DOC_OUTPUT_DIR@/doxygen-warnings.log
+WARN_LOGFILE           = @UNIMUX_DOC_WARN_LOG@
 
 GENERATE_HTML          = YES
-HTML_OUTPUT            = html
+HTML_OUTPUT            = .
 GENERATE_TREEVIEW      = YES
+
+# 外观:明暗可手动切换,侧栏只留目录树并加宽,再叠一层仓库自带的排版覆盖。
+# 覆盖样式放在 docs/doxygen 下,.css 不在 FILE_PATTERNS 里,不会被当成文档输入。
+HTML_COLORSTYLE       = TOGGLE
+FULL_SIDEBAR          = YES
+TREEVIEW_WIDTH        = 280
+HTML_EXTRA_STYLESHEET = @CMAKE_CURRENT_SOURCE_DIR@/docs/doxygen/custom.css
 GENERATE_LATEX         = NO
 
 # 本机没有 graphviz,调用图与继承图先关掉。

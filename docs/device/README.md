@@ -1,4 +1,4 @@
-# Device 层结构
+@page device Device 层结构
 
 Device = 芯片驱动与协议。依赖 `Core` 与 `Pal/Ports`，不出现平台宏、不 include HAL 头。
 
@@ -75,3 +75,33 @@ DBUS / SBUS、CAN / EtherCAT、蓝牙 / 2.4G 都是**实现细节或对端的事
 ## 已知遗留
 
 `Module/Actuator/` 与 `Device/Actuator/` 同名但含义不同（前者是执行器控制律，后者是执行设备）。这是两个层各自的分类轴，不冲突；找文件时看路径前缀即可。
+
+## 文档索引
+
+@subpage md_docs_2device_2bmi088
+
+@subpage md_docs_2device_2can__router
+
+@subpage md_docs_2device_2damiao__motor
+
+@subpage md_docs_2device_2dji__motor
+
+@subpage md_docs_2device_2icm45686
+
+@subpage md_docs_2device_2mcp25625
+
+@subpage md_docs_2device_2motion__collector
+
+@subpage md_docs_2device_2rc
+
+@subpage md_docs_2device_2robostride__motor
+
+@subpage md_docs_2device_2tof__sense
+
+@subpage md_docs_2device_2unitree__servo
+
+@subpage md_docs_2device_2vofa
+
+@subpage md_docs_2device_2ws2812
+
+@subpage md_docs_2device_2xd__power__meter

@@ -1,4 +1,4 @@
-﻿﻿# Core 概览
+@page core Core 概览
 
 Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知识和时间来源。命名空间 `unimux::core`，目录 `Unimux/Core/`。
 
@@ -49,3 +49,27 @@ ctest --test-dir build/tests -C Debug --output-on-failure
 - 轮询类接口约定「暂时没有数据」返回 `StatusCode::NotReady`，与真实错误区分。
 - 断言在板上默认走到 `std::abort()`，安全停机由固件实现。
 - `PI` 暂放在 `include/unimux/core/units.hpp`，等 Algorithm 建立数学常量后再定归属。
+
+## 文档索引
+
+@subpage md_docs_2core_2assert
+
+@subpage md_docs_2core_2bytes
+
+@subpage md_docs_2core_2callback
+
+@subpage md_docs_2core_2event__hook
+
+@subpage md_docs_2core_2latest__value
+
+@subpage md_docs_2core_2log
+
+@subpage md_docs_2core_2result
+
+@subpage md_docs_2core_2ring__buffer
+
+@subpage md_docs_2core_2status
+
+@subpage md_docs_2core_2time
+
+@subpage md_docs_2core_2units

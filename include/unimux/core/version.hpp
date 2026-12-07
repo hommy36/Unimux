@@ -12,7 +12,7 @@
 /**
  * @file version.hpp
  * @brief 提供框架版本号与 API 版本护栏。
- * @date 2026-12-06（最近更新）
+ * @date 2026-12-06
  * @note 本文件是版本号的唯一真相源:CMake 只读不写,不在 build 目录生成头文件。
  *       chips_hal/verify 这类直接吃源码树的工程不需要额外生成步骤,IDE 索引也不会断。
  * @note UNIMUX_API_VERSION 在破坏性变更(端口签名、命名空间、include 路径、语义约定)时递增。
