@@ -7,7 +7,7 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-12-06
+last update: 2026-12-07
 ================================================================================
  * @brief unimux 库文件:examples/main.cpp
 ================================================================================
@@ -75,31 +75,35 @@ int main()
     static Runtime<8192U> runtime{runtime_config()};
 
     // 采样通道:每 10 ms 读一次姿态,100 ms 没有新样本判为离线。
-    if (!runtime.samples().add({"imu", ms{10}, ms{100}},
-                               [](unimux::core::TimePoint)
-                               {
-                                   return true;
-                               }).is_ok())
+    const auto samples = runtime.samples_mut();
+    if (!samples.is_ok() ||
+        !samples.value()->add({"imu", ms{10}, ms{100}},
+                              [](unimux::core::TimePoint)
+                              {
+                                  return true;
+                              }).is_ok())
     {
         return 1;
     }
 
     // 健康源一:姿态采样离线。
-    if (!runtime.health().add({"imu_offline", ms{100}, false},
-                              [](unimux::core::TimePoint now)
-                              {
-                                  return !runtime.samples().is_online(0U, now);
-                              }).is_ok())
+    const auto health = runtime.health_mut();
+    if (!health.is_ok() ||
+        !health.value()->add({"imu_offline", ms{100}, false},
+                             [](unimux::core::TimePoint now)
+                             {
+                                 return !runtime.samples().is_online(0U, now);
+                             }).is_ok())
     {
         return 1;
     }
 
     // 健康源二:遥控失联,锁存到人工清除。
-    if (!runtime.health().add({"rc_link", ms{200}, true},
-                              [](unimux::core::TimePoint)
-                              {
-                                  return !g_link_ok.load();
-                              }).is_ok())
+    if (!health.value()->add({"rc_link", ms{200}, true},
+                             [](unimux::core::TimePoint)
+                             {
+                                 return !g_link_ok.load();
+                             }).is_ok())
     {
         return 1;
     }
@@ -125,12 +129,15 @@ int main()
     }
 
     // 安全动作由内置的最高优先级安全任务执行,不在监督任务里直接做。
-    runtime.set_safe_state_handler([](std::uint32_t faults, std::uint32_t missed) noexcept
-                                   {
-                                       std::printf("safe state: faults=0x%08x missed=0x%08x\n",
-                                                   static_cast<unsigned>(faults),
-                                                   static_cast<unsigned>(missed));
-                                   });
+    if (!runtime.set_safe_state_handler([](std::uint32_t faults, std::uint32_t missed) noexcept
+                                        {
+                                            std::printf("safe state: faults=0x%08x missed=0x%08x\n",
+                                                        static_cast<unsigned>(faults),
+                                                        static_cast<unsigned>(missed));
+                                        }).is_ok())
+    {
+        return 1;
+    }
 
     if (!runtime.start(g_watchdog, ms{500}).is_ok())
     {

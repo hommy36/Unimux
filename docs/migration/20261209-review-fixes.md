@@ -60,3 +60,23 @@
   任务与中断上下文都能调用(原先的 `taskENTER_CRITICAL()` 在中断里不安全)。
 - 接口签名不变;`docs/core/time.md` 里「`TimePoint` 是 64 位,回绕周期远超设备寿命」
   的说法已改成实际情况:类型不回绕,回绕风险在来源。
+
+## `Runtime` 启动后只读
+
+| 旧写法 | 新写法 |
+|---|---|
+| `runtime.samples().add(...)` | `runtime.samples_mut().value()->add(...)` |
+| `runtime.health().add(...)` | `runtime.health_mut().value()->add(...)` |
+| `void set_safe_state_handler(h)` | `core::Status set_safe_state_handler(h)`,已启动返回 `Busy` |
+
+- `samples()` / `health()` / `watchdog()` 现在只有 const 重载,任何时刻都可用;
+  登记入口改名为 `samples_mut()` / `health_mut()`,返回 `core::Result<T *>`,
+  `start()` 之后返回 `Busy`。
+- 启动后监督任务每拍都在遍历采样表与故障表,再登记是数据竞争;
+  `health().set_on_fault()` 还会覆盖 `Runtime` 内部绑定的那条故障上报链路,
+  让故障再也到不了安全任务。
+- 看门狗表不再提供登记入口:多一条没人报到的条目会让 `update()` 永不喂狗,必然硬件复位。
+- `set_safe_state_handler()` 改成返回 `core::Status`,`start()` 之后返回 `Busy`:
+  安全任务随时可能在读这个回调。
+- 锁存故障在启动后无法通过 `Runtime` 清除(`health()` 只读,`clear_latched()` 不可达),
+  锁存语义因此是「置位后保持到复位或重新启动」。独立的 `HealthService` 实例不受影响。

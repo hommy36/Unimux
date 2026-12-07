@@ -192,13 +192,17 @@ if (!supervisor.update(system::now(), watchdog, on_miss, &kick_status))
 static system::Runtime<8192U> runtime{
     system::RuntimeConfig{core::ms{1}, 4U, 5U, 1024U, 1024U, core::ms{10}}};
 
-runtime.samples().add({"imu", core::ms{2}, core::ms{10}}, read_imu);
-runtime.health().add({"imu_offline", core::ms{20}, false}, check_imu);
-runtime.health().add({"rc_link", core::ms{50}, true}, check_link);
+auto samples = runtime.samples_mut();      // 登记入口,已启动返回 Busy
+auto health = runtime.health_mut();
+if (!samples.is_ok() || !health.is_ok()) { return 1; }
+
+samples.value()->add({"imu", core::ms{2}, core::ms{10}}, read_imu);
+health.value()->add({"imu_offline", core::ms{20}, false}, check_imu);
+health.value()->add({"rc_link", core::ms{50}, true}, check_link);
 
 runtime.add_task({"control", core::ms{2}, core::ms{5}, 1024U, 3U,
                   system::TimerSource::Periodic, control_step});
-runtime.set_safe_state_handler(enter_safe_state);
+if (!runtime.set_safe_state_handler(enter_safe_state).is_ok()) { return 1; }
 
 const core::Status status = runtime.start(watchdog, core::ms{100});
 ```
@@ -209,7 +213,9 @@ const core::Status status = runtime.start(watchdog, core::ms{100});
 - 故障与超期只置位并唤醒安全任务,不在监督任务里直接做安全动作:监督任务被业务代码拖住时,安全动作仍然能抢占执行。
 - 安全回调收到两个位图:健康故障字与看门狗超期位图。两张表的位序各自独立,合并成一个字会互相覆盖。
 - 喂狗失败按故障上报:故障字最高位 `Runtime::WATCHDOG_FAULT` 置位,安全任务立刻接管。
-- `start()` 之前必须完成全部登记;启动后再 `add_task()` 返回 `Busy`。优先级超出 `system::max_task_priority()` 时 `add_task()` 与 `start()` 返回 `OutOfRange`。
+- `start()` 之前必须完成全部登记:启动后 `add_task()`、`samples_mut()`、`health_mut()` 与 `set_safe_state_handler()` 一律返回 `Busy`;只读访问器 `samples()` / `health()` / `watchdog()` 任何时刻都可用。优先级超出 `system::max_task_priority()` 时 `add_task()` 与 `start()` 返回 `OutOfRange`。
+- 登记入口 `samples_mut()` / `health_mut()` 返回 `core::Result<T *>`。启动后监督任务每拍都在遍历这两张表,再登记是数据竞争;看门狗表不提供登记入口,多一条没人报到的条目会让 `update()` 永不喂狗。
+- 锁存故障在启动后无法通过 `Runtime` 清除:`health()` 只读,`clear_latched()` 不可达,锁存语义因此是「置位后保持到复位或重新启动」。独立的 `HealthService` 实例不受此限制。
 - 栈从同一个栈池顺序切分,不经过堆;栈池不够时返回 `Overflow`。
 - `TimerSource::Hardware` 当前没有接入端口,登记即返回 `Unsupported`。
 - 停止是协作式的:`request_stop()` 置位并唤醒安全任务,各任务在下一个节拍退出。

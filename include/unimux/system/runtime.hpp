@@ -7,7 +7,7 @@
           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-last update: 2026-12-06
+last update: 2026-12-07
 ================================================================================
  * @brief unimux 库文件:include/unimux/system/runtime.hpp
 ================================================================================
@@ -281,20 +281,10 @@ public:
         return count_;
     }
 
-    // 采样、故障汇总与看门狗监督:登记必须在 start() 之前完成。
-    [[nodiscard]] SampleService &samples() noexcept
-    {
-        return samples_;
-    }
-
+    // 只读访问:任何时刻都可用,包括 start() 之后。
     [[nodiscard]] const SampleService &samples() const noexcept
     {
         return samples_;
-    }
-
-    [[nodiscard]] HealthService &health() noexcept
-    {
-        return health_;
     }
 
     [[nodiscard]] const HealthService &health() const noexcept
@@ -302,20 +292,42 @@ public:
         return health_;
     }
 
-    [[nodiscard]] WatchdogSupervisor &watchdog() noexcept
-    {
-        return watchdog_;
-    }
-
     [[nodiscard]] const WatchdogSupervisor &watchdog() const noexcept
     {
         return watchdog_;
     }
 
-    // 绑定安全动作;传空回调即解绑。目标必须 noexcept,由最高优先级的安全任务调用。
-    void set_safe_state_handler(SafeStateHandler handler) noexcept
+    // 登记入口:只在 start() 之前可用,已启动返回 Busy。
+    // 启动后监督任务每拍都在遍历采样表与故障表,再登记就是数据竞争;
+    // 看门狗表不提供登记入口:多一条没人报到的条目会让 update() 永不喂狗。
+    [[nodiscard]] core::Result<SampleService *> samples_mut() noexcept
     {
+        if (is_started_)
+        {
+            return {core::StatusCode::Busy, core::Source::System};
+        }
+        return &samples_;
+    }
+
+    [[nodiscard]] core::Result<HealthService *> health_mut() noexcept
+    {
+        if (is_started_)
+        {
+            return {core::StatusCode::Busy, core::Source::System};
+        }
+        return &health_;
+    }
+
+    // 绑定安全动作;传空回调即解绑。目标必须 noexcept,由最高优先级的安全任务调用。
+    // 已启动返回 Busy:安全任务随时可能在读这个回调,改绑必须先停止 Runtime。
+    [[nodiscard]] core::Status set_safe_state_handler(SafeStateHandler handler) noexcept
+    {
+        if (is_started_)
+        {
+            return {core::StatusCode::Busy, core::Source::System};
+        }
         safe_handler_ = handler;
+        return core::Ok;
     }
 
 private:
