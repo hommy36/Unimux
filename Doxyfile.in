@@ -1,0 +1,53 @@
+# unimux 的 Doxygen 配置模板。CMake 用 configure_file(@ONLY) 展开下列变量:
+#   @CMAKE_CURRENT_SOURCE_DIR@  源码树根
+#   @UNIMUX_DOC_OUTPUT_DIR@    生成目录
+#   @UNIMUX_VERSION@           库版本号(取自 include/unimux/core/version.hpp)
+
+PROJECT_NAME           = "unimux"
+PROJECT_NUMBER         = "@UNIMUX_VERSION@"
+PROJECT_BRIEF          = "RoboMaster 平台库:Core / Algorithm / Pal / Device / Module / System"
+
+OUTPUT_DIRECTORY       = @UNIMUX_DOC_OUTPUT_DIR@
+
+# 只收头文件与叙述文档。源文件不进 INPUT:声明处的文档才是 API 文档,
+# 定义处重复的那份会让同一个实体出现两次文档块。
+INPUT                  = @CMAKE_CURRENT_SOURCE_DIR@/include \
+                         @CMAKE_CURRENT_SOURCE_DIR@/docs
+
+# 变更记录不是 API 文档,单独留在仓库里。
+EXCLUDE                = @CMAKE_CURRENT_SOURCE_DIR@/docs/migration
+
+FILE_PATTERNS          = *.hpp *.h *.md
+RECURSIVE              = YES
+
+# docs 下多个子目录都叫 README.md,按路径命名才不会互相覆盖。
+FULL_PATH_NAMES        = YES
+STRIP_FROM_PATH        = @CMAKE_CURRENT_SOURCE_DIR@
+
+INPUT_ENCODING         = UTF-8
+MARKDOWN_SUPPORT       = YES
+
+# 只提取写了文档的实体:实现细节不进 API 文档。
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+# 类里的静态成员(dispatch_* 那一组)有文档就要收进来。
+EXTRACT_STATIC         = YES
+HIDE_UNDOC_MEMBERS     = NO
+INTERNAL_DOCS          = NO
+
+# 基线阶段保留全部警告:没写文档的成员逐条记进日志,用来量缺口。
+WARN_IF_UNDOCUMENTED   = YES
+WARN_LOGFILE           = @UNIMUX_DOC_OUTPUT_DIR@/doxygen-warnings.log
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_TREEVIEW      = YES
+GENERATE_LATEX         = NO
+
+# 本机没有 graphviz,调用图与继承图先关掉。
+HAVE_DOT               = NO
+
+# 平台头文件整块包在芯片宏里(例如 hal1 的 bxCAN 是 #if defined(CAN1) && !defined(FDCAN1)),
+# 不给宏就整份被预处理掉。要覆盖某条平台路径时在这里定义对应宏,
+# hal1 与 hal2 需要各自跑一次生成。
+# PREDEFINED           = CAN1 STM32H723xx USE_HAL_CAN_MODULE

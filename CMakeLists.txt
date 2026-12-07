@@ -197,6 +197,24 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/unimuxConfig.cmake
               ${CMAKE_CURRENT_BINARY_DIR}/unimuxConfigVersion.cmake
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/unimux)
 
+# ---- API 文档 --------------------------------------------------------
+# Doxygen 只在主机侧生成:固件工程是交叉编译,用不到。
+# 找不到 doxygen 时静默跳过,不阻塞配置。生成物落在构建树的 doc/ 下。
+# 必须放在后端分支之前:主机工程没有 stm32cubemx,会在分支里 return()。
+if(NOT CMAKE_CROSSCOMPILING)
+    find_package(Doxygen QUIET)
+    if(DOXYGEN_EXECUTABLE)
+        set(UNIMUX_DOC_OUTPUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/doc)
+        configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in
+                       ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
+        add_custom_target(docs
+                COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
+                WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+                COMMENT "生成 API 文档到 ${UNIMUX_DOC_OUTPUT_DIR}"
+                VERBATIM)
+    endif()
+endif()
+
 # 主机工程可使用平台无关目标，HAL 后端由板卡工程提供。
 if(UNIMUX_STM32_BACKEND STREQUAL "HAL2")
     set(UNIMUX_HAL2_SOURCES
