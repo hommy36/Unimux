@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">kalman.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md342"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md195"></a></p>
 <p>线性 Kalman 滤波器，状态与量测维度在编译期确定，协方差用 Joseph 形式更新。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md343"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md196"></a>
 模板</h1>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;std::<span class="keywordtype">size_t</span> StateDim, std::<span class="keywordtype">size_t</span> MeasureDim, std::<span class="keywordtype">size_t</span> ControlDim = 0&gt;</div>
 <div class="line"><span class="keyword">struct </span>KalmanFilter;</div>
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li><span class="tt">MeasureDim</span>：量测向量维度。</li>
 <li><span class="tt">ControlDim</span>：控制输入维度，默认 0 表示没有已知输入。为 0 时 <span class="tt">predict(control)</span> 不可用。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md344"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md197"></a>
 成员</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <p>构造参数是初始状态和初始协方差：</p>
 <div class="fragment"><div class="line">KalmanFilter&lt;2, 1&gt; filter{{0.0f, 0.0f}, Matrix&lt;2, 2&gt;::I()};</div>
 </div><!-- fragment --><p><span class="tt">A</span>、<span class="tt">H</span>、<span class="tt">Q</span>、<span class="tt">R</span> 是公开成员，调用方直接赋值。<span class="tt">predict</span> 不带 <span class="tt">dt</span>：<span class="tt">dt</span> 应该体现在 <span class="tt">A</span> 和 <span class="tt">Q</span> 的构造里，避免同一含义在两处出现。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md345"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md198"></a>
 公式</h1>
 <p>预测：</p>
 <div class="fragment"><div class="line">x⁻ = A x + B u</div>
@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">P⁺ = (I - KH) P⁻ (I - KH)ᵀ + K R Kᵀ</div>
 </div><!-- fragment --><p>最后一行是 Joseph 形式。数学上和 <span class="tt">(I-KH)P⁻</span> 完全等价，但结构上是两个半正定项之和，浮点误差不会朝失去正定的方向累积。代价是多两次 <span class="tt">N×N×N</span> 矩阵乘。</p>
 <p>Joseph 结果的两个三角仍可能有极小差异，最后强制对称 <span class="tt">P = (P + Pᵀ)/2</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md346"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md199"></a>
 失败约定</h1>
 <ul>
 <li>量测含非有限值：<span class="tt">correct</span> 返回 <span class="tt">false</span>，状态和协方差都不变。</li>
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>预测或校正的中间结果非有限：拒绝，状态不变。</li>
 <li>所有更新都是“先算到临时变量，验证通过再写回”，不存在半更新的中间态。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md347"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md200"></a>
 常速模型示例</h1>
 <p>状态 <span class="tt">[位置, 速度]</span>，量测只有位置：</p>
 <div class="fragment"><div class="line">KalmanFilter&lt;2, 1&gt; cv{{0.0f, 0.0f}, Matrix&lt;2, 2&gt;::I()};</div>
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> position = cv.x_(0, 0);</div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> velocity = cv.x_(1, 0);</div>
 </div><!-- fragment --><p>常加速模型把状态扩成 <span class="tt">[位置, 速度, 加速度]</span>，<span class="tt">F</span> 第三行对应“加速度保持不变”。库不内置这些模型：状态排列、单位和噪声定义因场景而异，手写更可控。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md348"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md201"></a>
 EKF 用法</h1>
 <p>EKF 和线性 KF 的公式相同，只是 <span class="tt">F</span> 和 <span class="tt">H</span> 每步按当前状态重新线性化。状态传播是非线性的，由调用方完成；库只负责协方差传播和校正：</p>
 <div class="fragment"><div class="line">filter.x_ = f(filter.x_, control);                  <span class="comment">// 非线性状态传播</span></div>
@@ -234,10 +234,10 @@ EKF 用法</h1>
 <div class="line">filter.predict_covariance();                        <span class="comment">// P = A P Aᵀ + Q，不动 x</span></div>
 <div class="line">filter.correct(z);                                  <span class="comment">// 完全复用</span></div>
 </div><!-- fragment --><p><span class="tt">predict_covariance()</span> 是 EKF 唯一需要的额外接口，不需要单独建 <span class="tt">ExtendedKalmanFilter</span> 类。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md349"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md202"></a>
 控制量</h1>
 <p><span class="tt">B u</span> 是“已知输入”，不是测量。它适合输入可信、且比状态更容易获得的场景，比如用陀螺仪角速度预测姿态。如果输入本身有偏置或延迟，应该把偏差作为状态估计，而不是当精确输入。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md350"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md203"></a>
 验证</h1>
 <ul>
 <li>一维单步：<span class="tt">P=1, R=1</span> 时增益 0.5，状态更新到 1，协方差 0.5</li>

@@ -143,14 +143,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceunimu
 </div><!--header-->
 <div class="contents">
 
-<p>提供 STM32 HAL1 EXTI 端口的具体实现。  
+<p>STM32 平台的端口实现。  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
-Namespaces</h2></td></tr>
-<tr class="memitem:detail" id="r_detail"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceunimux_1_1pal_1_1stm32_1_1detail.html">detail</a></td></tr>
-<tr class="memdesc:namespaceunimux_1_1pal_1_1stm32_1_1detail"><td class="mdescLeft">&#160;</td><td class="mdescRight">提供 STM32 引脚编码到 HAL1 编码转换的具体实现。 <br /></td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:InterruptMask" id="r_InterruptMask"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1pal_1_1stm32_1_1_interrupt_mask.html">InterruptMask</a></td></tr>
@@ -215,165 +210,8 @@ Variables</h2></td></tr>
 constexpr <a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a>&#160;</td><td class="memItemRight"><b>MAX_PIN</b> = <a class="el" href="#a7764ee1f98c9e7766795609cca118f10">make_pin</a>(Port::K, 15)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>提供 STM32 HAL1 EXTI 端口的具体实现。 </p>
-<p>提供 STM32 引脚编码/解码的约定。</p>
-<p>提供 STM32 中断屏蔽与上下文判断工具。</p>
-<p>提供基于 DWT 的 STM32 单调时钟接口。</p>
-<p>提供 STM32 HAL2 独立看门狗(IWDG)的端口实现。</p>
-<p>提供 STM32 HAL2 USB CDC 虚拟串口 端口的接口。</p>
-<p>提供 STM32 HAL1 USB CDC 虚拟串口的接口。</p>
-<p>提供 STM32 HAL1 串口传输的接口。</p>
-<p>提供 STM32 HAL1 SPI 传输的接口。</p>
-<p>提供 STM32 HAL1 PWM 输出的接口。</p>
-<p>提供 STM32 HAL1 I2C 主机的接口声明。</p>
-<p>提供 STM32 HAL1 <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html" title="GPIO 端口接口">GPIO</a> 的具体实现。</p>
-<p>提供 STM32 HAL1 FLASH 的具体实现。</p>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md127"></a>
-last update: 2026-12-07</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md128"></a>
-autotoc_md128</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md133"></a>
-last update: 2026-12-1</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md134"></a>
-autotoc_md134</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre><h1 class="doxsection"><a class="anchor" id="autotoc_md136"></a>
-last update: 2026-12-01</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md137"></a>
-autotoc_md137</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md142"></a>
-last update: 2026-12-03</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md143"></a>
-autotoc_md143</h1>
-<dl class="section note"><dt>Note</dt><dd>阻塞接口走 HAL 轮询,异步接口走 DMA;同一总线上的并发由内部状态机串行化。</dd></dl>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md148"></a>
-last update: 2026-12-03</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md149"></a>
-autotoc_md149</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md151"></a>
-last update: 2026-12-04</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md152"></a>
-autotoc_md152</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md157"></a>
-last update: 2026-12-07</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md158"></a>
-autotoc_md158</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md160"></a>
-last update: 2026-12-04</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md161"></a>
-autotoc_md161</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md202"></a>
-last update: 2026-12-04</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md203"></a>
-autotoc_md203</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md205"></a>
-last update: 2026-12-05</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md206"></a>
-autotoc_md206</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md214"></a>
-last update: 2026-12-04</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md215"></a>
-autotoc_md215</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md220"></a>
-last update: 2026-12-05</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md221"></a>
-autotoc_md221</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md223"></a>
-last update: 2026-12-04</h1>
-<dl class="section note"><dt>Note</dt><dd>引脚编码为端口序号 &lt;&lt; 4 | 引脚号。 </dd></dl>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md224"></a>
-autotoc_md224</h1>
-<dl class="section note"><dt>Note</dt><dd>引脚号范围为 [0, 15]。 </dd></dl>
+<div class="textblock"><p>STM32 平台的端口实现。 </p>
+<p>HAL1 与 HAL2 两条后端路径共用这一命名空间下的类型名,具体实现由构建宏选择。 系列选择、中断屏蔽、引脚编码与时钟等公共工具也在这里。 </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a660f821078e49733e17ac0e55b380620" name="a660f821078e49733e17ac0e55b380620"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a660f821078e49733e17ac0e55b380620">&#9670;&#160;</a></span>dispatch_exti()</h2>

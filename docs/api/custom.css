@@ -456,6 +456,16 @@ dark-mode-toggle:focus-visible {
 	color: var(--page-link-color);
 }
 
+/* 滚动条:doxygen 1.17 只定义了 --scrollbar-* 变量,没有给任何容器设置 scrollbar-color,
+   暗色下侧栏与正文会露出浏览器默认的亮色滚动条(一条刺眼的白边)。 */
+#nav-tree,
+#side-nav,
+#doc-content,
+#page-nav {
+	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-background-color);
+}
+
 /* ------------------------------------------------------------------ */
 /* 5. 正文排版                                                         */
 /* ------------------------------------------------------------------ */
@@ -700,6 +710,20 @@ html.dark-mode .dotgraph img {
 
 	.ux-hero-title {
 		font-size: 26px;
+	}
+
+	/* doxygen 的 constrainPanelWidths 在窄屏把侧栏压到约 80px(保证正文不小于 280px),
+	   树标签要么被截断,要么换行后和展开箭头挤成竖排,两种都不可读。窄屏直接隐藏侧栏与
+	   分隔条:六个模块仍可从顶栏横向 chips 进入,其余入口走 doxygen 自带的汉堡菜单。
+	   用 !important 是因为 navtree.js 会把 margin-left/width 写成内联样式。 */
+	#side-nav,
+	#splitbar {
+		display: none !important;
+	}
+
+	#doc-content {
+		margin-left: 0 !important;
+		width: auto !important;
 	}
 }
 

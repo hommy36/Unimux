@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceunimu
 </div><!--header-->
 <div class="contents">
 
-<p>提供 STM32 HAL1 后端的平台别名。  
+<p>平台后端别名,HAL1 与 HAL2 各自把具体实现绑到统一的名字上。  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
@@ -156,30 +156,8 @@ using&#160;</td><td class="memItemRight"><b>UARTMode</b> = <a class="el" href="n
 using&#160;</td><td class="memItemRight"><b>Watchdog</b> = <a class="el" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i_w_d_g.html">stm32::STM32IWDG</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>提供 STM32 HAL1 后端的平台别名。 </p>
-<p>提供 STM32 HAL2 后端的平台别名。</p>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md208"></a>
-last update: 2026-12-04</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md209"></a>
-autotoc_md209</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md211"></a>
-last update: 2026-12-04</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md212"></a>
-autotoc_md212</h1>
+<div class="textblock"><p>平台后端别名,HAL1 与 HAL2 各自把具体实现绑到统一的名字上。 </p>
+<p>板级装配持有后端对象,构造参数按 HAL1 或 HAL2 各自写;消费方只认这里给出的别名, 换后端不用改上层代码。经典 HAL 后端在模块没启用时不提供对应别名, 应用据此判断能力。 </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

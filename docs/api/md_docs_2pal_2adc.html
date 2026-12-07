@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
   <div class="headertitle"><div class="title">adc.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md717"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md570"></a></p>
 <p>规则组 ADC 批次采样:阻塞轮询,按 rank 顺序读原始值并换算电压。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md718"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md571"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>ADCPort</div>
 <div class="line">{</div>
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>失败是原子的:超时或参数非法时 <span class="tt">values</span> 完全不变。</li>
 <li><span class="tt">timeout</span> 是整批转换的总预算,失败时 <span class="tt">detail</span> 记录出错的 rank。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md719"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md572"></a>
 2. STM32 实现</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>STM32ADC final : <span class="keyword">public</span> ADCPort</div>
 <div class="line">{</div>
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li><span class="tt">vref_v</span> 是板级参数,由应用显式传入;默认 3.3 V。</li>
 <li>不修改通道、采样时间和 rank 顺序,这些由 CubeMX 配置。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md720"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md573"></a>
 3. CubeMX 前提</h1>
 <ol type="1">
 <li>ADC 使能,按需要的顺序配置规则组 rank 和采样时间。</li>
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>不使用连续转换、扫描 DMA 或模拟看门狗,本实现每次调用自行启停。</li>
 <li><span class="tt">NbrOfConversion</span> 与实际使用的 rank 数一致。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md721"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md574"></a>
 4. 典型用法</h1>
 <div class="fragment"><div class="line">platform::ADC battery_adc{hadc1, 3.3f};    <span class="comment">// Vref 3.3 V</span></div>
 <div class="line"> </div>
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>换算只负责 ADC 引脚电压,分压、运放增益和零偏由应用处理。</li>
 <li>多路采样一次 <span class="tt">read</span> 完成,不要在循环里反复 <span class="tt">read</span> 单路。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md722"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md575"></a>
 5. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <td class="markdownTableBodyNone">任一 rank 转换超时  </td><td class="markdownTableBodyNone"><span class="tt">Timeout</span>，<span class="tt">detail</span> 为 rank，<span class="tt">values</span> 不变  </td></tr>
 </table>
 <p><span class="tt">timeout</span> 是整批转换的总预算。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md723"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md576"></a>
 6. 验证清单</h1>
 <ul>
 <li>输入已知电压(如 1.65 V),<span class="tt">to_voltage</span> 结果误差在 ADC 分辨率范围内。</li>

@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('core.html','',
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>Core 是各层共享的值类型和错误通道，不含 IO、任务、设备知识和时间来源。命名空间 <span class="tt"><a class="el" href="namespaceunimux_1_1core.html" title="各层共享的值类型和错误通道，不含 IO、任务、设备知识和时间来源。">unimux::core</a></span>，目录 <span class="tt">Unimux/Core/</span>。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md562"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md415"></a>
 文件</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('core.html','',
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt"><a class="el" href="lockable_8hpp.html" title="平台无关的「可加锁对象」抽象与 RAII 加锁。">include/unimux/core/lockable.hpp</a></span>  </td><td class="markdownTableBodyNone">平台无关的可加锁对象与 RAII <span class="tt">LockGuard</span>  </td><td class="markdownTableBodyNone">—  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md563"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md416"></a>
 依赖规则</h2>
 <ul>
 <li>Core 不包含 HAL、FreeRTOS、CMSIS 或 <span class="tt">main.h</span>。</li>
@@ -181,17 +181,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('core.html','',
 <li>上层可以依赖 Core，Core 不反向依赖任何层。</li>
 <li>判断一个类型能否进 Core：至少两个上层需要，且不含策略、IO、时间来源。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md564"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md417"></a>
 谁在用它</h2>
 <p><span class="tt">Status</span> 是只关心成败的函数的主要返回方式；需要同时返回值和失败原因时用 <span class="tt">Result&lt;T&gt;</span>（<span class="tt">Status</span> 装在 <span class="tt">Result</span> 里面，不是替代关系）；<span class="tt">ByteView</span> 用在协议、总线、遥测的数据交换；<span class="tt">TimePoint</span> 用于采样时间戳与超时判断；单位类型只用在**边界**——<span class="tt">MotorFeedback</span>、<span class="tt">MotionSample</span>、<span class="tt">ActuatorCommand</span> 这类「给人的接口」，<span class="tt">Algorithm</span> 内部仍是裸 <span class="tt">float</span>；<span class="tt">Callback</span> 用于中断回调与事件通知。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md565"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md418"></a>
 验证</h2>
 <div class="fragment"><div class="line">cmake -S Unimux/Tests -B build/tests</div>
 <div class="line">cmake --build build/tests --config Debug</div>
 <div class="line">ctest --test-dir build/tests -C Debug --output-on-failure</div>
 </div><!-- fragment --><p>当前 76 项检查通过。同一份测试可用 <span class="tt">arm-none-eabi-g++</span> 交叉编译，确认不只是在主机上成立。</p>
 <p>编译选项：C++20、<span class="tt">-fno-exceptions -fno-rtti</span>、<span class="tt">-Wall -Wextra -Werror</span>。主机与固件工具链都是 GCC/Clang，MSVC 不在支持范围内。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md566"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md419"></a>
 已知限制</h2>
 <ul>
 <li><span class="tt">Callback</span> 的可调用对象入口上限是 16 字节（64 位），且目标必须平凡可析构。</li>
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('core.html','',
 <li>断言在板上默认走到 <span class="tt">std::abort()</span>，安全停机由固件实现。</li>
 <li><span class="tt">PI</span> 暂放在 <span class="tt"><a class="el" href="units_8hpp.html" title="提供统一的强类型单位、数学物理常量与相应的换算函数。">include/unimux/core/units.hpp</a></span>，等 Algorithm 建立数学常量后再定归属。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md567"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md420"></a>
 文档索引</h2>
 <p><a class="el" href="md_docs_2core_2assert.html" title="assert.hpp">assert.hpp</a></p>
 <p><a class="el" href="md_docs_2core_2bytes.html" title="bytes.hpp">bytes.hpp</a></p>

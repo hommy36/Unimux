@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
   <div class="headertitle"><div class="title">params </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md862"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md715"></a></p>
 <p>参数仓库:运行时可改、断电保留。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md863"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md716"></a>
 形状</h1>
 <p><span class="tt">ParamStore</span> 不持有值,只持有指向装配层真实变量的指针、名字与范围。上位机改参数直接改到真实变量,不需要「改完再 apply」,也不为每个参数分配存储。</p>
 <p>登记:<span class="tt">params.add(system::Param&lt;float&gt;{"kp", &amp;kp, 0.0F, 5.0F})</span>,返回参数下标。</p>
@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>写入按 <span class="tt">min</span> / <span class="tt">max</span> 钳位;不需要钳位时把范围设成浮点数的极值。NaN 被拒绝。</li>
 <li>名字必须唯一,重复返回 <span class="tt">Busy</span>;表满返回 <span class="tt">Overflow</span>。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md864"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md717"></a>
 持久化</h1>
 <p><span class="tt">save()</span> / <span class="tt">load()</span> 走 <span class="tt">pal::FlashPort</span>,偏移相对 region 起点。</p>
 <ul>
@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>状态映射:空白 Flash 返回 <span class="tt">NotReady</span>,校验和不符返回 <span class="tt">ChecksumError</span>,版本、条目数或名字哈希对不上或条目值是 NaN 返回 <span class="tt">InvalidArgument</span>。</li>
 <li>参数集合变了之后旧的镜像会被整幅拒绝,应用需要重新 <span class="tt">save()</span>。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md865"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md718"></a>
 验证</h1>
 <ul>
 <li>主机测试覆盖登记校验、钳位、按名字查找、断电恢复、镜像损坏、名字不匹配与镜像含 NaN。</li>

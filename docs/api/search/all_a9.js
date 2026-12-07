@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['节拍_0',['2. 节拍',['../md_docs_2system_2sampling.html#autotoc_md882',1,'']]]
+  ['节拍_0',['2. 节拍',['../md_docs_2system_2sampling.html#autotoc_md735',1,'']]]
 ];

@@ -142,90 +142,100 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hal1_2stm32__i
   <div class="headertitle"><div class="title">stm32_i2c.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#pragma once</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;unimux/pal/ports/i2c.hpp&quot;</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_hal.hpp&quot;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1pal_1_1stm32.html">unimux::pal::stm32</a></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>{</div>
-<div class="foldopen" id="foldopen00029" data-start="{" data-end="};">
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html">   29</a></span><span class="keyword">class </span><a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a> final : <span class="keyword">public</span> <a class="code hl_class" href="classunimux_1_1pal_1_1_i2_c_port.html">I2CPort</a></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>{</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t DMA_STAGE_SIZE = 128U;</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">   38</a></span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a>(I2C_HandleTypeDef &amp;handle) <span class="keyword">noexcept</span>;</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#af368b2832778a9c068d927eb2c351265">   43</a></span>    <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#af368b2832778a9c068d927eb2c351265">~STM32I2C</a>() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a>(<span class="keyword">const</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a> &amp;) = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a> &amp;operator=(<span class="keyword">const</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a> &amp;) = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span></div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a8b30b4f0ac0d135975a9df19dcf3c676">   56</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a8b30b4f0ac0d135975a9df19dcf3c676">write</a>(std::uint8_t address, <span class="keyword">const</span> std::uint8_t *data,</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>                       std::size_t size, <a class="code hl_typedef" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout) <span class="keyword">noexcept</span> <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span></div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a4d18a574413bba978aba24794d3beee0">   67</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a4d18a574413bba978aba24794d3beee0">read</a>(std::uint8_t address, std::uint8_t *data,</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>                      std::size_t size, <a class="code hl_typedef" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout) <span class="keyword">noexcept</span> <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span></div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a08169a07f1e0ddb1ed771cb4faacfbcb">   80</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a08169a07f1e0ddb1ed771cb4faacfbcb">write_read</a>(std::uint8_t address, <span class="keyword">const</span> std::uint8_t *tx,</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>                            std::size_t tx_size, std::uint8_t *rx,</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>                            std::size_t rx_size, <a class="code hl_typedef" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout) <span class="keyword">noexcept</span> <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span></div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a7617f2ab3ed7dacd91337ea1305110f1">   88</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a7617f2ab3ed7dacd91337ea1305110f1">recover</a>() noexcept override;</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span></div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a512a7342704690bffa721394ae6b7a63">   96</a></span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a512a7342704690bffa721394ae6b7a63">submit</a>(const <a class="code hl_struct" href="structunimux_1_1pal_1_1_i2_c_request.html">I2CRequest</a> &amp;request, <a class="code hl_typedef" href="namespaceunimux_1_1pal.html#a8bdc5cca6578a468422e149871e55423">I2CCompletion</a> callback) noexcept override;</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span></div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#ac0f36ec31cc71639d58cd7c6ce32c342">  103</a></span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#ac0f36ec31cc71639d58cd7c6ce32c342">abort</a>() noexcept override;</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span></div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a19031e21b384efa15af09fc7443c577c">  109</a></span>    [[nodiscard]] <span class="keywordtype">bool</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a19031e21b384efa15af09fc7443c577c">is_busy</a>() const noexcept override;</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    <span class="comment">// 供 HAL 回调入口使用,按句柄找到实例并收尾。</span></div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    static <span class="keywordtype">void</span> dispatch_tx_complete(I2C_HandleTypeDef *handle) noexcept;</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    static <span class="keywordtype">void</span> dispatch_rx_complete(I2C_HandleTypeDef *handle) noexcept;</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    static <span class="keywordtype">void</span> dispatch_mem_rx_complete(I2C_HandleTypeDef *handle) noexcept;</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    static <span class="keywordtype">void</span> dispatch_error(I2C_HandleTypeDef *handle) noexcept;</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    static <span class="keywordtype">void</span> dispatch_abort(I2C_HandleTypeDef *handle) noexcept;</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span> </div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>private:</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    enum class State : std::uint8_t</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    {</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        Idle,</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>        Pending,     <span class="comment">// 正在异步 DMA 传输</span></div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        Blocking,    <span class="comment">// 正在阻塞轮询</span></div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>        Aborting,</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        Recovering,    <span class="comment">// 正在做 DeInit/Init,期间独占总线</span></div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    };</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span></div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    [[nodiscard]] <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> check_request(std::uint8_t address) <span class="keyword">const</span> <span class="keyword">noexcept</span>;</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span></div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    [[nodiscard]] <span class="keywordtype">bool</span> can_start() const noexcept;</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span></div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    [[nodiscard]] <span class="keywordtype">bool</span> claim(State target) noexcept;</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span></div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keywordtype">void</span> release_idle() noexcept;</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span></div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    [[nodiscard]] static <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html">STM32I2C</a> *find(I2C_HandleTypeDef *handle) noexcept;</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span></div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    <span class="keywordtype">void</span> finish(<a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status status) noexcept;</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span> </div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    static constexpr std::uint8_t INVALID_SLOT = 0xFFU;    <span class="comment">// 无效槽号</span></div>
+<a href="hal1_2stm32__i2c_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// ================================================================================</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">//</span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">//           ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">//           ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">//           ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">//           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">//           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">//</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// ================================================================================</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="i2c_8hpp.html">unimux/pal/ports/i2c.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__hal_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_hal.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1pal_1_1stm32.html">unimux::pal::stm32</a></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>{</div>
+<div class="foldopen" id="foldopen00031" data-start="{" data-end="};">
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html">   31</a></span><span class="keyword">class </span><a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a> final : <span class="keyword">public</span> <a class="code hl_class" href="classunimux_1_1pal_1_1_i2_c_port.html">I2CPort</a></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>{</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t DMA_STAGE_SIZE = 128U;</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">   40</a></span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a>(I2C_HandleTypeDef &amp;handle) <span class="keyword">noexcept</span>;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#af368b2832778a9c068d927eb2c351265">   45</a></span>    <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#af368b2832778a9c068d927eb2c351265">~STM32I2C</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a>(<span class="keyword">const</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a> &amp;) = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a> &amp;operator=(<span class="keyword">const</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">STM32I2C</a> &amp;) = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a8b30b4f0ac0d135975a9df19dcf3c676">   58</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a8b30b4f0ac0d135975a9df19dcf3c676">write</a>(std::uint8_t address, <span class="keyword">const</span> std::uint8_t *data,</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>                       std::size_t size, <a class="code hl_typedef" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout) <span class="keyword">noexcept</span> <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a4d18a574413bba978aba24794d3beee0">   69</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a4d18a574413bba978aba24794d3beee0">read</a>(std::uint8_t address, std::uint8_t *data,</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>                      std::size_t size, <a class="code hl_typedef" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout) <span class="keyword">noexcept</span> <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a08169a07f1e0ddb1ed771cb4faacfbcb">   82</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a08169a07f1e0ddb1ed771cb4faacfbcb">write_read</a>(std::uint8_t address, <span class="keyword">const</span> std::uint8_t *tx,</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>                            std::size_t tx_size, std::uint8_t *rx,</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>                            std::size_t rx_size, <a class="code hl_typedef" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout) <span class="keyword">noexcept</span> <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span></div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a7617f2ab3ed7dacd91337ea1305110f1">   90</a></span>    <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a7617f2ab3ed7dacd91337ea1305110f1">recover</a>() noexcept override;</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span></div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a512a7342704690bffa721394ae6b7a63">   98</a></span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a512a7342704690bffa721394ae6b7a63">submit</a>(const <a class="code hl_struct" href="structunimux_1_1pal_1_1_i2_c_request.html">I2CRequest</a> &amp;request, <a class="code hl_typedef" href="namespaceunimux_1_1pal.html#a8bdc5cca6578a468422e149871e55423">I2CCompletion</a> callback) noexcept override;</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span></div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#ac0f36ec31cc71639d58cd7c6ce32c342">  105</a></span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#ac0f36ec31cc71639d58cd7c6ce32c342">abort</a>() noexcept override;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span></div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a19031e21b384efa15af09fc7443c577c">  111</a></span>    [[nodiscard]] <span class="keywordtype">bool</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a19031e21b384efa15af09fc7443c577c">is_busy</a>() const noexcept override;</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span> </div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="comment">// 供 HAL 回调入口使用,按句柄找到实例并收尾。</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    static <span class="keywordtype">void</span> dispatch_tx_complete(I2C_HandleTypeDef *handle) noexcept;</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    static <span class="keywordtype">void</span> dispatch_rx_complete(I2C_HandleTypeDef *handle) noexcept;</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    static <span class="keywordtype">void</span> dispatch_mem_rx_complete(I2C_HandleTypeDef *handle) noexcept;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    static <span class="keywordtype">void</span> dispatch_error(I2C_HandleTypeDef *handle) noexcept;</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    static <span class="keywordtype">void</span> dispatch_abort(I2C_HandleTypeDef *handle) noexcept;</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span> </div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>private:</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    enum class State : std::uint8_t</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    {</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        Idle,</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>        Pending,     <span class="comment">// 正在异步 DMA 传输</span></div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        Blocking,    <span class="comment">// 正在阻塞轮询</span></div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        Aborting,</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>        Recovering,    <span class="comment">// 正在做 DeInit/Init,期间独占总线</span></div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    };</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span></div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    [[nodiscard]] <a class="code hl_struct" href="structunimux_1_1core_1_1_status.html">core::Status</a> check_request(std::uint8_t address) <span class="keyword">const</span> <span class="keyword">noexcept</span>;</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span></div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    [[nodiscard]] <span class="keywordtype">bool</span> can_start() const noexcept;</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span></div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    [[nodiscard]] <span class="keywordtype">bool</span> claim(State target) noexcept;</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span></div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="keywordtype">void</span> release_idle() noexcept;</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span></div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    [[nodiscard]] static <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html">STM32I2C</a> *find(I2C_HandleTypeDef *handle) noexcept;</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span></div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keywordtype">void</span> finish(<a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status status) noexcept;</div>
 <div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span> </div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    I2C_HandleTypeDef &amp;handle_;          <span class="comment">// HAL I2C 句柄</span></div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    std::uint8_t slot_{INVALID_SLOT};    <span class="comment">// 实例在注册表中的槽号</span></div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span> </div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="keyword">volatile</span> State state_{State::Idle};    <span class="comment">// 传输状态</span></div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    std::uint16_t address_{0U};            <span class="comment">// 当前地址</span></div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span> </div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    I2CRequest active_;                <span class="comment">// 当前请求</span></div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <a class="code hl_typedef" href="namespaceunimux_1_1pal.html#a8bdc5cca6578a468422e149871e55423">I2CCompletion</a> done_callback_{};    <span class="comment">// 当前完成回调</span></div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>};</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    static constexpr std::uint8_t INVALID_SLOT = 0xFFU;    <span class="comment">// 无效槽号</span></div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span> </div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    I2C_HandleTypeDef &amp;handle_;          <span class="comment">// HAL I2C 句柄</span></div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    std::uint8_t slot_{INVALID_SLOT};    <span class="comment">// 实例在注册表中的槽号</span></div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span> </div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    <span class="keyword">volatile</span> State state_{State::Idle};    <span class="comment">// 传输状态</span></div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    std::uint16_t address_{0U};            <span class="comment">// 当前地址</span></div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span> </div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    I2CRequest active_;                <span class="comment">// 当前请求</span></div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    <a class="code hl_typedef" href="namespaceunimux_1_1pal.html#a8bdc5cca6578a468422e149871e55423">I2CCompletion</a> done_callback_{};    <span class="comment">// 当前完成回调</span></div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>};</div>
 </div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>}    <span class="comment">// namespace unimux::pal::stm32</span></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1_i2_c_port_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_i2_c_port.html">unimux::pal::I2CPort</a></div><div class="ttdoc">I2C 端口:同步阻塞收发 + 可选的异步提交</div><div class="ttdef"><b>Definition</b> i2c.hpp:48</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html">unimux::pal::stm32::STM32I2C</a></div><div class="ttdoc">7 位地址 I2C 主机 STM32 HAL1 实现:阻塞接口走 HAL 轮询,异步接口走 DMA。</div><div class="ttdef"><b>Definition</b> stm32_i2c.hpp:30</div></div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>}    <span class="comment">// namespace unimux::pal::stm32</span></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1_i2_c_port_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_i2_c_port.html">unimux::pal::I2CPort</a></div><div class="ttdoc">I2C 端口:同步阻塞收发 + 可选的异步提交</div><div class="ttdef"><b>Definition</b> i2c.hpp:50</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html">unimux::pal::stm32::STM32I2C</a></div><div class="ttdoc">7 位地址 I2C 主机 STM32 HAL1 实现:阻塞接口走 HAL 轮询,异步接口走 DMA。</div><div class="ttdef"><b>Definition</b> stm32_i2c.hpp:32</div></div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c_html_a08169a07f1e0ddb1ed771cb4faacfbcb"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a08169a07f1e0ddb1ed771cb4faacfbcb">unimux::pal::stm32::STM32I2C::write_read</a></div><div class="ttdeci">core::Status write_read(std::uint8_t address, const std::uint8_t *tx, std::size_t tx_size, std::uint8_t *rx, std::size_t rx_size, core::Duration timeout) noexcept override</div><div class="ttdoc">主机发送接收</div></div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c_html_a19031e21b384efa15af09fc7443c577c"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a19031e21b384efa15af09fc7443c577c">unimux::pal::stm32::STM32I2C::is_busy</a></div><div class="ttdeci">bool is_busy() const noexcept override</div><div class="ttdoc">主机是否繁忙</div></div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c_html_a2264a07b16bec7fea80dd9e73097ef52"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a2264a07b16bec7fea80dd9e73097ef52">unimux::pal::stm32::STM32I2C::STM32I2C</a></div><div class="ttdeci">STM32I2C(I2C_HandleTypeDef &amp;handle) noexcept</div><div class="ttdoc">构造函数</div></div>
@@ -235,12 +245,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hal1_2stm32__i
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c_html_a8b30b4f0ac0d135975a9df19dcf3c676"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a8b30b4f0ac0d135975a9df19dcf3c676">unimux::pal::stm32::STM32I2C::write</a></div><div class="ttdeci">core::Status write(std::uint8_t address, const std::uint8_t *data, std::size_t size, core::Duration timeout) noexcept override</div><div class="ttdoc">主机发送</div></div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c_html_ac0f36ec31cc71639d58cd7c6ce32c342"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#ac0f36ec31cc71639d58cd7c6ce32c342">unimux::pal::stm32::STM32I2C::abort</a></div><div class="ttdeci">core::Status abort() noexcept override</div><div class="ttdoc">主机取消请求</div></div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c_html_af368b2832778a9c068d927eb2c351265"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#af368b2832778a9c068d927eb2c351265">unimux::pal::stm32::STM32I2C::~STM32I2C</a></div><div class="ttdeci">~STM32I2C() override</div><div class="ttdoc">析构函数</div></div>
+<div class="ttc" id="ahal1_2stm32__hal_8hpp_html"><div class="ttname"><a href="hal1_2stm32__hal_8hpp.html">stm32_hal.hpp</a></div><div class="ttdoc">提供 STM32 经典 HAL 的系列头文件入口。</div></div>
+<div class="ttc" id="ai2c_8hpp_html"><div class="ttname"><a href="i2c_8hpp.html">i2c.hpp</a></div><div class="ttdoc">提供公共 I2C 端口接口。</div></div>
 <div class="ttc" id="anamespaceunimux_1_1core_html"><div class="ttname"><a href="namespaceunimux_1_1core.html">unimux::core</a></div><div class="ttdoc">各层共享的值类型和错误通道，不含 IO、任务、设备知识和时间来源。</div><div class="ttdef"><b>Definition</b> assert.hpp:35</div></div>
 <div class="ttc" id="anamespaceunimux_1_1core_html_a5b2965336bb5c17e159176a4eb933b1e"><div class="ttname"><a href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">unimux::core::Duration</a></div><div class="ttdeci">SteadyClock::duration Duration</div><div class="ttdoc">时间长度，微秒</div><div class="ttdef"><b>Definition</b> time.hpp:36</div></div>
-<div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html">unimux::pal::stm32</a></div><div class="ttdoc">提供 STM32 HAL1 EXTI 端口的具体实现。</div><div class="ttdef"><b>Definition</b> stm32_exti.hpp:20</div></div>
-<div class="ttc" id="anamespaceunimux_1_1pal_html_a8bdc5cca6578a468422e149871e55423"><div class="ttname"><a href="namespaceunimux_1_1pal.html#a8bdc5cca6578a468422e149871e55423">unimux::pal::I2CCompletion</a></div><div class="ttdeci">core::Callback&lt; void(bool in_isr, core::Status status) noexcept &gt; I2CCompletion</div><div class="ttdoc">I2C 完成回调,第二个参数为是否成功完成</div><div class="ttdef"><b>Definition</b> i2c.hpp:40</div></div>
+<div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html">unimux::pal::stm32</a></div><div class="ttdoc">STM32 平台的端口实现。</div><div class="ttdef"><b>Definition</b> stm32_exti.hpp:22</div></div>
+<div class="ttc" id="anamespaceunimux_1_1pal_html_a8bdc5cca6578a468422e149871e55423"><div class="ttname"><a href="namespaceunimux_1_1pal.html#a8bdc5cca6578a468422e149871e55423">unimux::pal::I2CCompletion</a></div><div class="ttdeci">core::Callback&lt; void(bool in_isr, core::Status status) noexcept &gt; I2CCompletion</div><div class="ttdoc">I2C 完成回调,第二个参数为是否成功完成</div><div class="ttdef"><b>Definition</b> i2c.hpp:42</div></div>
 <div class="ttc" id="astructunimux_1_1core_1_1_status_html"><div class="ttname"><a href="structunimux_1_1core_1_1_status.html">unimux::core::Status</a></div><div class="ttdoc">状态结构体</div><div class="ttdef"><b>Definition</b> status.hpp:63</div></div>
-<div class="ttc" id="astructunimux_1_1pal_1_1_i2_c_request_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_i2_c_request.html">unimux::pal::I2CRequest</a></div><div class="ttdoc">I2C 请求</div><div class="ttdef"><b>Definition</b> i2c.hpp:28</div></div>
+<div class="ttc" id="astructunimux_1_1pal_1_1_i2_c_request_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_i2_c_request.html">unimux::pal::I2CRequest</a></div><div class="ttdoc">I2C 请求</div><div class="ttdef"><b>Definition</b> i2c.hpp:30</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
@@ -253,7 +265,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hal1_2stm32__i
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><b>include</b></li><li class="navelem"><b>unimux</b></li><li class="navelem"><b>pal</b></li><li class="navelem"><b>platform</b></li><li class="navelem"><b>stm32</b></li><li class="navelem"><b>hal1</b></li><li class="navelem"><b>stm32_i2c.hpp</b></li>
+    <li class="navelem"><b>include</b></li><li class="navelem"><b>unimux</b></li><li class="navelem"><b>pal</b></li><li class="navelem"><b>platform</b></li><li class="navelem"><b>stm32</b></li><li class="navelem"><b>hal1</b></li><li class="navelem"><a href="hal1_2stm32__i2c_8hpp.html">stm32_i2c.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
   </ul>
 </div>

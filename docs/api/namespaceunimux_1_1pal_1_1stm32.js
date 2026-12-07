@@ -1,10 +1,5 @@
 var namespaceunimux_1_1pal_1_1stm32 =
 [
-    [ "detail", "namespaceunimux_1_1pal_1_1stm32_1_1detail.html", [
-      [ "to_hal_pull", "namespaceunimux_1_1pal_1_1stm32_1_1detail.html#af6c4806c4c8428005a3c5bb5c6d436fb", null ],
-      [ "to_pin_mask", "namespaceunimux_1_1pal_1_1stm32_1_1detail.html#a4ecad968187f81dfb0e07a6798856d00", null ],
-      [ "to_port", "namespaceunimux_1_1pal_1_1stm32_1_1detail.html#a7e03ad54c71797995805fa3dfa8b417a", null ]
-    ] ],
     [ "InterruptMask", "classunimux_1_1pal_1_1stm32_1_1_interrupt_mask.html", null ],
     [ "STM32Clock", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock" ],
     [ "STM32EXTI", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i.html", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i" ],

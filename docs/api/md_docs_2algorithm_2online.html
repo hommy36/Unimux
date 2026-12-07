@@ -142,13 +142,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">online.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md414"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md267"></a></p>
 <p>轨迹播放与在线重规划。包含两个层次：</p>
 <ul>
 <li><span class="tt">TrajectoryRunner&lt;T&gt;</span>：单条轨迹的播放器，只管理时间游标。</li>
 <li><span class="tt">OnlinePlanner</span>：在播放器之上，根据当前参考状态重建轨迹，支持中途换目标。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md415"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md268"></a>
 TrajectoryRunner</h1>
 <p>模板参数 <span class="tt">T</span> 由 concept <span class="tt">TrajectoryLike</span> 约束，只要求 <span class="tt">sample(time)</span>、<span class="tt">duration()</span>、<span class="tt">is_valid()</span>，不要求虚基类或 variant。</p>
 <table class="markdownTable">
@@ -173,7 +173,7 @@ TrajectoryRunner</h1>
 <li><span class="tt">is_finished()</span> 只表示**参考轨迹时间走完**，不代表电机反馈到位。到位判定属于 Module/Application。</li>
 <li>不提供暂停、变速、自动保持非零终速。冻结时间会让参考速度不连续，时间缩放会改变 v/a/j 的量级。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md416"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md269"></a>
 OnlinePlanner</h1>
 <p>内部持有一条 <span class="tt">TrapezoidalTrajectory</span> 和时间游标，从**上一拍参考状态**重建，而不是从实测状态。</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>OnlinePlannerParams</div>
@@ -200,10 +200,10 @@ OnlinePlanner</h1>
 </table>
 <p>由同一个任务调用 <span class="tt">set_target()</span> 和 <span class="tt">update()</span>。中断或其他任务通过数据通道提交目标，由规划任务读取后调用 <span class="tt">set_target()</span>。</p>
 <p>重建使用当前参考位置和速度，允许加速度跳变。<span class="tt">DirectOnly</span> 直接报告不可达。<span class="tt">DirectOrStop</span> 在无法直达时先求刹停轨迹，随后从静止状态继续追目标。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md417"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md270"></a>
 目标去抖</h2>
 <p><span class="tt">set_target</span> 与当前目标之差不超过 <span class="tt">replan_tolerance</span> 时直接忽略，避免遥控器或上层的小幅抖动造成每拍重建。容差是绝对位置量，按机构分辨率配置。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md418"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md271"></a>
 示例</h1>
 <div class="fragment"><div class="line">OnlinePlannerParams params;</div>
 <div class="line">params.limits = KinematicLimits{0.5f, 2.0f};</div>
@@ -221,7 +221,7 @@ OnlinePlanner</h1>
 <div class="line"><span class="keywordflow">if</span> (planner.update(0.001f, reference) != PlanStatus::Ok) {</div>
 <div class="line">    <span class="comment">// 参数或数值问题,按上层策略处理</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md419"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md272"></a>
 边界</h1>
 <ul>
 <li>不接传感器，不做实测到位判断。</li>
@@ -229,7 +229,7 @@ OnlinePlanner</h1>
 <li>不做多轴同步。多轴可先用标量进度参数统一缩放，再接到单个轴。</li>
 <li><span class="tt">try_stop</span> 是数学解，不替代硬件急停、抱闸和故障保护。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md420"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md273"></a>
 验证</h1>
 <ul>
 <li>Runner：未开始时拒绝推进、无效轨迹拒绝安装、正常播放到终点、完成后保持、非法 <span class="tt">dt</span> 拒绝</li>

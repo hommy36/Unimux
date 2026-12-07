@@ -7,7 +7,6 @@ var searchData=
   ['unimux_3a_3apal_4',['pal',['../namespaceunimux_1_1pal.html',1,'unimux']]],
   ['unimux_3a_3apal_3a_3aplatform_5',['platform',['../namespaceunimux_1_1pal_1_1platform.html',1,'unimux::pal']]],
   ['unimux_3a_3apal_3a_3astm32_6',['stm32',['../namespaceunimux_1_1pal_1_1stm32.html',1,'unimux::pal']]],
-  ['unimux_3a_3apal_3a_3astm32_3a_3adetail_7',['detail',['../namespaceunimux_1_1pal_1_1stm32_1_1detail.html',1,'unimux::pal::stm32']]],
-  ['unimux_3a_3asystem_8',['system',['../namespaceunimux_1_1system.html',1,'unimux']]],
-  ['unimux_3a_3asystem_3a_3ahost_9',['host',['../namespaceunimux_1_1system_1_1host.html',1,'unimux::system']]]
+  ['unimux_3a_3asystem_7',['system',['../namespaceunimux_1_1system.html',1,'unimux']]],
+  ['unimux_3a_3asystem_3a_3ahost_8',['host',['../namespaceunimux_1_1system_1_1host.html',1,'unimux::system']]]
 ];

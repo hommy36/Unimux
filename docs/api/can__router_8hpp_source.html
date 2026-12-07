@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('can__router_8h
 <div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#pragma once</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;<a class="code" href="callback_8hpp.html">unimux/core/callback.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;unimux/pal/ports/can.hpp&quot;</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="can_8hpp.html">unimux/pal/ports/can.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="result_8hpp.html">unimux/core/result.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="status_8hpp.html">unimux/core/status.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
@@ -227,16 +227,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('can__router_8h
 </div>
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>}    <span class="comment">// namespace unimux::device</span></div>
 <div class="ttc" id="acallback_8hpp_html"><div class="ttname"><a href="callback_8hpp.html">callback.hpp</a></div><div class="ttdoc">提供统一的回调类型 Callback。</div></div>
+<div class="ttc" id="acan_8hpp_html"><div class="ttname"><a href="can_8hpp.html">can.hpp</a></div><div class="ttdoc">提供公共 CAN 端口接口。</div></div>
 <div class="ttc" id="aclassunimux_1_1core_1_1_callback_html"><div class="ttname"><a href="classunimux_1_1core_1_1_callback.html">unimux::core::Callback</a></div><div class="ttdoc">回调类型</div><div class="ttdef"><b>Definition</b> callback.hpp:207</div></div>
 <div class="ttc" id="aclassunimux_1_1core_1_1_result_html"><div class="ttname"><a href="classunimux_1_1core_1_1_result.html">unimux::core::Result</a></div><div class="ttdoc">值与状态的组合容器</div><div class="ttdef"><b>Definition</b> result.hpp:36</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1_c_a_n_port_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_c_a_n_port.html">unimux::pal::CANPort</a></div><div class="ttdoc">公用 CAN 端口接口</div><div class="ttdef"><b>Definition</b> can.hpp:83</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1_c_a_n_port_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_c_a_n_port.html">unimux::pal::CANPort</a></div><div class="ttdoc">公用 CAN 端口接口</div><div class="ttdef"><b>Definition</b> can.hpp:91</div></div>
 <div class="ttc" id="anamespaceunimux_1_1device_html"><div class="ttname"><a href="namespaceunimux_1_1device.html">unimux::device</a></div><div class="ttdoc">unimux 库文件:include/unimux/device/actuator/led/ws2812.hpp</div><div class="ttdef"><b>Definition</b> ws2812.hpp:24</div></div>
 <div class="ttc" id="aresult_8hpp_html"><div class="ttname"><a href="result_8hpp.html">result.hpp</a></div><div class="ttdoc">带值返回的错误容器 Result&lt;T&gt; 与错误传播宏。</div></div>
 <div class="ttc" id="astatus_8hpp_html"><div class="ttname"><a href="status_8hpp.html">status.hpp</a></div><div class="ttdoc">提供统一的状态码支持。</div></div>
 <div class="ttc" id="astructunimux_1_1core_1_1_status_html"><div class="ttname"><a href="structunimux_1_1core_1_1_status.html">unimux::core::Status</a></div><div class="ttdoc">状态结构体</div><div class="ttdef"><b>Definition</b> status.hpp:63</div></div>
-<div class="ttc" id="astructunimux_1_1pal_1_1_c_a_n_f_d_frame_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_c_a_n_f_d_frame.html">unimux::pal::CANFDFrame</a></div><div class="ttdoc">CAN FD 帧，数据长度 0~64.</div><div class="ttdef"><b>Definition</b> can.hpp:70</div></div>
-<div class="ttc" id="astructunimux_1_1pal_1_1_c_a_n_frame_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_c_a_n_frame.html">unimux::pal::CANFrame</a></div><div class="ttdoc">经典 CAN 帧，数据长度 0~8</div><div class="ttdef"><b>Definition</b> can.hpp:60</div></div>
-<div class="ttc" id="astructunimux_1_1pal_1_1_c_a_n_id_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_c_a_n_id.html">unimux::pal::CANId</a></div><div class="ttdoc">CAN 标识符 区分标准帧 11 位与扩展帧 29 位</div><div class="ttdef"><b>Definition</b> can.hpp:31</div></div>
+<div class="ttc" id="astructunimux_1_1pal_1_1_c_a_n_f_d_frame_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_c_a_n_f_d_frame.html">unimux::pal::CANFDFrame</a></div><div class="ttdoc">CAN FD 帧，数据长度 0~64.</div><div class="ttdef"><b>Definition</b> can.hpp:78</div></div>
+<div class="ttc" id="astructunimux_1_1pal_1_1_c_a_n_frame_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_c_a_n_frame.html">unimux::pal::CANFrame</a></div><div class="ttdoc">经典 CAN 帧，数据长度 0~8</div><div class="ttdef"><b>Definition</b> can.hpp:68</div></div>
+<div class="ttc" id="astructunimux_1_1pal_1_1_c_a_n_id_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_c_a_n_id.html">unimux::pal::CANId</a></div><div class="ttdoc">CAN 标识符 区分标准帧 11 位与扩展帧 29 位</div><div class="ttdef"><b>Definition</b> can.hpp:39</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

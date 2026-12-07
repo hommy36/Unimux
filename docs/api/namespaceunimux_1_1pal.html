@@ -143,15 +143,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceunimu
 </div><!--header-->
 <div class="contents">
 
-<p>提供公共 ADC 端口接口。  
+<p>平台抽象层:上层只依赖端口契约,不接触任何 HAL 类型。  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:platform" id="r_platform"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceunimux_1_1pal_1_1platform.html">platform</a></td></tr>
-<tr class="memdesc:namespaceunimux_1_1pal_1_1platform"><td class="mdescLeft">&#160;</td><td class="mdescRight">提供 STM32 HAL1 后端的平台别名。 <br /></td></tr>
+<tr class="memdesc:namespaceunimux_1_1pal_1_1platform"><td class="mdescLeft">&#160;</td><td class="mdescRight">平台后端别名,HAL1 与 HAL2 各自把具体实现绑到统一的名字上。 <br /></td></tr>
 <tr class="memitem:stm32" id="r_stm32"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceunimux_1_1pal_1_1stm32.html">stm32</a></td></tr>
-<tr class="memdesc:namespaceunimux_1_1pal_1_1stm32"><td class="mdescLeft">&#160;</td><td class="mdescRight">提供 STM32 HAL1 EXTI 端口的具体实现。 <br /></td></tr>
+<tr class="memdesc:namespaceunimux_1_1pal_1_1stm32"><td class="mdescLeft">&#160;</td><td class="mdescRight">STM32 平台的端口实现。 <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
@@ -244,128 +244,9 @@ Variables</h2></td></tr>
 constexpr <a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a>&#160;</td><td class="memItemRight"><b>NO_PIN</b> {0xFFFFU}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>提供公共 ADC 端口接口。 </p>
-<p>提供公共串口端口接口。</p>
-<p>提供公共 SPI 端口接口。</p>
-<p>提供公共 PWM 端口接口。</p>
-<p>提供公共 I2C 端口接口。</p>
-<p>提供公共 <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html" title="GPIO 端口接口">GPIO</a> 端口接口。</p>
-<p>提供公共 FLASH 端口接口。</p>
-<p>提供公共 EXTI 端口接口。</p>
-<p>提供公共单调时钟端口接口。</p>
-<p>提供公共 CAN 端口接口。</p>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md229"></a>
-last update: 2026-11-28</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md230"></a>
-autotoc_md230</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md232"></a>
-last update: 2026-12-07</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md233"></a>
-autotoc_md233</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md235"></a>
-last update: 2026-12-04</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md236"></a>
-autotoc_md236</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md238"></a>
-last update: 2026-11-28</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md239"></a>
-autotoc_md239</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md241"></a>
-last update: 2026-12-05</h1>
-<dl class="section note"><dt>Note</dt><dd>地址一律是相对本 region 起点的偏移,Device 不需要知道绝对地址, </dd></dl>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md242"></a>
-内存映射留在后端里。</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre><h1 class="doxsection"><a class="anchor" id="autotoc_md244"></a>
-last update: 2026-12-01</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md245"></a>
-autotoc_md245</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md247"></a>
-last update: 2026-12-04</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md248"></a>
-autotoc_md248</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md250"></a>
-last update: 2026-12-03</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md251"></a>
-autotoc_md251</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md253"></a>
-last update: 2026-12-04</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md254"></a>
-autotoc_md254</h1>
+<div class="textblock"><p>平台抽象层:上层只依赖端口契约,不接触任何 HAL 类型。 </p>
 <p>SPI 总线接口</p>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md259"></a>
-last update: 2026-12-07</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md260"></a>
-autotoc_md260</h1>
+<p>由 Ports 与 Platform 两部分组成:Ports 是端口契约,Platform 是平台选择入口与后端实现。 设备与模块代码只包含 Ports 与 <a class="el" href="platform_8hpp.html" title="提供平台选择入口。">platform.hpp</a>,不直接包含任何后端头文件。 </p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a02ada49cf87c49a70f52a370e7d799e7" name="a02ada49cf87c49a70f52a370e7d799e7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a02ada49cf87c49a70f52a370e7d799e7">&#9670;&#160;</a></span>EXTICallback</h2>

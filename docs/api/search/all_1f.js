@@ -18,7 +18,7 @@ var searchData=
   ['vofa_20hpp_15',['vofa.hpp',['../md_docs_2device_2vofa.html',1,'device']]],
   ['volt_16',['Volt',['../structunimux_1_1core_1_1_volt.html',1,'unimux::core']]],
   ['volt_17',['volt',['../structunimux_1_1core_1_1_volt.html#a33d463dfad510b4f2b51f455add6882e',1,'unimux::core::Volt']]],
-  ['vqf_18',['VQF',['../md_docs_2module_2attitude.html#autotoc_md713',1,'2. 为什么默认 VQF'],['../structunimux_1_1algorithm_1_1_v_q_f.html',1,'unimux::algorithm::VQF']]],
+  ['vqf_18',['VQF',['../md_docs_2module_2attitude.html#autotoc_md566',1,'2. 为什么默认 VQF'],['../structunimux_1_1algorithm_1_1_v_q_f.html',1,'unimux::algorithm::VQF']]],
   ['vqf_19',['vqf',['../structunimux_1_1module_1_1_attitude_params.html#ab1b5b20aa6ab28aa755cf3c5ccc58ff2',1,'unimux::module::AttitudeParams']]],
   ['vqf_20hpp_20',['vqf.hpp',['../md_docs_2algorithm_2vqf.html',1,'algorithm']]],
   ['vqfcoefficients_21',['VQFCoefficients',['../structunimux_1_1algorithm_1_1_v_q_f_coefficients.html',1,'unimux::algorithm']]],

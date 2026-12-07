@@ -1,7 +1,7 @@
 var searchData=
 [
   ['edge_0',['Edge',['../namespaceunimux_1_1pal.html#a7b9d9851842f66f417dfb5fd65cbfffa',1,'unimux::pal']]],
-  ['ekf_20用法_1',['EKF 用法',['../md_docs_2algorithm_2kalman.html#autotoc_md348',1,'']]],
+  ['ekf_20用法_1',['EKF 用法',['../md_docs_2algorithm_2kalman.html#autotoc_md201',1,'']]],
   ['end_2',['end',['../classunimux_1_1system_1_1_task_monitor.html#a479f9eb0a66c4126f70438a2c2f05003',1,'unimux::system::TaskMonitor']]],
   ['entry_3',['entry',['../structunimux_1_1system_1_1_runtime_task_config.html#a8c94f1947bbffadbf17fb29418a594f3',1,'unimux::system::RuntimeTaskConfig']]],
   ['entry_5fbytes_4',['ENTRY_BYTES',['../classunimux_1_1system_1_1_param_store.html#ae2a47fa20bf0ceb5f75dfbdad862c1b0',1,'unimux::system::ParamStore']]],
@@ -10,17 +10,18 @@ var searchData=
   ['eraseunit_7',['EraseUnit',['../structunimux_1_1pal_1_1_erase_unit.html',1,'unimux::pal']]],
   ['error_8',['Error',['../namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245a902b0d55fddef6f8d651fe1035b7d4bd',1,'unimux::core']]],
   ['error_5fevents_9',['error_events',['../classunimux_1_1pal_1_1_c_a_n_port.html#aff72f87ffec08de3365b4115d79facc1',1,'unimux::pal::CANPort']]],
-  ['eskf_20对比_10',['与 Mahony / ESKF 对比',['../md_docs_2algorithm_2vqf.html#autotoc_md498',1,'']]],
-  ['eskf_20的区别_11',['与 ESKF 的区别',['../md_docs_2algorithm_2mahony.html#autotoc_md371',1,'']]],
+  ['eskf_20对比_10',['与 Mahony / ESKF 对比',['../md_docs_2algorithm_2vqf.html#autotoc_md351',1,'']]],
+  ['eskf_20的区别_11',['与 ESKF 的区别',['../md_docs_2algorithm_2mahony.html#autotoc_md224',1,'']]],
   ['euler_12',['euler',['../structunimux_1_1module_1_1_attitude_state.html#a080d981082fbae3dde54dc853621cd97',1,'unimux::module::AttitudeState']]],
-  ['euler_5fto_5fquat_13',['euler_to_quat',['../md_docs_2algorithm_2quaternion.html#autotoc_md437',1,'']]],
-  ['eulerzyx_14',['EulerZYX',['../structunimux_1_1algorithm_1_1_euler_z_y_x.html',1,'unimux::algorithm::EulerZYX'],['../md_docs_2algorithm_2quaternion.html#autotoc_md436',1,'EulerZYX']]],
+  ['euler_5fto_5fquat_13',['euler_to_quat',['../md_docs_2algorithm_2quaternion.html#autotoc_md290',1,'']]],
+  ['eulerzyx_14',['EulerZYX',['../structunimux_1_1algorithm_1_1_euler_z_y_x.html',1,'unimux::algorithm::EulerZYX'],['../md_docs_2algorithm_2quaternion.html#autotoc_md289',1,'EulerZYX']]],
   ['event_5fhook_20hpp_15',['event_hook.hpp',['../md_docs_2core_2event__hook.html',1,'core']]],
   ['event_5fhook_2ehpp_16',['event_hook.hpp',['../event__hook_8hpp.html',1,'']]],
-  ['eventflag_17',['EventFlag',['../md_docs_2core_2event__hook.html#autotoc_md544',1,'3. EventFlag'],['../classunimux_1_1core_1_1_event_flag.html',1,'unimux::core::EventFlag']]],
-  ['eventhook_18',['EventHook',['../md_docs_2core_2event__hook.html#autotoc_md539',1,'2. EventHook'],['../md_docs_2system_2runtime.html#autotoc_md872',1,'3.1 绑成 EventHook'],['../classunimux_1_1core_1_1_event_hook.html',1,'unimux::core::EventHook'],['../classunimux_1_1core_1_1_event_hook.html#a535dfedfddfedf9e9cc47f1071c12e89',1,'unimux::core::EventHook::EventHook()']]],
+  ['eventflag_17',['EventFlag',['../md_docs_2core_2event__hook.html#autotoc_md397',1,'3. EventFlag'],['../classunimux_1_1core_1_1_event_flag.html',1,'unimux::core::EventFlag']]],
+  ['eventhook_18',['EventHook',['../md_docs_2core_2event__hook.html#autotoc_md392',1,'2. EventHook'],['../md_docs_2system_2runtime.html#autotoc_md725',1,'3.1 绑成 EventHook'],['../classunimux_1_1core_1_1_event_hook.html',1,'unimux::core::EventHook'],['../classunimux_1_1core_1_1_event_hook.html#a535dfedfddfedf9e9cc47f1071c12e89',1,'unimux::core::EventHook::EventHook()']]],
   ['expire_19',['expire',['../classunimux_1_1module_1_1_attitude.html#a41a7b9aaa3af62e854f695f903e496a9',1,'unimux::module::Attitude']]],
-  ['exti_20线共享规则_20',['3. EXTI 线共享规则',['../md_docs_2pal_2exti.html#autotoc_md758',1,'']]],
-  ['exticallback_21',['EXTICallback',['../namespaceunimux_1_1pal.html#a02ada49cf87c49a70f52a370e7d799e7',1,'unimux::pal']]],
-  ['extiport_22',['EXTIPort',['../classunimux_1_1pal_1_1_e_x_t_i_port.html',1,'unimux::pal']]]
+  ['exti_20线共享规则_20',['3. EXTI 线共享规则',['../md_docs_2pal_2exti.html#autotoc_md611',1,'']]],
+  ['exti_2ehpp_21',['exti.hpp',['../exti_8hpp.html',1,'']]],
+  ['exticallback_22',['EXTICallback',['../namespaceunimux_1_1pal.html#a02ada49cf87c49a70f52a370e7d799e7',1,'unimux::pal']]],
+  ['extiport_23',['EXTIPort',['../classunimux_1_1pal_1_1_e_x_t_i_port.html',1,'unimux::pal']]]
 ];

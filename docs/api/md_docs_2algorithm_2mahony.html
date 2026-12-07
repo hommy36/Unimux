@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">mahony.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md362"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md215"></a></p>
 <p>Mahony 非线性互补姿态观测器。六轴用重力修正倾斜，九轴再加磁力计修正航向。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md363"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md216"></a>
 接口</h1>
 <div class="fragment"><div class="line">Mahony(<span class="keyword">const</span> MahonyParams &amp;params = {},</div>
 <div class="line">       Quaternion initial_attitude = {},</div>
@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">    mahony.update(gyro, accel, mag, dt);</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>量测门控、轴映射、零偏扣除都在上层完成。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md364"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md217"></a>
 参数</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <td class="markdownTableBodyNone"><span class="tt">mag_direction</span>  </td><td class="markdownTableBodyNone">(1,0,0)  </td><td class="markdownTableBodyNone">单位向量  </td><td class="markdownTableBodyNone">导航系磁场方向，含倾角  </td></tr>
 </table>
 <p>两个方向在构造时归一化，传入零向量会断言。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md365"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md218"></a>
 公式</h1>
 <div class="fragment"><div class="line">ω = ωm - b</div>
 <div class="line">e = â × ĝb                      (ĝb = q⁻¹ ⊗ g_nav)</div>
@@ -194,30 +194,30 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">ḃ = -ki·e</div>
 <div class="line">q⁺ = normalize(q ⊗ Exp(ω·dt))</div>
 </div><!-- fragment --><p><span class="tt">b_</span> 本身就是积分状态，不另设 <span class="tt">integral_</span>。它表示真实陀螺零偏，和 ESKF 的 <span class="tt">b_</span> 语义一致，不是“加回陀螺的修正量”。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md366"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md219"></a>
 误差的符号</h1>
 <p>设真值 <span class="tt">q_true = q ⊗ Exp(δ)</span>，则测量方向约为 <span class="tt">a ≈ v + v×δ</span>，于是：</p>
 <div class="fragment"><div class="line">a × v = δ</div>
 </div><!-- fragment --><p>所以 <span class="tt">e = â × ĝb</span> 在小角度下就是机体系姿态误差。比例项 <span class="tt">+kp·e</span> 让估计值朝真值转，积分项 <span class="tt">-ki·e</span> 把持续误差积成零偏。</p>
 <p>九轴磁力计同理：<span class="tt">m × w = δ</span>。两个叉积直接相加，不额外加权。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md367"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md220"></a>
 增益与动态</h1>
 <div class="fragment"><div class="line">kp = 2ζωn</div>
 <div class="line">ki = ωn²</div>
 </div><!-- fragment --><p>默认值对应 <span class="tt">ωn ≈ 0.22 rad/s</span>、<span class="tt">ζ ≈ 1.1</span>，略过阻尼。零偏收敛比倾斜慢一个量级，初始航向或倾斜误差大时，<span class="tt">b_</span> 要十几秒才稳定。</p>
 <p>旧 <span class="tt">AHRS_Mahony</span> 的 <span class="tt">kp=0.5</span>、<span class="tt">ki=0.05</span> 可以直接沿用：旧实现内部用半向量再乘 <span class="tt">2*kp</span>，实际比例增益就是 <span class="tt">kp</span>。</p>
 <p><span class="tt">ki = 0</span> 退化为常增益互补滤波，零偏完全由外部提供。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md368"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md221"></a>
 六轴与九轴</h1>
 <ul>
 <li>六轴：偏航不可观，会随陀螺零偏漂移；<span class="tt">b_.z</span> 只能靠 <span class="tt">reset</span> 或外部写入。</li>
 <li>九轴：磁力计同时观测倾斜和航向。<span class="tt">mag_direction</span> 必须是含倾角的完整磁场方向，不是只给水平航向；倾角填错会把倾斜拉歪。</li>
 </ul>
 <p>磁干扰检测不在滤波器内。电机、电流、金属结构造成的模长或倾角偏差，由调用方决定是否调用九轴重载。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md369"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md222"></a>
 与小角度积分的关系</h1>
 <p><span class="tt">q⁺ = q ⊗ Exp(ω·dt)</span> 是精确的旋转积分，不是一阶近似。静止时每拍归一化，长时间不会累积模长误差。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md370"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md223"></a>
 行为约定</h1>
 <ul>
 <li><span class="tt">dt</span> 非有限或 <span class="tt">&lt;= 0</span> 触发断言。</li>
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>结果先算在局部变量里，全部有限才提交，失败不会留下改了一半的状态。</li>
 <li><span class="tt">reset</span> 会归一化输入四元数；模长为零或非有限时断言。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md371"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md224"></a>
 与 ESKF 的区别</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <td class="markdownTableBodyNone">计算量  </td><td class="markdownTableBodyNone">几十次乘加  </td><td class="markdownTableBodyNone">6×6 矩阵运算  </td></tr>
 </table>
 <p>需要不确定度或多传感器融合时用 ESKF；只需要一个便宜、稳定的姿态输出时用 Mahony。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md372"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md225"></a>
 示例</h1>
 <div class="fragment"><div class="line">Mahony mahony{};</div>
 <div class="line"> </div>
@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">}</div>
 <div class="line"><span class="keyword">const</span> Quaternion attitude = mahony.q_;</div>
 <div class="line"><span class="keyword">const</span> Vec3 bias = mahony.b_;</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md373"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md226"></a>
 验证</h1>
 <ul>
 <li>六轴从单位姿态收敛到 10° 倾斜，5 s 后四元数点积 &gt; 0.9999</li>

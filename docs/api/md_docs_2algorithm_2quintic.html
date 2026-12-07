@@ -142,10 +142,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">quintic.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md442"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md295"></a></p>
 <p>五次多项式边界插值 <span class="tt">QuinticTrajectory</span>。给定起点、终点和**外部指定的时长**，生成一条满足两端位置、速度、加速度的解析轨迹。</p>
 <p>它解决的是“边界条件”问题，不是“约束满足”问题：不选时长、不校验速度/加速度/jerk 上限，也不保证位置单调。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md443"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md296"></a>
 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">static</span> PlanStatus plan(MotionState start, MotionState goal, <span class="keywordtype">float</span> duration,</div>
 <div class="line">                       QuinticTrajectory&amp; out) <span class="keyword">noexcept</span>;</div>
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line"> </div>
 <div class="line">static constexpr <span class="keywordtype">bool</span> HAS_BOUNDED_JERK = true;</div>
 </div><!-- fragment --><p><span class="tt">HAS_BOUNDED_JERK = true</span> 只表示段内 jerk 是二次多项式、在闭区间上有限，**不代表满足某个 jerk 上限**。与其他动作拼接时 jerk 是否连续，取决于两侧加速度是否一致。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md444"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md297"></a>
 系数</h1>
 <p>令 <span class="tt">τ = t / T</span>，局部位移写成：</p>
 <div class="fragment"><div class="line">p(τ) = p0 + c1·τ + c2·τ² + c3·τ³ + c4·τ⁴ + c5·τ⁵</div>
@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">a_peak = (10/√3)·L/T²     ≈ 5.7735·L/T²</div>
 <div class="line">j_peak = 60·L/T³</div>
 </div><!-- fragment --><p>反过来，如果要求峰值速度不超过 <span class="tt">v_max</span>，可以取 <span class="tt">T &gt;= 1.875·L/v_max</span>。这是使用建议，不是接口行为。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md445"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md298"></a>
 采样</h1>
 <ul>
 <li><span class="tt">time &lt; 0</span> 返回起点状态。</li>
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li><span class="tt">time &gt;= duration</span> 返回终点边界状态，jerk 置零。</li>
 </ul>
 <p>终点加速度**不会**被归零：它是边界条件的一部分。例如终点要求 <span class="tt">a1 = 0.5</span>，轨迹结束后采样仍返回 0.5。需要停止前馈时由上层决定接续哪条轨迹，或显式使用静止到静止的轨迹。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md446"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md299"></a>
 失败条件</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 </table>
 <p>终点残差容差：位置 <span class="tt">1e-4·max(1, |p1|)</span>，速度与加速度 <span class="tt">1e-3·max(1, |v1|)</span> / <span class="tt">1e-3·max(1, |a1|)</span>。它只用于发现公式错误，不用于验证运动限制。</p>
 <p>失败时 <span class="tt">out</span> 保持原内容。默认构造得到无效轨迹，<span class="tt">sample</span> 返回全 NaN。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md447"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md300"></a>
 与梯形、S 曲线的区别</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">单调性  </td><td class="markdownTableBodyNone">是  </td><td class="markdownTableBodyNone">是  </td><td class="markdownTableBodyNone">不保证  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md448"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md301"></a>
 示例</h1>
 <div class="fragment"><div class="line"><span class="comment">// 0.8 s 内从静止到静止走 1.2 个单位</span></div>
 <div class="line">QuinticTrajectory swing;</div>
@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">    <span class="comment">// 参数或数值问题</span></div>
 <div class="line">}</div>
 <div class="line"><span class="keyword">const</span> MotionSample reference = swing.sample(elapsed_s);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md449"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md302"></a>
 验证</h1>
 <ul>
 <li>静止到静止：中点位置 0.5，峰值速度 1.875，峰值加速度 <span class="tt">10/√3</span></li>

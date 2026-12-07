@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
   <div class="headertitle"><div class="title">USB CDC </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md838"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md691"></a></p>
 <p>USB CDC 有两套后端，接口相同、按 HAL 后端选择，并且都实现 <span class="tt">UARTPort</span>——对 Device 层来说它就是一条字节流串口，和物理串口可以互换。</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -152,19 +152,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Azure USBX  </td><td class="markdownTableBodyNone"><span class="tt">Pal/Platform/STM32/Hal2/stm32_usb_cdc.*</span>  </td><td class="markdownTableBodyNone">CubeMX2 + USBX Device Standalone  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md839"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md692"></a>
 构建开关</h1>
 <p>两代后端都用同一个开关 <span class="tt">UNIMUX_STM32_USB_CDC=ON</span> 接进来：不开就不编译、也不在平台伞头里暴露 <span class="tt">platform::USBCDC</span> 别名。这样没启用 USB 的工程不会因为缺 USB 头文件而编不过。</p>
 <p>开关名不带 <span class="tt">USBX</span>，因为两代用的是两套完全不同的栈（Hal1 是 ST Classic USB Device Library 的 <span class="tt">usbd_cdc.h</span>，Hal2 才是 Azure USBX）。用其中一套栈的名字去命名公共开关会误导排查方向。</p>
 <div class="fragment"><div class="line">set(UNIMUX_STM32_USB_CDC ON)</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md840"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md693"></a>
 从旧版本迁移</h1>
 <p>这个开关是新增的：在此之前 Hal1 的后端是无条件编译的，所以启用 USB CDC 的 H7 工程升级后必须先加开关， 否则会看到 <span class="tt">platform::USBCDC</span> 不存在、或 <span class="tt">stm32_usb_cdc.cpp</span> 不参与编译。改动只有一行：</p>
 <div class="fragment"><div class="line">+ set(UNIMUX_STM32_USB_CDC ON)</div>
 </div><!-- fragment --><p>如果工程里有多个目标，把这一行放到给 <span class="tt">stm32cubemx</span> 目标做配置的那一处，不要每个目标各写一遍。</p>
 <div class="fragment"><div class="line">pal::UARTPort &amp;link = cdc;      <span class="comment">// VOFA / 日志 / 上位机协议</span></div>
 <div class="line">link.write(frame, size);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md841"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md694"></a>
 发送</h1>
 <p><span class="tt">write</span> 非阻塞：数据拷进 3 槽环形队列（每槽 256 字节）就返回，<span class="tt">Ok</span> 表示受理，<span class="tt">Busy</span> 表示队列满，<span class="tt">NotReady</span> 表示主机没打开串口，<span class="tt">OutOfRange</span> 表示超过单帧上限。<span class="tt">write_blocking</span> 提交后等主机取走，<span class="tt">timeout</span> 为 0 表示只提交不等待。</p>
 <p>CDC 和 UART 有三处物理差异，本实现按下面的方式处理：</p>
@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">同一时刻只允许一个 IN 传输  </td><td class="markdownTableBodyNone">队列持有缓冲到发送完成，队头出队后再启动下一帧  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md842"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md695"></a>
 返回状态</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -198,9 +198,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">PlatformError</span>  </td><td class="markdownTableBodyNone">USB 栈拒绝提交，<span class="tt">detail</span> 为失败阶段  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md843"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md696"></a>
 接线</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md844"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md697"></a>
 ST USB Device（HAL1）</h2>
 <p>CubeMX 负责初始化 USB 设备，应用在板级装配中创建驱动并保持 USB 句柄在整个外设运行期内有效。<span class="tt">usbd_cdc_if.c</span> 的 USER CODE 段需要挂三个钩子：</p>
 <div class="fragment"><div class="line"><span class="comment">/* CDC_Receive_FS */</span></div>
@@ -213,7 +213,7 @@ ST USB Device（HAL1）</h2>
 <div class="line">UnimuxUSBCDC_ControlLineState(&amp;hUsbDeviceFS,</div>
 <div class="line">    (wLength &gt;= 2U &amp;&amp; (Buf[0] &amp; 0x01U) != 0U) ? 1U : 0U);</div>
 </div><!-- fragment --><p>第二个钩子驱动发送队列出队，第三个钩子把主机的 DTR 交给驱动；缺任何一个都会表现为“只能发一帧”或“发不出去”。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md845"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md698"></a>
 USBX（HAL2）</h2>
 <p>由同一 USB 服务上下文持有一个长生命周期的 <span class="tt">STM32USBCDC</span>。在生成的 CDC ACM activate / deactivate 回调中，把收到的 <span class="tt">UX_SLAVE_CLASS_CDC_ACM</span> 实例分别传给 <span class="tt">activate()</span> 和 <span class="tt">deactivate()</span>：</p>
 <div class="fragment"><div class="line">platform::USBCDC cdc;</div>
@@ -231,7 +231,7 @@ USBX（HAL2）</h2>
 <div class="line"><span class="comment">// 每轮 USBX 设备处理后</span></div>
 <div class="line">cdc.poll();</div>
 </div><!-- fragment --><p><span class="tt">poll()</span> 负责读取 DTR、推进在途发送、补零长包并取走新数据。<span class="tt">activate</span> / <span class="tt">deactivate</span> / <span class="tt">poll</span> 和所有收发调用必须在同一个 USB 服务上下文里执行。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md846"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md699"></a>
 接收</h1>
 <p><span class="tt">read()</span> 读取并消费，<span class="tt">peek()</span> 拷贝但保留数据，<span class="tt">read_available()</span> 返回积压字节数。接收缓冲 512 字节，满时覆盖最旧字节。 </p>
 </div></div><!-- contents -->

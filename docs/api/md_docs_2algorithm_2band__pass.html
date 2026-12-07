@@ -142,16 +142,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">band_pass.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md286"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md139"></a></p>
 <p>带通滤波器集合：</p>
 <ul>
 <li><span class="tt">BandPass</span>：一阶高通串一阶低通，直线代码，两级各 -20 dB/dec。</li>
 <li><span class="tt">SecondOrderBandPass</span>：单个二阶节，RBJ 形式，两个边界分别预畸变。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md287"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md140"></a>
 BandPass</h1>
 <p>先一阶高通去掉直流，再一阶低通去掉高频。两级一阶的滚降是每侧 -20 dB/dec。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md288"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md141"></a>
 结构</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -169,10 +169,10 @@ BandPass</h1>
 <p>构造参数和 <span class="tt">reset</span> 的 <span class="tt">new_value</span> 表示**当前原始输入的基线**，不是带通输出。高通在这个基线下的稳态输出是 0，所以第二级低通必须从 0 起步，否则第一拍会人为产生一个衰减脉冲。</p>
 <div class="fragment"><div class="line">BandPass band{5.0f, 50.0f, 10.0f};</div>
 <div class="line">band.update(10.0f, 0.001f);    <span class="comment">// 约 0,不是 7.3</span></div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md289"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md142"></a>
 顺序</h1>
 <p>先高通后低通。原因是高通把直流分量压掉之后，低通只需要处理剩余的高频噪声，数值范围更小。反过来先低通也能工作，但遇到大直流偏置时低通输出会长期停在偏置上，没有实际收益。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md290"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md143"></a>
 行为</h1>
 <p>两级的约定自动继承：</p>
 <ul>
@@ -180,24 +180,24 @@ BandPass</h1>
 <li><span class="tt">dt</span> 变化只重算两级各自的系数，输出连续</li>
 <li><span class="tt">dt</span> 非有限或 <span class="tt">&lt;= 0</span> 触发断言</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md291"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md144"></a>
 示例</h1>
 <div class="fragment"><div class="line">BandPass vibration{5.0f, 200.0f};               <span class="comment">// 只留 5~200 Hz</span></div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> signal = vibration.update(raw, 0.001f);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md292"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md145"></a>
 验证</h1>
 <ul>
 <li>恒定的直流输入，稳定后输出趋于 0</li>
 <li>20 Hz 正弦（5~50 Hz 通带内）幅值基本保留</li>
 <li>200 Hz 正弦（高于 50 Hz）明显衰减</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md293"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md146"></a>
 SecondOrderBandPass</h1>
 <p>单个二阶节，RBJ 带通，0 dB 峰值增益。固定采样率接口。</p>
 <div class="fragment"><div class="line">SecondOrderBandPass vibration{1000.0f, 10.0f, 100.0f};    <span class="comment">// 1 kHz 采样，10~100 Hz</span></div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> filtered = vibration.update(raw);</div>
 </div><!-- fragment --><p>重配走 <span class="tt">set_parameters(fs, low_hz, high_hz)</span> / <span class="tt">set_sample_rate</span>。直流稳态输出恒为 0，<span class="tt">reset()</span> 只清状态，重配后同样按 0 重建。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md294"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md147"></a>
 参数换算</h2>
 <p>接口直接给两个 -3 dB 边界，不暴露 <span class="tt">Q</span>。先把两个边界分别预畸变，再在模拟域里展开：</p>
 <div class="fragment"><div class="line">t1 = tan(π · low_hz / fs)</div>
@@ -205,7 +205,7 @@ SecondOrderBandPass</h1>
 <div class="line">bandwidth = t2 - t1</div>
 <div class="line">center²   = t1 · t2</div>
 </div><!-- fragment --><p>只预畸变中心频率、用 <span class="tt">Q = f0 / (high - low)</span> 的 RBJ 写法不能保证数字域的 -3 dB 点还落在 <span class="tt">low_hz</span>、<span class="tt">high_hz</span>。接近奈奎斯特时偏差很明显：<span class="tt">{200, 400}</span> / 1 kHz 时两处增益会变成约 0.539 和 0.319，都不是 0.707。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md295"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md148"></a>
 系数</h2>
 <div class="fragment"><div class="line">D  = 1 + bandwidth + center²</div>
 <div class="line">b0 = bandwidth / D,  b1 = 0,  b2 = -b0</div>
@@ -215,7 +215,7 @@ SecondOrderBandPass</h1>
 <div class="fragment"><div class="line">f_peak = atan(sqrt(t1 · t2)) · fs / π</div>
 </div><!-- fragment --><p><span class="tt">{200, 400}</span> / 1 kHz 时峰值约 312 Hz，明显高于 Hz 上的几何中点 283 Hz；这是双线性变换的频率压缩造成的，不是实现误差。<span class="tt">low_hz</span> 与 <span class="tt">high_hz</span> 越接近，通带越窄，极点越靠近单位圆。</p>
 <p>约束：<span class="tt">high_hz * 2 &lt; sample_rate_hz</span>，<span class="tt">low_hz &gt;= sample_rate_hz * 1e-3</span>，且系数转成 <span class="tt">float</span> 后要通过 <span class="tt">Biquad</span> 的极点稳定判据，见 <a class="el" href="md_docs_2algorithm_2biquad.html" title="biquad.hpp">biquad.md</a>。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md296"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md149"></a>
 与 BandPass 的区别</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -230,7 +230,7 @@ SecondOrderBandPass</h1>
 <td class="markdownTableBodyNone">通带边缘  </td><td class="markdownTableBodyNone">两个 -3 dB 点近似独立  </td><td class="markdownTableBodyNone"><span class="tt">low_hz</span>、<span class="tt">high_hz</span> 就是 -3 dB 点  </td></tr>
 </table>
 <p>需要精确控制中心频率和带宽时用二阶版；只需要粗略去掉两头时，级联一阶更直观。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md297"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md150"></a>
 验证</h2>
 <ul>
 <li>峰值处幅度接近 1</li>

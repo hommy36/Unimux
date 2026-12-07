@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
   <div class="headertitle"><div class="title">pwm.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md802"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md655"></a></p>
 <p>单路 PWM 输出:频率和周期由外设决定,软件只改占空比。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md803"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md656"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>PWMPort</div>
 <div class="line">{</div>
@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li><span class="tt">start</span> / <span class="tt">stop</span>:启停输出;<span class="tt">stop</span> 后引脚回到无效电平,占空比设置保留。</li>
 <li>构造时比较值为 0,<span class="tt">start</span> 前设置的占空比会立即生效。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md804"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md657"></a>
 2. STM32 实现</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>STM32PWM final : <span class="keyword">public</span> PWMPort, <span class="keyword">public</span> PWMStream</div>
 <div class="line">{</div>
@@ -177,11 +177,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>不修改 <span class="tt">ARR</span>、预分频和引脚;这些由 CubeMX 配置。</li>
 <li>只支持 <span class="tt">TIM_CHANNEL_1</span> ~ <span class="tt">TIM_CHANNEL_4</span>。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md805"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md658"></a>
 流式输出</h2>
 <p>HAL1 的 <span class="tt">STM32PWM</span> 同时实现 <span class="tt">PWMStream</span>，用 DMA 逐拍写 CCR，供 WS2812 这类把数据编码在占空比里的负载使用。HAL2 在 <span class="tt">USE_HAL_TIM_DMA=1</span> 时提供同样的 <span class="tt">write_stream()</span>；未开启时该方法返回 <span class="tt">Unsupported</span>，但类型仍可交给 <span class="tt">WS2812PWM</span>。HAL2 的 DMA 缓冲按 32 位比较值配置，长度以字节传入。</p>
 <p>**契约留白**：<span class="tt">write_stream()</span> 返回后，该通道的占空比状态是**未定义**的。调用方不得依赖「停在最后一拍」还是「归零」——换一个后端行为就变，依赖它会让 WS2812 偶发把最后一颗灯的颜色保持住。这是刻意留白，不是实现缺陷。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md806"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md659"></a>
 3. CubeMX 前提</h1>
 <ol type="1">
 <li>定时器配置为 PWM Generation,选择对应通道。</li>
@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>引脚配置为复用推挽,按驱动需求选择上拉/下拉。</li>
 <li>不需要开定时器中断或 DMA。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md807"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md660"></a>
 4. 典型用法</h1>
 <div class="fragment"><div class="line">platform::PWM fan_pwm{htim1, TIM_CHANNEL_1};</div>
 <div class="line"> </div>
@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>频率在 CubeMX 里定,换频率要改工程配置,不在运行时改。</li>
 <li>需要反相输出时在 CubeMX 里设置通道极性,不要在软件里用 <span class="tt">1.0 - ratio</span> 模拟。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md808"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md661"></a>
 5. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">比例小于 0 或大于 1  </td><td class="markdownTableBodyNone">钳到 0 或 1,返回 <span class="tt">Ok</span>  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md809"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md662"></a>
 6. 验证清单</h1>
 <ul>
 <li><span class="tt">set_duty_ratio(0.5)</span> 后示波器测得高电平时间约为周期的 50。</li>

@@ -142,10 +142,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">quaternion.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md428"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md281"></a></p>
 <p>姿态用四元数表示，欧拉角只用于显示和对外接口。</p>
 <p>右手系，旋转顺序 <span class="tt">Rz(yaw) * Ry(pitch) * Rx(roll)</span>，与旧实现一致。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md429"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md282"></a>
 Quaternion</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>Quaternion {</div>
 <div class="line">    <span class="keywordtype">float</span> w{1.0f};</div>
@@ -154,22 +154,22 @@ Quaternion</h1>
 <div class="line">    <span class="keywordtype">float</span> z{0.0f};</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>默认构造是单位四元数，表示没有旋转。几何含义为 <span class="tt">w = cos(θ/2)</span>，&lt;tt&gt;(x, y, z) = 轴 × sin(θ/2)。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md430"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md283"></a>
 operator*</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> Quaternion operator*(<span class="keyword">const</span> Quaternion &amp;other) <span class="keyword">const</span>;</div>
 </div><!-- fragment --><p>Hamilton 积。<span class="tt">a * b</span> 表示先做 <span class="tt">b</span> 的旋转，再做 <span class="tt">a</span> 的旋转。</p>
 <p>乘法不可交换：<span class="tt">a * b</span> 与 <span class="tt">b * a</span> 结果不同。姿态链式组合时顺序写错，静态检查查不出来，只能靠约定和测试。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md431"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md284"></a>
 conjugate</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> Quaternion conjugate() <span class="keyword">const</span>;</div>
 </div><!-- fragment --><p>虚部取反。对单位四元数，共轭等于逆旋转，用于把向量转回原坐标系。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md432"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md285"></a>
 norm_squared 与 norm</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">float</span> norm_squared() <span class="keyword">const</span>;   <span class="comment">// w² + x² + y² + z²</span></div>
 <div class="line"><span class="keywordtype">float</span> norm() <span class="keyword">const</span>;                     <span class="comment">// hypot 串联,不会溢出</span></div>
 </div><!-- fragment --><p>单位四元数的两个值都应为 1。连续乘法后模长会漂移成 <span class="tt">1.0003</span> 这类值，所以每个周期归一化一次。</p>
 <p><span class="tt">norm_squared</span> 在大数值下会溢出，只用于比例判断；<span class="tt">norm()</span> 用两次 <span class="tt">hypot</span> 串联，<span class="tt">1e20</span> 量级也能算对。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md433"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md286"></a>
 normalized</h1>
 <div class="fragment"><div class="line">Quaternion normalized() <span class="keyword">const</span>;</div>
 </div><!-- fragment --><p>先按最大分量缩放再归一化，避免平方和溢出。</p>
@@ -179,16 +179,16 @@ normalized</h1>
 <li>最大分量的绝对值小于 <span class="tt">NORMALIZE_TOLERANCE</span></li>
 </ul>
 <p>约定与 <span class="tt">Vec3::normalized()</span> 相同：失败就是 NaN，由调用方检查，不在这一层返回错误码。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md434"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md287"></a>
 rotate</h1>
 <div class="fragment"><div class="line">Vec3 rotate(Vec3 v) <span class="keyword">const</span>;</div>
 </div><!-- fragment --><p>按 <span class="tt">v + 2w(u × v) + 2u × (u × v)</span> 旋转向量，其中 <span class="tt">u = (x, y, z)</span>。</p>
 <p>**要求单位四元数**。非单位四元数会把向量一起缩放，函数内用断言拦截 <span class="tt">|q|²</span> 偏离 1 超过 1e-2 的情况。</p>
 <p>一次旋转是两次叉乘，不构造 3×3 矩阵。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md435"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md288"></a>
 is_finite</h1>
 <p>四个分量都有限时为真。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md436"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md289"></a>
 EulerZYX</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>EulerZYX {</div>
 <div class="line">    <span class="keywordtype">float</span> yaw_rad{0.0f};</div>
@@ -196,11 +196,11 @@ EulerZYX</h1>
 <div class="line">    <span class="keywordtype">float</span> roll_rad{0.0f};</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>字段顺序与旋转顺序一致：<span class="tt">yaw</span> 绕 z，<span class="tt">pitch</span> 绕 y，<span class="tt">roll</span> 绕 x。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md437"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md290"></a>
 euler_to_quat</h1>
 <div class="fragment"><div class="line"><span class="keyword">inline</span> Quaternion euler_to_quat(EulerZYX euler);</div>
 </div><!-- fragment --><p>用半角公式展开 <span class="tt">Rz * Ry * Rx</span>，最后归一化。输入含 NaN 时结果各分量也是 NaN，不做兜底。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md438"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md291"></a>
 quat_to_euler</h1>
 <div class="fragment"><div class="line"><span class="keyword">inline</span> EulerZYX quat_to_euler(Quaternion quaternion);</div>
 </div><!-- fragment --><p>内部先归一化，再分三种情况：</p>
@@ -214,13 +214,13 @@ quat_to_euler</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">其他  </td><td class="markdownTableBodyNone">常规公式  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md439"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md292"></a>
 万向节锁</h1>
 <p><span class="tt">pitch</span> 到 ±90° 时，欧拉角不再唯一：只有 <span class="tt">yaw - roll</span>（正向）或 <span class="tt">yaw + roll</span>（负向）能被确定。</p>
 <p>如果直接套常规公式，<span class="tt">atan2</span> 的分子分母同时趋于 0，返回 0，于是 <span class="tt">yaw</span> 和 <span class="tt">roll</span> 都被抹掉，转换回去就是另一个姿态。</p>
 <p>现在的约定是 <span class="tt">roll = 0</span>，把组合角全部记在 <span class="tt">yaw</span> 上。代价是过锁点时 <span class="tt">yaw</span> 会跳变（例如从 40° 变成 51°），好处是姿态保持等价。</p>
 <p>因此：**不要对欧拉角做平滑或插值**，尤其是 <span class="tt">pitch</span> 接近 90° 时。姿态计算全程用四元数，欧拉角只在显示和日志里出现。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md440"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md293"></a>
 示例</h1>
 <div class="fragment"><div class="line"><span class="keyword">const</span> Quaternion q = euler_to_quat(EulerZYX{0.3f, 0.1f, -0.05f});</div>
 <div class="line"><span class="keyword">const</span> Vec3 body_z = q.rotate(Vec3{0.0f, 0.0f, 1.0f});</div>
@@ -231,7 +231,7 @@ quat_to_euler</h1>
 <div class="line"><span class="keywordflow">if</span> (!unit.is_finite()) {</div>
 <div class="line">    <span class="keywordflow">return</span> Status{StatusCode::InvalidArgument, Source::Algorithm};</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md441"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md294"></a>
 使用注意</h1>
 <ul>
 <li>四元数按值传递，16 字节。</li>

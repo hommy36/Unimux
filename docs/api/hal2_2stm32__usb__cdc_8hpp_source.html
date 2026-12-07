@@ -142,70 +142,80 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hal2_2stm32__u
   <div class="headertitle"><div class="title">stm32_usb_cdc.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#pragma once</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;unimux/pal/ports/uart.hpp&quot;</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;ux_api.h&quot;</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;ux_device_class_cdc_acm.h&quot;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;array&gt;</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1pal_1_1stm32.html">unimux::pal::stm32</a></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>{</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">// USBX Device Standalone。作为 UARTPort 的一个后端,收发和物理串口同一套接口。</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="comment">// 驱动是轮询式的:activate/deactivate/poll 和所有收发调用必须在同一个 USB 服务上下文里执行。</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="keyword">class </span><a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html">STM32USBCDC</a> final : <span class="keyword">public</span> UARTPort</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>{</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t TX_SLOTS = 3U;</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t TX_SLOT_SIZE = 256U;</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t PACKET_SIZE = 64U;</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t RX_CAPACITY = 512U;</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    STM32USBCDC() = <span class="keywordflow">default</span>;</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    STM32USBCDC(<span class="keyword">const</span> STM32USBCDC &amp;) = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    STM32USBCDC &amp;operator=(<span class="keyword">const</span> STM32USBCDC &amp;) = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordtype">void</span> activate(UX_SLAVE_CLASS_CDC_ACM &amp;instance) <span class="keyword">noexcept</span>;</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="keywordtype">void</span> deactivate(<span class="keyword">const</span> UX_SLAVE_CLASS_CDC_ACM &amp;instance) <span class="keyword">noexcept</span>;</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="comment">// 推进在途发送、补零长包并取出新收到的数据，需要周期调用。</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keywordtype">void</span> poll() noexcept;</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ac662c281feaf14a2ffd9753f6db3ab9e">   44</a></span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ac662c281feaf14a2ffd9753f6db3ab9e">write</a>(const std::uint8_t *data, std::<span class="keywordtype">size_t</span> size) noexcept override;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#acf24f515bfe296e4695e1d894f176782">   45</a></span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#acf24f515bfe296e4695e1d894f176782">write_blocking</a>(const std::uint8_t *data, std::<span class="keywordtype">size_t</span> size,</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>                                <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Duration timeout) noexcept override;</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2b97f3061e18d0e63aecc04cc2b73533">   47</a></span>    [[nodiscard]] std::<span class="keywordtype">size_t</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2b97f3061e18d0e63aecc04cc2b73533">tx_pending</a>() const noexcept override;</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a92d3fb21d713d1a753b204e835547738">   49</a></span>    [[nodiscard]] <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Result&lt;std::<span class="keywordtype">size_t</span>&gt; <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a92d3fb21d713d1a753b204e835547738">read</a>(std::uint8_t *data, std::<span class="keywordtype">size_t</span> capacity) noexcept override;</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a8d4a3c1746cde929441c025962fb15e5">   50</a></span>    [[nodiscard]] <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Result&lt;std::<span class="keywordtype">size_t</span>&gt; <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a8d4a3c1746cde929441c025962fb15e5">peek</a>(std::uint8_t *data,</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>                                      std::<span class="keywordtype">size_t</span> capacity) const noexcept override;</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2d40c773c8002008b61ea53c58621f66">   52</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2d40c773c8002008b61ea53c58621f66">consume</a>(std::<span class="keywordtype">size_t</span> count) noexcept override;</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ae4bfb792d72c093920b8e4e635f0f4be">   53</a></span>    [[nodiscard]] std::<span class="keywordtype">size_t</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ae4bfb792d72c093920b8e4e635f0f4be">read_available</a>() const noexcept override;</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>private:</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status advance_tx() noexcept;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status start_tx() noexcept;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status send_zlp() noexcept;</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keywordtype">void</span> advance_head() noexcept;</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <span class="keywordtype">void</span> clear_tx() noexcept;</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    UX_SLAVE_CLASS_CDC_ACM *instance_{};</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    std::uint8_t slot_{0xFFU};</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keywordtype">bool</span> dtr_{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    std::uint8_t tx_head_{0U};</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    std::uint8_t tx_tail_{0U};</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    std::uint8_t tx_count_{0U};</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keywordtype">bool</span> in_flight_{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keywordtype">bool</span> zlp_pending_{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    std::uint16_t tx_size_[TX_SLOTS]{};</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    std::array&lt;UCHAR, 64&gt; rx_stage_{};</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    core::RingBuffer&lt;std::uint8_t, RX_CAPACITY&gt; rx_{};</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>};</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>}    <span class="comment">// namespace unimux::pal::stm32</span></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html">unimux::pal::stm32::STM32USBCDC</a></div><div class="ttdef"><b>Definition</b> stm32_usb_cdc.hpp:28</div></div>
+<a href="hal2_2stm32__usb__cdc_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// ================================================================================</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">//</span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">//           ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">//           ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">//           ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">//           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">//           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">//</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// ================================================================================</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="uart_8hpp.html">unimux/pal/ports/uart.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;ux_api.h&quot;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;ux_device_class_cdc_acm.h&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;array&gt;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1pal_1_1stm32.html">unimux::pal::stm32</a></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>{</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="comment">// USBX Device Standalone。作为 UARTPort 的一个后端,收发和物理串口同一套接口。</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="comment">// 驱动是轮询式的:activate/deactivate/poll 和所有收发调用必须在同一个 USB 服务上下文里执行。</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword">class </span><a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html">STM32USBCDC</a> final : <span class="keyword">public</span> UARTPort</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>{</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t TX_SLOTS = 3U;</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t TX_SLOT_SIZE = 256U;</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t PACKET_SIZE = 64U;</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t RX_CAPACITY = 512U;</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    STM32USBCDC() = <span class="keywordflow">default</span>;</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    STM32USBCDC(<span class="keyword">const</span> STM32USBCDC &amp;) = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    STM32USBCDC &amp;operator=(<span class="keyword">const</span> STM32USBCDC &amp;) = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="keywordtype">void</span> activate(UX_SLAVE_CLASS_CDC_ACM &amp;instance) <span class="keyword">noexcept</span>;</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keywordtype">void</span> deactivate(<span class="keyword">const</span> UX_SLAVE_CLASS_CDC_ACM &amp;instance) <span class="keyword">noexcept</span>;</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="comment">// 推进在途发送、补零长包并取出新收到的数据，需要周期调用。</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keywordtype">void</span> poll() noexcept;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ac662c281feaf14a2ffd9753f6db3ab9e">   46</a></span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ac662c281feaf14a2ffd9753f6db3ab9e">write</a>(const std::uint8_t *data, std::<span class="keywordtype">size_t</span> size) noexcept override;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#acf24f515bfe296e4695e1d894f176782">   47</a></span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#acf24f515bfe296e4695e1d894f176782">write_blocking</a>(const std::uint8_t *data, std::<span class="keywordtype">size_t</span> size,</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>                                <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Duration timeout) noexcept override;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2b97f3061e18d0e63aecc04cc2b73533">   49</a></span>    [[nodiscard]] std::<span class="keywordtype">size_t</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2b97f3061e18d0e63aecc04cc2b73533">tx_pending</a>() const noexcept override;</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a92d3fb21d713d1a753b204e835547738">   51</a></span>    [[nodiscard]] <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Result&lt;std::<span class="keywordtype">size_t</span>&gt; <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a92d3fb21d713d1a753b204e835547738">read</a>(std::uint8_t *data, std::<span class="keywordtype">size_t</span> capacity) noexcept override;</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a8d4a3c1746cde929441c025962fb15e5">   52</a></span>    [[nodiscard]] <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Result&lt;std::<span class="keywordtype">size_t</span>&gt; <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a8d4a3c1746cde929441c025962fb15e5">peek</a>(std::uint8_t *data,</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>                                      std::<span class="keywordtype">size_t</span> capacity) const noexcept override;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2d40c773c8002008b61ea53c58621f66">   54</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2d40c773c8002008b61ea53c58621f66">consume</a>(std::<span class="keywordtype">size_t</span> count) noexcept override;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno"><a class="line" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ae4bfb792d72c093920b8e4e635f0f4be">   55</a></span>    [[nodiscard]] std::<span class="keywordtype">size_t</span> <a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ae4bfb792d72c093920b8e4e635f0f4be">read_available</a>() const noexcept override;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>private:</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status advance_tx() noexcept;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status start_tx() noexcept;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <a class="code hl_namespace" href="namespaceunimux_1_1core.html">core</a>::Status send_zlp() noexcept;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <span class="keywordtype">void</span> advance_head() noexcept;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keywordtype">void</span> clear_tx() noexcept;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    UX_SLAVE_CLASS_CDC_ACM *instance_{};</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    std::uint8_t slot_{0xFFU};</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    <span class="keywordtype">bool</span> dtr_{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    std::uint8_t tx_head_{0U};</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    std::uint8_t tx_tail_{0U};</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    std::uint8_t tx_count_{0U};</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keywordtype">bool</span> in_flight_{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="keywordtype">bool</span> zlp_pending_{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    std::uint16_t tx_size_[TX_SLOTS]{};</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    std::array&lt;UCHAR, 64&gt; rx_stage_{};</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    core::RingBuffer&lt;std::uint8_t, RX_CAPACITY&gt; rx_{};</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>};</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>}    <span class="comment">// namespace unimux::pal::stm32</span></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html">unimux::pal::stm32::STM32USBCDC</a></div><div class="ttdef"><b>Definition</b> stm32_usb_cdc.hpp:30</div></div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c_html_a2b97f3061e18d0e63aecc04cc2b73533"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2b97f3061e18d0e63aecc04cc2b73533">unimux::pal::stm32::STM32USBCDC::tx_pending</a></div><div class="ttdeci">std::size_t tx_pending() const noexcept override</div><div class="ttdoc">已受理但还没发完的字节数</div></div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c_html_a2d40c773c8002008b61ea53c58621f66"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2d40c773c8002008b61ea53c58621f66">unimux::pal::stm32::STM32USBCDC::consume</a></div><div class="ttdeci">void consume(std::size_t count) noexcept override</div><div class="ttdoc">消费头部的 count 个字节,只能前进</div></div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c_html_a8d4a3c1746cde929441c025962fb15e5"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a8d4a3c1746cde929441c025962fb15e5">unimux::pal::stm32::STM32USBCDC::peek</a></div><div class="ttdeci">core::Result&lt; std::size_t &gt; peek(std::uint8_t *data, std::size_t capacity) const noexcept override</div><div class="ttdoc">只读视图:按顺序拷贝当前未读字节,不消费</div></div>
@@ -214,7 +224,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hal2_2stm32__u
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c_html_acf24f515bfe296e4695e1d894f176782"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#acf24f515bfe296e4695e1d894f176782">unimux::pal::stm32::STM32USBCDC::write_blocking</a></div><div class="ttdeci">core::Status write_blocking(const std::uint8_t *data, std::size_t size, core::Duration timeout) noexcept override</div><div class="ttdoc">阻塞发送,全部字节发完才返回。</div></div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c_html_ae4bfb792d72c093920b8e4e635f0f4be"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ae4bfb792d72c093920b8e4e635f0f4be">unimux::pal::stm32::STM32USBCDC::read_available</a></div><div class="ttdeci">std::size_t read_available() const noexcept override</div><div class="ttdoc">当前可读字节数</div></div>
 <div class="ttc" id="anamespaceunimux_1_1core_html"><div class="ttname"><a href="namespaceunimux_1_1core.html">unimux::core</a></div><div class="ttdoc">各层共享的值类型和错误通道，不含 IO、任务、设备知识和时间来源。</div><div class="ttdef"><b>Definition</b> assert.hpp:35</div></div>
-<div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html">unimux::pal::stm32</a></div><div class="ttdoc">提供 STM32 HAL1 EXTI 端口的具体实现。</div><div class="ttdef"><b>Definition</b> stm32_exti.hpp:20</div></div>
+<div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html">unimux::pal::stm32</a></div><div class="ttdoc">STM32 平台的端口实现。</div><div class="ttdef"><b>Definition</b> stm32_exti.hpp:22</div></div>
+<div class="ttc" id="auart_8hpp_html"><div class="ttname"><a href="uart_8hpp.html">uart.hpp</a></div><div class="ttdoc">提供公共串口端口接口。</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
@@ -227,7 +238,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hal2_2stm32__u
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><b>include</b></li><li class="navelem"><b>unimux</b></li><li class="navelem"><b>pal</b></li><li class="navelem"><b>platform</b></li><li class="navelem"><b>stm32</b></li><li class="navelem"><b>hal2</b></li><li class="navelem"><b>stm32_usb_cdc.hpp</b></li>
+    <li class="navelem"><b>include</b></li><li class="navelem"><b>unimux</b></li><li class="navelem"><b>pal</b></li><li class="navelem"><b>platform</b></li><li class="navelem"><b>stm32</b></li><li class="navelem"><b>hal2</b></li><li class="navelem"><a href="hal2_2stm32__usb__cdc_8hpp.html">stm32_usb_cdc.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
   </ul>
 </div>

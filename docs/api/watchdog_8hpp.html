@@ -172,17 +172,17 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="center"><img src="watchdog_8hpp__dep__incl.png" border="0" usemap="#ainclude_2unimux_2pal_2ports_2watchdog_8hppdep" loading="lazy" alt=""/></div>
 <map name="ainclude_2unimux_2pal_2ports_2watchdog_8hppdep" id="ainclude_2unimux_2pal_2ports_2watchdog_8hppdep">
 <area shape="rect" title="提供公共看门狗端口接口。" alt="" coords="256,5,395,45"/>
-<area shape="rect" href="hal1_2stm32__watchdog_8hpp_source.html" title=" " alt="" coords="19,93,168,148"/>
+<area shape="rect" href="hal1_2stm32__watchdog_8hpp.html" title="提供 STM32 HAL1 独立看门狗(IWDG)的具体实现。" alt="" coords="19,93,168,148"/>
 <area shape="poly" title=" " alt="" coords="267,53,160,96,158,91,265,48"/>
-<area shape="rect" href="hal2_2stm32__watchdog_8hpp_source.html" title=" " alt="" coords="195,93,344,148"/>
+<area shape="rect" href="hal2_2stm32__watchdog_8hpp.html" title="提供 STM32 HAL2 独立看门狗(IWDG)的端口实现。" alt="" coords="195,93,344,148"/>
 <area shape="poly" title=" " alt="" coords="309,58,287,95,283,92,305,56"/>
 <area shape="rect" href="runtime_8hpp.html" title="运行时装配:把业务任务、采样、故障汇总与看门狗监督接成一条闭环。" alt="" coords="402,203,558,243"/>
 <area shape="poly" title=" " alt="" coords="346,55,374,99,409,146,461,201,457,205,405,150,370,102,341,58"/>
 <area shape="rect" href="watchdog__supervisor_8hpp.html" title="看门狗监督:所有登记任务都在期限内才喂狗。" alt="" coords="419,101,589,141"/>
 <area shape="poly" title=" " alt="" coords="375,49,469,98,467,103,372,54"/>
-<area shape="rect" href="platform__hal1_8hpp_source.html" title=" " alt="" coords="5,196,168,251"/>
+<area shape="rect" href="platform__hal1_8hpp.html" title="提供 STM32 HAL1 后端的平台别名。" alt="" coords="5,196,168,251"/>
 <area shape="poly" title=" " alt="" coords="93,162,91,196,86,196,88,162"/>
-<area shape="rect" href="platform__hal2_8hpp_source.html" title=" " alt="" coords="192,196,355,251"/>
+<area shape="rect" href="platform__hal2_8hpp.html" title="提供 STM32 HAL2 后端的平台别名。" alt="" coords="192,196,355,251"/>
 <area shape="poly" title=" " alt="" coords="274,162,275,196,270,196,268,162"/>
 <area shape="poly" title=" " alt="" coords="499,155,487,204,482,203,494,153"/>
 </map>
@@ -198,22 +198,12 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:unimux_3A_3Apal" id="r_unimux_3A_3Apal"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceunimux_1_1pal.html">unimux::pal</a></td></tr>
-<tr class="memdesc:namespaceunimux_1_1pal"><td class="mdescLeft">&#160;</td><td class="mdescRight">提供公共 ADC 端口接口。 <br /></td></tr>
+<tr class="memdesc:namespaceunimux_1_1pal"><td class="mdescLeft">&#160;</td><td class="mdescRight">平台抽象层:上层只依赖端口契约,不接触任何 HAL 类型。 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供公共看门狗端口接口。 </p>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md262"></a>
-last update: 2026-12-06</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md263"></a>
-autotoc_md263</h1>
-<p>提供公共看门狗端口接口。 </p><dl class="section note"><dt>Note</dt><dd>独立看门狗(IWDG)的计数器不可读,所以契约只给 init / kick / is_running, 没有 has_expired():「是否已到期」只有窗口看门狗这类硬件能回答。 </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-12-06 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>独立看门狗(IWDG)的计数器不可读,所以契约只给 init / kick / is_running, 没有 has_expired():「是否已到期」只有窗口看门狗这类硬件能回答。 </dd></dl>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

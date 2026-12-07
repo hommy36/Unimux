@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['和估计器怎么接_0',['和估计器怎么接',['../md_docs_2algorithm_2accel__gate.html#autotoc_md271',1,'']]],
-  ['和校验_1',['和校验',['../md_docs_2algorithm_2checksum.html#autotoc_md307',1,'']]]
+  ['和估计器怎么接_0',['和估计器怎么接',['../md_docs_2algorithm_2accel__gate.html#autotoc_md124',1,'']]],
+  ['和校验_1',['和校验',['../md_docs_2algorithm_2checksum.html#autotoc_md160',1,'']]]
 ];

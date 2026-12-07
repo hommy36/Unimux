@@ -142,13 +142,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
   <div class="headertitle"><div class="title">log </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md558"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md411"></a></p>
 <p>编译期等级门控的日志出口。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md559"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md412"></a>
 等级</h1>
 <p><span class="tt">core::LogLevel</span> 的底层值就是编译期开关 <span class="tt"><a class="el" href="log_8hpp.html#a331764b07873ea92d68c4d3a71330eea" title="编译期日志等级门控，默认 3（Info）；构建系统用 -DUNIMUX_LOG_LEVEL=N 覆盖">UNIMUX_LOG_LEVEL</a></span> 的取值:<span class="tt">None</span> = 0、<span class="tt">Error</span> = 1、<span class="tt">Warn</span> = 2、<span class="tt">Info</span> = 3(默认)、<span class="tt">Debug</span> = 4、<span class="tt">Trace</span> = 5。</p>
 <p><span class="tt"><a class="el" href="log_8hpp.html#a331764b07873ea92d68c4d3a71330eea" title="编译期日志等级门控，默认 3（Info）；构建系统用 -DUNIMUX_LOG_LEVEL=N 覆盖">UNIMUX_LOG_LEVEL</a></span> 由 CMake 选项传入并 PUBLIC 传播:头文件用 <span class="tt">if constexpr</span> 做门控,库与消费方必须用同一个等级。等级为 0 时 <span class="tt"><a class="el" href="log_8hpp.html#a7dde8a0aa0ff8f4ffc2abf0aacfc30af" title="写一条日志；level 必须是编译期常量">UNIMUX_LOG</a></span> 整条被去掉,<span class="tt">log_write</span> 也不提供定义,链接产物里不会出现这个符号。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md560"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md413"></a>
 用法</h1>
 <p>绑定出口:<span class="tt">core::set_log_sink(sink)</span>,传空回调即解绑;固件用它接 UART、USB CDC、VOFA 或 RTT。</p>
 <p>写一条:<span class="tt"><a class="el" href="log_8hpp.html#a7dde8a0aa0ff8f4ffc2abf0aacfc30af" title="写一条日志；level 必须是编译期常量">UNIMUX_LOG</a>(core::LogLevel::Warn, "can", "bus off")</span>。</p>
@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <li>不引入 printf / fmt:格式化通常要堆分配或大栈缓冲,这里只传 <span class="tt">std::string_view</span> 字面量。</li>
 <li>没有绑定 sink 时 <span class="tt">log_write</span> 什么都不做。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md561"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md414"></a>
 验证</h1>
 <ul>
 <li>主机测试覆盖 sink 绑定、等级门控与解绑。</li>

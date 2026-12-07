@@ -142,12 +142,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">s_curve.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md456"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md309"></a></p>
 <p>七段有界 jerk 的静止到静止轨迹 <span class="tt">SCurveTrajectory</span>，以及从任意状态的有界 jerk 刹停。</p>
 <p>jerk 序列固定为：</p>
 <div class="fragment"><div class="line">+J, 0, -J, 0, -J, 0, +J</div>
 </div><!-- fragment --><p>对应时长 <span class="tt">tj, ta, tj, tv, tj, ta, tj</span>。相邻段之间加速度连续，jerk 只在段边界跳变。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md457"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md310"></a>
 能力边界</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">jerk 有界  </td><td class="markdownTableBodyNone">是  </td><td class="markdownTableBodyNone"><span class="tt">HAS_BOUNDED_JERK = true</span>  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md458"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md311"></a>
 静止到静止的求解</h1>
 <p>符号约定：<span class="tt">L</span> 为位移，<span class="tt">s = sign(goal - start)</span>。</p>
 <p>先求能达到速度上限的加速半程：</p>
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">    tj = A/J</div>
 <div class="line">    ta = (sqrt(tj² + 4L/A) - 3tj)/2</div>
 </div><!-- fragment --><p>三个分支分别对应：能达到速度和加速度上限、只达到加速度上限、两者都达不到。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md459"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md312"></a>
 段构造</h1>
 <p>加速半程：</p>
 <table class="markdownTable">
@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 </table>
 <p>其中 <span class="tt">A_peak = J·tj</span>。减速半程是镜像：<span class="tt">0 / -sJ</span>、<span class="tt">-s·A_peak / 0</span>、<span class="tt">-s·A_peak / +sJ</span>。零时长段在追加时直接跳过。</p>
 <p>位置和速度由内核逐段积分得到，终点残差只用于发现公式错误。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md460"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md313"></a>
 刹停</h1>
 <p><span class="tt">plan_stop(MotionState, JerkLimits, out)</span> 要求整段满足速度、加速度与 jerk 上限。若撤去初始加速度的过程中速度必然超限，则返回 <span class="tt">PlanStatus::Infeasible</span>。求解分两步。</p>
 <ol type="1">
@@ -217,28 +217,28 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">    ta = 0</div>
 </div><!-- fragment --><p>速度为零且加速度为零时得到零时长保持。初始加速度超过上限返回 <span class="tt">infeasible</span>，不尝试削峰。</p>
 <p>停止位置由当前状态决定，可能越出原目标。需要检查运动范围时由上层完成。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md461"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md314"></a>
 采样</h1>
 <ul>
 <li><span class="tt">time &lt; 0</span> 返回起点状态。</li>
 <li><span class="tt">0 &lt;= time &lt; duration</span> 返回对应段的解析值，边界取右侧段。</li>
 <li><span class="tt">time &gt;= duration</span> 返回终点保持状态，速度、加速度、jerk 都为零。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md462"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md315"></a>
 数值处理</h1>
 <ul>
 <li><span class="tt">A²/J</span>、<span class="tt">A³/J²</span>、<span class="tt">tj² + 4L/A</span> 等中间量都检查有限性，避免直接形成 <span class="tt">A³</span>、<span class="tt">J²</span> 的大乘积。</li>
 <li>判据附近的微小负时长按 <span class="tt">1e-6</span> 容差归零，较大的负值返回 <span class="tt">numerical_failure</span>。</li>
 <li>终点位置容差 <span class="tt">1e-4·max(1, |goal|)</span>，速度容差 <span class="tt">1e-3·max(1, V)</span>。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md463"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md316"></a>
 与梯形的区别</h1>
 <ul>
 <li>梯形每段加速度恒定，段边界加速度可以跳变，整体 jerk 无界。</li>
 <li>S 曲线加速度连续，段内 jerk 恒为 <span class="tt">±J</span> 或 0，适合对冲击敏感的机构。</li>
 <li>同样的距离和速度上限下，S 曲线时长更长，因为加速和减速都要额外花时间把加速度建立和撤掉。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md464"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md317"></a>
 示例</h1>
 <div class="fragment"><div class="line">JerkLimits limits{2.0f, 1.0f, 4.0f};        <span class="comment">// 2 m/s，1 m/s²，4 m/s³</span></div>
 <div class="line"> </div>
@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">    <span class="comment">// 参数或数值问题</span></div>
 <div class="line">}</div>
 <div class="line"><span class="keyword">const</span> MotionSample reference = trajectory.sample(elapsed_s);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md465"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md318"></a>
 验证</h1>
 <ul>
 <li>长行程：<span class="tt">tj</span>、<span class="tt">ta</span>、<span class="tt">tv</span> 三段边界值与解析式一致，匀速段速度等于上限</li>

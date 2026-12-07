@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
   <div class="headertitle"><div class="title">assert.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md508"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md361"></a></p>
 <p>处理"代码写错了"的情况：越界、用未初始化对象、在失败结果上取值。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md509"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md362"></a>
 assert_fail</h1>
 <div class="fragment"><div class="line">[[noreturn]] <span class="keywordtype">void</span> <a class="code hl_function" href="namespaceunimux_1_1core.html#a784c419358e53c6d613681ed21a619a8">unimux::core::assert_fail</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *expr, <span class="keyword">const</span> <span class="keywordtype">char</span> *file, std::uint32_t line);</div>
 <div class="ttc" id="anamespaceunimux_1_1core_html_a784c419358e53c6d613681ed21a619a8"><div class="ttname"><a href="namespaceunimux_1_1core.html#a784c419358e53c6d613681ed21a619a8">unimux::core::assert_fail</a></div><div class="ttdeci">UNIMUX_ASSERT_WEAK void assert_fail(const char *expr, const char *file, std::uint32_t line) noexcept</div><div class="ttdoc">断言失败时调用的函数。默认实现只终止当前执行流，不是安全停机</div></div>
@@ -157,13 +157,13 @@ assert_fail</h1>
 <div class="ttc" id="aassert_8hpp_html_ae2df22463406d9161a22a51bf78e93f9"><div class="ttname"><a href="assert_8hpp.html#ae2df22463406d9161a22a51bf78e93f9">UNIMUX_ASSERT_WEAK</a></div><div class="ttdeci">#define UNIMUX_ASSERT_WEAK</div><div class="ttdoc">assert_fail 的弱符号标记：应用可以复写该函数</div><div class="ttdef"><b>Definition</b> assert.hpp:30</div></div>
 </div><!-- fragment --><p><span class="tt"><a class="el" href="assert_8hpp.html#ae2df22463406d9161a22a51bf78e93f9" title="assert_fail 的弱符号标记：应用可以复写该函数">UNIMUX_ASSERT_WEAK</a></span> 在 GCC/Clang 上展开为 <span class="tt">__attribute__((weak))</span>，其他工具链上为空。属性同时写在声明和定义两侧，固件才能用同名强符号覆盖它。</p>
 <p><span class="tt">std::abort()</span> 在板上通常停在 <span class="tt">HardFault_Handler</span> 或 newlib 的 <span class="tt">_exit</span> 死循环里。中断仍在运行，电机继续输出最后一次占空比。它是"这个执行流不再继续"，不是"整车安全停下"。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md510"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md363"></a>
 UNIMUX_ASSERT</h1>
 <div class="fragment"><div class="line"><span class="preprocessor">#define UNIMUX_ASSERT(expr) \</span></div>
 <div class="line"><span class="preprocessor">    ((expr) ? (void)0 : ::unimux::core::assert_fail(#expr, __FILE__, static_cast&lt;std::uint32_t&gt;(__LINE__)))</span></div>
 </div><!-- fragment --><p>放在头文件里，始终生效，没有关闭开关。条件为真时只做一次比较和跳转；条件为假时把表达式文本和位置传给 <span class="tt">assert_fail</span>。</p>
 <p>关闭开关被刻意去掉：机器人上"契约破坏后继续运行"比停机危险。需要节省 Flash 时，做法是减少断言数量，不是关掉断言。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md511"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md364"></a>
 覆盖默认实现</h1>
 <p>弱符号允许固件定义同名函数替换：</p>
 <div class="fragment"><div class="line"><span class="keywordtype">void</span> <a class="code hl_function" href="namespaceunimux_1_1core.html#a784c419358e53c6d613681ed21a619a8">unimux::core::assert_fail</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *expr, <span class="keyword">const</span> <span class="keywordtype">char</span> *file, std::uint32_t line)</div>
@@ -174,7 +174,7 @@ UNIMUX_ASSERT</h1>
 <div class="line">    }</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>覆盖后可以做关断输出、记录错误码、软复位。弱符号是 GCC/Clang 扩展，主机测试改用 <span class="tt">Tests/Support/assert_stub.cpp</span>（不链接 <span class="tt">unimux_core</span> 的目标）与 <span class="tt">Tests/Support/assert_stub_linked.cpp</span>（链接 <span class="tt">unimux_core</span> 的目标）。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md512"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md365"></a>
 数据异常不是契约破坏</h1>
 <p>断言只处理"代码写错"。时间戳、<span class="tt">dt</span>、传感器读数这类运行时输入可能真的异常，此时应该降级而不是停机：</p>
 <table class="markdownTable">
@@ -196,7 +196,7 @@ UNIMUX_ASSERT</h1>
 <div class="line">    ...</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>当前遵循这条的：<span class="tt">FirstOrderLowPass</span> / <span class="tt">FirstOrderHighPass</span> 的 <span class="tt">update</span>、<span class="tt">AccelGate::update</span>、<span class="tt">Mahony::update</span>、<span class="tt">FadeStatistics::update</span>。时间源是否可信由调用方判断（<span class="tt">core::is_stale</span>、<span class="tt">SampleService</span> 的周期检查）。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md513"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md366"></a>
 什么时候用</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -215,7 +215,7 @@ UNIMUX_ASSERT</h1>
 <td class="markdownTableBodyNone">收到 CRC 错误的帧  </td><td class="markdownTableBodyNone">否  </td><td class="markdownTableBodyNone">是  </td></tr>
 </table>
 <p>判断标准：如果这个分支在正常运行中可能出现，用 <span class="tt">Status</span> 或降级处理；如果它只能说明代码有 bug，用断言。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md514"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md367"></a>
 热路径</h1>
 <p>每个断言点会把表达式文本和文件名放进 Flash，30 到 50 字节，还多一次比较。1 kHz 的控制循环里不要逐次断言，在初始化或配置阶段检查一次。</p>
 <div class="fragment"><div class="line">Status configure(<span class="keyword">const</span> Config &amp;cfg)</div>
@@ -229,7 +229,7 @@ UNIMUX_ASSERT</h1>
 <div class="line">    ...</div>
 <div class="line">}</div>
 <div class="ttc" id="aassert_8hpp_html_a742dde6694a47d012ba326fd72964025"><div class="ttname"><a href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a></div><div class="ttdeci">#define UNIMUX_ASSERT(expr)</div><div class="ttdoc">断言宏 UNIMUX_ASSERT(expr)</div><div class="ttdef"><b>Definition</b> assert.hpp:81</div></div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md515"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md368"></a>
 中断上下文</h1>
 <p><span class="tt">assert_fail</span> 默认会调用 <span class="tt">abort()</span>，它本身不分配内存，可以在中断里执行。实际行为取决于覆盖实现：如果覆盖里打串口日志，需要确认日志函数可重入。 </p>
 </div></div><!-- contents -->

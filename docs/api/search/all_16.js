@@ -1,11 +1,11 @@
 var searchData=
 [
-  ['m0_20的原子符号兜底_0',['M0/M0+ 的原子符号兜底',['../md_docs_2pal_2platform.html#autotoc_md801',1,'']]],
-  ['m0_20m0_20的原子符号兜底_1',['M0/M0+ 的原子符号兜底',['../md_docs_2pal_2platform.html#autotoc_md801',1,'']]],
+  ['m0_20的原子符号兜底_0',['M0/M0+ 的原子符号兜底',['../md_docs_2pal_2platform.html#autotoc_md654',1,'']]],
+  ['m0_20m0_20的原子符号兜底_1',['M0/M0+ 的原子符号兜底',['../md_docs_2pal_2platform.html#autotoc_md654',1,'']]],
   ['mag_5frate_5fhz_2',['mag_rate_hz',['../structunimux_1_1module_1_1_attitude_params.html#af8018d04ff633406b7f9db4d9ab7676b',1,'unimux::module::AttitudeParams']]],
   ['magic_3',['MAGIC',['../classunimux_1_1system_1_1_param_store.html#a94604db34bb2ade52b9e505a669df198',1,'unimux::system::ParamStore']]],
   ['mahony_4',['Mahony',['../structunimux_1_1algorithm_1_1_mahony.html',1,'unimux::algorithm']]],
-  ['mahony_20eskf_20对比_5',['与 Mahony / ESKF 对比',['../md_docs_2algorithm_2vqf.html#autotoc_md498',1,'']]],
+  ['mahony_20eskf_20对比_5',['与 Mahony / ESKF 对比',['../md_docs_2algorithm_2vqf.html#autotoc_md351',1,'']]],
   ['mahony_20hpp_6',['mahony.hpp',['../md_docs_2algorithm_2mahony.html',1,'algorithm']]],
   ['mahonyparams_7',['MahonyParams',['../structunimux_1_1algorithm_1_1_mahony_params.html',1,'unimux::algorithm']]],
   ['make_5fpin_8',['make_pin',['../namespaceunimux_1_1pal_1_1stm32.html#a7764ee1f98c9e7766795609cca118f10',1,'unimux::pal::stm32']]],

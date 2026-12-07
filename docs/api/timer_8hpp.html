@@ -185,9 +185,9 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="center"><img src="timer_8hpp__dep__incl.png" border="0" usemap="#ainclude_2unimux_2pal_2ports_2timer_8hppdep" loading="lazy" alt=""/></div>
 <map name="ainclude_2unimux_2pal_2ports_2timer_8hppdep" id="ainclude_2unimux_2pal_2ports_2timer_8hppdep">
 <area shape="rect" title="提供公共硬件定时器端口接口。" alt="" coords="21,5,152,45"/>
-<area shape="rect" href="stm32__timer_8hpp_source.html" title=" " alt="" coords="17,93,157,148"/>
+<area shape="rect" href="stm32__timer_8hpp.html" title="提供 STM32 HAL1 硬件定时器周期中断的具体实现。" alt="" coords="17,93,157,148"/>
 <area shape="poly" title=" " alt="" coords="89,59,89,93,84,93,84,59"/>
-<area shape="rect" href="platform__hal1_8hpp_source.html" title=" " alt="" coords="5,196,168,251"/>
+<area shape="rect" href="platform__hal1_8hpp.html" title="提供 STM32 HAL1 后端的平台别名。" alt="" coords="5,196,168,251"/>
 <area shape="poly" title=" " alt="" coords="89,162,89,196,84,196,84,162"/>
 </map>
 </div>
@@ -202,22 +202,12 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:unimux_3A_3Apal" id="r_unimux_3A_3Apal"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceunimux_1_1pal.html">unimux::pal</a></td></tr>
-<tr class="memdesc:namespaceunimux_1_1pal"><td class="mdescLeft">&#160;</td><td class="mdescRight">提供公共 ADC 端口接口。 <br /></td></tr>
+<tr class="memdesc:namespaceunimux_1_1pal"><td class="mdescLeft">&#160;</td><td class="mdescRight">平台抽象层:上层只依赖端口契约,不接触任何 HAL 类型。 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供公共硬件定时器端口接口。 </p>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md256"></a>
-last update: 2026-12-07</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md257"></a>
-autotoc_md257</h1>
-<p>提供公共硬件定时器端口接口。 </p><dl class="section note"><dt>Note</dt><dd>存在的理由:1 kHz 控制环靠 RTOS tick 唤醒时抖动受 tick 限制(1 kHz tick 下没有余量); 硬件定时器 + 高优先级更新中断是机器人控制的常规做法,框架应该提供而不是让每个工程 自己去摸 TIM。不上 RTOS 的裸机工程也用它做周期基准。 </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-12-07 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>存在的理由:1 kHz 控制环靠 RTOS tick 唤醒时抖动受 tick 限制(1 kHz tick 下没有余量); 硬件定时器 + 高优先级更新中断是机器人控制的常规做法,框架应该提供而不是让每个工程 自己去摸 TIM。不上 RTOS 的裸机工程也用它做周期基准。 </dd></dl>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

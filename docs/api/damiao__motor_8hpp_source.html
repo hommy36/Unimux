@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('damiao__motor_
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;<a class="code" href="status_8hpp.html">unimux/core/status.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="time_8hpp.html">unimux/core/time.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="units_8hpp.html">unimux/core/units.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;unimux/pal/ports/can.hpp&quot;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="can_8hpp.html">unimux/pal/ports/can.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1device.html">unimux::device</a></div>
@@ -257,7 +257,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('damiao__motor_
 <div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>};</div>
 </div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>}    <span class="comment">// namespace unimux::device</span></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1_c_a_n_port_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_c_a_n_port.html">unimux::pal::CANPort</a></div><div class="ttdoc">公用 CAN 端口接口</div><div class="ttdef"><b>Definition</b> can.hpp:83</div></div>
+<div class="ttc" id="acan_8hpp_html"><div class="ttname"><a href="can_8hpp.html">can.hpp</a></div><div class="ttdoc">提供公共 CAN 端口接口。</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1_c_a_n_port_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_c_a_n_port.html">unimux::pal::CANPort</a></div><div class="ttdoc">公用 CAN 端口接口</div><div class="ttdef"><b>Definition</b> can.hpp:91</div></div>
 <div class="ttc" id="anamespaceunimux_1_1core_html_a5b2965336bb5c17e159176a4eb933b1e"><div class="ttname"><a href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">unimux::core::Duration</a></div><div class="ttdeci">SteadyClock::duration Duration</div><div class="ttdoc">时间长度，微秒</div><div class="ttdef"><b>Definition</b> time.hpp:36</div></div>
 <div class="ttc" id="anamespaceunimux_1_1core_html_af88983a6664f39ad2a04693fa06b46b1"><div class="ttname"><a href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">unimux::core::TimePoint</a></div><div class="ttdeci">SteadyClock::time_point TimePoint</div><div class="ttdoc">时间点，微秒</div><div class="ttdef"><b>Definition</b> time.hpp:37</div></div>
 <div class="ttc" id="anamespaceunimux_1_1device_html"><div class="ttname"><a href="namespaceunimux_1_1device.html">unimux::device</a></div><div class="ttdoc">unimux 库文件:include/unimux/device/actuator/led/ws2812.hpp</div><div class="ttdef"><b>Definition</b> ws2812.hpp:24</div></div>
@@ -269,7 +270,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('damiao__motor_
 <div class="ttc" id="astructunimux_1_1device_1_1_da_miao_motor_config_html"><div class="ttname"><a href="structunimux_1_1device_1_1_da_miao_motor_config.html">unimux::device::DaMiaoMotorConfig</a></div><div class="ttdef"><b>Definition</b> damiao_motor.hpp:36</div></div>
 <div class="ttc" id="astructunimux_1_1device_1_1_da_miao_motor_feedback_html"><div class="ttname"><a href="structunimux_1_1device_1_1_da_miao_motor_feedback.html">unimux::device::DaMiaoMotorFeedback</a></div><div class="ttdef"><b>Definition</b> damiao_motor.hpp:45</div></div>
 <div class="ttc" id="astructunimux_1_1device_1_1_da_miao_motor_type_html"><div class="ttname"><a href="structunimux_1_1device_1_1_da_miao_motor_type.html">unimux::device::DaMiaoMotorType</a></div><div class="ttdef"><b>Definition</b> damiao_motor.hpp:26</div></div>
-<div class="ttc" id="astructunimux_1_1pal_1_1_c_a_n_frame_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_c_a_n_frame.html">unimux::pal::CANFrame</a></div><div class="ttdoc">经典 CAN 帧，数据长度 0~8</div><div class="ttdef"><b>Definition</b> can.hpp:60</div></div>
+<div class="ttc" id="astructunimux_1_1pal_1_1_c_a_n_frame_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_c_a_n_frame.html">unimux::pal::CANFrame</a></div><div class="ttdoc">经典 CAN 帧，数据长度 0~8</div><div class="ttdef"><b>Definition</b> can.hpp:68</div></div>
 <div class="ttc" id="atime_8hpp_html"><div class="ttname"><a href="time_8hpp.html">time.hpp</a></div><div class="ttdoc">提供统一的时钟支持。</div></div>
 <div class="ttc" id="aunits_8hpp_html"><div class="ttname"><a href="units_8hpp.html">units.hpp</a></div><div class="ttdoc">提供统一的强类型单位、数学物理常量与相应的换算函数。</div></div>
 </div><!-- fragment --></div><!-- contents -->

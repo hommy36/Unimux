@@ -142,120 +142,150 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('platform__hal1
   <div class="headertitle"><div class="title">platform_hal1.hpp</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#pragma once</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;unimux/pal/ports/adc.hpp&quot;</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;unimux/pal/ports/can.hpp&quot;</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;unimux/pal/ports/clock.hpp&quot;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;unimux/pal/ports/exti.hpp&quot;</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;unimux/pal/ports/flash.hpp&quot;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;unimux/pal/ports/gpio.hpp&quot;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &quot;unimux/pal/ports/i2c.hpp&quot;</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &quot;unimux/pal/ports/pwm.hpp&quot;</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &quot;unimux/pal/ports/spi.hpp&quot;</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &quot;unimux/pal/ports/uart.hpp&quot;</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_adc.hpp&quot;</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_bxcan.hpp&quot;</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_fdcan.hpp&quot;</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_exti.hpp&quot;</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_flash.hpp&quot;</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_gpio.hpp&quot;</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_i2c.hpp&quot;</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_pwm.hpp&quot;</span></div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_spi.hpp&quot;</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_uart.hpp&quot;</span></div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">#if defined(UNIMUX_STM32_USB_CDC)</span></div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_usb_cdc.hpp&quot;</span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_timer.hpp&quot;</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/hal1/stm32_watchdog.hpp&quot;</span></div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/stm32_clock.hpp&quot;</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="comment">// 部分家族的 HAL 设备头把外设基址声明成宏:f0 / f3 / l4 都有</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="comment">// #define CAN ((CAN_TypeDef *) CAN_BASE)。别名块之前先清掉,否则 platform::CAN</span></div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">// 在这三族上直接编不过。SPI / UART / FDCAN / I2C 目前没有被证实是宏,一并清掉是</span></div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="comment">// 便宜保险(它们在某些 HAL 版本里会定义),代价只有几行预处理。</span></div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="preprocessor">#ifdef CAN</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="preprocessor">#undef CAN</span></div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="preprocessor">#ifdef SPI</span></div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="preprocessor">#undef SPI</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="preprocessor">#ifdef UART</span></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="preprocessor">#undef UART</span></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="preprocessor">#ifdef FDCAN</span></div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="preprocessor">#undef FDCAN</span></div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="preprocessor">#ifdef I2C</span></div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="preprocessor">#undef I2C</span></div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="comment">// STM32 经典 HAL 后端:提供具体类型，由板级装配持有实例。</span></div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="comment">// 与 Hal2 一致:模块没启用就不提供对应别名,应用据此判断能力。</span></div>
-<div class="foldopen" id="foldopen00065" data-start="{" data-end="}">
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno"><a class="line" href="namespaceunimux_1_1pal_1_1platform.html">   65</a></span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1pal_1_1platform.html">unimux::pal::platform</a></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>{</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="keyword">using </span>Clock = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html">stm32::STM32Clock</a>;</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="keyword">using </span>UARTMode = <a class="code hl_enumeration" href="namespaceunimux_1_1pal.html#a001d9e3f5bc3eef04647719134761a00">pal::UARTMode</a>;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span> </div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="preprocessor">#if defined(HAL_ADC_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="keyword">using </span>ADC = stm32::STM32ADC;</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="preprocessor">#if defined(HAL_FDCAN_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="keyword">using </span>CAN = stm32::STM32FDCAN;</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="preprocessor">#elif defined(HAL_CAN_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="keyword">using </span>CAN = stm32::STM32BxCAN;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="comment">// 名字叫 EXTI 会和 STM32 设备头的外设基址宏 EXTI 撞名(宏可能在本文件之后才被引入),</span></div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="comment">// 所以端口别名统一用 EXTIPort,和 CANPort / UARTPort / ADCPort 一致。</span></div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="preprocessor">#if defined(HAL_EXTI_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="keyword">using </span><a class="code hl_class" href="classunimux_1_1pal_1_1_e_x_t_i_port.html">EXTIPort</a> = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i.html">stm32::STM32EXTI</a>;</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="preprocessor">#if defined(HAL_FLASH_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="keyword">using </span>Flash = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_flash.html">stm32::STM32Flash</a>;</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="preprocessor">#if defined(HAL_GPIO_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="keyword">using </span><a class="code hl_class" href="classunimux_1_1pal_1_1_g_p_i_o.html">GPIO</a> = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_g_p_i_o.html">stm32::STM32GPIO</a>;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="preprocessor">#if defined(HAL_I2C_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="keyword">using </span>I2C = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html">stm32::STM32I2C</a>;</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="preprocessor">#if defined(HAL_TIM_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span><span class="keyword">using </span>PWM = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_p_w_m.html">stm32::STM32PWM</a>;</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="preprocessor">#if defined(HAL_SPI_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><span class="keyword">using </span>SPI = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html">stm32::STM32SPI</a>;</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="preprocessor">#if defined(HAL_UART_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="keyword">using </span>UART = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html">stm32::STM32UART</a>;</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="preprocessor">#if defined(UNIMUX_STM32_USB_CDC)</span></div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="keyword">using </span>USBCDC = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html">stm32::STM32USBCDC</a>;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="preprocessor">#if defined(HAL_IWDG_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="keyword">using </span>Watchdog = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i_w_d_g.html">stm32::STM32IWDG</a>;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span><span class="preprocessor">#if defined(HAL_TIM_MODULE_ENABLED)</span></div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="comment">// Timer 是「周期中断」端口,和 PWM 共用 TIM 外设但语义不同:一个要更新中断,一个要输出波形。</span></div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span><span class="keyword">using </span>Timer = stm32::STM32Timer;</div>
+<a href="platform__hal1_8hpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// ================================================================================</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">//</span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">//           ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">//           ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">//           ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">//           ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">//           ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">//</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// ================================================================================</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="adc_8hpp.html">unimux/pal/ports/adc.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="can_8hpp.html">unimux/pal/ports/can.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="clock_8hpp.html">unimux/pal/ports/clock.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="exti_8hpp.html">unimux/pal/ports/exti.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &quot;<a class="code" href="flash_8hpp.html">unimux/pal/ports/flash.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &quot;<a class="code" href="gpio_8hpp.html">unimux/pal/ports/gpio.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &quot;<a class="code" href="i2c_8hpp.html">unimux/pal/ports/i2c.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &quot;<a class="code" href="pwm_8hpp.html">unimux/pal/ports/pwm.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &quot;<a class="code" href="spi_8hpp.html">unimux/pal/ports/spi.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &quot;<a class="code" href="uart_8hpp.html">unimux/pal/ports/uart.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__adc_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_adc.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#include &quot;<a class="code" href="stm32__bxcan_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_bxcan.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__fdcan_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_fdcan.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__exti_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_exti.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__flash_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_flash.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__gpio_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_gpio.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__i2c_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_i2c.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__pwm_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_pwm.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__spi_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_spi.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__uart_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_uart.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="preprocessor">#if defined(UNIMUX_STM32_USB_CDC)</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__usb__cdc_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_usb_cdc.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="preprocessor">#include &quot;<a class="code" href="stm32__timer_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_timer.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">#include &quot;<a class="code" href="hal1_2stm32__watchdog_8hpp.html">unimux/pal/platform/stm32/hal1/stm32_watchdog.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="preprocessor">#include &quot;<a class="code" href="stm32__clock_8hpp.html">unimux/pal/platform/stm32/stm32_clock.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">// 部分家族的 HAL 设备头把外设基址声明成宏:f0 / f3 / l4 都有</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="comment">// #define CAN ((CAN_TypeDef *) CAN_BASE)。别名块之前先清掉,否则 platform::CAN</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="comment">// 在这三族上直接编不过。SPI / UART / FDCAN / I2C 目前没有被证实是宏,一并清掉是</span></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="comment">// 便宜保险(它们在某些 HAL 版本里会定义),代价只有几行预处理。</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="preprocessor">#ifdef CAN</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="preprocessor">#undef CAN</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="preprocessor">#ifdef SPI</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="preprocessor">#undef SPI</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="preprocessor">#ifdef UART</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="preprocessor">#undef UART</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#ifdef FDCAN</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="preprocessor">#undef FDCAN</span></div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="preprocessor">#ifdef I2C</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor">#undef I2C</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span></div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceunimux_1_1pal_1_1platform.html">unimux::pal::platform</a></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>{</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="keyword">using </span>Clock = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html">stm32::STM32Clock</a>;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="keyword">using </span>UARTMode = <a class="code hl_enumeration" href="namespaceunimux_1_1pal.html#a001d9e3f5bc3eef04647719134761a00">pal::UARTMode</a>;</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="preprocessor">#if defined(HAL_ADC_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="keyword">using </span>ADC = stm32::STM32ADC;</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="preprocessor">#if defined(HAL_FDCAN_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="keyword">using </span>CAN = stm32::STM32FDCAN;</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="preprocessor">#elif defined(HAL_CAN_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="keyword">using </span>CAN = stm32::STM32BxCAN;</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="comment">// 名字叫 EXTI 会和 STM32 设备头的外设基址宏 EXTI 撞名(宏可能在本文件之后才被引入),</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="comment">// 所以端口别名统一用 EXTIPort,和 CANPort / UARTPort / ADCPort 一致。</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="preprocessor">#if defined(HAL_EXTI_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="keyword">using </span><a class="code hl_class" href="classunimux_1_1pal_1_1_e_x_t_i_port.html">EXTIPort</a> = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i.html">stm32::STM32EXTI</a>;</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="preprocessor">#if defined(HAL_FLASH_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="keyword">using </span>Flash = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_flash.html">stm32::STM32Flash</a>;</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span><span class="preprocessor">#if defined(HAL_GPIO_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="keyword">using </span><a class="code hl_class" href="classunimux_1_1pal_1_1_g_p_i_o.html">GPIO</a> = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_g_p_i_o.html">stm32::STM32GPIO</a>;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><span class="preprocessor">#if defined(HAL_I2C_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="keyword">using </span>I2C = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html">stm32::STM32I2C</a>;</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="preprocessor">#if defined(HAL_TIM_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="keyword">using </span>PWM = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_p_w_m.html">stm32::STM32PWM</a>;</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="preprocessor">#if defined(HAL_SPI_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="keyword">using </span>SPI = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html">stm32::STM32SPI</a>;</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="preprocessor">#if defined(HAL_UART_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span><span class="keyword">using </span>UART = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html">stm32::STM32UART</a>;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="preprocessor">#if defined(UNIMUX_STM32_USB_CDC)</span></div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span><span class="keyword">using </span>USBCDC = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html">stm32::STM32USBCDC</a>;</div>
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>}    <span class="comment">// namespace unimux::pal::platform</span></div>
-</div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1_e_x_t_i_port_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_e_x_t_i_port.html">unimux::pal::EXTIPort</a></div><div class="ttdoc">外部中断接口</div><div class="ttdef"><b>Definition</b> exti.hpp:43</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1_g_p_i_o_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_g_p_i_o.html">unimux::pal::GPIO</a></div><div class="ttdoc">GPIO 端口接口</div><div class="ttdef"><b>Definition</b> gpio.hpp:85</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html">unimux::pal::stm32::STM32Clock</a></div><div class="ttdoc">基于 DWT CYCCNT 的单调时钟。</div><div class="ttdef"><b>Definition</b> stm32_clock.hpp:29</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i.html">unimux::pal::stm32::STM32EXTI</a></div><div class="ttdoc">STM32 HAL1 的 EXTI 端口实现</div><div class="ttdef"><b>Definition</b> stm32_exti.hpp:26</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_flash_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_flash.html">unimux::pal::stm32::STM32Flash</a></div><div class="ttdoc">STM32 HAL1 的 Flash 擦写端口实现</div><div class="ttdef"><b>Definition</b> stm32_flash.hpp:27</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_g_p_i_o_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_g_p_i_o.html">unimux::pal::stm32::STM32GPIO</a></div><div class="ttdoc">STM32 HAL1 的 GPIO 的实现</div><div class="ttdef"><b>Definition</b> stm32_gpio.hpp:25</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html">unimux::pal::stm32::STM32I2C</a></div><div class="ttdoc">7 位地址 I2C 主机 STM32 HAL1 实现:阻塞接口走 HAL 轮询,异步接口走 DMA。</div><div class="ttdef"><b>Definition</b> stm32_i2c.hpp:30</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i_w_d_g_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i_w_d_g.html">unimux::pal::stm32::STM32IWDG</a></div><div class="ttdoc">STM32 独立看门狗(IWDG)的端口实现</div><div class="ttdef"><b>Definition</b> stm32_watchdog.hpp:30</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_p_w_m_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_p_w_m.html">unimux::pal::stm32::STM32PWM</a></div><div class="ttdoc">STM32 PWM 输出的 HAL1 实现</div><div class="ttdef"><b>Definition</b> stm32_pwm.hpp:29</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html">unimux::pal::stm32::STM32SPI</a></div><div class="ttdoc">STM32 HAL 的 SPI 实现。</div><div class="ttdef"><b>Definition</b> stm32_spi.hpp:28</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html">unimux::pal::stm32::STM32UART</a></div><div class="ttdoc">STM32 HAL1 串口后端。</div><div class="ttdef"><b>Definition</b> stm32_uart.hpp:28</div></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html">unimux::pal::stm32::STM32USBCDC</a></div><div class="ttdef"><b>Definition</b> stm32_usb_cdc.hpp:28</div></div>
-<div class="ttc" id="anamespaceunimux_1_1pal_1_1platform_html"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1platform.html">unimux::pal::platform</a></div><div class="ttdoc">提供 STM32 HAL1 后端的平台别名。</div><div class="ttdef"><b>Definition</b> platform_hal1.hpp:66</div></div>
-<div class="ttc" id="anamespaceunimux_1_1pal_html_a001d9e3f5bc3eef04647719134761a00"><div class="ttname"><a href="namespaceunimux_1_1pal.html#a001d9e3f5bc3eef04647719134761a00">unimux::pal::UARTMode</a></div><div class="ttdeci">UARTMode</div><div class="ttdoc">串口工作方式。</div><div class="ttdef"><b>Definition</b> uart.hpp:30</div></div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="preprocessor">#if defined(HAL_IWDG_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="keyword">using </span>Watchdog = <a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i_w_d_g.html">stm32::STM32IWDG</a>;</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="preprocessor">#if defined(HAL_TIM_MODULE_ENABLED)</span></div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="comment">// Timer 是「周期中断」端口,和 PWM 共用 TIM 外设但语义不同:一个要更新中断,一个要输出波形。</span></div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="keyword">using </span>Timer = stm32::STM32Timer;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>}    <span class="comment">// namespace unimux::pal::platform</span></div>
+<div class="ttc" id="aadc_8hpp_html"><div class="ttname"><a href="adc_8hpp.html">adc.hpp</a></div><div class="ttdoc">提供公共 ADC 端口接口。</div></div>
+<div class="ttc" id="acan_8hpp_html"><div class="ttname"><a href="can_8hpp.html">can.hpp</a></div><div class="ttdoc">提供公共 CAN 端口接口。</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1_e_x_t_i_port_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_e_x_t_i_port.html">unimux::pal::EXTIPort</a></div><div class="ttdoc">外部中断接口</div><div class="ttdef"><b>Definition</b> exti.hpp:45</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1_g_p_i_o_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_g_p_i_o.html">unimux::pal::GPIO</a></div><div class="ttdoc">GPIO 端口接口</div><div class="ttdef"><b>Definition</b> gpio.hpp:86</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html">unimux::pal::stm32::STM32Clock</a></div><div class="ttdoc">基于 DWT CYCCNT 的单调时钟。</div><div class="ttdef"><b>Definition</b> stm32_clock.hpp:31</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i.html">unimux::pal::stm32::STM32EXTI</a></div><div class="ttdoc">STM32 HAL1 的 EXTI 端口实现</div><div class="ttdef"><b>Definition</b> stm32_exti.hpp:28</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_flash_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_flash.html">unimux::pal::stm32::STM32Flash</a></div><div class="ttdoc">STM32 HAL1 的 Flash 擦写端口实现</div><div class="ttdef"><b>Definition</b> stm32_flash.hpp:29</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_g_p_i_o_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_g_p_i_o.html">unimux::pal::stm32::STM32GPIO</a></div><div class="ttdoc">STM32 HAL1 的 GPIO 的实现</div><div class="ttdef"><b>Definition</b> stm32_gpio.hpp:26</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html">unimux::pal::stm32::STM32I2C</a></div><div class="ttdoc">7 位地址 I2C 主机 STM32 HAL1 实现:阻塞接口走 HAL 轮询,异步接口走 DMA。</div><div class="ttdef"><b>Definition</b> stm32_i2c.hpp:32</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_i_w_d_g_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i_w_d_g.html">unimux::pal::stm32::STM32IWDG</a></div><div class="ttdoc">STM32 独立看门狗(IWDG)的端口实现</div><div class="ttdef"><b>Definition</b> stm32_watchdog.hpp:32</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_p_w_m_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_p_w_m.html">unimux::pal::stm32::STM32PWM</a></div><div class="ttdoc">STM32 PWM 输出的 HAL1 实现</div><div class="ttdef"><b>Definition</b> stm32_pwm.hpp:31</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html">unimux::pal::stm32::STM32SPI</a></div><div class="ttdoc">STM32 HAL 的 SPI 实现。</div><div class="ttdef"><b>Definition</b> stm32_spi.hpp:30</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html">unimux::pal::stm32::STM32UART</a></div><div class="ttdoc">STM32 HAL1 串口后端。</div><div class="ttdef"><b>Definition</b> stm32_uart.hpp:30</div></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c_html"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html">unimux::pal::stm32::STM32USBCDC</a></div><div class="ttdef"><b>Definition</b> stm32_usb_cdc.hpp:30</div></div>
+<div class="ttc" id="aclock_8hpp_html"><div class="ttname"><a href="clock_8hpp.html">clock.hpp</a></div><div class="ttdoc">提供公共单调时钟端口接口。</div></div>
+<div class="ttc" id="aexti_8hpp_html"><div class="ttname"><a href="exti_8hpp.html">exti.hpp</a></div><div class="ttdoc">提供公共 EXTI 端口接口。</div></div>
+<div class="ttc" id="aflash_8hpp_html"><div class="ttname"><a href="flash_8hpp.html">flash.hpp</a></div><div class="ttdoc">提供公共 FLASH 端口接口。</div></div>
+<div class="ttc" id="agpio_8hpp_html"><div class="ttname"><a href="gpio_8hpp.html">gpio.hpp</a></div><div class="ttdoc">提供公共 GPIO 端口接口。</div></div>
+<div class="ttc" id="ahal1_2stm32__adc_8hpp_html"><div class="ttname"><a href="hal1_2stm32__adc_8hpp.html">stm32_adc.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 的 ADCPort 端口实现。</div></div>
+<div class="ttc" id="ahal1_2stm32__exti_8hpp_html"><div class="ttname"><a href="hal1_2stm32__exti_8hpp.html">stm32_exti.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 EXTI 端口的具体实现。</div></div>
+<div class="ttc" id="ahal1_2stm32__fdcan_8hpp_html"><div class="ttname"><a href="hal1_2stm32__fdcan_8hpp.html">stm32_fdcan.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 FDCAN 的具体实现。</div></div>
+<div class="ttc" id="ahal1_2stm32__flash_8hpp_html"><div class="ttname"><a href="hal1_2stm32__flash_8hpp.html">stm32_flash.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 FLASH 的具体实现。</div></div>
+<div class="ttc" id="ahal1_2stm32__gpio_8hpp_html"><div class="ttname"><a href="hal1_2stm32__gpio_8hpp.html">stm32_gpio.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 GPIO 的具体实现。</div></div>
+<div class="ttc" id="ahal1_2stm32__i2c_8hpp_html"><div class="ttname"><a href="hal1_2stm32__i2c_8hpp.html">stm32_i2c.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 I2C 主机的接口声明。</div></div>
+<div class="ttc" id="ahal1_2stm32__pwm_8hpp_html"><div class="ttname"><a href="hal1_2stm32__pwm_8hpp.html">stm32_pwm.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 PWM 输出的接口。</div></div>
+<div class="ttc" id="ahal1_2stm32__spi_8hpp_html"><div class="ttname"><a href="hal1_2stm32__spi_8hpp.html">stm32_spi.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 SPI 传输的接口。</div></div>
+<div class="ttc" id="ahal1_2stm32__uart_8hpp_html"><div class="ttname"><a href="hal1_2stm32__uart_8hpp.html">stm32_uart.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 串口传输的接口。</div></div>
+<div class="ttc" id="ahal1_2stm32__usb__cdc_8hpp_html"><div class="ttname"><a href="hal1_2stm32__usb__cdc_8hpp.html">stm32_usb_cdc.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 USB CDC 虚拟串口的接口。</div></div>
+<div class="ttc" id="ahal1_2stm32__watchdog_8hpp_html"><div class="ttname"><a href="hal1_2stm32__watchdog_8hpp.html">stm32_watchdog.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 独立看门狗(IWDG)的具体实现。</div></div>
+<div class="ttc" id="ai2c_8hpp_html"><div class="ttname"><a href="i2c_8hpp.html">i2c.hpp</a></div><div class="ttdoc">提供公共 I2C 端口接口。</div></div>
+<div class="ttc" id="anamespaceunimux_1_1pal_1_1platform_html"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1platform.html">unimux::pal::platform</a></div><div class="ttdoc">平台后端别名,HAL1 与 HAL2 各自把具体实现绑到统一的名字上。</div></div>
+<div class="ttc" id="anamespaceunimux_1_1pal_html_a001d9e3f5bc3eef04647719134761a00"><div class="ttname"><a href="namespaceunimux_1_1pal.html#a001d9e3f5bc3eef04647719134761a00">unimux::pal::UARTMode</a></div><div class="ttdeci">UARTMode</div><div class="ttdoc">串口工作方式。</div><div class="ttdef"><b>Definition</b> uart.hpp:32</div></div>
+<div class="ttc" id="apwm_8hpp_html"><div class="ttname"><a href="pwm_8hpp.html">pwm.hpp</a></div><div class="ttdoc">提供公共 PWM 端口接口。</div></div>
+<div class="ttc" id="aspi_8hpp_html"><div class="ttname"><a href="spi_8hpp.html">spi.hpp</a></div><div class="ttdoc">提供公共 SPI 端口接口。</div></div>
+<div class="ttc" id="astm32__bxcan_8hpp_html"><div class="ttname"><a href="stm32__bxcan_8hpp.html">stm32_bxcan.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 bxCAN 的具体实现。</div></div>
+<div class="ttc" id="astm32__clock_8hpp_html"><div class="ttname"><a href="stm32__clock_8hpp.html">stm32_clock.hpp</a></div><div class="ttdoc">提供基于 DWT 的 STM32 单调时钟接口。</div></div>
+<div class="ttc" id="astm32__timer_8hpp_html"><div class="ttname"><a href="stm32__timer_8hpp.html">stm32_timer.hpp</a></div><div class="ttdoc">提供 STM32 HAL1 硬件定时器周期中断的具体实现。</div></div>
+<div class="ttc" id="auart_8hpp_html"><div class="ttname"><a href="uart_8hpp.html">uart.hpp</a></div><div class="ttdoc">提供公共串口端口接口。</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
@@ -268,7 +298,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('platform__hal1
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><b>include</b></li><li class="navelem"><b>unimux</b></li><li class="navelem"><b>pal</b></li><li class="navelem"><b>platform</b></li><li class="navelem"><b>stm32</b></li><li class="navelem"><b>platform_hal1.hpp</b></li>
+    <li class="navelem"><b>include</b></li><li class="navelem"><b>unimux</b></li><li class="navelem"><b>pal</b></li><li class="navelem"><b>platform</b></li><li class="navelem"><b>stm32</b></li><li class="navelem"><a href="platform__hal1_8hpp.html">platform_hal1.hpp</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
   </ul>
 </div>
