@@ -912,6 +912,12 @@ dark-mode-toggle svg {
 	color: var(--ux-text-2);
 }
 
+/* 面板里没有页面的节点是纯文字标签,不给指针手型 */
+span.ux-menu-link-nolink {
+	color: var(--ux-text-3);
+	cursor: default;
+}
+
 .ux-menu-toggle {
 	display: inline-flex;
 	align-items: center;
@@ -1938,10 +1944,11 @@ table.memberdecls {
 	border-spacing: 0;
 	border-radius: var(--ux-r-md);
 	background-color: var(--ux-surface);
+	box-shadow: var(--ux-shadow-1);
 	overflow: hidden;
 }
 
-/* doxygen 给每个单元格单独加边框和圆角,这里整体换成卡片 + 行分隔线 */
+/* doxygen 给每个单元格单独加边框和圆角,这里整体换成卡片 + 成员分隔线 */
 table.memberdecls td,
 table.memberdecls th {
 	border: 0 !important;
@@ -1950,60 +1957,106 @@ table.memberdecls th {
 	transition: background-color var(--ux-dur-1) var(--ux-ease);
 }
 
-table.memberdecls tr[class^="memitem"] td {
-	border-bottom: 1px solid var(--ux-border) !important;
-}
-
-table.memberdecls tr[class^="memitem"]:last-child td,
-table.memberdecls tr[class^="memitem"]:has(+ tr.groupHeader) td,
-table.memberdecls tr[class^="memitem"]:has(+ tr.inherit_header) td {
-	border-bottom: 0 !important;
-}
-
-table.memberdecls tr[class^="memitem"]:hover td {
+/* 卡片头:doxygen 把 h2.groupheader 塞在 tr.heading 里,这里做成整行头 */
+table.memberdecls tr.heading td {
+	padding: 0;
 	background-color: var(--ux-surface-2);
 }
 
-.memItemLeft,
-.memItemRight,
-.memTemplParams,
-.mdescLeft,
-.mdescRight {
-	padding: 9px 14px;
+table.memberdecls tr.heading h2.groupheader {
+	width: auto;
+	margin: 0;
+	padding: 11px 18px;
+	border: 0;
+	background: none;
+	color: var(--ux-text-2);
+	font-family: var(--ux-font-sans);
+	font-size: var(--ux-fs-xs);
+	font-weight: 700;
+	letter-spacing: .08em;
+	line-height: 1.4;
+	text-transform: uppercase;
 }
 
-.memItemLeft {
-	text-align: right;
+/* 分隔线只画在成员组开头(签名行或它的模板参数行),不画在签名和它自己的描述之间。
+   模板成员的模板参数行与签名行同属一组,签名行带 .template,不再重复画线。 */
+table.memberdecls tr[class^="memitem"]:not(.template):not(:first-child) td,
+table.memberdecls tr.heading:not(:first-child) td,
+table.memberdecls tr.groupHeader:not(:first-child) td,
+table.memberdecls tr.inherit_header:not(:first-child) td {
+	border-top: 1px solid var(--ux-border) !important;
+}
+
+/* 悬停时整个成员(模板参数 + 签名 + 描述)一起高亮 */
+table.memberdecls tr[class^="memitem"]:hover td,
+table.memberdecls tr[class^="memitem"]:hover + tr[class^="memitem"] td,
+table.memberdecls tr[class^="memitem"]:hover + tr[class^="memdesc"] td,
+table.memberdecls tr[class^="memdesc"]:hover td,
+table.memberdecls tr[class^="memitem"]:has(+ tr[class^="memitem"]:hover) td,
+table.memberdecls tr[class^="memitem"]:has(+ tr[class^="memdesc"]:hover) td {
+	background-color: var(--ux-surface-2);
+}
+
+table.memberdecls .memItemLeft,
+table.memberdecls .memItemRight {
+	padding: 13px 18px 5px;
+}
+
+/* 模板参数行和它下面的签名行同属一个成员,收紧两者之间的间距 */
+table.memberdecls tr[class^="memitem"].template .memItemLeft,
+table.memberdecls tr[class^="memitem"].template .memItemRight {
+	padding-top: 4px;
+}
+
+/* 没有描述行的成员,签名行自己留出底部间距 */
+table.memberdecls tr[class^="memitem"]:not(:has(+ tr[class^="memdesc"])) .memItemLeft,
+table.memberdecls tr[class^="memitem"]:not(:has(+ tr[class^="memdesc"])) .memItemRight {
+	padding-bottom: 13px;
+}
+
+/* 左列限定符:改成左对齐的小号灰字,不再右对齐占掉整列空白 */
+table.memberdecls .memItemLeft {
+	width: 1%;
+	text-align: left;
 	vertical-align: top;
 	white-space: nowrap;
-	color: var(--ux-text-2);
+	color: var(--ux-text-3);
 	font-family: var(--ux-font-mono);
-	font-size: var(--ux-fs-sm);
+	font-size: var(--ux-fs-xs);
 }
 
-.memItemRight {
+table.memberdecls .memItemRight {
 	width: 100%;
-	vertical-align: baseline;
+	vertical-align: top;
 	font-family: var(--ux-font-mono);
 	font-size: var(--ux-fs-sm);
+	line-height: 1.7;
 }
 
-.memTemplParams {
+table.memberdecls .memTemplParams {
+	padding: 13px 18px 4px;
 	color: var(--ux-accent);
 	font-family: var(--ux-font-mono);
 	font-size: var(--ux-fs-xs);
-	white-space: nowrap;
+	line-height: 1.6;
+	white-space: normal;
 }
 
 tr[class^="memdesc"] {
 	box-shadow: none;
 }
 
-.mdescLeft,
-.mdescRight {
-	padding-top: 0;
+table.memberdecls .mdescLeft,
+table.memberdecls .mdescRight {
+	padding: 0 18px 13px;
 	color: var(--ux-text-3);
 	font-size: var(--ux-fs-xs);
+	line-height: 1.6;
+}
+
+/* doxygen 在每条描述末尾留了一个 <br>,去掉它避免多出一行空白 */
+table.memberdecls .mdescRight > br:last-child {
+	display: none;
 }
 
 .memberdecls td.glow,

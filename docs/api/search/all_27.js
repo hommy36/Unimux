@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['上下文_0',['5. 上下文',['../md_docs_2pal_2gpio.html#autotoc_md516',1,'']]],
-  ['上使用_20hal2_1',['在 STM32C593 上使用 HAL2',['../md_docs_2pal_2hal2.html',1,'pal']]],
-  ['上板前必须确认_2',['7. 上板前必须确认',['../md_docs_2pal_2flash.html#autotoc_md510',1,'']]]
+  ['三条规则_0',['三条规则',['../device.html#autotoc_md399',1,'']]],
+  ['三种上下文_1',['三种上下文',['../md_docs_2core_2callback.html#autotoc_md267',1,'']]],
+  ['三种接线范式_2',['5. 三种接线范式',['../md_docs_2core_2event__hook.html#autotoc_md282',1,'']]]
 ];

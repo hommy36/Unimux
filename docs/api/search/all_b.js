@@ -32,7 +32,7 @@ var searchData=
   ['burst_5fsize_29',['BURST_SIZE',['../classunimux_1_1device_1_1_i_c_m45686.html#af385612c43271420753c533f7b78918f',1,'unimux::device::ICM45686']]],
   ['busy_30',['Busy',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0ad8a942ef2b04672adfafef0ad817a407',1,'unimux::core']]],
   ['butterworthhighpass_31',['ButterworthHighPass',['../structunimux_1_1algorithm_1_1_butterworth_high_pass.html',1,'unimux::algorithm::ButterworthHighPass'],['../md_docs_2algorithm_2high__pass.html#autotoc_md77',1,'ButterworthHighPass']]],
-  ['butterworthlowpass_32',['ButterworthLowPass',['../structunimux_1_1algorithm_1_1_butterworth_low_pass.html',1,'unimux::algorithm::ButterworthLowPass'],['../md_docs_2algorithm_2low__pass.html#autotoc_md94',1,'ButterworthLowPass']]],
+  ['butterworthlowpass_32',['ButterworthLowPass',['../structunimux_1_1algorithm_1_1_butterworth_low_pass.html',1,'unimux::algorithm::ButterworthLowPass'],['../structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a3635a54f6d3512bfbcacbb1e86d4f3f8',1,'unimux::algorithm::ButterworthLowPass::ButterworthLowPass()'],['../md_docs_2algorithm_2low__pass.html#autotoc_md94',1,'ButterworthLowPass']]],
   ['bw116_33',['BW116',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa1c9922a5c2924979f509090c77408d32',1,'unimux::device']]],
   ['bw12_34',['BW12',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaced89f5b90017b8f78f2ad2a9794c5e4',1,'unimux::device']]],
   ['bw23_35',['BW23',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa43a0229753743b646fec19f74c1a32e1',1,'unimux::device']]],

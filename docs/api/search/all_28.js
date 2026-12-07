@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['不丢字节地解析变长帧_0',['4.1 不丢字节地解析变长帧',['../md_docs_2pal_2uart.html#autotoc_md570',1,'']]],
-  ['不等间隔采样_1',['不等间隔采样',['../md_docs_2algorithm_2notch.html#autotoc_md147',1,'']]]
+  ['上下文_0',['5. 上下文',['../md_docs_2pal_2gpio.html#autotoc_md516',1,'']]],
+  ['上使用_20hal2_1',['在 STM32C593 上使用 HAL2',['../md_docs_2pal_2hal2.html',1,'pal']]],
+  ['上板前必须确认_2',['7. 上板前必须确认',['../md_docs_2pal_2flash.html#autotoc_md510',1,'']]]
 ];

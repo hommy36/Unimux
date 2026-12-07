@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['任务和中断之间的数据通道_0',['任务和中断之间的数据通道',['../md_docs_2system_2communication.html',1,'system']]],
-  ['任务_1',['4. 任务',['../md_docs_2system_2runtime.html#autotoc_md609',1,'']]]
+  ['代价与限制_0',['3. 代价与限制',['../md_docs_2module_2attitude.html#autotoc_md450',1,'']]]
 ];

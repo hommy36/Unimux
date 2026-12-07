@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['迟滞_0',['迟滞',['../md_docs_2algorithm_2accel__gate.html#autotoc_md4',1,'']]]
+  ['返回状态_0',['返回状态',['../md_docs_2pal_2usb__cdc.html#autotoc_md578',1,'']]]
 ];

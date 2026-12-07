@@ -12,8 +12,9 @@ var searchData=
   ['find_9',['find',['../classunimux_1_1system_1_1_param_store.html#ae98e2b85a67394df8689202ef84b8fb6',1,'unimux::system::ParamStore']]],
   ['finish_10',['finish',['../classunimux_1_1system_1_1_watchdog_supervisor.html#a7c30f9ec2b7e46aa2c3846243cf293b2',1,'unimux::system::WatchdogSupervisor']]],
   ['fire_11',['fire',['../classunimux_1_1core_1_1_event_hook.html#a4a6c17bde5d6bc399a1cfc81c78f4be6',1,'unimux::core::EventHook']]],
-  ['frame_5fcount_12',['frame_count',['../classunimux_1_1device_1_1_b_m_i088.html#a780234e7027dc6e87dcb3f7cce64730f',1,'unimux::device::BMI088::frame_count()'],['../classunimux_1_1device_1_1_i_c_m45686.html#a76e927d03b3f3ed70fe53f1fec8792ef',1,'unimux::device::ICM45686::frame_count()'],['../classunimux_1_1device_1_1_x_d_power_meter.html#aaa331471d063d4f67bd6f34cc511684d',1,'unimux::device::XDPowerMeter::frame_count()']]],
-  ['frequency_5fhz_13',['frequency_hz',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a6b2433a9b3111fb0bf836cf118b1cc64',1,'unimux::pal::stm32::STM32Clock']]],
-  ['from_5fms_14',['from_ms',['../namespaceunimux_1_1core.html#ae610921324586beb7623de258bb3c622',1,'unimux::core']]],
-  ['front_5fposition_15',['front_position',['../classunimux_1_1core_1_1_ring_buffer.html#a6678a6fb1430db7ab0d514026b103fc5',1,'unimux::core::RingBuffer']]]
+  ['firstorderlowpass_12',['FirstOrderLowPass',['../structunimux_1_1algorithm_1_1_first_order_low_pass.html#a3f3c057ab5abaa7e9e7f8c4adc4cf5ef',1,'unimux::algorithm::FirstOrderLowPass']]],
+  ['frame_5fcount_13',['frame_count',['../classunimux_1_1device_1_1_b_m_i088.html#a780234e7027dc6e87dcb3f7cce64730f',1,'unimux::device::BMI088::frame_count()'],['../classunimux_1_1device_1_1_i_c_m45686.html#a76e927d03b3f3ed70fe53f1fec8792ef',1,'unimux::device::ICM45686::frame_count()'],['../classunimux_1_1device_1_1_x_d_power_meter.html#aaa331471d063d4f67bd6f34cc511684d',1,'unimux::device::XDPowerMeter::frame_count()']]],
+  ['frequency_5fhz_14',['frequency_hz',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a6b2433a9b3111fb0bf836cf118b1cc64',1,'unimux::pal::stm32::STM32Clock']]],
+  ['from_5fms_15',['from_ms',['../namespaceunimux_1_1core.html#ae610921324586beb7623de258bb3c622',1,'unimux::core']]],
+  ['front_5fposition_16',['front_position',['../classunimux_1_1core_1_1_ring_buffer.html#a6678a6fb1430db7ab0d514026b103fc5',1,'unimux::core::RingBuffer']]]
 ];

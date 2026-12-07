@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['类型约束_0',['类型约束',['../md_docs_2core_2latest__value.html#autotoc_md292',1,'']]],
-  ['类型_1',['类型',['../md_docs_2core_2units.html#autotoc_md336',1,'']]]
+  ['算法_0',['算法',['../md_docs_2algorithm_2fade.html#autotoc_md60',1,'算法'],['../md_docs_2algorithm_2full.html#autotoc_md66',1,'算法']]]
 ];

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['刹停_0',['刹停',['../md_docs_2algorithm_2s__curve.html#autotoc_md196',1,'刹停'],['../md_docs_2algorithm_2trapezoidal.html#autotoc_md207',1,'刹停']]]
+  ['判据_0',['判据',['../md_docs_2algorithm_2accel__gate.html#autotoc_md2',1,'']]]
 ];

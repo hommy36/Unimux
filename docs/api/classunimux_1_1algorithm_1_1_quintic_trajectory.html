@@ -146,28 +146,209 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::algorithm::QuinticTrajectory Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>五次多项式边界插值轨迹  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="quintic_8hpp_source.html">quintic.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a55fd00837566749d79b101b6f1c158f8" id="r_a55fd00837566749d79b101b6f1c158f8"><td class="memItemLeft"><a id="a55fd00837566749d79b101b6f1c158f8" name="a55fd00837566749d79b101b6f1c158f8"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><b>sample</b> (float time) const noexcept</td></tr>
-<tr class="memitem:ab0a6aa4e157b1e366e87fb8e4f041c2c" id="r_ab0a6aa4e157b1e366e87fb8e4f041c2c"><td class="memItemLeft"><a id="ab0a6aa4e157b1e366e87fb8e4f041c2c" name="ab0a6aa4e157b1e366e87fb8e4f041c2c"></a>
-float&#160;</td><td class="memItemRight"><b>duration</b> () const noexcept</td></tr>
-<tr class="memitem:a681868414066d71265d6069254abbe5c" id="r_a681868414066d71265d6069254abbe5c"><td class="memItemLeft"><a id="a681868414066d71265d6069254abbe5c" name="a681868414066d71265d6069254abbe5c"></a>
-bool&#160;</td><td class="memItemRight"><b>is_valid</b> () const noexcept</td></tr>
-<tr class="memitem:a9b8c72af1fec44bad35c937ae078bdf8" id="r_a9b8c72af1fec44bad35c937ae078bdf8"><td class="memItemLeft"><a id="a9b8c72af1fec44bad35c937ae078bdf8" name="a9b8c72af1fec44bad35c937ae078bdf8"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>&#160;</td><td class="memItemRight"><b>end_state</b> () const noexcept</td></tr>
+<tr class="memitem:a55fd00837566749d79b101b6f1c158f8" id="r_a55fd00837566749d79b101b6f1c158f8"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><a class="el" href="#a55fd00837566749d79b101b6f1c158f8">sample</a> (float time) const noexcept</td></tr>
+<tr class="memdesc:a55fd00837566749d79b101b6f1c158f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">在给定时刻采样  <br /></td></tr>
+<tr class="memitem:ab0a6aa4e157b1e366e87fb8e4f041c2c" id="r_ab0a6aa4e157b1e366e87fb8e4f041c2c"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#ab0a6aa4e157b1e366e87fb8e4f041c2c">duration</a> () const noexcept</td></tr>
+<tr class="memdesc:ab0a6aa4e157b1e366e87fb8e4f041c2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取轨迹时长  <br /></td></tr>
+<tr class="memitem:a681868414066d71265d6069254abbe5c" id="r_a681868414066d71265d6069254abbe5c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a681868414066d71265d6069254abbe5c">is_valid</a> () const noexcept</td></tr>
+<tr class="memdesc:a681868414066d71265d6069254abbe5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">轨迹是否可用  <br /></td></tr>
+<tr class="memitem:a9b8c72af1fec44bad35c937ae078bdf8" id="r_a9b8c72af1fec44bad35c937ae078bdf8"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9b8c72af1fec44bad35c937ae078bdf8">end_state</a> () const noexcept</td></tr>
+<tr class="memdesc:a9b8c72af1fec44bad35c937ae078bdf8"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取终点状态  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a8a3a365dadbb61ca96a27d9e394ab73d" id="r_a8a3a365dadbb61ca96a27d9e394ab73d"><td class="memItemLeft"><a id="a8a3a365dadbb61ca96a27d9e394ab73d" name="a8a3a365dadbb61ca96a27d9e394ab73d"></a>
-static PlanStatus&#160;</td><td class="memItemRight"><b>plan</b> (<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> start, <a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> goal, float duration, <a class="el" href="classunimux_1_1algorithm_1_1_quintic_trajectory.html">QuinticTrajectory</a> &amp;out) noexcept</td></tr>
+<tr class="memitem:a8a3a365dadbb61ca96a27d9e394ab73d" id="r_a8a3a365dadbb61ca96a27d9e394ab73d"><td class="memItemLeft">static PlanStatus&#160;</td><td class="memItemRight"><a class="el" href="#a8a3a365dadbb61ca96a27d9e394ab73d">plan</a> (<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> start, <a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> goal, float duration, <a class="el" href="classunimux_1_1algorithm_1_1_quintic_trajectory.html">QuinticTrajectory</a> &amp;out) noexcept</td></tr>
+<tr class="memdesc:a8a3a365dadbb61ca96a27d9e394ab73d"><td class="mdescLeft">&#160;</td><td class="mdescRight">按起终状态与时长求解多项式系数  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a1ed54904b4e74915f7717cefa5eef191" id="r_a1ed54904b4e74915f7717cefa5eef191"><td class="memItemLeft"><a id="a1ed54904b4e74915f7717cefa5eef191" name="a1ed54904b4e74915f7717cefa5eef191"></a>
 static constexpr bool&#160;</td><td class="memItemRight"><b>HAS_BOUNDED_JERK</b> = true</td></tr>
+<tr class="memdesc:a1ed54904b4e74915f7717cefa5eef191"><td class="mdescLeft">&#160;</td><td class="mdescRight">段内 jerk 是二次多项式,在闭区间上有界;但本类没有配置 jerk 上限 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>五次多项式边界插值轨迹 </p>
+<p>给定起终状态与固定时长,保证两端的位置、速度、加速度。 只做插值:不选时长、不校验速度与加速度上限,也不保证位置单调。 </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ab0a6aa4e157b1e366e87fb8e4f041c2c" name="ab0a6aa4e157b1e366e87fb8e4f041c2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0a6aa4e157b1e366e87fb8e4f041c2c">&#9670;&#160;</a></span>duration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float unimux::algorithm::QuinticTrajectory::duration </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取轨迹时长 </p>
+<dl class="section return"><dt>Returns</dt><dd>时长,单位秒 </dd></dl>
+
+</div>
+</div>
+<a id="a9b8c72af1fec44bad35c937ae078bdf8" name="a9b8c72af1fec44bad35c937ae078bdf8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b8c72af1fec44bad35c937ae078bdf8">&#9670;&#160;</a></span>end_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> unimux::algorithm::QuinticTrajectory::end_state </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取终点状态 </p>
+<dl class="section return"><dt>Returns</dt><dd>终点状态;未求解时三个分量都是 NaN </dd></dl>
+
+</div>
+</div>
+<a id="a681868414066d71265d6069254abbe5c" name="a681868414066d71265d6069254abbe5c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a681868414066d71265d6069254abbe5c">&#9670;&#160;</a></span>is_valid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::algorithm::QuinticTrajectory::is_valid </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>轨迹是否可用 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示 <a class="el" href="#a8a3a365dadbb61ca96a27d9e394ab73d" title="按起终状态与时长求解多项式系数">plan()</a> 成功过 </dd></dl>
+
+</div>
+</div>
+<a id="a8a3a365dadbb61ca96a27d9e394ab73d" name="a8a3a365dadbb61ca96a27d9e394ab73d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a3a365dadbb61ca96a27d9e394ab73d">&#9670;&#160;</a></span>plan()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">PlanStatus unimux::algorithm::QuinticTrajectory::plan </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a></td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a></td>          <td class="paramname"><span class="paramname"><em>goal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>duration</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1algorithm_1_1_quintic_trajectory.html">QuinticTrajectory</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>按起终状态与时长求解多项式系数 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">start</td><td>起始状态 </td></tr>
+    <tr><td class="paramname">goal</td><td>终止状态 </td></tr>
+    <tr><td class="paramname">duration</td><td>时长,必须为正 </td></tr>
+    <tr><td class="paramname">out</td><td>求解结果写入这里 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;任一输入非有限或时长非正返回 InvalidArgument; 终点一致性校验失败返回 NumericalFailure </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>终点一致性只用于发现公式错误或浮点失效,不验证运动限制。 </dd></dl>
+
+</div>
+</div>
+<a id="a55fd00837566749d79b101b6f1c158f8" name="a55fd00837566749d79b101b6f1c158f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55fd00837566749d79b101b6f1c158f8">&#9670;&#160;</a></span>sample()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> unimux::algorithm::QuinticTrajectory::sample </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>time</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>在给定时刻采样 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">time</td><td>相对轨迹起点的时间,单位秒 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>采样结果;未求解或时间非有限时返回无效样本 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>纯查询。time 小于 0 返回起点,大于等于时长返回终点边界状态与零 jerk。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/algorithm/planner/<a class="el" href="quintic_8hpp_source.html">quintic.hpp</a></li>
 </ul>

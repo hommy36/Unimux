@@ -1,5 +1,7 @@
 var searchData=
 [
-  ['文件_0',['文件',['../core.html#autotoc_md298',1,'']]],
-  ['文档索引_1',['文档索引',['../algorithm.html#autotoc_md191',1,'文档索引'],['../core.html#autotoc_md303',1,'文档索引'],['../device.html#autotoc_md402',1,'文档索引'],['../module.html#autotoc_md452',1,'文档索引'],['../pal.html#autotoc_md550',1,'文档索引'],['../system.html#autotoc_md602',1,'文档索引']]]
+  ['数值处理_0',['数值处理',['../md_docs_2algorithm_2s__curve.html#autotoc_md198',1,'数值处理'],['../md_docs_2algorithm_2trapezoidal.html#autotoc_md209',1,'数值处理']]],
+  ['数值约定_1',['数值约定',['../algorithm.html#autotoc_md188',1,'']]],
+  ['数据契约_2',['数据契约',['../md_docs_2algorithm_2motion.html#autotoc_md134',1,'']]],
+  ['数据异常不是契约破坏_3',['数据异常不是契约破坏',['../md_docs_2core_2assert.html#autotoc_md248',1,'']]]
 ];

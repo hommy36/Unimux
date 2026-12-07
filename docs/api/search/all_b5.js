@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['谁在用它_0',['谁在用它',['../core.html#autotoc_md300',1,'']]]
+  ['说明_0',['Pal 说明',['../pal.html',1,'index']]]
 ];

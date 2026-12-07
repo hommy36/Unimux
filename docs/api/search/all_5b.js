@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['奇偶校验_0',['奇偶校验',['../md_docs_2algorithm_2checksum.html#autotoc_md48',1,'']]]
+  ['失败条件_0',['失败条件',['../md_docs_2algorithm_2quintic.html#autotoc_md182',1,'']]],
+  ['失败约定_1',['失败约定',['../md_docs_2algorithm_2kalman.html#autotoc_md82',1,'']]],
+  ['失败语义_2',['失败语义',['../md_docs_2device_2mcp25625.html#autotoc_md379',1,'失败语义'],['../md_docs_2device_2vofa.html#autotoc_md428',1,'失败语义'],['../md_docs_2device_2ws2812.html#autotoc_md432',1,'失败语义'],['../md_docs_2device_2xd__power__meter.html#autotoc_md438',1,'失败语义'],['../md_docs_2pal_2can.html#autotoc_md476',1,'失败语义'],['../md_docs_2device_2dji__motor.html#autotoc_md364',1,'4. 失败语义'],['../md_docs_2device_2bmi088.html#autotoc_md347',1,'5. 失败语义'],['../md_docs_2device_2icm45686.html#autotoc_md371',1,'5. 失败语义'],['../md_docs_2device_2rc.html#autotoc_md395',1,'5. 失败语义'],['../md_docs_2pal_2adc.html#autotoc_md458',1,'5. 失败语义'],['../md_docs_2pal_2flash.html#autotoc_md508',1,'5. 失败语义'],['../md_docs_2pal_2i2c.html#autotoc_md532',1,'5. 失败语义'],['../md_docs_2pal_2pwm.html#autotoc_md544',1,'5. 失败语义'],['../md_docs_2device_2damiao__motor.html#autotoc_md358',1,'6. 失败语义'],['../md_docs_2device_2unitree__servo.html#autotoc_md422',1,'6. 失败语义'],['../md_docs_2pal_2uart.html#autotoc_md572',1,'6. 失败语义'],['../md_docs_2device_2robostride__motor.html#autotoc_md410',1,'7. 失败语义']]]
 ];

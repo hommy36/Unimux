@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['方向控制_0',['5. RS485 方向控制',['../md_docs_2pal_2uart.html#autotoc_md571',1,'']]]
+  ['新加一个设备时_0',['新加一个设备时',['../device.html#autotoc_md400',1,'']]]
 ];

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['运算符_0',['运算符',['../md_docs_2algorithm_2matrix.html#autotoc_md123',1,'运算符'],['../md_docs_2algorithm_2vec3.html#autotoc_md213',1,'运算符']]]
+  ['边界_0',['边界',['../md_docs_2algorithm_2online.html#autotoc_md155',1,'边界'],['../md_docs_2core_2bytes.html#autotoc_md253',1,'边界'],['../md_docs_2core_2status.html#autotoc_md326',1,'边界'],['../md_docs_2system_2health.html#autotoc_md596',1,'4. 边界']]]
 ];

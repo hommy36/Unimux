@@ -26,20 +26,42 @@
 // 加速度在段间允许跳变,因此不保证 jerk 有界。
 namespace unimux::algorithm
 {
+/**
+ * @brief 加速度受限的一维点到点轨迹
+ * @details 最多四段恒加速度,解析采样。支持静止到静止、带初速度直达目标、
+ *          以及从任意状态刹停。加速度在段间允许跳变,因此不保证 jerk 有界。
+ */
 class TrapezoidalTrajectory
 {
 public:
+    /// 本族轨迹在段间允许加速度跳变,jerk 无界
     static constexpr bool HAS_BOUNDED_JERK = false;
 
-    // 静止到静止。
+    /**
+     * @brief 规划静止到静止的轨迹
+     * @param start 起始位置
+     * @param goal 目标位置
+     * @param limits 运动约束
+     * @param out 规划结果写入这里
+     * @return 状态码,语义同另一个 plan 重载
+     */
     static PlanStatus plan(float start, float goal, KinematicLimits limits,
                            TrapezoidalTrajectory &out) noexcept
     {
         return plan(MotionState{start, 0.0f, 0.0f}, goal, limits, out);
     }
 
-    // 从给定运动状态出发,终点静止。只使用位置和速度:
-    // 梯形族本身在段间允许加速度跳变,起始加速度按新选定的段重新设定。
+    /**
+     * @brief 从给定运动状态出发规划到静止终点
+     * @param start 起始状态
+     * @param goal 目标位置
+     * @param limits 运动约束
+     * @param out 规划结果写入这里
+     * @return 成功返回 Ok;约束或输入非法返回 InvalidArgument;
+     *         数学上无法停在目标返回 Infeasible;计算异常返回 NumericalFailure
+     * @note 只使用位置和速度:梯形族本身在段间允许加速度跳变,
+     *       起始加速度按新选定的段重新设定。
+     */
     static PlanStatus plan(MotionState start, float goal, KinematicLimits limits,
                            TrapezoidalTrajectory &out) noexcept
     {
@@ -82,8 +104,14 @@ public:
         return PlanStatus::Ok;
     }
 
-    // 从任意状态刹停,停止位置由当前速度和加速度上限决定。
-    // 与 plan 一样,起始加速度不参与求解。
+    /**
+     * @brief 从任意状态刹停
+     * @param start 起始状态
+     * @param limits 运动约束
+     * @param out 规划结果写入这里
+     * @return 成功返回 Ok;约束或输入非法返回 InvalidArgument;计算异常返回 NumericalFailure
+     * @note 停止位置由当前速度和加速度上限决定。与 plan 一样,起始加速度不参与求解。
+     */
     static PlanStatus plan_stop(MotionState start, KinematicLimits limits,
                                 TrapezoidalTrajectory &out) noexcept
     {
@@ -115,7 +143,13 @@ public:
         return PlanStatus::Ok;
     }
 
-    // 纯查询。到达或超过终端时间后保持终点状态,避免继续输出末段的非零加速度。
+    /**
+     * @brief 在给定时刻采样
+     * @param time 相对轨迹起点的时间,单位秒
+     * @return 采样结果;未规划或时间非有限时返回无效样本
+     * @note 纯查询。到达或超过终端时间后保持终点状态,
+     *       避免继续输出末段的非零加速度。
+     */
     [[nodiscard]] MotionSample sample(float time) const noexcept
     {
         if (!is_valid_ || !std::isfinite(time))
@@ -129,11 +163,19 @@ public:
         return trajectory_.sample(time);
     }
 
+    /**
+     * @brief 读取总时长
+     * @return 时长,单位秒
+     */
     [[nodiscard]] float duration() const noexcept
     {
         return trajectory_.duration();
     }
 
+    /**
+     * @brief 读取终点状态
+     * @return 终点状态;未规划时三个分量都是 NaN
+     */
     [[nodiscard]] MotionState end_state() const noexcept
     {
         if (!is_valid_)
@@ -144,25 +186,46 @@ public:
         return end_;
     }
 
+    /**
+     * @brief 轨迹是否可用
+     * @return true 表示规划成功过
+     */
     [[nodiscard]] bool is_valid() const noexcept
     {
         return is_valid_;
     }
 
 private:
+    /**
+     * @brief 判断约束是否为正的有限值
+     * @param limits 运动约束
+     * @return true 表示合法
+     */
     [[nodiscard]] static bool valid_limits(const KinematicLimits &limits) noexcept
     {
         return std::isfinite(limits.max_velocity) && limits.max_velocity > 0.0f &&
                std::isfinite(limits.max_acceleration) && limits.max_acceleration > 0.0f;
     }
 
+    /**
+     * @brief 判断状态三个分量是否都是有限值
+     * @param state 待检查的状态
+     * @return true 表示有限
+     */
     [[nodiscard]] static bool finite_state(const MotionState &state) noexcept
     {
         return std::isfinite(state.position) && std::isfinite(state.velocity) &&
                std::isfinite(state.acceleration);
     }
 
-    // 静止到静止:长距离梯形,短距离三角形。signed_distance 带方向。
+    /**
+     * @brief 追加静止到静止的段序列
+     * @param trajectory 目标轨迹
+     * @param signed_distance 带符号的位移
+     * @param limits 运动约束
+     * @return 成功返回 Ok;计算异常返回 NumericalFailure
+     * @note 长距离走梯形,短距离走三角形。
+     */
     static PlanStatus append_rest(PiecewiseTrajectory<4> &trajectory, float signed_distance,
                                   KinematicLimits limits) noexcept
     {
@@ -209,8 +272,15 @@ private:
         return PlanStatus::Ok;
     }
 
-    // 非零初速度的直接 profile:同向加速-减速(或加速-匀速-减速),
-    // 反向先刹停再回到目标。
+    /**
+     * @brief 追加带初速度的段序列
+     * @param trajectory 目标轨迹
+     * @param start 起始状态
+     * @param goal 目标位置
+     * @param limits 运动约束
+     * @return 成功返回 Ok;无法停在目标返回 Infeasible;计算异常返回 NumericalFailure
+     * @note 同向走加速再减速,或加速、匀速、再减速;反向先刹停再折返。
+     */
     static PlanStatus append_profile(PiecewiseTrajectory<4> &trajectory,
                                      const MotionState &start, float goal,
                                      KinematicLimits limits) noexcept
@@ -311,8 +381,8 @@ private:
         return PlanStatus::Ok;
     }
 
-    PiecewiseTrajectory<4> trajectory_{};
-    MotionState end_{};
-    bool is_valid_{false};
+    PiecewiseTrajectory<4> trajectory_{};    ///< 分段轨迹
+    MotionState end_{};                      ///< 终点状态
+    bool is_valid_{false};                   ///< 是否已成功规划
 };
 }    // namespace unimux::algorithm

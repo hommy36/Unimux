@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['回调接线_0',['6. 回调接线',['../md_docs_2pal_2exti.html#autotoc_md497',1,'']]],
-  ['回调_1',['3. 回调',['../md_docs_2system_2sampling.html#autotoc_md619',1,'']]]
+  ['唤醒_0',['范式 B：队列 + 唤醒',['../md_docs_2core_2event__hook.html#autotoc_md284',1,'']]]
 ];

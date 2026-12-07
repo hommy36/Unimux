@@ -70,18 +70,19 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "accel__gate_8hpp.html",
-"classunimux_1_1device_1_1_d_j_i_motor.html#a69403347cdf0ea6e1276c42800213322",
-"classunimux_1_1device_1_1_unitree_servo.html#a408823d5bc05112f55fa7bf79532bada",
-"classunimux_1_1pal_1_1_p_w_m_port.html#a5c59b85d3fa3d60a576ad9228ba34d72",
-"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a1792dd448ac2c3b27633375bc85e49c0",
-"classunimux_1_1system_1_1_sample_service.html#a8ba38f385cc49e052a42d08c69df06b0",
-"gpio_8hpp.html",
-"md_docs_2algorithm_2pid.html#autotoc_md162",
-"md_docs_2device_2ws2812.html#autotoc_md430",
-"namespaceunimux_1_1core.html#aeb459359aeced2a80380ae940f5833b5",
-"structunimux_1_1algorithm_1_1_full_statistics.html#abed4132024c3a7fea7487705dbcd9190",
-"structunimux_1_1device_1_1_motion_collector_1_1_config.html#ab7530933d37f1f41a93b25028f3240cf",
-"structunimux_1_1module_1_1_attitude_params.html#af8018d04ff633406b7f9db4d9ab7676b"
+"classunimux_1_1device_1_1_c_a_n_router.html#ab62f5c798e9e26719d3daf15f42bdd06",
+"classunimux_1_1device_1_1_t_o_f_sense.html#a7b49d5cd981fac63d574e1b4e2873036",
+"classunimux_1_1pal_1_1_g_p_i_o.html#ae2f5c849a336b6540bf31e14fa901d95",
+"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a95c59ca4ce0a7a850f8832611917c76c",
+"classunimux_1_1system_1_1_sample_queue.html#a956755c3dc00b71c4b282aee505b2cf7",
+"functions_vars_h.html",
+"md_docs_2algorithm_2motion.html#autotoc_md136",
+"md_docs_2device_2robostride__motor.html#autotoc_md404",
+"namespaceunimux_1_1core.html#a90f28afcfd3bb1ae0bedf046cd18492f",
+"structunimux_1_1algorithm_1_1_biquad.html#aab110d6d6419f5732e0d310082aad13c",
+"structunimux_1_1device_1_1_da_miao_motor_feedback.html#a1f082ec55d106df645b5f5e0d0f5ba46",
+"structunimux_1_1module_1_1_actuator_command.html",
+"structunimux_1_1system_1_1_task_health.html#a9c84867eb5c61594da68fc8d3b26b790"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

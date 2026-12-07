@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['累加和_0',['&lt;span class=&quot;tt&quot;&gt;sum8&lt;/span&gt; 累加和',['../md_docs_2algorithm_2checksum.html#autotoc_md44',1,'']]]
+  ['索引回绕_0',['5. 索引回绕',['../md_docs_2core_2ring__buffer.html#autotoc_md317',1,'']]]
 ];

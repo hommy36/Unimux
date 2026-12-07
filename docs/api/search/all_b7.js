@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['跨_20os_20的公共接口_0',['0. 跨 OS 的公共接口',['../md_docs_2system_2runtime.html#autotoc_md604',1,'']]]
+  ['调用频率要求_0',['4. 调用频率要求',['../md_docs_2pal_2clock.html#autotoc_md483',1,'']]]
 ];

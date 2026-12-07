@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['说明_0',['Pal 说明',['../pal.html',1,'index']]]
+  ['误差的符号_0',['误差的符号',['../md_docs_2algorithm_2mahony.html#autotoc_md102',1,'']]]
 ];

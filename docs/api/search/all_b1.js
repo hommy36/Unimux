@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['诊断计数_0',['诊断计数',['../md_docs_2pal_2can.html#autotoc_md472',1,'']]]
+  ['设计取舍_0',['设计取舍',['../md_docs_2core_2units.html#autotoc_md335',1,'']]]
 ];

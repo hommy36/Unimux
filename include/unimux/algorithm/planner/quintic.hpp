@@ -24,12 +24,27 @@
 // 只做插值:不选时长、不校验速度/加速度/jerk 上限,也不保证位置单调。
 namespace unimux::algorithm
 {
+/**
+ * @brief 五次多项式边界插值轨迹
+ * @details 给定起终状态与固定时长,保证两端的位置、速度、加速度。
+ *          只做插值:不选时长、不校验速度与加速度上限,也不保证位置单调。
+ */
 class QuinticTrajectory
 {
 public:
-    // 段内 jerk 是二次多项式,在闭区间上有界;但这里没有配置 jerk 上限。
+    /// 段内 jerk 是二次多项式,在闭区间上有界;但本类没有配置 jerk 上限
     static constexpr bool HAS_BOUNDED_JERK = true;
 
+    /**
+     * @brief 按起终状态与时长求解多项式系数
+     * @param start 起始状态
+     * @param goal 终止状态
+     * @param duration 时长,必须为正
+     * @param out 求解结果写入这里
+     * @return 成功返回 Ok;任一输入非有限或时长非正返回 InvalidArgument;
+     *         终点一致性校验失败返回 NumericalFailure
+     * @note 终点一致性只用于发现公式错误或浮点失效,不验证运动限制。
+     */
     static PlanStatus plan(MotionState start, MotionState goal, float duration,
                            QuinticTrajectory &out) noexcept
     {
@@ -84,7 +99,12 @@ public:
         return PlanStatus::Ok;
     }
 
-    // 纯查询。time < 0 返回起点,time >= duration 返回终点边界状态和零 jerk。
+    /**
+     * @brief 在给定时刻采样
+     * @param time 相对轨迹起点的时间,单位秒
+     * @return 采样结果;未求解或时间非有限时返回无效样本
+     * @note 纯查询。time 小于 0 返回起点,大于等于时长返回终点边界状态与零 jerk。
+     */
     [[nodiscard]] MotionSample sample(float time) const noexcept
     {
         if (!is_valid_ || !std::isfinite(time))
@@ -104,15 +124,28 @@ public:
         return evaluate(time / duration_);
     }
 
+    /**
+     * @brief 读取轨迹时长
+     * @return 时长,单位秒
+     */
     [[nodiscard]] float duration() const noexcept
     {
         return duration_;
     }
+
+    /**
+     * @brief 轨迹是否可用
+     * @return true 表示 plan() 成功过
+     */
     [[nodiscard]] bool is_valid() const noexcept
     {
         return is_valid_;
     }
 
+    /**
+     * @brief 读取终点状态
+     * @return 终点状态;未求解时三个分量都是 NaN
+     */
     [[nodiscard]] MotionState end_state() const noexcept
     {
         if (!is_valid_)
@@ -124,13 +157,22 @@ public:
     }
 
 private:
+    /**
+     * @brief 判断状态三个分量是否都是有限值
+     * @param state 待检查的状态
+     * @return true 表示有限
+     */
     [[nodiscard]] static bool finite_state(const MotionState &state) noexcept
     {
         return std::isfinite(state.position) && std::isfinite(state.velocity) &&
                std::isfinite(state.acceleration);
     }
 
-    // tau 已归一化到 [0, 1]。
+    /**
+     * @brief 按归一化时间求值
+     * @param tau 归一化时间,范围 0 到 1
+     * @return 采样结果;任一分量非有限时返回无效样本
+     */
     [[nodiscard]] MotionSample evaluate(float tau) const noexcept
     {
         const float t2 = tau * tau;
@@ -161,13 +203,13 @@ private:
         return out;
     }
 
-    MotionState start_{};
-    float duration_{0.0f};
-    float c1_{0.0f};
-    float c2_{0.0f};
-    float c3_{0.0f};
-    float c4_{0.0f};
-    float c5_{0.0f};
-    bool is_valid_{false};
+    MotionState start_{};        ///< 起始状态
+    float duration_{0.0f};       ///< 轨迹时长,单位秒
+    float c1_{0.0f};             ///< 归一化多项式的一次项系数
+    float c2_{0.0f};             ///< 归一化多项式的二次项系数
+    float c3_{0.0f};             ///< 归一化多项式的三次项系数
+    float c4_{0.0f};             ///< 归一化多项式的四次项系数
+    float c5_{0.0f};             ///< 归一化多项式的五次项系数
+    bool is_valid_{false};       ///< 是否已成功求解
 };
 }    // namespace unimux::algorithm

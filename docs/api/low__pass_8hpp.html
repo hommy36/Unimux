@@ -198,12 +198,16 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AFirstOrderLowPass" id="r_unimux_3A_3Aalgorithm_3A_3AFirstOrderLowPass"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html">unimux::algorithm::FirstOrderLowPass</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">一阶低通  <a href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AButterworthLowPass" id="r_unimux_3A_3Aalgorithm_3A_3AButterworthLowPass"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html">unimux::algorithm::ButterworthLowPass</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">二阶巴特沃斯低通  <a href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AChebyshevLowPass" id="r_unimux_3A_3Aalgorithm_3A_3AChebyshevLowPass"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html">unimux::algorithm::ChebyshevLowPass</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">二阶切比雪夫 I 型低通  <a href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#details">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供一阶、巴特沃斯二阶与切比雪夫二阶低通滤波。 </p>
-<dl class="section date"><dt>Date</dt><dd>2026-12-06 </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-12-06</dd></dl>
+<p>一阶按 dt 精确计算系数,可在变步长下使用; 二阶采用固定采样率接口:DF-II 的内部状态依赖系数, 按 dt 重算系数后沿用旧状态会让输出跳变。 </p><dl class="section note"><dt>Note</dt><dd>二阶滤波器的采样率变化必须走显式配置接口,并按上一拍输出重建稳态。 </dd></dl>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['解析_0',['解析',['../md_docs_2device_2xd__power__meter.html#autotoc_md436',1,'']]]
+  ['覆盖默认实现_0',['覆盖默认实现',['../md_docs_2core_2assert.html#autotoc_md247',1,'']]]
 ];

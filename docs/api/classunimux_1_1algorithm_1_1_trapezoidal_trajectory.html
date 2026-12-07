@@ -146,32 +146,310 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::algorithm::TrapezoidalTrajectory Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>加速度受限的一维点到点轨迹  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="trapezoidal_8hpp_source.html">trapezoidal.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ad82757be5f5fdc7dce7f0f27d61ec735" id="r_ad82757be5f5fdc7dce7f0f27d61ec735"><td class="memItemLeft"><a id="ad82757be5f5fdc7dce7f0f27d61ec735" name="ad82757be5f5fdc7dce7f0f27d61ec735"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><b>sample</b> (float time) const noexcept</td></tr>
-<tr class="memitem:ae1b8b0f99ccbe8c267a580ae680bf7f7" id="r_ae1b8b0f99ccbe8c267a580ae680bf7f7"><td class="memItemLeft"><a id="ae1b8b0f99ccbe8c267a580ae680bf7f7" name="ae1b8b0f99ccbe8c267a580ae680bf7f7"></a>
-float&#160;</td><td class="memItemRight"><b>duration</b> () const noexcept</td></tr>
-<tr class="memitem:adc88d96e12ed7d362a11b253483b53f5" id="r_adc88d96e12ed7d362a11b253483b53f5"><td class="memItemLeft"><a id="adc88d96e12ed7d362a11b253483b53f5" name="adc88d96e12ed7d362a11b253483b53f5"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>&#160;</td><td class="memItemRight"><b>end_state</b> () const noexcept</td></tr>
-<tr class="memitem:a18c607b33bf6cd97a8bd47dd1f657cdb" id="r_a18c607b33bf6cd97a8bd47dd1f657cdb"><td class="memItemLeft"><a id="a18c607b33bf6cd97a8bd47dd1f657cdb" name="a18c607b33bf6cd97a8bd47dd1f657cdb"></a>
-bool&#160;</td><td class="memItemRight"><b>is_valid</b> () const noexcept</td></tr>
+<tr class="memitem:ad82757be5f5fdc7dce7f0f27d61ec735" id="r_ad82757be5f5fdc7dce7f0f27d61ec735"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad82757be5f5fdc7dce7f0f27d61ec735">sample</a> (float time) const noexcept</td></tr>
+<tr class="memdesc:ad82757be5f5fdc7dce7f0f27d61ec735"><td class="mdescLeft">&#160;</td><td class="mdescRight">在给定时刻采样  <br /></td></tr>
+<tr class="memitem:ae1b8b0f99ccbe8c267a580ae680bf7f7" id="r_ae1b8b0f99ccbe8c267a580ae680bf7f7"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#ae1b8b0f99ccbe8c267a580ae680bf7f7">duration</a> () const noexcept</td></tr>
+<tr class="memdesc:ae1b8b0f99ccbe8c267a580ae680bf7f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取总时长  <br /></td></tr>
+<tr class="memitem:adc88d96e12ed7d362a11b253483b53f5" id="r_adc88d96e12ed7d362a11b253483b53f5"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>&#160;</td><td class="memItemRight"><a class="el" href="#adc88d96e12ed7d362a11b253483b53f5">end_state</a> () const noexcept</td></tr>
+<tr class="memdesc:adc88d96e12ed7d362a11b253483b53f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取终点状态  <br /></td></tr>
+<tr class="memitem:a18c607b33bf6cd97a8bd47dd1f657cdb" id="r_a18c607b33bf6cd97a8bd47dd1f657cdb"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a18c607b33bf6cd97a8bd47dd1f657cdb">is_valid</a> () const noexcept</td></tr>
+<tr class="memdesc:a18c607b33bf6cd97a8bd47dd1f657cdb"><td class="mdescLeft">&#160;</td><td class="mdescRight">轨迹是否可用  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:ac16481c12352c2fc7c0c737cdd31e4be" id="r_ac16481c12352c2fc7c0c737cdd31e4be"><td class="memItemLeft"><a id="ac16481c12352c2fc7c0c737cdd31e4be" name="ac16481c12352c2fc7c0c737cdd31e4be"></a>
-static PlanStatus&#160;</td><td class="memItemRight"><b>plan</b> (float start, float goal, <a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a> limits, <a class="el" href="classunimux_1_1algorithm_1_1_trapezoidal_trajectory.html">TrapezoidalTrajectory</a> &amp;out) noexcept</td></tr>
-<tr class="memitem:a3381f2062ea2e48bdbb48bca49975666" id="r_a3381f2062ea2e48bdbb48bca49975666"><td class="memItemLeft"><a id="a3381f2062ea2e48bdbb48bca49975666" name="a3381f2062ea2e48bdbb48bca49975666"></a>
-static PlanStatus&#160;</td><td class="memItemRight"><b>plan</b> (<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> start, float goal, <a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a> limits, <a class="el" href="classunimux_1_1algorithm_1_1_trapezoidal_trajectory.html">TrapezoidalTrajectory</a> &amp;out) noexcept</td></tr>
-<tr class="memitem:a3426181b7c0306ab92411fec8d8e2f7b" id="r_a3426181b7c0306ab92411fec8d8e2f7b"><td class="memItemLeft"><a id="a3426181b7c0306ab92411fec8d8e2f7b" name="a3426181b7c0306ab92411fec8d8e2f7b"></a>
-static PlanStatus&#160;</td><td class="memItemRight"><b>plan_stop</b> (<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> start, <a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a> limits, <a class="el" href="classunimux_1_1algorithm_1_1_trapezoidal_trajectory.html">TrapezoidalTrajectory</a> &amp;out) noexcept</td></tr>
+<tr class="memitem:ac16481c12352c2fc7c0c737cdd31e4be" id="r_ac16481c12352c2fc7c0c737cdd31e4be"><td class="memItemLeft">static PlanStatus&#160;</td><td class="memItemRight"><a class="el" href="#ac16481c12352c2fc7c0c737cdd31e4be">plan</a> (float start, float goal, <a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a> limits, <a class="el" href="classunimux_1_1algorithm_1_1_trapezoidal_trajectory.html">TrapezoidalTrajectory</a> &amp;out) noexcept</td></tr>
+<tr class="memdesc:ac16481c12352c2fc7c0c737cdd31e4be"><td class="mdescLeft">&#160;</td><td class="mdescRight">规划静止到静止的轨迹  <br /></td></tr>
+<tr class="memitem:a3381f2062ea2e48bdbb48bca49975666" id="r_a3381f2062ea2e48bdbb48bca49975666"><td class="memItemLeft">static PlanStatus&#160;</td><td class="memItemRight"><a class="el" href="#a3381f2062ea2e48bdbb48bca49975666">plan</a> (<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> start, float goal, <a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a> limits, <a class="el" href="classunimux_1_1algorithm_1_1_trapezoidal_trajectory.html">TrapezoidalTrajectory</a> &amp;out) noexcept</td></tr>
+<tr class="memdesc:a3381f2062ea2e48bdbb48bca49975666"><td class="mdescLeft">&#160;</td><td class="mdescRight">从给定运动状态出发规划到静止终点  <br /></td></tr>
+<tr class="memitem:a3426181b7c0306ab92411fec8d8e2f7b" id="r_a3426181b7c0306ab92411fec8d8e2f7b"><td class="memItemLeft">static PlanStatus&#160;</td><td class="memItemRight"><a class="el" href="#a3426181b7c0306ab92411fec8d8e2f7b">plan_stop</a> (<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> start, <a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a> limits, <a class="el" href="classunimux_1_1algorithm_1_1_trapezoidal_trajectory.html">TrapezoidalTrajectory</a> &amp;out) noexcept</td></tr>
+<tr class="memdesc:a3426181b7c0306ab92411fec8d8e2f7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">从任意状态刹停  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:aea91e6671c6391c973a49c51a31efab2" id="r_aea91e6671c6391c973a49c51a31efab2"><td class="memItemLeft"><a id="aea91e6671c6391c973a49c51a31efab2" name="aea91e6671c6391c973a49c51a31efab2"></a>
 static constexpr bool&#160;</td><td class="memItemRight"><b>HAS_BOUNDED_JERK</b> = false</td></tr>
+<tr class="memdesc:aea91e6671c6391c973a49c51a31efab2"><td class="mdescLeft">&#160;</td><td class="mdescRight">本族轨迹在段间允许加速度跳变,jerk 无界 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>加速度受限的一维点到点轨迹 </p>
+<p>最多四段恒加速度,解析采样。支持静止到静止、带初速度直达目标、 以及从任意状态刹停。加速度在段间允许跳变,因此不保证 jerk 有界。 </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ae1b8b0f99ccbe8c267a580ae680bf7f7" name="ae1b8b0f99ccbe8c267a580ae680bf7f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1b8b0f99ccbe8c267a580ae680bf7f7">&#9670;&#160;</a></span>duration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float unimux::algorithm::TrapezoidalTrajectory::duration </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取总时长 </p>
+<dl class="section return"><dt>Returns</dt><dd>时长,单位秒 </dd></dl>
+
+</div>
+</div>
+<a id="adc88d96e12ed7d362a11b253483b53f5" name="adc88d96e12ed7d362a11b253483b53f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adc88d96e12ed7d362a11b253483b53f5">&#9670;&#160;</a></span>end_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> unimux::algorithm::TrapezoidalTrajectory::end_state </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取终点状态 </p>
+<dl class="section return"><dt>Returns</dt><dd>终点状态;未规划时三个分量都是 NaN </dd></dl>
+
+</div>
+</div>
+<a id="a18c607b33bf6cd97a8bd47dd1f657cdb" name="a18c607b33bf6cd97a8bd47dd1f657cdb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18c607b33bf6cd97a8bd47dd1f657cdb">&#9670;&#160;</a></span>is_valid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::algorithm::TrapezoidalTrajectory::is_valid </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>轨迹是否可用 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示规划成功过 </dd></dl>
+
+</div>
+</div>
+<a id="ac16481c12352c2fc7c0c737cdd31e4be" name="ac16481c12352c2fc7c0c737cdd31e4be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac16481c12352c2fc7c0c737cdd31e4be">&#9670;&#160;</a></span>plan() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">PlanStatus unimux::algorithm::TrapezoidalTrajectory::plan </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>goal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1algorithm_1_1_trapezoidal_trajectory.html">TrapezoidalTrajectory</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>规划静止到静止的轨迹 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">start</td><td>起始位置 </td></tr>
+    <tr><td class="paramname">goal</td><td>目标位置 </td></tr>
+    <tr><td class="paramname">limits</td><td>运动约束 </td></tr>
+    <tr><td class="paramname">out</td><td>规划结果写入这里 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>状态码,语义同另一个 plan 重载 </dd></dl>
+
+</div>
+</div>
+<a id="a3381f2062ea2e48bdbb48bca49975666" name="a3381f2062ea2e48bdbb48bca49975666"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3381f2062ea2e48bdbb48bca49975666">&#9670;&#160;</a></span>plan() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">PlanStatus unimux::algorithm::TrapezoidalTrajectory::plan </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a></td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>goal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1algorithm_1_1_trapezoidal_trajectory.html">TrapezoidalTrajectory</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>从给定运动状态出发规划到静止终点 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">start</td><td>起始状态 </td></tr>
+    <tr><td class="paramname">goal</td><td>目标位置 </td></tr>
+    <tr><td class="paramname">limits</td><td>运动约束 </td></tr>
+    <tr><td class="paramname">out</td><td>规划结果写入这里 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;约束或输入非法返回 InvalidArgument; 数学上无法停在目标返回 Infeasible;计算异常返回 NumericalFailure </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>只使用位置和速度:梯形族本身在段间允许加速度跳变, 起始加速度按新选定的段重新设定。 </dd></dl>
+
+</div>
+</div>
+<a id="a3426181b7c0306ab92411fec8d8e2f7b" name="a3426181b7c0306ab92411fec8d8e2f7b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3426181b7c0306ab92411fec8d8e2f7b">&#9670;&#160;</a></span>plan_stop()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">PlanStatus unimux::algorithm::TrapezoidalTrajectory::plan_stop </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a></td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_kinematic_limits.html">KinematicLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1algorithm_1_1_trapezoidal_trajectory.html">TrapezoidalTrajectory</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>从任意状态刹停 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">start</td><td>起始状态 </td></tr>
+    <tr><td class="paramname">limits</td><td>运动约束 </td></tr>
+    <tr><td class="paramname">out</td><td>规划结果写入这里 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;约束或输入非法返回 InvalidArgument;计算异常返回 NumericalFailure </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>停止位置由当前速度和加速度上限决定。与 plan 一样,起始加速度不参与求解。 </dd></dl>
+
+</div>
+</div>
+<a id="ad82757be5f5fdc7dce7f0f27d61ec735" name="ad82757be5f5fdc7dce7f0f27d61ec735"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad82757be5f5fdc7dce7f0f27d61ec735">&#9670;&#160;</a></span>sample()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> unimux::algorithm::TrapezoidalTrajectory::sample </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>time</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>在给定时刻采样 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">time</td><td>相对轨迹起点的时间,单位秒 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>采样结果;未规划或时间非有限时返回无效样本 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>纯查询。到达或超过终端时间后保持终点状态, 避免继续输出末段的非零加速度。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/algorithm/planner/<a class="el" href="trapezoidal_8hpp_source.html">trapezoidal.hpp</a></li>
 </ul>

@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['从旧版本迁移_0',['从旧版本迁移',['../md_docs_2pal_2usb__cdc.html#autotoc_md576',1,'']]]
+  ['什么时候不加类型_0',['什么时候不加类型',['../md_docs_2core_2units.html#autotoc_md340',1,'']]],
+  ['什么时候用_1',['什么时候用',['../md_docs_2core_2assert.html#autotoc_md249',1,'']]]
 ];

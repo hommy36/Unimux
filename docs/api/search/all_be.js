@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['通_20用_20gpio_20端口_0',['通 用 GPIO 端口',['../md_docs_2pal_2gpio.html',1,'pal']]]
+  ['选哪个入口_0',['选哪个入口',['../md_docs_2core_2callback.html#autotoc_md256',1,'']]],
+  ['选型_1',['选型',['../md_docs_2algorithm_2checksum.html#autotoc_md46',1,'']]]
 ];

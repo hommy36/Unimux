@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['能力边界_0',['能力边界',['../md_docs_2algorithm_2s__curve.html#autotoc_md193',1,'能力边界'],['../md_docs_2algorithm_2trapezoidal.html#autotoc_md203',1,'能力边界']]],
-  ['能发现什么_1',['能发现什么',['../md_docs_2algorithm_2checksum.html#autotoc_md49',1,'']]]
+  ['职责与边界_0',['1. 职责与边界',['../md_docs_2core_2event__hook.html#autotoc_md274',1,'']]],
+  ['职责_1',['职责',['../md_docs_2pal_2clock.html#autotoc_md479',1,'1. 职责'],['../md_docs_2pal_2exti.html#autotoc_md492',1,'1. 职责'],['../md_docs_2pal_2gpio.html#autotoc_md512',1,'1. 职责']]]
 ];

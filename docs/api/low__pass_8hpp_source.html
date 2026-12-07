@@ -156,266 +156,292 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('low__pass_8hpp
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">//            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">//</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">// ================================================================================</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#pragma once</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &quot;<a class="code" href="biquad_8hpp.html">unimux/algorithm/signal/filter/biquad.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="math_8hpp.html">unimux/algorithm/math/math.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="assert_8hpp.html">unimux/core/assert.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;cmath&gt;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">// 低通滤波器集合:</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="comment">//   FirstOrderLowPass  一阶,系数按 dt 精确计算</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">//   ButterworthLowPass 二阶,固定采样率,通带最大平坦</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="comment">//   ChebyshevLowPass   二阶 I 型,固定采样率,通带有纹波</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="comment">//</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="comment">// 二阶滤波器采用固定采样率接口:DF-II 的内部状态依赖系数,按 dt 重算系数后</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="comment">// 沿用旧状态会让输出跳变。采样率变化必须走显式配置,并按上一拍输出重建稳态。</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="keyword">namespace </span>unimux::algorithm</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>{</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="biquad_8hpp.html">unimux/algorithm/signal/filter/biquad.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &quot;<a class="code" href="math_8hpp.html">unimux/algorithm/math/math.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &quot;<a class="code" href="assert_8hpp.html">unimux/core/assert.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;cmath&gt;</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="keyword">namespace </span>unimux::algorithm</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>{</div>
 <div class="foldopen" id="foldopen00032" data-start="{" data-end="};">
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html">   32</a></span><span class="keyword">struct </span>FirstOrderLowPass</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html">   32</a></span><span class="keyword">struct </span><a class="code hl_function" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a3f3c057ab5abaa7e9e7f8c4adc4cf5ef">FirstOrderLowPass</a></div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>{</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    FirstOrderLowPass(<span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> initial = 0.0f)</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        : value_{initial}, cutoff_hz_{cutoff_hz}</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    {</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(initial));</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    }</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="comment">// 非有限输入原样返回且不改状态,让上层看到异常值</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="comment">// dt 非法(非有限或非正)时这一拍不推进,返回上一拍输出;时间源有效性由调用方判断</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keywordtype">float</span> update(<span class="keywordtype">float</span> input, <span class="keywordtype">float</span> dt)</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    {</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        <span class="keywordflow">if</span> (!(std::isfinite(dt) &amp;&amp; dt &gt; 0.0f))</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        {</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>            <span class="keywordflow">return</span> value_;</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        }</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        <span class="keywordflow">if</span> (!std::isfinite(input))</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        {</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>            <span class="keywordflow">return</span> input;</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        }</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> next = value_ + coefficient(dt) * (input - value_);</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <span class="keywordflow">if</span> (!std::isfinite(next))</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        {</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>            <span class="comment">// 有限输入也可能在中间运算溢出,按当前输入复位,避免状态永久污染</span></div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>            value_ = input;</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>            <span class="keywordflow">return</span> input;</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        }</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        value_ = next;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>        <span class="keywordflow">return</span> value_;</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    }</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    <span class="comment">// 修改截止频率。alpha 缓存随之失效,下一次 update 重算;状态保留,输出连续。</span></div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keywordtype">void</span> set_cutoff(<span class="keywordtype">float</span> cutoff_hz)</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    {</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        cutoff_hz_ = cutoff_hz;</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        has_alpha_ = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    }</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    <span class="comment">// 复位到指定值。稳态下立刻等于该值,不产生阶跃。</span></div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keywordtype">void</span> reset(<span class="keywordtype">float</span> new_value)</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    {</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(new_value));</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        value_ = new_value;</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    }</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    <span class="keywordtype">float</span> value_;    <span class="comment">// 当前输出,公开便于检查</span></div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span> </div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="comment">// 精确系数 -expm1(-2*pi*fc*dt),比 dt/(rc+dt) 更接近模拟原型。</span></div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    <span class="comment">// 用 expm1 而不是 1 - exp:后者在 x 很小时会因相消舍入成 0。</span></div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="keywordtype">float</span> coefficient(<span class="keywordtype">float</span> dt)</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    {</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>        <span class="keywordflow">if</span> (!has_alpha_ || std::fabs(dt - last_dt_) &gt; 0.001f * last_dt_)</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>        {</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>            alpha_ = -std::expm1(-2.0f * <a class="code hl_variable" href="math_8hpp.html#a28ae8ea82b1da35043179df18f81c798">PI</a> * cutoff_hz_ * dt);</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>            last_dt_ = dt;</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>            has_alpha_ = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        }</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        <span class="keywordflow">return</span> alpha_;</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    }</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keywordtype">float</span> cutoff_hz_;</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keywordtype">float</span> alpha_{0.0f};</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <span class="keywordtype">float</span> last_dt_{0.0f};</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    <span class="keywordtype">bool</span> has_alpha_{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>};</div>
+<div class="foldopen" id="foldopen00039" data-start="{" data-end="}">
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a3f3c057ab5abaa7e9e7f8c4adc4cf5ef">   39</a></span>    <a class="code hl_function" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a3f3c057ab5abaa7e9e7f8c4adc4cf5ef">FirstOrderLowPass</a>(<span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> initial = 0.0f)</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        : <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">value_</a>{initial}, cutoff_hz_{cutoff_hz}</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    {</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(initial));</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    }</div>
 </div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span> </div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="comment">// 二阶巴特沃斯低通。双线性变换预畸变,直流增益为 1。</span></div>
-<div class="foldopen" id="foldopen00104" data-start="{" data-end="};">
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html">  104</a></span><span class="keyword">struct </span>ButterworthLowPass</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>{</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    ButterworthLowPass(<span class="keywordtype">float</span> sample_rate_hz, <span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> initial = 0.0f)</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>        : sample_rate_hz_{sample_rate_hz}, cutoff_hz_{cutoff_hz}</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    {</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(sample_rate_hz) &amp;&amp; sample_rate_hz &gt; 0.0f);</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(initial));</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>        validate(cutoff_hz, sample_rate_hz);</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        configure();</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        reset(initial);</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    }</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span> </div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keywordtype">float</span> update(<span class="keywordtype">float</span> input)</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    {</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        <span class="keywordflow">if</span> (!std::isfinite(input))</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        {</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>            <span class="keywordflow">return</span> input;</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>        }</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        last_output_ = biquad_.update(input);</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>        <span class="keywordflow">return</span> last_output_;</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    }</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span> </div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keywordtype">void</span> reset(<span class="keywordtype">float</span> value)</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    {</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(value));</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>        biquad_.reset(value);</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>        last_output_ = value;</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    }</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span> </div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    <span class="comment">// 显式重配。按上一拍输出重建稳态,输出连续但会有过渡过程。</span></div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    <span class="keywordtype">void</span> set_parameters(<span class="keywordtype">float</span> sample_rate_hz, <span class="keywordtype">float</span> cutoff_hz)</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    {</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(sample_rate_hz) &amp;&amp; sample_rate_hz &gt; 0.0f);</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>        validate(cutoff_hz, sample_rate_hz);</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>        sample_rate_hz_ = sample_rate_hz;</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>        cutoff_hz_ = cutoff_hz;</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        configure();</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        reset(last_output_);</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    }</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span> </div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    <span class="keywordtype">void</span> set_sample_rate(<span class="keywordtype">float</span> sample_rate_hz)</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    {</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>        set_parameters(sample_rate_hz, cutoff_hz_);</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span></div>
+<div class="foldopen" id="foldopen00054" data-start="{" data-end="}">
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a6b52f4026f52bc63792e84c50f2bce85">   54</a></span>    <span class="keywordtype">float</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a6b52f4026f52bc63792e84c50f2bce85">update</a>(<span class="keywordtype">float</span> input, <span class="keywordtype">float</span> dt)</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    {</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        <span class="keywordflow">if</span> (!(std::isfinite(dt) &amp;&amp; dt &gt; 0.0f))</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        {</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>            <span class="keywordflow">return</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">value_</a>;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        }</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        <span class="keywordflow">if</span> (!std::isfinite(input))</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        {</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>            <span class="keywordflow">return</span> input;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>        }</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>        <span class="keyword">const</span> <span class="keywordtype">float</span> next = <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">value_</a> + coefficient(dt) * (input - <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">value_</a>);</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        <span class="keywordflow">if</span> (!std::isfinite(next))</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        {</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>            <span class="comment">// 有限输入也可能在中间运算溢出,按当前输入复位,避免状态永久污染</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>            <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">value_</a> = input;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>            <span class="keywordflow">return</span> input;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        }</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">value_</a> = next;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">value_</a>;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    }</div>
+</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span></div>
+<div class="foldopen" id="foldopen00082" data-start="{" data-end="}">
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a0e5da019dfd89aa866df524c72cd59dd">   82</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a0e5da019dfd89aa866df524c72cd59dd">set_cutoff</a>(<span class="keywordtype">float</span> cutoff_hz)</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    {</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        cutoff_hz_ = cutoff_hz;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        has_alpha_ = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    }</div>
+</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span></div>
+<div class="foldopen" id="foldopen00094" data-start="{" data-end="}">
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a0673e30b93d791e1e2dfd668eab1b953">   94</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a0673e30b93d791e1e2dfd668eab1b953">reset</a>(<span class="keywordtype">float</span> new_value)</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    {</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(new_value));</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>        <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">value_</a> = new_value;</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    }</div>
+</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">  100</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">value_</a>;    </div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span> </div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    <span class="keywordtype">float</span> coefficient(<span class="keywordtype">float</span> dt)</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    {</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        <span class="keywordflow">if</span> (!has_alpha_ || std::fabs(dt - last_dt_) &gt; 0.001f * last_dt_)</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        {</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>            alpha_ = -std::expm1(-2.0f * <a class="code hl_variable" href="math_8hpp.html#a28ae8ea82b1da35043179df18f81c798">PI</a> * cutoff_hz_ * dt);</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>            last_dt_ = dt;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>            has_alpha_ = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        }</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        <span class="keywordflow">return</span> alpha_;</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    }</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="keywordtype">float</span> cutoff_hz_;             </div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="keywordtype">float</span> alpha_{0.0f};           </div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keywordtype">float</span> last_dt_{0.0f};         </div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    <span class="keywordtype">bool</span> has_alpha_{<span class="keyword">false</span>};       </div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>};</div>
+</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span></div>
+<div class="foldopen" id="foldopen00132" data-start="{" data-end="};">
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html">  132</a></span><span class="keyword">struct </span><a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a3635a54f6d3512bfbcacbb1e86d4f3f8">ButterworthLowPass</a></div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>{</div>
+<div class="foldopen" id="foldopen00140" data-start="{" data-end="}">
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a3635a54f6d3512bfbcacbb1e86d4f3f8">  140</a></span>    <a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a3635a54f6d3512bfbcacbb1e86d4f3f8">ButterworthLowPass</a>(<span class="keywordtype">float</span> sample_rate_hz, <span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> initial = 0.0f)</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>        : sample_rate_hz_{sample_rate_hz}, cutoff_hz_{cutoff_hz}</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    {</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(sample_rate_hz) &amp;&amp; sample_rate_hz &gt; 0.0f);</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(initial));</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>        validate(cutoff_hz, sample_rate_hz);</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>        configure();</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>        <a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#acda6132f0a52ced0aee7b6df7995c60f">reset</a>(initial);</div>
 <div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    }</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span> </div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keywordtype">void</span> set_cutoff(<span class="keywordtype">float</span> cutoff_hz)</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    {</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>        set_parameters(sample_rate_hz_, cutoff_hz);</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    }</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span> </div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="keyword">static</span> <span class="keywordtype">void</span> validate(<span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> sample_rate_hz)</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    {</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(cutoff_hz * 2.0f &lt; sample_rate_hz);</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(cutoff_hz &gt;= sample_rate_hz * <a class="code hl_variable" href="biquad_8hpp.html#a988b0f16fc8fa1e1610b9292803b75d8">BIQUAD_MIN_FREQUENCY_RATIO</a>);</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    }</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span> </div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    <span class="keywordtype">void</span> configure()</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    {</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        <span class="keyword">constexpr</span> <span class="keywordtype">double</span> kPi = 3.14159265358979323846;</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>        <span class="keyword">constexpr</span> <span class="keywordtype">double</span> kSqrt2 = 1.41421356237309504880;</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> k = std::tan(kPi * <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(cutoff_hz_) /</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>                                  <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(sample_rate_hz_));</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> denominator = 1.0 + kSqrt2 * k + k * k;</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> b0 = k * k / denominator;</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span> </div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        biquad_.set_coefficients(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(b0), <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(2.0 * b0),</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(b0),</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(2.0 * (k * k - 1.0) / denominator),</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>((1.0 - kSqrt2 * k + k * k) / denominator));</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    }</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span> </div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    <span class="keywordtype">float</span> sample_rate_hz_;</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="keywordtype">float</span> cutoff_hz_;</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_biquad.html">Biquad</a> biquad_;</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    <span class="keywordtype">float</span> last_output_{0.0f};</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>};</div>
 </div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span> </div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span><span class="comment">// 二阶切比雪夫 I 型低通。ripple_db 是通带波纹,常用 0.5 或 1.0 dB。</span></div>
-<div class="foldopen" id="foldopen00185" data-start="{" data-end="};">
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html">  185</a></span><span class="keyword">struct </span>ChebyshevLowPass</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>{</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    ChebyshevLowPass(<span class="keywordtype">float</span> sample_rate_hz, <span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> ripple_db,</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>                     <span class="keywordtype">float</span> initial = 0.0f)</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        : sample_rate_hz_{sample_rate_hz}, cutoff_hz_{cutoff_hz}, ripple_db_{ripple_db}</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    {</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(sample_rate_hz) &amp;&amp; sample_rate_hz &gt; 0.0f);</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(ripple_db) &amp;&amp; ripple_db &gt; 0.0f);</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(initial));</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>        validate(cutoff_hz, sample_rate_hz);</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        configure();</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        reset(initial);</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    }</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span> </div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <span class="keywordtype">float</span> update(<span class="keywordtype">float</span> input)</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    {</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>        <span class="keywordflow">if</span> (!std::isfinite(input))</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        {</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>            <span class="keywordflow">return</span> input;</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        }</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        last_output_ = biquad_.update(input);</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>        <span class="keywordflow">return</span> last_output_;</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    }</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span> </div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    <span class="keywordtype">void</span> reset(<span class="keywordtype">float</span> value)</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    {</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(value));</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>        biquad_.reset(value);</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>        last_output_ = value;</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    }</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span> </div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keywordtype">void</span> set_parameters(<span class="keywordtype">float</span> sample_rate_hz, <span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> ripple_db)</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    {</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(sample_rate_hz) &amp;&amp; sample_rate_hz &gt; 0.0f);</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(ripple_db) &amp;&amp; ripple_db &gt; 0.0f);</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>        validate(cutoff_hz, sample_rate_hz);</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>        sample_rate_hz_ = sample_rate_hz;</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>        cutoff_hz_ = cutoff_hz;</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>        ripple_db_ = ripple_db;</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>        configure();</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>        reset(last_output_);</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    }</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span> </div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="keyword">static</span> <span class="keywordtype">void</span> validate(<span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> sample_rate_hz)</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    {</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(cutoff_hz * 2.0f &lt; sample_rate_hz);</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(cutoff_hz &gt;= sample_rate_hz * <a class="code hl_variable" href="biquad_8hpp.html#a988b0f16fc8fa1e1610b9292803b75d8">BIQUAD_MIN_FREQUENCY_RATIO</a>);</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    }</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span></div>
+<div class="foldopen" id="foldopen00156" data-start="{" data-end="}">
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#ae62efb6d94836aa6af99985b5e52dca2">  156</a></span>    <span class="keywordtype">float</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#ae62efb6d94836aa6af99985b5e52dca2">update</a>(<span class="keywordtype">float</span> input)</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    {</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>        <span class="keywordflow">if</span> (!std::isfinite(input))</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>        {</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>            <span class="keywordflow">return</span> input;</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        }</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        last_output_ = biquad_.update(input);</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        <span class="keywordflow">return</span> last_output_;</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    }</div>
+</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span></div>
+<div class="foldopen" id="foldopen00170" data-start="{" data-end="}">
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#acda6132f0a52ced0aee7b6df7995c60f">  170</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#acda6132f0a52ced0aee7b6df7995c60f">reset</a>(<span class="keywordtype">float</span> value)</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    {</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(value));</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        biquad_.reset(value);</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>        last_output_ = value;</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    }</div>
+</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span></div>
+<div class="foldopen" id="foldopen00183" data-start="{" data-end="}">
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a56d549196f0652dbd0d1e1384705ed39">  183</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a56d549196f0652dbd0d1e1384705ed39">set_parameters</a>(<span class="keywordtype">float</span> sample_rate_hz, <span class="keywordtype">float</span> cutoff_hz)</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    {</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(sample_rate_hz) &amp;&amp; sample_rate_hz &gt; 0.0f);</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        validate(cutoff_hz, sample_rate_hz);</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>        sample_rate_hz_ = sample_rate_hz;</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        cutoff_hz_ = cutoff_hz;</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>        configure();</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        <a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#acda6132f0a52ced0aee7b6df7995c60f">reset</a>(last_output_);</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    }</div>
+</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span></div>
+<div class="foldopen" id="foldopen00198" data-start="{" data-end="}">
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a030dbd2d25409430da8b8036e8f25ab6">  198</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a030dbd2d25409430da8b8036e8f25ab6">set_sample_rate</a>(<span class="keywordtype">float</span> sample_rate_hz)</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    {</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>        <a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a56d549196f0652dbd0d1e1384705ed39">set_parameters</a>(sample_rate_hz, cutoff_hz_);</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    }</div>
+</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span></div>
+<div class="foldopen" id="foldopen00207" data-start="{" data-end="}">
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a88937664778f69a771964ae927678947">  207</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a88937664778f69a771964ae927678947">set_cutoff</a>(<span class="keywordtype">float</span> cutoff_hz)</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    {</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>        <a class="code hl_function" href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a56d549196f0652dbd0d1e1384705ed39">set_parameters</a>(sample_rate_hz_, cutoff_hz);</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    }</div>
+</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span> </div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="keyword">static</span> <span class="keywordtype">void</span> validate(<span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> sample_rate_hz)</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    {</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(cutoff_hz * 2.0f &lt; sample_rate_hz);</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(cutoff_hz &gt;= sample_rate_hz * <a class="code hl_variable" href="biquad_8hpp.html#a988b0f16fc8fa1e1610b9292803b75d8">BIQUAD_MIN_FREQUENCY_RATIO</a>);</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    }</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span></div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keywordtype">void</span> configure()</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    {</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>        <span class="keyword">constexpr</span> <span class="keywordtype">double</span> kPi = 3.14159265358979323846;</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>        <span class="keyword">constexpr</span> <span class="keywordtype">double</span> kSqrt2 = 1.41421356237309504880;</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> k = std::tan(kPi * <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(cutoff_hz_) /</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>                                  <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(sample_rate_hz_));</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> denominator = 1.0 + kSqrt2 * k + k * k;</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> b0 = k * k / denominator;</div>
 <div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span> </div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    <span class="keywordtype">void</span> configure()</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    {</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>        <span class="keyword">constexpr</span> <span class="keywordtype">double</span> kPi = 3.14159265358979323846;</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> k = std::tan(kPi * <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(cutoff_hz_) /</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>                                  <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(sample_rate_hz_));</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> epsilon =</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            std::sqrt(std::pow(10.0, <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(ripple_db_) / 10.0) - 1.0);</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> phi = 0.5 * std::asinh(1.0 / epsilon);</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> sinh_phi = std::sinh(phi);</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> q = std::sqrt(1.0 + 2.0 * sinh_phi * sinh_phi) / (2.0 * sinh_phi);</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> denominator = 1.0 + k / q + k * k;</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> b0 = k * k / denominator;</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span> </div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>        biquad_.set_coefficients(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(b0), <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(2.0 * b0),</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(b0),</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(2.0 * (k * k - 1.0) / denominator),</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>((1.0 - k / q + k * k) / denominator));</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    }</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span> </div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="keywordtype">float</span> sample_rate_hz_;</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    <span class="keywordtype">float</span> cutoff_hz_;</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <span class="keywordtype">float</span> ripple_db_;</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>    <a class="code hl_struct" href="structunimux_1_1algorithm_1_1_biquad.html">Biquad</a> biquad_;</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    <span class="keywordtype">float</span> last_output_{0.0f};</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>};</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>        biquad_.<a class="code hl_function" href="structunimux_1_1algorithm_1_1_biquad.html#aab110d6d6419f5732e0d310082aad13c">set_coefficients</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(b0), <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(2.0 * b0),</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(b0),</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(2.0 * (k * k - 1.0) / denominator),</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>((1.0 - kSqrt2 * k + k * k) / denominator));</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    }</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span> </div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    <span class="keywordtype">float</span> sample_rate_hz_;        </div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <span class="keywordtype">float</span> cutoff_hz_;             </div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    Biquad biquad_;               </div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <span class="keywordtype">float</span> last_output_{0.0f};     </div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>};</div>
 </div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>}    <span class="comment">// namespace unimux::algorithm</span></div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span></div>
+<div class="foldopen" id="foldopen00253" data-start="{" data-end="};">
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html">  253</a></span><span class="keyword">struct </span><a class="code hl_function" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a768588bf4baa12eb09368eb8a32f6dc4">ChebyshevLowPass</a></div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>{</div>
+<div class="foldopen" id="foldopen00262" data-start="{" data-end="}">
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a768588bf4baa12eb09368eb8a32f6dc4">  262</a></span>    <a class="code hl_function" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a768588bf4baa12eb09368eb8a32f6dc4">ChebyshevLowPass</a>(<span class="keywordtype">float</span> sample_rate_hz, <span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> ripple_db,</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>                     <span class="keywordtype">float</span> initial = 0.0f)</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>        : sample_rate_hz_{sample_rate_hz}, cutoff_hz_{cutoff_hz}, ripple_db_{ripple_db}</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    {</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(sample_rate_hz) &amp;&amp; sample_rate_hz &gt; 0.0f);</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(ripple_db) &amp;&amp; ripple_db &gt; 0.0f);</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(initial));</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>        validate(cutoff_hz, sample_rate_hz);</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>        configure();</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>        <a class="code hl_function" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a19f20cd4e7f3a213ac3a60235f9950bd">reset</a>(initial);</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>    }</div>
+</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span></div>
+<div class="foldopen" id="foldopen00280" data-start="{" data-end="}">
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a022cb2e2e50881ef33d74bfdf429bd84">  280</a></span>    <span class="keywordtype">float</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a022cb2e2e50881ef33d74bfdf429bd84">update</a>(<span class="keywordtype">float</span> input)</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    {</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>        <span class="keywordflow">if</span> (!std::isfinite(input))</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>        {</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>            <span class="keywordflow">return</span> input;</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>        }</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>        last_output_ = biquad_.update(input);</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>        <span class="keywordflow">return</span> last_output_;</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>    }</div>
+</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span></div>
+<div class="foldopen" id="foldopen00294" data-start="{" data-end="}">
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a19f20cd4e7f3a213ac3a60235f9950bd">  294</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a19f20cd4e7f3a213ac3a60235f9950bd">reset</a>(<span class="keywordtype">float</span> value)</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>    {</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(value));</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>        biquad_.reset(value);</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>        last_output_ = value;</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    }</div>
+</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span></div>
+<div class="foldopen" id="foldopen00308" data-start="{" data-end="}">
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno"><a class="line" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a976fe8c13eb78d639ad160b8e5806b8e">  308</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a976fe8c13eb78d639ad160b8e5806b8e">set_parameters</a>(<span class="keywordtype">float</span> sample_rate_hz, <span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> ripple_db)</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    {</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(sample_rate_hz) &amp;&amp; sample_rate_hz &gt; 0.0f);</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(cutoff_hz) &amp;&amp; cutoff_hz &gt; 0.0f);</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(std::isfinite(ripple_db) &amp;&amp; ripple_db &gt; 0.0f);</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>        validate(cutoff_hz, sample_rate_hz);</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>        sample_rate_hz_ = sample_rate_hz;</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>        cutoff_hz_ = cutoff_hz;</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>        ripple_db_ = ripple_db;</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>        configure();</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>        <a class="code hl_function" href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a19f20cd4e7f3a213ac3a60235f9950bd">reset</a>(last_output_);</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    }</div>
+</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span> </div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>    <span class="keyword">static</span> <span class="keywordtype">void</span> validate(<span class="keywordtype">float</span> cutoff_hz, <span class="keywordtype">float</span> sample_rate_hz)</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>    {</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(cutoff_hz * 2.0f &lt; sample_rate_hz);</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>        <a class="code hl_define" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a>(cutoff_hz &gt;= sample_rate_hz * <a class="code hl_variable" href="biquad_8hpp.html#a988b0f16fc8fa1e1610b9292803b75d8">BIQUAD_MIN_FREQUENCY_RATIO</a>);</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    }</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span></div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>    <span class="keywordtype">void</span> configure()</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>    {</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>        <span class="keyword">constexpr</span> <span class="keywordtype">double</span> kPi = 3.14159265358979323846;</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> k = std::tan(kPi * <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(cutoff_hz_) /</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>                                  <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(sample_rate_hz_));</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> epsilon =</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>            std::sqrt(std::pow(10.0, <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(ripple_db_) / 10.0) - 1.0);</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> phi = 0.5 * std::asinh(1.0 / epsilon);</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> sinh_phi = std::sinh(phi);</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> q = std::sqrt(1.0 + 2.0 * sinh_phi * sinh_phi) / (2.0 * sinh_phi);</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> denominator = 1.0 + k / q + k * k;</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> b0 = k * k / denominator;</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span> </div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>        biquad_.<a class="code hl_function" href="structunimux_1_1algorithm_1_1_biquad.html#aab110d6d6419f5732e0d310082aad13c">set_coefficients</a>(<span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(b0), <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(2.0 * b0),</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(b0),</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(2.0 * (k * k - 1.0) / denominator),</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>                                 <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>((1.0 - k / q + k * k) / denominator));</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>    }</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span> </div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>    <span class="keywordtype">float</span> sample_rate_hz_;        </div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>    <span class="keywordtype">float</span> cutoff_hz_;             </div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>    <span class="keywordtype">float</span> ripple_db_;             </div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>    Biquad biquad_;               </div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>    <span class="keywordtype">float</span> last_output_{0.0f};     </div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>};</div>
+</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>}    <span class="comment">// namespace unimux::algorithm</span></div>
 <div class="ttc" id="aassert_8hpp_html"><div class="ttname"><a href="assert_8hpp.html">assert.hpp</a></div><div class="ttdoc">提供断言宏 UNIMUX_ASSERT(expr) 与失败处理入口 assert_fail。</div></div>
 <div class="ttc" id="aassert_8hpp_html_a742dde6694a47d012ba326fd72964025"><div class="ttname"><a href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025">UNIMUX_ASSERT</a></div><div class="ttdeci">#define UNIMUX_ASSERT(expr)</div><div class="ttdoc">断言宏 UNIMUX_ASSERT(expr)</div><div class="ttdef"><b>Definition</b> assert.hpp:81</div></div>
 <div class="ttc" id="abiquad_8hpp_html"><div class="ttname"><a href="biquad_8hpp.html">biquad.hpp</a></div><div class="ttdoc">提供通用二阶节,采用 DF-II Transposed 结构。</div></div>
 <div class="ttc" id="abiquad_8hpp_html_a988b0f16fc8fa1e1610b9292803b75d8"><div class="ttname"><a href="biquad_8hpp.html#a988b0f16fc8fa1e1610b9292803b75d8">unimux::algorithm::BIQUAD_MIN_FREQUENCY_RATIO</a></div><div class="ttdeci">constexpr float BIQUAD_MIN_FREQUENCY_RATIO</div><div class="ttdoc">二阶节设计类共用的频率比下限;低于它时 float 系数无法准确表示极点</div><div class="ttdef"><b>Definition</b> biquad.hpp:29</div></div>
 <div class="ttc" id="amath_8hpp_html"><div class="ttname"><a href="math_8hpp.html">math.hpp</a></div><div class="ttdoc">提供角度归约、限幅、插值、死区与容差等标量工具。</div></div>
 <div class="ttc" id="amath_8hpp_html_a28ae8ea82b1da35043179df18f81c798"><div class="ttname"><a href="math_8hpp.html#a28ae8ea82b1da35043179df18f81c798">unimux::algorithm::PI</a></div><div class="ttdeci">constexpr float PI</div><div class="ttdoc">圆周率</div><div class="ttdef"><b>Definition</b> units.hpp:99</div></div>
-<div class="ttc" id="astructunimux_1_1algorithm_1_1_biquad_html"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_biquad.html">unimux::algorithm::Biquad</a></div><div class="ttdoc">通用二阶节</div><div class="ttdef"><b>Definition</b> biquad.hpp:35</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_biquad_html_aab110d6d6419f5732e0d310082aad13c"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_biquad.html#aab110d6d6419f5732e0d310082aad13c">unimux::algorithm::Biquad::set_coefficients</a></div><div class="ttdeci">void set_coefficients(float b0, float b1, float b2, float a1, float a2)</div><div class="ttdoc">设置系数,保留状态</div><div class="ttdef"><b>Definition</b> biquad.hpp:47</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_butterworth_low_pass_html_a030dbd2d25409430da8b8036e8f25ab6"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a030dbd2d25409430da8b8036e8f25ab6">unimux::algorithm::ButterworthLowPass::set_sample_rate</a></div><div class="ttdeci">void set_sample_rate(float sample_rate_hz)</div><div class="ttdoc">只改采样率</div><div class="ttdef"><b>Definition</b> low_pass.hpp:198</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_butterworth_low_pass_html_a3635a54f6d3512bfbcacbb1e86d4f3f8"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a3635a54f6d3512bfbcacbb1e86d4f3f8">unimux::algorithm::ButterworthLowPass::ButterworthLowPass</a></div><div class="ttdeci">ButterworthLowPass(float sample_rate_hz, float cutoff_hz, float initial=0.0f)</div><div class="ttdoc">按采样率、截止频率与初值构造</div><div class="ttdef"><b>Definition</b> low_pass.hpp:140</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_butterworth_low_pass_html_a56d549196f0652dbd0d1e1384705ed39"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a56d549196f0652dbd0d1e1384705ed39">unimux::algorithm::ButterworthLowPass::set_parameters</a></div><div class="ttdeci">void set_parameters(float sample_rate_hz, float cutoff_hz)</div><div class="ttdoc">重新配置采样率与截止频率</div><div class="ttdef"><b>Definition</b> low_pass.hpp:183</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_butterworth_low_pass_html_a88937664778f69a771964ae927678947"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#a88937664778f69a771964ae927678947">unimux::algorithm::ButterworthLowPass::set_cutoff</a></div><div class="ttdeci">void set_cutoff(float cutoff_hz)</div><div class="ttdoc">只改截止频率</div><div class="ttdef"><b>Definition</b> low_pass.hpp:207</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_butterworth_low_pass_html_acda6132f0a52ced0aee7b6df7995c60f"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#acda6132f0a52ced0aee7b6df7995c60f">unimux::algorithm::ButterworthLowPass::reset</a></div><div class="ttdeci">void reset(float value)</div><div class="ttdoc">复位到指定值</div><div class="ttdef"><b>Definition</b> low_pass.hpp:170</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_butterworth_low_pass_html_ae62efb6d94836aa6af99985b5e52dca2"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_butterworth_low_pass.html#ae62efb6d94836aa6af99985b5e52dca2">unimux::algorithm::ButterworthLowPass::update</a></div><div class="ttdeci">float update(float input)</div><div class="ttdoc">推进一个样本</div><div class="ttdef"><b>Definition</b> low_pass.hpp:156</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_chebyshev_low_pass_html_a022cb2e2e50881ef33d74bfdf429bd84"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a022cb2e2e50881ef33d74bfdf429bd84">unimux::algorithm::ChebyshevLowPass::update</a></div><div class="ttdeci">float update(float input)</div><div class="ttdoc">推进一个样本</div><div class="ttdef"><b>Definition</b> low_pass.hpp:280</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_chebyshev_low_pass_html_a19f20cd4e7f3a213ac3a60235f9950bd"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a19f20cd4e7f3a213ac3a60235f9950bd">unimux::algorithm::ChebyshevLowPass::reset</a></div><div class="ttdeci">void reset(float value)</div><div class="ttdoc">复位到指定值</div><div class="ttdef"><b>Definition</b> low_pass.hpp:294</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_chebyshev_low_pass_html_a768588bf4baa12eb09368eb8a32f6dc4"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a768588bf4baa12eb09368eb8a32f6dc4">unimux::algorithm::ChebyshevLowPass::ChebyshevLowPass</a></div><div class="ttdeci">ChebyshevLowPass(float sample_rate_hz, float cutoff_hz, float ripple_db, float initial=0.0f)</div><div class="ttdoc">按采样率、截止频率、通带波纹与初值构造</div><div class="ttdef"><b>Definition</b> low_pass.hpp:262</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_chebyshev_low_pass_html_a976fe8c13eb78d639ad160b8e5806b8e"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_chebyshev_low_pass.html#a976fe8c13eb78d639ad160b8e5806b8e">unimux::algorithm::ChebyshevLowPass::set_parameters</a></div><div class="ttdeci">void set_parameters(float sample_rate_hz, float cutoff_hz, float ripple_db)</div><div class="ttdoc">重新配置全部参数</div><div class="ttdef"><b>Definition</b> low_pass.hpp:308</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_first_order_low_pass_html_a0673e30b93d791e1e2dfd668eab1b953"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a0673e30b93d791e1e2dfd668eab1b953">unimux::algorithm::FirstOrderLowPass::reset</a></div><div class="ttdeci">void reset(float new_value)</div><div class="ttdoc">复位到指定值</div><div class="ttdef"><b>Definition</b> low_pass.hpp:94</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_first_order_low_pass_html_a0e5da019dfd89aa866df524c72cd59dd"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a0e5da019dfd89aa866df524c72cd59dd">unimux::algorithm::FirstOrderLowPass::set_cutoff</a></div><div class="ttdeci">void set_cutoff(float cutoff_hz)</div><div class="ttdoc">修改截止频率</div><div class="ttdef"><b>Definition</b> low_pass.hpp:82</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_first_order_low_pass_html_a3f3c057ab5abaa7e9e7f8c4adc4cf5ef"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a3f3c057ab5abaa7e9e7f8c4adc4cf5ef">unimux::algorithm::FirstOrderLowPass::FirstOrderLowPass</a></div><div class="ttdeci">FirstOrderLowPass(float cutoff_hz, float initial=0.0f)</div><div class="ttdoc">用截止频率与初值构造</div><div class="ttdef"><b>Definition</b> low_pass.hpp:39</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_first_order_low_pass_html_a6b52f4026f52bc63792e84c50f2bce85"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#a6b52f4026f52bc63792e84c50f2bce85">unimux::algorithm::FirstOrderLowPass::update</a></div><div class="ttdeci">float update(float input, float dt)</div><div class="ttdoc">推进一个样本</div><div class="ttdef"><b>Definition</b> low_pass.hpp:54</div></div>
+<div class="ttc" id="astructunimux_1_1algorithm_1_1_first_order_low_pass_html_ac60f8cdc0d44d47ae8889bce0eae1af6"><div class="ttname"><a href="structunimux_1_1algorithm_1_1_first_order_low_pass.html#ac60f8cdc0d44d47ae8889bce0eae1af6">unimux::algorithm::FirstOrderLowPass::value_</a></div><div class="ttdeci">float value_</div><div class="ttdoc">当前输出,公开便于检查</div><div class="ttdef"><b>Definition</b> low_pass.hpp:100</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

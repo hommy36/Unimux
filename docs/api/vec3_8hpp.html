@@ -203,10 +203,12 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:unimux_3A_3Aalgorithm_3A_3AVec3" id="r_unimux_3A_3Aalgorithm_3A_3AVec3"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1algorithm_1_1_vec3.html">unimux::algorithm::Vec3</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">三维向量  <a href="structunimux_1_1algorithm_1_1_vec3.html#details">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供三维向量运算。 </p>
-<dl class="section date"><dt>Date</dt><dd>2026-12-06 </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-12-06</dd></dl>
+<p>分量用裸 float,不做单位区分:调用方在边界完成单位换算。 模长与归一化都做了溢出保护,极大或极小的输入也能得到正确结果。 </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

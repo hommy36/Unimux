@@ -1,8 +1,6 @@
 var searchData=
 [
-  ['的公共接口_0',['0. 跨 OS 的公共接口',['../md_docs_2system_2runtime.html#autotoc_md604',1,'']]],
-  ['的关系_1',['的关系',['../md_docs_2pal_2gpio.html#autotoc_md517',1,'6. 与旧 pal 的关系'],['../md_docs_2core_2ring__buffer.html#autotoc_md314',1,'&lt;span class=&quot;tt&quot;&gt;peek&lt;/span&gt;、&lt;span class=&quot;tt&quot;&gt;consume_to&lt;/span&gt; 与 &lt;span class=&quot;tt&quot;&gt;pop&lt;/span&gt; 的关系']]],
-  ['的区别_2',['的区别',['../md_docs_2algorithm_2band__pass.html#autotoc_md32',1,'与 BandPass 的区别'],['../md_docs_2algorithm_2mahony.html#autotoc_md107',1,'与 ESKF 的区别'],['../md_docs_2device_2mcp25625.html#autotoc_md380',1,'与 STM32 内置 CAN 的区别']]],
-  ['的原子符号兜底_3',['M0/M0+ 的原子符号兜底',['../md_docs_2pal_2platform.html#autotoc_md537',1,'']]],
-  ['的含义_4',['TimePoint{} 的含义',['../md_docs_2core_2time.html#autotoc_md331',1,'']]]
+  ['用法_0',['用法',['../md_docs_2core_2latest__value.html#autotoc_md290',1,'用法'],['../md_docs_2core_2log.html#autotoc_md296',1,'用法'],['../md_docs_2device_2mcp25625.html#autotoc_md378',1,'用法'],['../md_docs_2device_2motion__collector.html#autotoc_md387',1,'用法'],['../md_docs_2device_2vofa.html#autotoc_md426',1,'用法'],['../md_docs_2device_2xd__power__meter.html#autotoc_md437',1,'用法'],['../md_docs_2pal_2spi.html#autotoc_md553',1,'2. 用法'],['../md_docs_2pal_2gpio.html#autotoc_md518',1,'7. 用法'],['../md_docs_2pal_2exti.html#autotoc_md499',1,'8. 用法'],['../md_docs_2pal_2clock.html#autotoc_md488',1,'9. 用法'],['../md_docs_2algorithm_2kalman.html#autotoc_md84',1,'EKF 用法']]],
+  ['用_20canid_1',['为什么 ID 用 CANId',['../md_docs_2pal_2can.html#autotoc_md463',1,'']]],
+  ['用_20gpio_20端口_2',['通 用 GPIO 端口',['../md_docs_2pal_2gpio.html',1,'pal']]]
 ];

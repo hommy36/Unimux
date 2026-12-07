@@ -137,25 +137,28 @@
     });
   }
 
-  function buildItem(node) {
+  /* flat:顶栏悬浮面板只展开一层,面板内部不再展开子项 */
+  function buildItem(node, flat) {
     var li = el('li', 'ux-menu-item');
     var row = el('div', 'ux-menu-row');
-    var link = el('a', 'ux-menu-link');
     var text = node[0] || '';
     var href = resolveLink(node[1]);
+    var link;
 
-    link.textContent = text;
     if (href) {
+      link = el('a', 'ux-menu-link');
+      link.textContent = text;
       link.setAttribute('href', href);
       if (isCurrent(href)) link.classList.add('is-current');
     } else {
-      link.setAttribute('href', 'javascript:void(0)');
-      link.classList.add('ux-menu-link-nolink');
+      link = el(flat ? 'span' : 'a', 'ux-menu-link ux-menu-link-nolink');
+      link.textContent = text;
+      if (!flat) link.setAttribute('href', 'javascript:void(0)');
     }
     row.appendChild(link);
     li.appendChild(row);
 
-    if (node[2] == null) return li;
+    if (flat || node[2] == null) return li;
 
     var toggle = el('button', 'ux-menu-toggle');
     toggle.type = 'button';
@@ -301,7 +304,7 @@
           body.appendChild(empty);
         } else {
           var list = el('ul', 'ux-menu-list');
-          arr.forEach(function (child) { list.appendChild(buildItem(child)); });
+          arr.forEach(function (child) { list.appendChild(buildItem(child, true)); });
           body.appendChild(list);
         }
         positionPanel();

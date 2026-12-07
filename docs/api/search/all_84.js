@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['板级装配_0',['板级装配',['../md_docs_2pal_2hal2.html#autotoc_md522',1,'']]]
+  ['期间必须屏蔽生产者中断_0',['&lt;span class=&quot;tt&quot;&gt;pop&lt;/span&gt; 期间必须屏蔽生产者中断',['../md_docs_2core_2ring__buffer.html#autotoc_md313',1,'']]]
 ];

@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['引脚状态_0',['7. 引脚状态',['../md_docs_2pal_2exti.html#autotoc_md498',1,'']]],
-  ['引脚表示_1',['3. 引脚表示',['../md_docs_2pal_2gpio.html#autotoc_md514',1,'']]]
+  ['异或校验_0',['&lt;span class=&quot;tt&quot;&gt;xor8&lt;/span&gt; 异或校验',['../md_docs_2algorithm_2checksum.html#autotoc_md45',1,'']]],
+  ['异步传输（dma）_1',['3. 异步传输（DMA）',['../md_docs_2pal_2spi.html#autotoc_md554',1,'']]],
+  ['异步提交（dma）_2',['2.1 异步提交（DMA）',['../md_docs_2pal_2i2c.html#autotoc_md529',1,'']]]
 ];

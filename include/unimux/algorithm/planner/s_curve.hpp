@@ -25,11 +25,27 @@
 // 第一版只支持对称的加/减速度上限,不支持非零初速度直达目标。
 namespace unimux::algorithm
 {
+/**
+ * @brief 七段有界 jerk 的轨迹
+ * @details jerk 序列为 +J、0、-J、0、-J、0、+J,段间加速度连续。
+ *          支持静止到静止,以及从任意状态的有界 jerk 刹停。
+ * @note 只支持对称的加减速度上限,不支持非零初速度直达目标。
+ */
 class SCurveTrajectory
 {
 public:
+    /// 七段轨迹的 jerk 在段内恒定、段间跳变,整体有界
     static constexpr bool HAS_BOUNDED_JERK = true;
 
+    /**
+     * @brief 规划静止到静止的轨迹
+     * @param start 起始位置
+     * @param goal 目标位置
+     * @param limits 运动约束
+     * @param out 规划结果写入这里
+     * @return 成功返回 Ok;约束或输入非法返回 InvalidArgument;
+     *         终点一致性校验失败返回 NumericalFailure
+     */
     static PlanStatus plan(float start, float goal, JerkLimits limits,
                            SCurveTrajectory &out) noexcept
     {
@@ -75,8 +91,16 @@ public:
         return PlanStatus::Ok;
     }
 
-    // 有界 jerk 刹停:先把当前加速度降到零,再做一次对称的速度减速。
-    // 停止位置由当前状态和约束决定,可能越出原目标。
+    /**
+     * @brief 从任意状态做有界 jerk 刹停
+     * @param start 起始状态
+     * @param limits 运动约束
+     * @param out 规划结果写入这里
+     * @return 成功返回 Ok;约束或输入非法返回 InvalidArgument;
+     *         当前加速度或速度超出上限返回 Infeasible;计算异常返回 NumericalFailure
+     * @note 先把当前加速度降到零,再做一次对称的速度减速。
+     *       停止位置由当前状态和约束决定,可能越出原目标。
+     */
     static PlanStatus plan_stop(MotionState start, JerkLimits limits,
                                 SCurveTrajectory &out) noexcept
     {
@@ -143,7 +167,12 @@ public:
         return PlanStatus::Ok;
     }
 
-    // 纯查询。到达终端时间后保持终点状态。
+    /**
+     * @brief 在给定时刻采样
+     * @param time 相对轨迹起点的时间,单位秒
+     * @return 采样结果;未规划或时间非有限时返回无效样本
+     * @note 纯查询。到达终端时间后保持终点状态。
+     */
     [[nodiscard]] MotionSample sample(float time) const noexcept
     {
         if (!is_valid_ || !std::isfinite(time))
@@ -157,11 +186,19 @@ public:
         return trajectory_.sample(time);
     }
 
+    /**
+     * @brief 读取总时长
+     * @return 时长,单位秒
+     */
     [[nodiscard]] float duration() const noexcept
     {
         return trajectory_.duration();
     }
 
+    /**
+     * @brief 读取终点状态
+     * @return 终点状态;未规划时三个分量都是 NaN
+     */
     [[nodiscard]] MotionState end_state() const noexcept
     {
         if (!is_valid_)
@@ -172,12 +209,21 @@ public:
         return end_;
     }
 
+    /**
+     * @brief 轨迹是否可用
+     * @return true 表示规划成功过
+     */
     [[nodiscard]] bool is_valid() const noexcept
     {
         return is_valid_;
     }
 
 private:
+    /**
+     * @brief 判断约束是否为正的有限值
+     * @param limits 运动约束
+     * @return true 表示合法
+     */
     [[nodiscard]] static bool valid_limits(const JerkLimits &limits) noexcept
     {
         return std::isfinite(limits.max_velocity) && limits.max_velocity > 0.0f &&
@@ -185,18 +231,37 @@ private:
                std::isfinite(limits.max_jerk) && limits.max_jerk > 0.0f;
     }
 
+    /**
+     * @brief 判断状态三个分量是否都是有限值
+     * @param state 待检查的状态
+     * @return true 表示有限
+     */
     [[nodiscard]] static bool finite_state(const MotionState &state) noexcept
     {
         return std::isfinite(state.position) && std::isfinite(state.velocity) &&
                std::isfinite(state.acceleration);
     }
 
-    // 负的小阶段时长按浮点容差归零,较大的负值视为计算失败。
+    /**
+     * @brief 判断时长是否可以接受
+     * @param value 待判断的时长
+     * @param tolerance 允许的负偏差
+     * @return true 表示有限且不低于负容差
+     * @note 负的小阶段时长按浮点容差归零,较大的负值视为计算失败。
+     */
     [[nodiscard]] static bool nonnegative(float value, float tolerance) noexcept
     {
         return std::isfinite(value) && value >= -tolerance;
     }
 
+    /**
+     * @brief 追加静止到静止的七段序列
+     * @param trajectory 目标轨迹
+     * @param length 位移的绝对值
+     * @param direction 运动方向,取 1 或 -1
+     * @param limits 运动约束
+     * @return 成功返回 Ok;计算异常返回 NumericalFailure
+     */
     static PlanStatus append_rest_profile(PiecewiseTrajectory<7> &trajectory, float length,
                                           float direction, JerkLimits limits) noexcept
     {
@@ -294,7 +359,14 @@ private:
         return PlanStatus::Ok;
     }
 
-    // 从零加速度、非零速度出发的对称减速:jerk 为 -sign(v)J, 0, +sign(v)J。
+    /**
+     * @brief 追加对称减速的三段序列
+     * @param trajectory 目标轨迹
+     * @param velocity 当前速度,必须非零
+     * @param limits 运动约束
+     * @return 成功返回 Ok;计算异常返回 NumericalFailure
+     * @note 从零加速度出发,jerk 依次为负方向 J、0、正方向 J。
+     */
     static PlanStatus append_stop_profile(PiecewiseTrajectory<7> &trajectory, float velocity,
                                           JerkLimits limits) noexcept
     {
@@ -343,8 +415,8 @@ private:
         return PlanStatus::Ok;
     }
 
-    PiecewiseTrajectory<7> trajectory_{};
-    MotionState end_{};
-    bool is_valid_{false};
+    PiecewiseTrajectory<7> trajectory_{};    ///< 分段轨迹
+    MotionState end_{};                      ///< 终点状态
+    bool is_valid_{false};                   ///< 是否已成功规划
 };
 }    // namespace unimux::algorithm

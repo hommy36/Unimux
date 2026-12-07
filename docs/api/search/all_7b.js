@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['故障汇总_0',['故障汇总',['../md_docs_2system_2health.html',1,'system']]]
+  ['支持的参数范围_0',['支持的参数范围',['../md_docs_2algorithm_2biquad.html#autotoc_md39',1,'']]]
 ];

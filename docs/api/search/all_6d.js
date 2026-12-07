@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['异或校验_0',['&lt;span class=&quot;tt&quot;&gt;xor8&lt;/span&gt; 异或校验',['../md_docs_2algorithm_2checksum.html#autotoc_md45',1,'']]],
-  ['异步传输（dma）_1',['3. 异步传输（DMA）',['../md_docs_2pal_2spi.html#autotoc_md554',1,'']]],
-  ['异步提交（dma）_2',['2.1 异步提交（DMA）',['../md_docs_2pal_2i2c.html#autotoc_md529',1,'']]]
+  ['应答帧_2026_20字节_0',['3. 应答帧(26 字节)',['../md_docs_2device_2unitree__servo.html#autotoc_md419',1,'']]]
 ];

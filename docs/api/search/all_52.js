@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['唤醒_0',['范式 B：队列 + 唤醒',['../md_docs_2core_2event__hook.html#autotoc_md284',1,'']]]
+  ['和估计器怎么接_0',['和估计器怎么接',['../md_docs_2algorithm_2accel__gate.html#autotoc_md7',1,'']]],
+  ['和校验_1',['和校验',['../md_docs_2algorithm_2checksum.html#autotoc_md43',1,'']]]
 ];

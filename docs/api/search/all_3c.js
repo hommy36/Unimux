@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['典型用法_0',['典型用法',['../md_docs_2algorithm_2vqf.html#autotoc_md224',1,'典型用法'],['../md_docs_2device_2bmi088.html#autotoc_md345',1,'3. 典型用法'],['../md_docs_2device_2dji__motor.html#autotoc_md363',1,'3. 典型用法'],['../md_docs_2device_2rc.html#autotoc_md393',1,'3. 典型用法'],['../md_docs_2pal_2watchdog.html#autotoc_md586',1,'3. 典型用法'],['../md_docs_2device_2damiao__motor.html#autotoc_md356',1,'4. 典型用法'],['../md_docs_2device_2unitree__servo.html#autotoc_md420',1,'4. 典型用法'],['../md_docs_2pal_2adc.html#autotoc_md457',1,'4. 典型用法'],['../md_docs_2pal_2flash.html#autotoc_md507',1,'4. 典型用法'],['../md_docs_2pal_2i2c.html#autotoc_md531',1,'4. 典型用法'],['../md_docs_2pal_2pwm.html#autotoc_md543',1,'4. 典型用法'],['../md_docs_2pal_2uart.html#autotoc_md569',1,'4. 典型用法'],['../md_docs_2device_2robostride__motor.html#autotoc_md408',1,'5. 典型用法'],['../md_docs_2core_2ring__buffer.html#autotoc_md318',1,'6. 典型用法']]]
+  ['六轴与九轴_0',['六轴与九轴',['../md_docs_2algorithm_2mahony.html#autotoc_md104',1,'']]]
 ];

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['返回状态_0',['返回状态',['../md_docs_2pal_2usb__cdc.html#autotoc_md578',1,'']]]
+  ['运算符_0',['运算符',['../md_docs_2algorithm_2matrix.html#autotoc_md123',1,'运算符'],['../md_docs_2algorithm_2vec3.html#autotoc_md213',1,'运算符']]]
 ];

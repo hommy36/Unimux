@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['zero_5ftolerance_0',['ZERO_TOLERANCE',['../math_8hpp.html#a608108bd6fe7934d06b30d7dc2d73d88',1,'unimux::algorithm']]]
+  ['x_0',['x',['../structunimux_1_1algorithm_1_1_vec3.html#a4b4e9c0b2987663efc7a47810825fdf9',1,'unimux::algorithm::Vec3']]]
 ];

@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['线共享规则_0',['3. EXTI 线共享规则',['../md_docs_2pal_2exti.html#autotoc_md494',1,'']]]
+  ['约束与坑_0',['约束与坑',['../md_docs_2core_2result.html#autotoc_md307',1,'约束与坑'],['../md_docs_2pal_2timer.html#autotoc_md560',1,'约束与坑']]],
+  ['约束_1',['约束',['../pal.html#autotoc_md547',1,'约束'],['../md_docs_2pal_2flash.html#autotoc_md506',1,'3. 约束']]]
 ];

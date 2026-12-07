@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['元素访问_0',['元素访问',['../md_docs_2algorithm_2matrix.html#autotoc_md122',1,'']]]
+  ['偏特化_0',['noexcept 偏特化',['../md_docs_2core_2callback.html#autotoc_md263',1,'']]]
 ];

@@ -146,23 +146,180 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::algorithm::FirstOrderLowPass Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>一阶低通  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="low__pass_8hpp_source.html">low_pass.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a3f3c057ab5abaa7e9e7f8c4adc4cf5ef" id="r_a3f3c057ab5abaa7e9e7f8c4adc4cf5ef"><td class="memItemLeft"><a id="a3f3c057ab5abaa7e9e7f8c4adc4cf5ef" name="a3f3c057ab5abaa7e9e7f8c4adc4cf5ef"></a>
-&#160;</td><td class="memItemRight"><b>FirstOrderLowPass</b> (float cutoff_hz, float initial=0.0f)</td></tr>
-<tr class="memitem:a6b52f4026f52bc63792e84c50f2bce85" id="r_a6b52f4026f52bc63792e84c50f2bce85"><td class="memItemLeft"><a id="a6b52f4026f52bc63792e84c50f2bce85" name="a6b52f4026f52bc63792e84c50f2bce85"></a>
-float&#160;</td><td class="memItemRight"><b>update</b> (float input, float dt)</td></tr>
-<tr class="memitem:a0e5da019dfd89aa866df524c72cd59dd" id="r_a0e5da019dfd89aa866df524c72cd59dd"><td class="memItemLeft"><a id="a0e5da019dfd89aa866df524c72cd59dd" name="a0e5da019dfd89aa866df524c72cd59dd"></a>
-void&#160;</td><td class="memItemRight"><b>set_cutoff</b> (float cutoff_hz)</td></tr>
-<tr class="memitem:a0673e30b93d791e1e2dfd668eab1b953" id="r_a0673e30b93d791e1e2dfd668eab1b953"><td class="memItemLeft"><a id="a0673e30b93d791e1e2dfd668eab1b953" name="a0673e30b93d791e1e2dfd668eab1b953"></a>
-void&#160;</td><td class="memItemRight"><b>reset</b> (float new_value)</td></tr>
+<tr class="memitem:a3f3c057ab5abaa7e9e7f8c4adc4cf5ef" id="r_a3f3c057ab5abaa7e9e7f8c4adc4cf5ef"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3f3c057ab5abaa7e9e7f8c4adc4cf5ef">FirstOrderLowPass</a> (float cutoff_hz, float initial=0.0f)</td></tr>
+<tr class="memdesc:a3f3c057ab5abaa7e9e7f8c4adc4cf5ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">用截止频率与初值构造  <br /></td></tr>
+<tr class="memitem:a6b52f4026f52bc63792e84c50f2bce85" id="r_a6b52f4026f52bc63792e84c50f2bce85"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a6b52f4026f52bc63792e84c50f2bce85">update</a> (float input, float dt)</td></tr>
+<tr class="memdesc:a6b52f4026f52bc63792e84c50f2bce85"><td class="mdescLeft">&#160;</td><td class="mdescRight">推进一个样本  <br /></td></tr>
+<tr class="memitem:a0e5da019dfd89aa866df524c72cd59dd" id="r_a0e5da019dfd89aa866df524c72cd59dd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0e5da019dfd89aa866df524c72cd59dd">set_cutoff</a> (float cutoff_hz)</td></tr>
+<tr class="memdesc:a0e5da019dfd89aa866df524c72cd59dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">修改截止频率  <br /></td></tr>
+<tr class="memitem:a0673e30b93d791e1e2dfd668eab1b953" id="r_a0673e30b93d791e1e2dfd668eab1b953"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0673e30b93d791e1e2dfd668eab1b953">reset</a> (float new_value)</td></tr>
+<tr class="memdesc:a0673e30b93d791e1e2dfd668eab1b953"><td class="mdescLeft">&#160;</td><td class="mdescRight">复位到指定值  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ac60f8cdc0d44d47ae8889bce0eae1af6" id="r_ac60f8cdc0d44d47ae8889bce0eae1af6"><td class="memItemLeft"><a id="ac60f8cdc0d44d47ae8889bce0eae1af6" name="ac60f8cdc0d44d47ae8889bce0eae1af6"></a>
 float&#160;</td><td class="memItemRight"><b>value_</b></td></tr>
+<tr class="memdesc:ac60f8cdc0d44d47ae8889bce0eae1af6"><td class="mdescLeft">&#160;</td><td class="mdescRight">当前输出,公开便于检查 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>一阶低通 </p>
+<p>系数按 dt 精确计算,支持变步长。 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a3f3c057ab5abaa7e9e7f8c4adc4cf5ef" name="a3f3c057ab5abaa7e9e7f8c4adc4cf5ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f3c057ab5abaa7e9e7f8c4adc4cf5ef">&#9670;&#160;</a></span>FirstOrderLowPass()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::algorithm::FirstOrderLowPass::FirstOrderLowPass </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>cutoff_hz</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>initial</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.0f</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>用截止频率与初值构造 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">cutoff_hz</td><td>截止频率,单位赫兹 </td></tr>
+    <tr><td class="paramname">initial</td><td>初始输出值 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a0673e30b93d791e1e2dfd668eab1b953" name="a0673e30b93d791e1e2dfd668eab1b953"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0673e30b93d791e1e2dfd668eab1b953">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::algorithm::FirstOrderLowPass::reset </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>new_value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>复位到指定值 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">new_value</td><td>新的输出值 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>稳态下立刻等于该值,不产生阶跃。 </dd></dl>
+
+</div>
+</div>
+<a id="a0e5da019dfd89aa866df524c72cd59dd" name="a0e5da019dfd89aa866df524c72cd59dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e5da019dfd89aa866df524c72cd59dd">&#9670;&#160;</a></span>set_cutoff()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::algorithm::FirstOrderLowPass::set_cutoff </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>cutoff_hz</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>修改截止频率 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">cutoff_hz</td><td>新截止频率,单位赫兹 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>缓存的系数随之失效,下一次 update 重算;状态保留,输出连续。 </dd></dl>
+
+</div>
+</div>
+<a id="a6b52f4026f52bc63792e84c50f2bce85" name="a6b52f4026f52bc63792e84c50f2bce85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b52f4026f52bc63792e84c50f2bce85">&#9670;&#160;</a></span>update()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float unimux::algorithm::FirstOrderLowPass::update </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>input</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>推进一个样本 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">input</td><td>输入值 </td></tr>
+    <tr><td class="paramname">dt</td><td>距上一样本的时长,必须为正 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>滤波后的输出 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>非有限输入原样返回且不改状态,让上层看到异常值。 dt 非法时这一拍不推进,返回上一拍输出;时间源有效性由调用方判断。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/algorithm/signal/filter/<a class="el" href="low__pass_8hpp_source.html">low_pass.hpp</a></li>
 </ul>

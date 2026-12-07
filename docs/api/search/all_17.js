@@ -12,7 +12,7 @@ var searchData=
   ['norm_5fsquared_20与_20norm_9',['norm_squared 与 norm',['../md_docs_2algorithm_2quaternion.html#autotoc_md168',1,'']]],
   ['normal_10',['Normal',['../namespaceunimux_1_1device.html#a844f27983ec4807ff6f298e3ffd54f87a960b44c579bc2f6818d2daaf9e4c16f0',1,'unimux::device']]],
   ['normalize_5ftolerance_11',['NORMALIZE_TOLERANCE',['../math_8hpp.html#a940e65ab184c3ece84c39e530a70ca9a',1,'unimux::algorithm']]],
-  ['normalized_12',['normalized',['../md_docs_2algorithm_2quaternion.html#autotoc_md169',1,'normalized'],['../md_docs_2algorithm_2vec3.html#autotoc_md216',1,'normalized']]],
+  ['normalized_12',['normalized',['../structunimux_1_1algorithm_1_1_vec3.html#a63f17395282c139789f6a4b52eb3c6ce',1,'unimux::algorithm::Vec3::normalized()'],['../md_docs_2algorithm_2quaternion.html#autotoc_md169',1,'normalized'],['../md_docs_2algorithm_2vec3.html#autotoc_md216',1,'normalized']]],
   ['notch_13',['Notch',['../structunimux_1_1algorithm_1_1_notch.html',1,'unimux::algorithm::Notch'],['../structunimux_1_1algorithm_1_1_notch.html#aa8015d506248f827489de9d5d90403cb',1,'unimux::algorithm::Notch::Notch()']]],
   ['notch_20hpp_14',['notch.hpp',['../md_docs_2algorithm_2notch.html',1,'algorithm']]],
   ['notch_2ehpp_15',['notch.hpp',['../notch_8hpp.html',1,'']]],

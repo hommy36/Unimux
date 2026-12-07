@@ -146,30 +146,256 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::algorithm::SCurveTrajectory Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>七段有界 jerk 的轨迹  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="s__curve_8hpp_source.html">s_curve.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a2210b0791ebed6dbbbfe313c2336d0b7" id="r_a2210b0791ebed6dbbbfe313c2336d0b7"><td class="memItemLeft"><a id="a2210b0791ebed6dbbbfe313c2336d0b7" name="a2210b0791ebed6dbbbfe313c2336d0b7"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><b>sample</b> (float time) const noexcept</td></tr>
-<tr class="memitem:a9596df9ee7e506b84352dc60f7ecdc22" id="r_a9596df9ee7e506b84352dc60f7ecdc22"><td class="memItemLeft"><a id="a9596df9ee7e506b84352dc60f7ecdc22" name="a9596df9ee7e506b84352dc60f7ecdc22"></a>
-float&#160;</td><td class="memItemRight"><b>duration</b> () const noexcept</td></tr>
-<tr class="memitem:ab0b2a899031efd2aba62a6a315b9e2b9" id="r_ab0b2a899031efd2aba62a6a315b9e2b9"><td class="memItemLeft"><a id="ab0b2a899031efd2aba62a6a315b9e2b9" name="ab0b2a899031efd2aba62a6a315b9e2b9"></a>
-<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>&#160;</td><td class="memItemRight"><b>end_state</b> () const noexcept</td></tr>
-<tr class="memitem:a6e3b1a75af7cf6443a063de96f655785" id="r_a6e3b1a75af7cf6443a063de96f655785"><td class="memItemLeft"><a id="a6e3b1a75af7cf6443a063de96f655785" name="a6e3b1a75af7cf6443a063de96f655785"></a>
-bool&#160;</td><td class="memItemRight"><b>is_valid</b> () const noexcept</td></tr>
+<tr class="memitem:a2210b0791ebed6dbbbfe313c2336d0b7" id="r_a2210b0791ebed6dbbbfe313c2336d0b7"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2210b0791ebed6dbbbfe313c2336d0b7">sample</a> (float time) const noexcept</td></tr>
+<tr class="memdesc:a2210b0791ebed6dbbbfe313c2336d0b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">在给定时刻采样  <br /></td></tr>
+<tr class="memitem:a9596df9ee7e506b84352dc60f7ecdc22" id="r_a9596df9ee7e506b84352dc60f7ecdc22"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a9596df9ee7e506b84352dc60f7ecdc22">duration</a> () const noexcept</td></tr>
+<tr class="memdesc:a9596df9ee7e506b84352dc60f7ecdc22"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取总时长  <br /></td></tr>
+<tr class="memitem:ab0b2a899031efd2aba62a6a315b9e2b9" id="r_ab0b2a899031efd2aba62a6a315b9e2b9"><td class="memItemLeft"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab0b2a899031efd2aba62a6a315b9e2b9">end_state</a> () const noexcept</td></tr>
+<tr class="memdesc:ab0b2a899031efd2aba62a6a315b9e2b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取终点状态  <br /></td></tr>
+<tr class="memitem:a6e3b1a75af7cf6443a063de96f655785" id="r_a6e3b1a75af7cf6443a063de96f655785"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a6e3b1a75af7cf6443a063de96f655785">is_valid</a> () const noexcept</td></tr>
+<tr class="memdesc:a6e3b1a75af7cf6443a063de96f655785"><td class="mdescLeft">&#160;</td><td class="mdescRight">轨迹是否可用  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a20b3568efa4c96cfc73092d7d0ba3712" id="r_a20b3568efa4c96cfc73092d7d0ba3712"><td class="memItemLeft"><a id="a20b3568efa4c96cfc73092d7d0ba3712" name="a20b3568efa4c96cfc73092d7d0ba3712"></a>
-static PlanStatus&#160;</td><td class="memItemRight"><b>plan</b> (float start, float goal, <a class="el" href="structunimux_1_1algorithm_1_1_jerk_limits.html">JerkLimits</a> limits, <a class="el" href="classunimux_1_1algorithm_1_1_s_curve_trajectory.html">SCurveTrajectory</a> &amp;out) noexcept</td></tr>
-<tr class="memitem:af556c52ecae33264e96ec011ce0e0b40" id="r_af556c52ecae33264e96ec011ce0e0b40"><td class="memItemLeft"><a id="af556c52ecae33264e96ec011ce0e0b40" name="af556c52ecae33264e96ec011ce0e0b40"></a>
-static PlanStatus&#160;</td><td class="memItemRight"><b>plan_stop</b> (<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> start, <a class="el" href="structunimux_1_1algorithm_1_1_jerk_limits.html">JerkLimits</a> limits, <a class="el" href="classunimux_1_1algorithm_1_1_s_curve_trajectory.html">SCurveTrajectory</a> &amp;out) noexcept</td></tr>
+<tr class="memitem:a20b3568efa4c96cfc73092d7d0ba3712" id="r_a20b3568efa4c96cfc73092d7d0ba3712"><td class="memItemLeft">static PlanStatus&#160;</td><td class="memItemRight"><a class="el" href="#a20b3568efa4c96cfc73092d7d0ba3712">plan</a> (float start, float goal, <a class="el" href="structunimux_1_1algorithm_1_1_jerk_limits.html">JerkLimits</a> limits, <a class="el" href="classunimux_1_1algorithm_1_1_s_curve_trajectory.html">SCurveTrajectory</a> &amp;out) noexcept</td></tr>
+<tr class="memdesc:a20b3568efa4c96cfc73092d7d0ba3712"><td class="mdescLeft">&#160;</td><td class="mdescRight">规划静止到静止的轨迹  <br /></td></tr>
+<tr class="memitem:af556c52ecae33264e96ec011ce0e0b40" id="r_af556c52ecae33264e96ec011ce0e0b40"><td class="memItemLeft">static PlanStatus&#160;</td><td class="memItemRight"><a class="el" href="#af556c52ecae33264e96ec011ce0e0b40">plan_stop</a> (<a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> start, <a class="el" href="structunimux_1_1algorithm_1_1_jerk_limits.html">JerkLimits</a> limits, <a class="el" href="classunimux_1_1algorithm_1_1_s_curve_trajectory.html">SCurveTrajectory</a> &amp;out) noexcept</td></tr>
+<tr class="memdesc:af556c52ecae33264e96ec011ce0e0b40"><td class="mdescLeft">&#160;</td><td class="mdescRight">从任意状态做有界 jerk 刹停  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a6cd3fc2ec7d35d3195accc226b65b081" id="r_a6cd3fc2ec7d35d3195accc226b65b081"><td class="memItemLeft"><a id="a6cd3fc2ec7d35d3195accc226b65b081" name="a6cd3fc2ec7d35d3195accc226b65b081"></a>
 static constexpr bool&#160;</td><td class="memItemRight"><b>HAS_BOUNDED_JERK</b> = true</td></tr>
+<tr class="memdesc:a6cd3fc2ec7d35d3195accc226b65b081"><td class="mdescLeft">&#160;</td><td class="mdescRight">七段轨迹的 jerk 在段内恒定、段间跳变,整体有界 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>七段有界 jerk 的轨迹 </p>
+<p>jerk 序列为 +J、0、-J、0、-J、0、+J,段间加速度连续。 支持静止到静止,以及从任意状态的有界 jerk 刹停。 </p><dl class="section note"><dt>Note</dt><dd>只支持对称的加减速度上限,不支持非零初速度直达目标。 </dd></dl>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a9596df9ee7e506b84352dc60f7ecdc22" name="a9596df9ee7e506b84352dc60f7ecdc22"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9596df9ee7e506b84352dc60f7ecdc22">&#9670;&#160;</a></span>duration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float unimux::algorithm::SCurveTrajectory::duration </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取总时长 </p>
+<dl class="section return"><dt>Returns</dt><dd>时长,单位秒 </dd></dl>
+
+</div>
+</div>
+<a id="ab0b2a899031efd2aba62a6a315b9e2b9" name="ab0b2a899031efd2aba62a6a315b9e2b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0b2a899031efd2aba62a6a315b9e2b9">&#9670;&#160;</a></span>end_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a> unimux::algorithm::SCurveTrajectory::end_state </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取终点状态 </p>
+<dl class="section return"><dt>Returns</dt><dd>终点状态;未规划时三个分量都是 NaN </dd></dl>
+
+</div>
+</div>
+<a id="a6e3b1a75af7cf6443a063de96f655785" name="a6e3b1a75af7cf6443a063de96f655785"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e3b1a75af7cf6443a063de96f655785">&#9670;&#160;</a></span>is_valid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::algorithm::SCurveTrajectory::is_valid </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>轨迹是否可用 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示规划成功过 </dd></dl>
+
+</div>
+</div>
+<a id="a20b3568efa4c96cfc73092d7d0ba3712" name="a20b3568efa4c96cfc73092d7d0ba3712"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a20b3568efa4c96cfc73092d7d0ba3712">&#9670;&#160;</a></span>plan()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">PlanStatus unimux::algorithm::SCurveTrajectory::plan </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>goal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_jerk_limits.html">JerkLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1algorithm_1_1_s_curve_trajectory.html">SCurveTrajectory</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>规划静止到静止的轨迹 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">start</td><td>起始位置 </td></tr>
+    <tr><td class="paramname">goal</td><td>目标位置 </td></tr>
+    <tr><td class="paramname">limits</td><td>运动约束 </td></tr>
+    <tr><td class="paramname">out</td><td>规划结果写入这里 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;约束或输入非法返回 InvalidArgument; 终点一致性校验失败返回 NumericalFailure </dd></dl>
+
+</div>
+</div>
+<a id="af556c52ecae33264e96ec011ce0e0b40" name="af556c52ecae33264e96ec011ce0e0b40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af556c52ecae33264e96ec011ce0e0b40">&#9670;&#160;</a></span>plan_stop()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">PlanStatus unimux::algorithm::SCurveTrajectory::plan_stop </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_motion_state.html">MotionState</a></td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1algorithm_1_1_jerk_limits.html">JerkLimits</a></td>          <td class="paramname"><span class="paramname"><em>limits</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1algorithm_1_1_s_curve_trajectory.html">SCurveTrajectory</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>从任意状态做有界 jerk 刹停 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">start</td><td>起始状态 </td></tr>
+    <tr><td class="paramname">limits</td><td>运动约束 </td></tr>
+    <tr><td class="paramname">out</td><td>规划结果写入这里 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;约束或输入非法返回 InvalidArgument; 当前加速度或速度超出上限返回 Infeasible;计算异常返回 NumericalFailure </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>先把当前加速度降到零,再做一次对称的速度减速。 停止位置由当前状态和约束决定,可能越出原目标。 </dd></dl>
+
+</div>
+</div>
+<a id="a2210b0791ebed6dbbbfe313c2336d0b7" name="a2210b0791ebed6dbbbfe313c2336d0b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2210b0791ebed6dbbbfe313c2336d0b7">&#9670;&#160;</a></span>sample()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1algorithm_1_1_motion_sample.html">MotionSample</a> unimux::algorithm::SCurveTrajectory::sample </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>time</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>在给定时刻采样 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">time</td><td>相对轨迹起点的时间,单位秒 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>采样结果;未规划或时间非有限时返回无效样本 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>纯查询。到达终端时间后保持终点状态。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/algorithm/planner/<a class="el" href="s__curve_8hpp_source.html">s_curve.hpp</a></li>
 </ul>
