@@ -25,8 +25,8 @@
 var NAVTREE =
 [
   [ "unimux", "index.html", [
-    [ "依赖方向", "index.html#autotoc_md658", null ],
-    [ "模块索引", "index.html#autotoc_md659", null ],
+    [ "依赖方向", "index.html#autotoc_md589", null ],
+    [ "模块索引", "index.html#autotoc_md590", null ],
     [ "Algorithm 概览", "algorithm.html", "algorithm" ],
     [ "Core 概览", "core.html", "core" ],
     [ "Device 层结构", "device.html", "device" ],
@@ -69,19 +69,19 @@ var NAVTREE =
 
 var NAVTREEINDEX =
 [
-"accel__gate_8hpp_source.html",
-"classunimux_1_1device_1_1_d_j_i_motor.html#a438e556d355216921ae72ad95fe08d50",
-"classunimux_1_1device_1_1_unitree_servo.html#a3779c1d32b644c941b3183cd5aa769c2",
-"classunimux_1_1pal_1_1_p_w_m_port.html#a0a8df5afac5781927012fa2c72173b1a",
-"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html",
-"classunimux_1_1system_1_1_sample_service.html#a898b6a111f5e31a5b0c540d2c9324960",
-"gpio_8hpp.html",
-"md_docs_2algorithm_2quaternion.html#autotoc_md237",
-"md_docs_2device_2xd__power__meter.html#autotoc_md505",
-"namespaceunimux_1_1core.html#af9078058f578ce61fb95f89c817cf21c",
-"structunimux_1_1algorithm_1_1_matrix.html",
-"structunimux_1_1device_1_1_motor_feedback.html#a4c091f8e1b68bcafcb455c99b6df0985",
-"structunimux_1_1pal_1_1_c_a_n_f_d_frame.html#a4d82df3483ba550cd33f4c680ddc3375"
+"accel__gate_8hpp.html",
+"classunimux_1_1device_1_1_d_j_i_motor.html#a04d26cc1f0344f2b30af0dd8376ba1ab",
+"classunimux_1_1device_1_1_unitree_servo.html#a13ced50b6ff3311303a8350bb6f20e43",
+"classunimux_1_1pal_1_1_i2_c_port.html#aa4d9df21edf30ce101169aa11ac12ee1",
+"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#aeb5f808e08fea55298710cf95ddcc089",
+"classunimux_1_1system_1_1_sample_service.html#a63e874fbaf2bd9526adaeae4806d7d58",
+"functions_vars_v.html",
+"md_docs_2algorithm_2online.html#autotoc_md154",
+"md_docs_2device_2unitree__servo.html#autotoc_md422",
+"namespaceunimux_1_1core.html#aa94979986015480494ba99ca58e72cce",
+"structunimux_1_1algorithm_1_1_euler_z_y_x.html",
+"structunimux_1_1device_1_1_motion_collector_1_1_config.html#ad2712d2e0061db7d7dd5848895997cdc",
+"structunimux_1_1module_1_1_attitude_state.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

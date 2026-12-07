@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">xd_power_meter.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md503"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md434"></a></p>
 <p>溪地创新功率计,标准 CAN 帧解析。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md504"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md435"></a>
 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>XDPowerMeterConfig</div>
 <div class="line">{</div>
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    std::uint32_t frame_count() const noexcept;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">PowerMeterState</span> 包含 <span class="tt">voltage_v</span>、<span class="tt">current_a</span>、<span class="tt">power_w</span>、时间戳和有效标志。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md505"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md436"></a>
 解析</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <td class="markdownTableBodyNone">2~3  </td><td class="markdownTableBodyNone">电流,uint16 小端,放大 100 倍  </td></tr>
 </table>
 <p>功率由电压乘电流得到,不由报文直接给出。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md506"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md437"></a>
 用法</h1>
 <div class="fragment"><div class="line">XDPowerMeter power{XDPowerMeterConfig{0x212U, 100U}};</div>
 <div class="line">router.add(pal::CANId{0x212U, <span class="keyword">false</span>}, {&amp;on_power_frame, &amp;power});</div>
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    <span class="comment">// 功率数据失效,限制输出</span></div>
 <div class="line">}</div>
 </div><!-- fragment --><p>旧版功率计报文 ID 是 <span class="tt">0x211</span>,换型号时改 <span class="tt">rx_id</span> 即可。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md507"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md438"></a>
 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">

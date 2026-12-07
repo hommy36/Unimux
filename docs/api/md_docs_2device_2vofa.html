@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">vofa.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md493"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md424"></a></p>
 <p>VOFA+ 上位机通信,提供 JustFloat 二进制帧和原始文本发送。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md494"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md425"></a>
 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>VOFA</div>
 <div class="line">{</div>
@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li><span class="tt">send</span>:最多 16 个 float,按小端拼接,帧尾固定 <span class="tt">00 00 80 7F</span>。</li>
 <li><span class="tt">send_text</span>:原样发送,换行由调用方负责。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md495"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md426"></a>
 用法</h1>
 <div class="fragment"><div class="line">VOFA vofa{uart_debug};</div>
 <div class="line"> </div>
@@ -174,14 +174,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    <span class="comment">// 本帧没被受理</span></div>
 <div class="line">}</div>
 </div><!-- fragment --><p>VOFA+ 上位机选择 JustFloat 协议,通道数设为 4,即可看到四条曲线。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md496"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md427"></a>
 注意</h1>
 <ul>
 <li>只做编码,不做速率控制;1 kHz 发送 4 通道约 20 字节,串口带宽足够时无影响。</li>
 <li>帧内浮点按目标机字节序写入,Cortex-M 为小端,与 VOFA+ 一致。</li>
 <li><span class="tt">send</span> 走 <span class="tt">UARTPort::write</span>,非阻塞:入队即返回,不占用控制周期。返回非 <span class="tt">Ok</span> 只表示本帧没被受理(队列满或参数非法),不代表发送失败。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md497"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md428"></a>
 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">

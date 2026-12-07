@@ -11,6 +11,15 @@
 //   5) assert 换成 UNIMUX_ASSERT,只用于构造参数
 // 许可原文见 Algorithm/VQF_LICENSE_MIT.txt。
 
+/**
+ * @file vqf.hpp
+ * @brief 提供 VQF 姿态滤波器:同时维护 6D 与 9D 两套姿态。
+ * @date 2026-12-06
+ * @details 内部包含静止检测、静止与运动两种陀螺零偏估计、磁干扰检测与拒绝。
+ *          状态机与上游一致:gyrQuat 是陀螺积分四元数,accQuat 是倾角修正四元数,
+ *          delta 是磁航向差;6D 姿态为 accQuat 与 gyrQuat 之积,9D 再绕 z 轴转 delta。
+ * @note 本文件移植自 VQF 2.1.2,算法与常量保持上游一致,改动见文件头的移植说明。
+ */
 #pragma once
 
 #include "unimux/algorithm/math/math.hpp"

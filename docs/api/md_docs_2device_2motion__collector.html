@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">motion_collector.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md451"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md382"></a></p>
 <p>把多个 IMU 通道源合并成一条 <span class="tt">MotionSample</span> 流。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md452"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md383"></a>
 为什么需要它</h1>
 <p>分体式装配里加速度、角速度、磁力计可能来自三颗不同芯片，采样率和采样时刻都不同；一体式驱动的读法（一次总线事务读全）又和它们不一样。<span class="tt">MotionSample</span> 本身只有一个时间戳和一组 <span class="tt">fresh</span>，塞不下「三路各自独立」这件事。</p>
 <p>所以拆成两层：</p>
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li>**<span class="tt">MotionCollector</span>**：每拍把各通道的最新读数收进来，合并成一帧，并用 <span class="tt">fresh</span> 标出「本次新到」的通道。</li>
 </ul>
 <p><span class="tt">fresh</span> 的语义是「这一次新读到的」，不是「曾经有过」。这是让滤波器按各通道真实 ODR 更新的前提：磁力计 100 Hz + 采集 1 kHz 时，900 次采集里 <span class="tt">mag</span> 不在 <span class="tt">fresh</span> 里，就不会被以 1 kHz 重复喂给姿态估计。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md453"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md384"></a>
 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>MotionCollector</div>
 <div class="line">{</div>
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    core::Status poll(core::TimePoint now) noexcept;</div>
 <div class="line">    const MotionSample &amp;sample() const noexcept;</div>
 <div class="line">};</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md454"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md385"></a>
 两种源</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <td class="markdownTableBodyNone"><span class="tt">MotionSource</span>  </td><td class="markdownTableBodyNone">一次事务读全  </td><td class="markdownTableBodyNone">内部适配器每拍只调一次 <span class="tt">read()</span>，三个通道从这次结果里切片  </td></tr>
 </table>
 <p>第二条很关键：一体式芯片的一次突发读给出的是**时间对齐**的一组读数，拆成三次独立读反而破坏时间一致性并多付两次总线事务。适配器是私有实现细节，不给 <span class="tt">MotionChannelSource</span> 增加任何钩子。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md455"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md386"></a>
 合并规则</h1>
 <ol type="1">
 <li>先让所有一体式适配器各读一次。</li>
@@ -197,7 +197,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li><span class="tt">sample().is_valid</span> 只表示结构可用：至少有一个通道读到过值。新鲜度由 <span class="tt">fresh</span> 表达，两者不混用——上层靠 <span class="tt">is_valid</span> 区分「来源出错」与「这一拍没有新数据」。</li>
 <li>没有任何通道拿到新数据 → <span class="tt">poll()</span> 返回 <span class="tt">NotReady</span>。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md456"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md387"></a>
 用法</h1>
 <div class="fragment"><div class="line">device::BMI088 bmi{spi, gpio, clock, cfg, &amp;exti, accel_drdy, gyro_drdy};</div>
 <div class="line">device::IST8310 mag{i2c, cfg};          <span class="comment">// 只实现 read_mag</span></div>
@@ -209,13 +209,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line"><span class="comment">// 控制任务里,每拍一次</span></div>
 <div class="line">collector.poll(now);</div>
 <div class="line">attitude.update(collector.sample());</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md457"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md388"></a>
 已知取舍</h1>
 <ul>
 <li>**采集比通道 ODR 慢会丢样本**：每通道只保留最新一份，没有队列。多速率下丢一帧对低通性质的滤波器影响可忽略，但要保证 <span class="tt">poll()</span> 频率 ≥ 最快通道的 ODR，并把 <span class="tt">AttitudeParams</span> 的速率填成实际投喂率。</li>
 <li>**<span class="tt">fresh</span> 是隐式状态**：一体式驱动若读到 9 轴却忘了把 <span class="tt">Mag</span> 加进 <span class="tt">fresh</span>，磁力计会被静默忽略。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md458"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md389"></a>
 验证</h1>
 <p><span class="tt">Tests/Device/device_tests.cpp</span> 的 <span class="tt">IMU collector</span> 段：</p>
 <ul>

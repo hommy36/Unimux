@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
   <div class="headertitle"><div class="title">callback.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md323"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md254"></a></p>
 <p>非拥有的回调：既能存「函数指针 + 上下文」，也能存一个短小的可调用对象（lambda、函数对象）。不分配内存，捕获超过内联负载在编译期拒绝。</p>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> Signature = <span class="keywordtype">void</span>(), std::<span class="keywordtype">size_t</span> InlineBytes = 2 * sizeof(<span class="keywordtype">void</span> *)&gt;</div>
 <div class="line"><span class="keyword">class </span>Callback;</div>
@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <div class="line">Callback&lt;void(<span class="keywordtype">bool</span>)&gt;                  <span class="comment">// void(bool)</span></div>
 <div class="line">Callback&lt;bool(core::TimePoint)&gt;       <span class="comment">// bool(core::TimePoint)</span></div>
 <div class="line">Callback&lt;void(<span class="keyword">const</span> pal::CANFrame &amp;)&gt; <span class="comment">// void(const pal::CANFrame &amp;)</span></div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md324"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md255"></a>
 两种入口</h1>
 <p>两种入口共用同一个类型，构造时自动分派。</p>
 <p>**可调用对象入口**：直接给 lambda、函数对象或普通函数指针，目标按值存一份副本。</p>
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 </div><!-- fragment --><p>**函数指针入口**：函数指针 + 上下文指针，第一个参数固定是 <span class="tt">void *context</span>，两个指针原样存进负载。</p>
 <div class="fragment"><div class="line"><span class="keyword">static</span> <span class="keywordtype">void</span> on_frame(<span class="keywordtype">void</span> *context, <span class="keyword">const</span> pal::CANFrame &amp;frame);</div>
 <div class="line">router.add(<span class="keywordtype">id</span>, {&amp;on_frame, <span class="keyword">this</span>});</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md325"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md256"></a>
 选哪个入口</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -177,12 +177,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 </table>
 <p>回调体是实质逻辑时不把函数体搬进 lambda 参数：注册处的 lambda 只做转发，函数体留在成员函数里，断点仍落在成员函数上。</p>
 <p>当前生产代码只用可调用对象入口，函数指针入口是给上表后三种情形留的逃生舱。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md326"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md257"></a>
 为什么需要上下文</h1>
 <p>C 的函数指针只记录要执行哪段代码，不记录数据在哪。中断服务函数尤其明显，<span class="tt">HAL_CAN_RxFifo0MsgCallback(CAN_HandleTypeDef*)</span> 的签名由 HAL 固定，没有位置放"这帧属于哪个电机"。</p>
 <p><span class="tt">void *context</span> 把这条信息带进去：注册时存下，调用时原样传回。</p>
 <p>可调用对象入口把这件事自动化了：lambda 捕获的 <span class="tt">this</span> 和引用就是上下文，不需要再写 <span class="tt">static</span> 跳板和 <span class="tt">static_cast</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md327"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md258"></a>
 成员</h1>
 <div class="fragment"><div class="line">Invoke invoke_{<span class="keyword">nullptr</span>};                    <span class="comment">// 分发入口</span></div>
 <div class="line"><span class="keyword">alignas</span>(...) std::byte payload_[N]{};       <span class="comment">// 内联负载</span></div>
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <p>参数按值传递，大结构体应写成引用，否则每次调用都复制：</p>
 <div class="fragment"><div class="line">Callback&lt;void(<span class="keyword">const</span> CANFrame &amp;)&gt;    <span class="comment">// 传引用</span></div>
 <div class="line">Callback&lt;void(CANFrame)&gt;            <span class="comment">// 每次调用复制整个帧</span></div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md328"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md259"></a>
 构造函数</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> Callback();                                          <span class="comment">// 空回调</span></div>
 <div class="line"><span class="keyword">constexpr</span> Callback(std::nullptr_t);                            <span class="comment">// 空回调</span></div>
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 </div><!-- fragment --><p>默认构造得到空回调。<span class="tt">operator=(std::nullptr_t)</span> 等价于 <span class="tt">reset()</span>，让清空回调可以直接写成 <span class="tt">= nullptr</span>。</p>
 <p>函数指针入口与可调用对象入口的构造函数都不带 <span class="tt">constexpr</span>：函数体里有 <span class="tt">std::memcpy</span> 和 placement <span class="tt">new</span>，无法常量求值。能常量求值的只有空回调的两种构造和 <span class="tt">operator=(std::nullptr_t)</span>。</p>
 <p><span class="tt">Callback&lt;R(Args...) noexcept&gt;</span> 偏特化的函数指针入口是模板 + <span class="tt">static_assert</span>，见下面的「noexcept 偏特化」一节。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md329"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md260"></a>
 可调用对象的约束</h1>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> F&gt;</div>
 <div class="line">CallbackImpl(F &amp;&amp;callable) <span class="keyword">noexcept</span></div>
@@ -254,19 +254,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <td class="markdownTableBodyNone"><span class="tt">const</span> 可调用  </td><td class="markdownTableBodyNone"><span class="tt">Callback::operator()</span> 是 const，<span class="tt">mutable</span> lambda 不接受  </td></tr>
 </table>
 <p>捕获超限时编译失败，不降级到运行期。要存更大的状态，用函数指针入口传一个指向它的指针。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md330"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md261"></a>
 reset 与 is_valid</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">void</span> reset() noexcept;</div>
 <div class="line">constexpr <span class="keywordtype">bool</span> is_valid() const noexcept;      <span class="comment">// invoke_ != nullptr</span></div>
 <div class="line">constexpr explicit operator <span class="keywordtype">bool</span>() const noexcept;</div>
 </div><!-- fragment --><p><span class="tt">reset()</span> 解绑，之后调用退化为空回调。负载不清零：目标要求平凡可析构，重新绑定会覆盖。</p>
 <p><span class="tt">is_valid()</span> 只检查分发指针。函数指针入口传 <span class="tt">nullptr</span> 函数时保持无效状态，与「没有回调」语义一致。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md331"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md262"></a>
 operator()</h1>
 <div class="fragment"><div class="line">R operator()(Args... args) <span class="keyword">const</span>;</div>
 </div><!-- fragment --><p>空回调被调用时不会跳到地址 0：<span class="tt">R</span> 为 <span class="tt">void</span> 时什么也不做，<span class="tt">R</span> 有返回值时返回 <span class="tt">R{}</span>（<span class="tt">bool</span> 就是 <span class="tt">false</span>）。这让 <span class="tt">SampleService</span> / <span class="tt">HealthService</span> 这类"回调必须给结论"的场景可以直接调用，不需要先判空。</p>
 <p><span class="tt">const</span> 表示调用不修改 <span class="tt">Callback</span> 自身，const 对象也能调用。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md332"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md263"></a>
 noexcept 偏特化</h1>
 <p>可能从中断触发的回调用另一个偏特化：</p>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;<span class="keyword">class </span>R, <span class="keyword">class</span>... Args, std::size_t InlineBytes&gt;</div>
@@ -283,7 +283,7 @@ noexcept 偏特化</h1>
 <td class="markdownTableBodyNone"><span class="tt">operator()</span>  </td><td class="markdownTableBodyNone">可能抛异常  </td><td class="markdownTableBodyNone"><span class="tt">noexcept</span>，调用点视为不抛  </td></tr>
 </table>
 <p>两个特化的函数体不写两遍：公共部分（分发、负载、判空、调用、<span class="tt">reset</span>）放在 <span class="tt">detail::CallbackImpl&lt;Noexcept, InlineBytes, R(Args...)&gt;</span> 里，两个公开特化只固定各自不同的那几点。<span class="tt">Noexcept</span> 决定 <span class="tt">Function</span> 带不带 <span class="tt">noexcept</span>、<span class="tt">operator()</span> 带不带 <span class="tt">noexcept</span>、可调用对象要不要 <span class="tt">static_assert</span> 拒绝。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md333"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md264"></a>
 目标必须自身声明 noexcept</h2>
 <p>函数指针入口：</p>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> F&gt;</div>
@@ -318,11 +318,11 @@ noexcept 偏特化</h1>
 </table>
 <p>机制说明：<span class="tt">noexcept</span> 函数指针类型只保证「调用点视为不抛」——真抛了会 <span class="tt">std::terminate</span>，而不是把异常带出中断上下文。C++17 起非 <span class="tt">noexcept</span> 的函数指针能隐式转换成 <span class="tt">noexcept</span> 函数指针，所以类型本身拦不住任何东西。真正拦住非 <span class="tt">noexcept</span> 目标的是 <span class="tt">static_assert</span>，不是类型转换。</p>
 <p>默认构造的空回调不经过这条约束。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md334"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md265"></a>
 为什么要有这个特化</h2>
 <p>异常穿过中断边界在裸机是 HardFault，没有兜底；RTOS 下也会绕过错误钩子。所以「可能从中断触发」这件事必须在类型上表达出来，让漏写 <span class="tt">noexcept</span> 在编译期就暴露，而不是等上板炸机。</p>
 <p>Pal 的 <span class="tt">RXCallback</span> / <span class="tt">FDRXCallback</span> / <span class="tt">SPICompletion</span> / <span class="tt">I2CCompletion</span> / <span class="tt">EXTICallback</span> 全部用这个特化，接线范式见 <a class="el" href="md_docs_2core_2event__hook.html" title="event_hook.hpp">event_hook.md</a>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md335"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md266"></a>
 绑定成员函数</h1>
 <p>回调体是一行转发时，注册处直接写捕获 <span class="tt">this</span> 的 lambda：</p>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> subscribe(CANRouter &amp;router, pal::CANId <span class="keywordtype">id</span>)</div>
@@ -360,7 +360,7 @@ noexcept 偏特化</h1>
 <div class="line">    <span class="keywordtype">void</span> handle(<span class="keyword">const</span> pal::CANFrame &amp;frame);</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>跳板只在必须走函数指针入口时使用：它比 lambda 转发多一次间接调用，<span class="tt">void *</span> 还原错了类型在编译期也发现不了。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md336"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md267"></a>
 三种上下文</h1>
 <p>函数指针入口传什么：</p>
 <table class="markdownTable">
@@ -374,7 +374,7 @@ noexcept 偏特化</h1>
 <td class="markdownTableBodyNone">数据指针  </td><td class="markdownTableBodyNone">回调只需要少量状态  </td><td class="markdownTableBodyNone">计数器、统计记录  </td></tr>
 </table>
 <p>可调用对象入口不需要 <span class="tt">nullptr</span>：无状态就写无捕获 lambda。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md337"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md268"></a>
 寿命</h1>
 <p><span class="tt">Callback</span> 不拥有上下文，也不管理可调用对象里捕获的指针。对象必须在注册期间一直存活，因为中断随时可能回调：</p>
 <div class="fragment"><div class="line">Robot::Robot()</div>
@@ -384,14 +384,14 @@ noexcept 偏特化</h1>
 <div class="line"> </div>
 <div class="line"><span class="comment">// 析构时反过来:先停止并清空注册，再销毁 can_</span></div>
 </div><!-- fragment --><p>如果对象是静态寿命、运行期间不销毁，这条约束自然满足。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md338"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md269"></a>
 中断安全</h1>
 <p><span class="tt">Callback</span> 自身只做一次判空和一次间接调用，可以在中断里执行。目标函数是否安全取决于它做了什么：分配内存、调用非 ISR 版本的 FreeRTOS API、访问未加保护的共享状态，都会破坏这一点。</p>
 <ul>
 <li>普通特化 <span class="tt">Callback&lt;R(Args...)&gt;</span> 的 <span class="tt">operator()</span> 没有加 <span class="tt">noexcept</span>，是否允许抛出由调用点决定。</li>
 <li><span class="tt">noexcept</span> 特化 <span class="tt">Callback&lt;R(Args...) noexcept&gt;</span> 的 <span class="tt">operator()</span> 带 <span class="tt">noexcept</span>：调用点视为不抛，真抛了会 <span class="tt">std::terminate</span>，而不是把异常带出中断上下文。目标必须自身声明 <span class="tt">noexcept</span>。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md339"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md270"></a>
 示例</h1>
 <p>函数指针入口：</p>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> sample_imu(<span class="keywordtype">void</span> *context, core::TimePoint now)</div>
@@ -404,11 +404,11 @@ noexcept 偏特化</h1>
 </div><!-- fragment --><p>可调用对象入口：</p>
 <div class="fragment"><div class="line">sampler.add({<span class="stringliteral">&quot;imu&quot;</span>, 1ms, 20ms},</div>
 <div class="line">            [&amp;robot](core::TimePoint now) { <span class="keywordflow">return</span> robot.sample_imu(now); });</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md340"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md271"></a>
 尺寸与复制</h1>
 <p>可平凡复制，赋值就是复制分发指针和整块负载。传参、存入订阅表都按值复制，源对象销毁不影响副本。</p>
 <p>可调用对象入口要求目标平凡可析构，所以副本之间不共享所有权，也不需要引用计数。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md341"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md272"></a>
 已知限制</h1>
 <ul>
 <li>捕获上限是 <span class="tt">InlineBytes</span>（默认 16 字节，64 位），超出编译失败</li>

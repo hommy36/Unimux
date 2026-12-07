@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">damiao_motor.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md421"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md352"></a></p>
 <p>达妙(Damiao)电机的 MIT 协议驱动。每台电机独占一个命令 ID,反馈帧用独立的主机 ID。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md422"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md353"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> DaMiaoMotorType DM4310{12.5f, 30.0f, 10.0f};</div>
 <div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> DaMiaoMotorType DM4340{12.5f, 10.0f, 28.0f};</div>
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    DaMiaoMotorFeedback feedback() const noexcept;</div>
 <div class="line">    <span class="keywordtype">bool</span> is_online(core::TimePoint now) const noexcept;</div>
 <div class="line">};</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md423"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md354"></a>
 2. 命令帧布局</h1>
 <p>MIT 帧固定 8 字节:</p>
 <table class="markdownTable">
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <td class="markdownTableBodyNone">6 低半~7  </td><td class="markdownTableBodyNone">前馈力矩,12 位,范围 <span class="tt">±torque_max_nm</span>  </td></tr>
 </table>
 <p><span class="tt">FF FF FF FF FF FF FF FC</span> 使能,<span class="tt">FD</span> 失能,<span class="tt">FB</span> 清错。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md424"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md355"></a>
 3. 反馈解析</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 </table>
 <p>位置、速度、力矩都用与命令相同的满量程反算,所以 <span class="tt">DaMiaoMotorConfig::type</span> 必须和电机上位机参数一致,尤其是速度上限。</p>
 <p>装配层把它转成 <span class="tt">MotorFeedback</span> 喂给 <span class="tt">module::Actuator</span> 时,<span class="tt">version</span> 要填 <span class="tt">feedback_version()</span>;不填则 Actuator 不做重复帧检查。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md425"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md356"></a>
 4. 典型用法</h1>
 <div class="fragment"><div class="line">DaMiaoMotor motor{can1, DaMiaoMotorConfig{DM4310, 1U, 0x11U, <span class="keyword">false</span>, 100U}};</div>
 <div class="line"> </div>
@@ -251,14 +251,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    }</div>
 <div class="line">    <span class="keywordflow">if</span> (motor.feed(result.value(), now)) { <span class="comment">/* 已更新 */</span> }</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md426"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md357"></a>
 5. 离线行为</h1>
 <ul>
 <li><span class="tt">send</span> 发现离线时不发 MIT,按 100 ms 间隔补发使能;恢复收到反馈后自动回到 MIT。此时 <span class="tt">send</span> 返回 <span class="tt">NotReady</span>。</li>
 <li>离线期间 <span class="tt">set_mit</span> 的目标值保留,不会清零;<span class="tt">disable()</span> 才清零。</li>
 <li>达妙掉电重上后处于失能状态,补发使能是必要的。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md427"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md358"></a>
 6. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">离线且未到重试间隔  </td><td class="markdownTableBodyNone"><span class="tt">send()</span> 返回 <span class="tt">NotReady</span>  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md428"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md359"></a>
 7. 验证清单</h1>
 <ul>
 <li><span class="tt">enable()</span> 后电机上力,<span class="tt">is_online()</span> 为真。</li>

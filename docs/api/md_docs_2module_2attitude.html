@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2modul
   <div class="headertitle"><div class="title">attitude.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md516"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md447"></a></p>
 <p>姿态模块。把 IMU 观测变成可直接消费的姿态量,不选设备、不读寄存器、不建任务、不做门控策略。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md517"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md448"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>AttitudeParams</div>
 <div class="line">{</div>
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2modul
 </table>
 <p>模块不持有 IMU 引用。采样由项目的采集任务完成(用 <span class="tt">System/Communication</span> 的队列把样本从采集任务交到控制任务),姿态模块只消费样本, 因此可以脱离具体芯片和任务拓扑单独测试。</p>
 <p><span class="tt">MotionCollector</span> 的样本只要读到过任一通道就 <span class="tt">is_valid == true</span>,所以「这一拍没有新陀螺」 走的是 <span class="tt">NotReady</span> 而不是 <span class="tt">InvalidArgument</span>;<span class="tt">InvalidArgument</span> 只留给来源本身出错 (驱动读失败、从未读到数据)。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md518"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md449"></a>
 2. 为什么默认 VQF</h1>
 <p>双摩擦轮以略不同的转速旋转时,两路 ~100 Hz 振动在 IMU 上叠加。Mahony 和 ESKF 先把加速度按**实测模长**归一化再做叉积或残差,除模长这一步是非线性的,两个高频 分量在这里混频,差频(如 0.3 Hz)会变成肉眼可见的倾角漂移。</p>
 <p>VQF 的顺序相反:先把加速度转到惯性系做低通,再归一化。高频分量在归一化之前就 被压掉,不产生差频。</p>
@@ -207,14 +207,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2modul
 <td class="markdownTableBodyNone">VQF  </td><td class="markdownTableBodyNone">0.000017°  </td></tr>
 </table>
 <p>这个数字只说明机制,不是精度基准。ESKF 仍保留在 Algorithm,需要磁航向或显式 零偏建模时可以直接用;若选用它,应在装配层自己做固定模长归一化,不要用实测模长。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md519"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md450"></a>
 3. 代价与限制</h1>
 <ul>
 <li>**倾角收敛慢**。<span class="tt">tauAcc = 3 s</span> 时,上电后要十几秒才稳定。需要快速起机的场合 把 <span class="tt">vqf.tauAcc</span> 调小,代价是振动抑制变弱。</li>
 <li>**偏航会漂**。输出是 6D 姿态(陀螺 + 加速度),没有磁力计。横滚/俯仰有重力观测, 偏航只靠陀螺积分。需要无漂移偏航时在装配层叠加其他航向源。</li>
 <li>**采样率必须与 IMU 一致**。VQF 的滤波系数在构造时按 <span class="tt">sample_rate_hz</span> 算一次, 运行中改频率不会生效。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md520"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md451"></a>
 4. 使用示例</h1>
 <div class="fragment"><div class="line"><a class="code hl_class" href="classunimux_1_1module_1_1_attitude.html">unimux::module::Attitude</a> attitude{};</div>
 <div class="line"> </div>

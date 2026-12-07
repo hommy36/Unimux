@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
   <div class="headertitle"><div class="title">I2C 主机 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md594"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md525"></a></p>
 <p>7 位地址 I2C 主机：阻塞接口 + DMA 异步接口，读寄存器用一次组合事务完成。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md595"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md526"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>I2CPort</div>
 <div class="line">{</div>
@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li><span class="tt">recover</span>：复位控制器状态，清除 HAL 的 BUSY 卡死。</li>
 <li>地址一律是 7 位，不带读写位；<span class="tt">0x68</span> 而不是 <span class="tt">0xD0</span>。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md596"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md527"></a>
 1.1 总线原子性与并发</h2>
 <ul>
 <li>**原子性**：一次传输（<span class="tt">write</span> / <span class="tt">read</span> / <span class="tt">write_read</span> 中的任意一次）在总线层面是原子的，不会与同总线的其它传输交错。</li>
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>**框架不隐式加锁**：隐式加锁会让中断里的调用卡死，而异步完成回调就运行在中断里——回调里再发起同总线的调用就会自锁。所以加锁的责任在调用方，不在框架。</li>
 <li>**冲突时返回 <span class="tt">Busy</span>**：后端发现总线已被占用时返回 <span class="tt">Busy</span>，调用方可退避后重试。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md597"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md528"></a>
 2. STM32 实现</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>STM32I2C final : <span class="keyword">public</span> I2CPort</div>
 <div class="line">{</div>
@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>HAL1 的 <span class="tt">recover</span> 走 <span class="tt">HAL_I2C_DeInit</span> + <span class="tt">HAL_I2C_Init</span>；HAL2 使用板级传入的 <span class="tt">Reinitialize</span> 回调，未提供时返回 <span class="tt">Unsupported</span>。</li>
 <li>HAL2 用 <span class="tt">last_error_codes</span> 的 <span class="tt">AF</span> 位把从机 NACK 映射为 <span class="tt">NotReady</span>，其余 HAL 失败映射为 <span class="tt">PlatformError</span>。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md598"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md529"></a>
 2.1 异步提交（DMA）</h2>
 <p><span class="tt">submit</span> 就在 <span class="tt">I2CPort</span> 上，和 <span class="tt">SPIPort</span> 同一套语义：提交后在回调里通知，不阻塞调用任务；没有 DMA 的后端返回 <span class="tt">Unsupported</span>。<span class="tt">is_busy()</span> 报整条总线的占用情况，阻塞事务在跑也算忙。</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>I2CRequest</div>
@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>实例上限 4 个；HAL1 的 <span class="tt">HAL_I2C_MasterTxCpltCallback</span> 等弱回调、HAL2 的 <span class="tt">HAL_I2C_MASTER_*Callback</span> 由本模块定义，应用侧不能再写同名函数。</li>
 <li>**同一个 HAL 句柄只能包装一次**：第二个实例不注册（拿不到槽位），它的阻塞接口与 <span class="tt">submit</span> 一律返回 <span class="tt">NotInitialized</span>，既不会去抢先注册实例的外设，也不会重复注册 HAL 回调。注册表满时同样如此。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md599"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md530"></a>
 3. CubeMX 前提</h1>
 <ol type="1">
 <li>I2C 模式选 I2C，速度不超过从机上限（常见传感器 400 kHz）。</li>
@@ -270,7 +270,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>从机地址按 7 位填写，不要预先把读写位算进去。</li>
 <li>只用阻塞接口时不需要开 I2C 中断或 DMA；使用 <span class="tt">submit</span> 时必须为 I2C 配置 TX/RX DMA，并使能 I2C 事件中断，否则 <span class="tt">submit</span> 返回 <span class="tt">Unsupported</span>。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md600"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md531"></a>
 4. 典型用法</h1>
 <div class="fragment"><div class="line">platform::I2C i2c1{hi2c1};</div>
 <div class="line"> </div>
@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>多寄存器读取必须用 <span class="tt">write_read</span>，不要先 <span class="tt">write</span> 再 <span class="tt">read</span>。</li>
 <li>从机要求“写命令后延时再读”的，延时由调用方负责。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md601"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md532"></a>
 5. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <td class="markdownTableBodyNone"><span class="tt">abort</span> 被 HAL 拒绝  </td><td class="markdownTableBodyNone"><span class="tt">PlatformError</span>，事务仍在途，可重试或等超时  </td></tr>
 </table>
 <p><span class="tt">timeout</span> 直接透传给 HAL，<span class="tt">0</span> 表示只尝试一次。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md602"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md533"></a>
 6. 总线卡死与恢复</h1>
 <p>BUSY 不清零有两类原因：</p>
 <ul>
@@ -331,7 +331,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>从机持续拉低 SDA：需要把 SCL 切成 GPIO 手动打 9 个时钟再发 STOP。这依赖具体引脚，属于板级代码，库不提供。物理恢复完成后，再调用一次 <span class="tt">recover()</span> 让外设重新就绪。</li>
 </ul>
 <p><span class="tt">recover()</span> 只能在任务上下文、确认没有在途事务时调用。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md603"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md534"></a>
 7. 验证清单</h1>
 <ul>
 <li>读 <span class="tt">WHO_AM_I</span> 与器件手册一致。</li>

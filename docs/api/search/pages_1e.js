@@ -2,12 +2,11 @@ var searchData=
 [
   ['uart_20hpp_0',['uart.hpp',['../md_docs_2pal_2uart.html',1,'pal']]],
   ['unimux_1',['unimux',['../index.html',1,'']]],
-  ['unimux_5fassert_2',['UNIMUX_ASSERT',['../md_docs_2core_2assert.html#autotoc_md315',1,'']]],
+  ['unimux_5fassert_2',['UNIMUX_ASSERT',['../md_docs_2core_2assert.html#autotoc_md246',1,'']]],
   ['unitree_5fservo_20hpp_3',['unitree_servo.hpp',['../md_docs_2device_2unitree__servo.html',1,'device']]],
   ['units_20hpp_4',['units.hpp',['../md_docs_2core_2units.html',1,'core']]],
-  ['update_3a_202026_2012_2006_5',['update: 2026 12 06',['../namespaceunimux_1_1algorithm.html#autotoc_md1',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md4',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md7',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md10',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md13',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md16',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md19',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md22',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md25',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md28',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md31',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md34',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md37',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md40',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md43',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md46',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md49',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md52',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md55',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md58',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md61',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md64',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md67',1,'last update: 2026-12-06']]],
-  ['usb_20cdc_6',['USB CDC',['../md_docs_2pal_2usb__cdc.html',1,'pal']]],
-  ['usb_20device（hal1）_7',['ST USB Device（HAL1）',['../md_docs_2pal_2usb__cdc.html#autotoc_md649',1,'']]],
-  ['usbx（hal2）_8',['USBX（HAL2）',['../md_docs_2pal_2usb__cdc.html#autotoc_md650',1,'']]],
-  ['usbx_20接线_9',['USBX 接线',['../md_docs_2pal_2hal2.html#autotoc_md592',1,'']]]
+  ['usb_20cdc_5',['USB CDC',['../md_docs_2pal_2usb__cdc.html',1,'pal']]],
+  ['usb_20device（hal1）_6',['ST USB Device（HAL1）',['../md_docs_2pal_2usb__cdc.html#autotoc_md580',1,'']]],
+  ['usbx（hal2）_7',['USBX（HAL2）',['../md_docs_2pal_2usb__cdc.html#autotoc_md581',1,'']]],
+  ['usbx_20接线_8',['USBX 接线',['../md_docs_2pal_2hal2.html#autotoc_md523',1,'']]]
 ];

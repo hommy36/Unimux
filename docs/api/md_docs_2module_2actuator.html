@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2modul
   <div class="headertitle"><div class="title">actuator.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md508"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md439"></a></p>
 <p>执行器模块。目标 + 反馈 + dt → 电机命令。控制律在这里,协议和发送在装配层。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md509"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md440"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">enum class</span> ActuatorMode : std::uint8_t</div>
 <div class="line">{</div>
@@ -197,7 +197,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2modul
 <td class="markdownTableBodyNone"><span class="tt">reset</span>  </td><td class="markdownTableBodyNone">积分与多圈位置一起清零  </td></tr>
 </table>
 <p><span class="tt">dt</span> 是 <span class="tt">core::Duration</span> 而不是 <span class="tt">float</span>：它和 <span class="tt">target</span> 里的量并排出现，裸 <span class="tt">float</span> 会让「1 ms 当 1 s 传」这类错误编译器一声不响。控制律内部按秒工作，换算只发生一次。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md510"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md441"></a>
 2. 单位约定</h1>
 <p><span class="tt">ActuatorTarget</span> / <span class="tt">ActuatorCommand</span> 的字段用强类型，单位由类型携带：</p>
 <table class="markdownTable">
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2modul
 </table>
 <p><span class="tt">kp</span> / <span class="tt">kd</span> 不加类型：MIT 增益没有干净的单位（取决于电机内部 PD 的标度）。</p>
 <p>减速比、力矩常数不在这里。装配层按设备换算:大疆只有电流, 用 <span class="tt">torque.nm / kt</span> 得到电流;需要输出端量时先在装配层除减速比。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md511"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md442"></a>
 3. 命令怎么落到设备</h1>
 <p>四个电机驱动提供同一组写接口 <span class="tt">set_torque</span> / <span class="tt">set_mit</span>,装配层直接按模式调用:</p>
 <table class="markdownTable">
@@ -252,10 +252,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2modul
 <div class="line">    <span class="comment">// NotReady 反馈无效或这一拍没有新帧,Timeout 反馈超时,</span></div>
 <div class="line">    <span class="comment">// InvalidArgument dt 非法,OutOfRange 计算结果非有限</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md512"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md443"></a>
 4. 单圈展开</h1>
 <p>Device 层只报单圈角(DJI 是 0~2π,其余多为 -π~π)。多圈是控制语义, 放在这里统一做:相邻两帧取最短角差累加,跨零点不会跳一圈。 <span class="tt">MotorFeedback.position</span> 因此不需要每个驱动各自维护多圈计数。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md513"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md444"></a>
 5. 重复帧</h1>
 <p>控制周期短于反馈周期时，同一帧反馈会连续喂进 <span class="tt">update()</span> 两次。反馈本身没变， 再算一遍等于让积分项按同一段 <span class="tt">dt</span> 累加两次，多圈展开也多走一次零位移。</p>
 <p><span class="tt">MotorFeedback::version</span> 是反馈帧序号，每解出一帧新反馈加一。<span class="tt">update()</span> 记下上一拍 用过的版本号，遇到相同版本直接返回 <span class="tt">NotReady</span>，不再进入控制律：</p>
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2modul
 <div class="line">sample.is_valid = dm.is_valid;</div>
 <div class="line"> </div>
 <div class="line"><span class="keyword">const</span> core::Status status = actuator.update(target, sample, now, dt);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md514"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md445"></a>
 6. 示例</h1>
 <div class="fragment"><div class="line"><a class="code hl_struct" href="structunimux_1_1module_1_1_actuator_params.html">unimux::module::ActuatorParams</a> params;</div>
 <div class="line">params.<a class="code hl_variable" href="structunimux_1_1module_1_1_actuator_params.html#a6a9480af93392e36e99bad092f06a552">mode</a> = <a class="code hl_enumvalue" href="namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2a88156d46910a2d733443c339a9231d12">unimux::module::ActuatorMode::Velocity</a>;</div>
@@ -309,7 +309,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2modul
 <div class="ttc" id="astructunimux_1_1module_1_1_actuator_target_html"><div class="ttname"><a href="structunimux_1_1module_1_1_actuator_target.html">unimux::module::ActuatorTarget</a></div><div class="ttdoc">单拍目标</div><div class="ttdef"><b>Definition</b> actuator.hpp:86</div></div>
 <div class="ttc" id="astructunimux_1_1module_1_1_actuator_target_html_a0521cc53a5269ad6ab1a1ad0df525262"><div class="ttname"><a href="structunimux_1_1module_1_1_actuator_target.html#a0521cc53a5269ad6ab1a1ad0df525262">unimux::module::ActuatorTarget::velocity</a></div><div class="ttdeci">core::Radps velocity</div><div class="ttdoc">目标速度</div><div class="ttdef"><b>Definition</b> actuator.hpp:88</div></div>
 </div><!-- fragment --><p>位置模式同理,把 <span class="tt">set_torque</span> 换成 <span class="tt">set_mit(...)</span> 即可让有板载 PD 的电机自己跟踪。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md515"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md446"></a>
 7. 测试</h1>
 <p><span class="tt">Tests/Module/module_tests.cpp</span> 用 J = 1 的简化对象验证:</p>
 <ul>

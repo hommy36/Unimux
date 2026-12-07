@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">matrix.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md189"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md120"></a></p>
 <p>定长矩阵。尺寸由模板参数决定，行主序，元素一律 <span class="tt">float</span>，内联存储、无内部堆分配。</p>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;std::<span class="keywordtype">size_t</span> Rows, std::<span class="keywordtype">size_t</span> Cols&gt;</div>
 <div class="line"><span class="keyword">struct </span>Matrix {</div>
@@ -150,10 +150,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">Matrix&lt;3, 3&gt;</span> 占 36 字节，内联存储、没有堆分配、没有虚函数。实际存储位置取决于对象本身放在哪里：局部变量在调用栈上，静态对象在静态区。</p>
 <p>无堆分配不等于可以直接放进中断。15×15 求逆的增广工作数组是 1800 字节，加上调用链上的矩阵拷贝，需要按实际栈预算评估；耗时也要在板端用 DWT 测，主机数字不能直接搬。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md190"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md121"></a>
 为什么是定长</h1>
 <p>算法层不做内存分配，尺寸又几乎都是小矩阵（Kalman 的 2×2、4×4，姿态解算的 3×3），所以尺寸放进模板参数。编译期就能检查维度不匹配，运行时没有动态尺寸的开销。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md191"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md122"></a>
 元素访问</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">float</span> &amp;operator()(std::size_t row, std::size_t col);</div>
 <div class="line"><span class="keywordtype">float</span> operator()(std::size_t row, std::size_t col) <span class="keyword">const</span>;</div>
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <p>也可以直接聚合初始化：</p>
 <div class="fragment"><div class="line"><span class="keyword">const</span> Matrix&lt;2, 2&gt; m{{1.0f, 2.0f,</div>
 <div class="line">                      3.0f, 4.0f}};</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md192"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md123"></a>
 运算符</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -181,14 +181,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 </table>
 <p>矩阵乘的维度在编译期检查，<span class="tt">Matrix&lt;2, 3&gt;</span> 乘 <span class="tt">Matrix&lt;4, 4&gt;</span> 直接编译失败。</p>
 <p>没有 <span class="tt">==</span>：浮点矩阵做相等比较几乎总是错的，需要比较时用逐元素差的最大绝对值。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md193"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md124"></a>
 transposed / T</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> Matrix&lt;Cols, Rows&gt; transposed() <span class="keyword">const</span>;</div>
 <div class="line"><span class="keyword">constexpr</span> Matrix&lt;Cols, Rows&gt; T() <span class="keyword">const</span>;    <span class="comment">// 别名</span></div>
 </div><!-- fragment --><p>返回转置，类型随之交换行列数。<span class="tt">Matrix&lt;2, 3&gt;::transposed()</span> 得到 <span class="tt">Matrix&lt;3, 2&gt;</span>。</p>
 <p><span class="tt">T()</span> 是短别名，对应数学记号 <span class="tt">Aᵀ</span>，公式代码里用它可以少打几个字：</p>
 <div class="fragment"><div class="line">P_ = A_ * P_ * A_.T() + Q_;</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md194"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md125"></a>
 identity / I</h1>
 <div class="fragment"><div class="line"><span class="keyword">static</span> <span class="keyword">constexpr</span> Matrix identity() <span class="keyword">requires</span> (Rows == Cols);</div>
 <div class="line"><span class="keyword">static</span> <span class="keyword">constexpr</span> Matrix I() <span class="keyword">requires</span> (Rows == Cols);    <span class="comment">// 别名</span></div>
@@ -198,15 +198,15 @@ identity / I</h1>
 <ul>
 <li>本项目不包含 C 的 <span class="tt">&lt;complex.h&gt;</span>。</li>
 <li>C++ 的 <span class="tt">&lt;complex&gt;</span>、以及 GCC 的 C++ <span class="tt">&lt;complex.h&gt;</span> 包装都不定义 <span class="tt">I</span>，正常 C++ 代码安全。</li>
-<li>如果某个翻译单元必须引入 C 的 <span class="tt">&lt;complex.h&gt;</span>，在该 <span class="tt">#include</span> 之后加一行 <span class="tt">#undef I</span>，或把 <span class="tt"><a class="el" href="matrix_8hpp_source.html">matrix.hpp</a></span> 的包含放到它之前。</li>
+<li>如果某个翻译单元必须引入 C 的 <span class="tt">&lt;complex.h&gt;</span>，在该 <span class="tt">#include</span> 之后加一行 <span class="tt">#undef I</span>，或把 <span class="tt"><a class="el" href="matrix_8hpp.html" title="提供定长矩阵,含行列式、转置、逆、LU 与 Cholesky 求解。">matrix.hpp</a></span> 的包含放到它之前。</li>
 </ul>
 <p>两套名字完全等价，按习惯选一个。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md195"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md126"></a>
 determinant</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">float</span> determinant() const requires (Rows == Cols);</div>
 </div><!-- fragment --><p>高斯消元求行列式，带部分主元选取。奇异矩阵返回 <span class="tt">0</span>。</p>
 <p>中间结果按 float 逐次累乘，受浮点动态范围限制。元素量级相差很大时（例如 <span class="tt">diag(1e20, 1e20, 1e-20, 1e-20)</span>，真实行列式为 <span class="tt">1</span>），前两项相乘已经上溢成 <span class="tt">inf</span>，后面的小数无法把量级拉回来；反过来则可能先下溢成 <span class="tt">0</span>。需要稳健结果时，请在对数空间累加 <span class="tt">Σ log|主元|</span>，或先把矩阵缩放到温和量级再求 det。<span class="tt">inverse()</span> 不受此影响，闭式路径有自己的尺度归一化。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md196"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md127"></a>
 inverse</h1>
 <div class="fragment"><div class="line">Matrix inverse() const requires (Rows == Cols);</div>
 </div><!-- fragment --><p>按尺寸分两条路径：</p>
@@ -239,11 +239,11 @@ inverse</h1>
 <div class="line"><span class="keywordflow">if</span> (!gain.is_finite()) {</div>
 <div class="line">    <span class="comment">// 放弃本拍更新</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md197"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md128"></a>
 is_finite</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> is_finite() <span class="keyword">const</span>;</div>
 </div><!-- fragment --><p>所有元素都是有限值时为真。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md198"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md129"></a>
 示例</h1>
 <div class="fragment"><div class="line"><span class="comment">// 2×2 求逆</span></div>
 <div class="line"><span class="keyword">const</span> Matrix&lt;2, 2&gt; a{{4.0f, 7.0f,</div>
@@ -258,7 +258,7 @@ is_finite</h1>
 <div class="line"><span class="keyword">const</span> Matrix&lt;3, 1&gt; predicted = f * x;</div>
 <div class="line"> </div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> value = predicted(0, 0);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md199"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md130"></a>
 大矩阵</h1>
 <p>15×15 这种尺寸不会完全展开，而是走“四个独立累加器 + 每 4 次一组”的内层循环：</p>
 <div class="fragment"><div class="line"><span class="keywordtype">float</span> sum0 = 0, sum1 = 0, sum2 = 0, sum3 = 0;</div>
@@ -271,7 +271,7 @@ is_finite</h1>
 </div><!-- fragment --><p>四个累加器互不依赖，M7 的 <span class="tt">vfma</span> 流水线可以连续发射。单累加器时每条乘加都要等上一条的结果，5 周期延迟会直接变成吞吐瓶颈。这是大矩阵上最有效的单点优化，小矩阵也能用同一份代码。</p>
 <p>主机基准（x86-64，GCC 16，<span class="tt">-O2</span>）下 15×15 乘法与 CMSIS-DSP 持平（约 1.06 μs 对 1.11 μs）。主机有乱序执行和自动向量化，会掩盖依赖链，M7 上的收益需要用 DWT 实测，不能按这个比例外推。</p>
 <p>5×5 以上的求逆走高斯-约当，做了两处裁剪：每列用倒数代替逐元素除法，消元从当前列开始而不是从头。15×15 的主机耗时约 2 μs，但 M7 上是软件循环、单发射标量 FPU，实际放大倍数未知，需要在板端测。如果协方差求逆变成热点，下一步是换 LU 分解，运算量约为高斯-约当的三分之二。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md200"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md131"></a>
 solve / solve_spd</h1>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;std::<span class="keywordtype">size_t</span> N, std::<span class="keywordtype">size_t</span> M&gt;</div>
 <div class="line">Matrix&lt;N, M&gt; solve(<span class="keyword">const</span> Matrix&lt;N, N&gt; &amp;a, <span class="keyword">const</span> Matrix&lt;N, M&gt; &amp;b);</div>
@@ -299,7 +299,7 @@ solve / solve_spd</h1>
 <p><span class="tt">solve_spd</span> 不检查对称性，只靠 Cholesky 过程暴露非正定；调用方负责保证前提。</p>
 <p>运算量（N 维、M 个右端项）：LU 约 <span class="tt">2/3 N³ + 2N²M</span>，Cholesky 约 <span class="tt">1/3 N³ + 2N²M</span>，显式求逆加相乘是 <span class="tt">2N³ + N²M</span>。N 越大差距越明显，N=3 时主要在数值稳定性。</p>
 <p>Kalman 的增益用 <span class="tt">solve_spd(innovation, H * P)</span> 解出 <span class="tt">Kᵀ</span>，因为 <span class="tt">(P Hᵀ)ᵀ = H P</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md201"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md132"></a>
 使用注意</h1>
 <ul>
 <li>矩阵按值传递。尺寸大了之后拷贝成本上升，但算法层目前的矩阵都在 5×5 以内。</li>

@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">vec3.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md281"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md212"></a></p>
 <p>三维向量，三个 <span class="tt">float</span> 字段，12 字节。</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>Vec3 {</div>
 <div class="line">    <span class="keywordtype">float</span> x{0.0f};</div>
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">    <span class="keywordtype">float</span> z{0.0f};</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>默认构造是零向量。没有构造函数，全部用聚合初始化：<span class="tt">Vec3{1.0f, 0.0f, 0.0f}</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md282"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md213"></a>
 运算符</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -166,20 +166,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 </table>
 <p><span class="tt">operator/</span> 只拒绝除数恰好为 0，小除数（例如 <span class="tt">1e-8</span>）正常计算。</p>
 <p>没有 <span class="tt">==</span>：浮点向量做相等比较几乎总是错的，需要比较时用 <span class="tt">length(a - b) &lt; 阈值</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md283"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md214"></a>
 dot / cross</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">float</span> dot(<span class="keyword">const</span> Vec3 &amp;other) <span class="keyword">const</span>;</div>
 <div class="line"><span class="keyword">constexpr</span> Vec3 cross(<span class="keyword">const</span> Vec3 &amp;other) <span class="keyword">const</span>;</div>
 </div><!-- fragment --><p><span class="tt">dot</span> 是点乘，<span class="tt">cross</span> 是叉乘，符合右手定则：<span class="tt">x.cross(y) == z</span>。</p>
 <p>叉乘结果依赖顺序，<span class="tt">a.cross(b) == -b.cross(a)</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md284"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md215"></a>
 length_squared 与 length</h1>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">float</span> length_squared() <span class="keyword">const</span>;   <span class="comment">// x² + y² + z²</span></div>
 <div class="line"><span class="keywordtype">float</span> length() <span class="keyword">const</span>;                     <span class="comment">// hypot(x, y, z)</span></div>
 </div><!-- fragment --><p>只用比较"哪边更长"时用 <span class="tt">length_squared</span>，省一次开方。</p>
 <p><span class="tt">length()</span> 用 <span class="tt">std::hypot</span>，不会因为平方和溢出而返回 <span class="tt">inf</span>。<span class="tt">Vec3{1e20f,0,0}.length()</span> 得到 <span class="tt">1e20</span>。</p>
 <p>反过来，<span class="tt">length_squared()</span> 在大数值下会溢出，只适合做相对比较，不要拿它判断"是否超过某个绝对值"。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md285"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md216"></a>
 normalized</h1>
 <div class="fragment"><div class="line">Vec3 normalized() <span class="keyword">const</span>;</div>
 </div><!-- fragment --><p>先按最大分量缩放，再求模长归一化，避免平方和溢出或下溢。因此 <span class="tt">1e20</span> 量级的向量也能正确归一化。</p>
@@ -190,11 +190,11 @@ normalized</h1>
 </ul>
 <p>调用方用 <span class="tt">is_finite()</span> 判断，或者在数据来源处检查一次。</p>
 <p>小于阈值的向量被判为"没有方向"，即使它理论上可以归一化。这是绝对阈值的已知限制，当前所有使用者的量级都在 1 附近。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md286"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md217"></a>
 is_finite</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> is_finite() <span class="keyword">const</span>;</div>
 </div><!-- fragment --><p>三个分量都是有限值时为真。用于在把向量送进后续计算前做一次检查。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md287"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md218"></a>
 示例</h1>
 <div class="fragment"><div class="line"><span class="keyword">const</span> Vec3 gravity{0.0f, 0.0f, -9.81f};</div>
 <div class="line"><span class="keyword">const</span> Vec3 up = gravity.normalized();          <span class="comment">// {0, 0, -1}</span></div>
@@ -203,7 +203,7 @@ is_finite</h1>
 <div class="line"><span class="keywordflow">if</span> (!axis.is_finite()) {</div>
 <div class="line">    <span class="keywordflow">return</span> Status{StatusCode::InvalidArgument, Source::Algorithm};</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md288"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md219"></a>
 使用注意</h1>
 <ul>
 <li>向量按值传递，12 字节，不需要引用。</li>

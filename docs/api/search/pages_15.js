@@ -1,10 +1,9 @@
 var searchData=
 [
-  ['last_20update_3a_202026_2012_2006_0',['last update: 2026 12 06',['../namespaceunimux_1_1algorithm.html#autotoc_md1',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md4',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md7',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md10',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md13',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md16',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md19',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md22',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md25',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md28',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md31',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md34',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md37',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md40',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md43',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md46',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md49',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md52',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md55',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md58',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md61',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md64',1,'last update: 2026-12-06'],['../namespaceunimux_1_1algorithm.html#autotoc_md67',1,'last update: 2026-12-06']]],
-  ['latest_5fvalue_20hpp_1',['latest_value.hpp',['../md_docs_2core_2latest__value.html',1,'core']]],
-  ['length_2',['length_squared 与 length',['../md_docs_2algorithm_2vec3.html#autotoc_md284',1,'']]],
-  ['length_5fsquared_20与_20length_3',['length_squared 与 length',['../md_docs_2algorithm_2vec3.html#autotoc_md284',1,'']]],
-  ['lerp_4',['lerp',['../md_docs_2algorithm_2math.html#autotoc_md184',1,'']]],
-  ['log_5',['log',['../md_docs_2core_2log.html',1,'core']]],
-  ['low_5fpass_20hpp_6',['low_pass.hpp',['../md_docs_2algorithm_2low__pass.html',1,'algorithm']]]
+  ['latest_5fvalue_20hpp_0',['latest_value.hpp',['../md_docs_2core_2latest__value.html',1,'core']]],
+  ['length_1',['length_squared 与 length',['../md_docs_2algorithm_2vec3.html#autotoc_md215',1,'']]],
+  ['length_5fsquared_20与_20length_2',['length_squared 与 length',['../md_docs_2algorithm_2vec3.html#autotoc_md215',1,'']]],
+  ['lerp_3',['lerp',['../md_docs_2algorithm_2math.html#autotoc_md115',1,'']]],
+  ['log_4',['log',['../md_docs_2core_2log.html',1,'core']]],
+  ['low_5fpass_20hpp_5',['low_pass.hpp',['../md_docs_2algorithm_2low__pass.html',1,'algorithm']]]
 ];

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['最短示例_0',['最短示例',['../md_docs_2pal_2can.html#autotoc_md539',1,'']]]
+  ['最短示例_0',['最短示例',['../md_docs_2pal_2can.html#autotoc_md470',1,'']]]
 ];

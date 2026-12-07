@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">vqf.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md289"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md220"></a></p>
 <p>VQF 2.1.2 姿态滤波器。同时输出 6D（陀螺 + 加速度）和 9D（再叠加磁力计）姿态，内部包含静止检测、静止/运动陀螺零偏估计、磁干扰检测与拒绝。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md290"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md221"></a>
 定位与来源</h1>
 <ul>
 <li>上游：<span class="tt"><a href="https://github.com/dlaidig/vqf">https://github.com/dlaidig/vqf</a></span>，tag <span class="tt">v2.1.2</span>（2026-07-09），MIT。</li>
@@ -154,14 +154,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 </ul>
 <p>与上游的差异：</p>
 <ul>
-<li>header-only，放在 <span class="tt"><a class="el" href="namespaceunimux_1_1algorithm.html" title="校验算法:累加和、异或校验、奇偶校验位与 CRC-8 / CRC-16。">unimux::algorithm</a></span>，函数名改为蛇形；<span class="tt">VQFParams</span> 字段名保留官方驼峰命名。</li>
+<li>header-only，放在 <span class="tt"><a class="el" href="namespaceunimux_1_1algorithm.html" title="纯计算层:输入数值,输出数值。">unimux::algorithm</a></span>，函数名改为蛇形；<span class="tt">VQFParams</span> 字段名保留官方驼峰命名。</li>
 <li>固定采样率在构造时给出，<span class="tt">update_*</span> 不带 <span class="tt">dt</span>。</li>
 <li><span class="tt">vqf_real_t</span> 固定为 <span class="tt">float</span>；Butterworth 系数和滤波器状态仍用 <span class="tt">double</span>。</li>
 <li>去掉 <span class="tt">updateBatch</span>、<span class="tt">getState/setState</span>、<span class="tt">getCoeffs/getParams</span>、运行时改参和调试 getter，只保留在线滤波接口。</li>
 <li>输入非有限时返回 <span class="tt">false</span>，状态不变；上游没有这层检查。</li>
 <li>上游 <span class="tt">assert</span> 换成 <span class="tt"><a class="el" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025" title="断言宏 UNIMUX_ASSERT(expr)">UNIMUX_ASSERT</a></span>，只检查构造参数。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md291"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md222"></a>
 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">explicit</span> VQF(<span class="keywordtype">float</span> sample_ts, <span class="keyword">const</span> VQFParams &amp;params = {});</div>
 <div class="line">VQF(<span class="keywordtype">float</span> gyr_ts, <span class="keywordtype">float</span> acc_ts, <span class="keywordtype">float</span> mag_ts, <span class="keyword">const</span> VQFParams &amp;params = {});</div>
@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line"> </div>
 <div class="line"><span class="keywordtype">void</span> reset();                                        <span class="comment">// 状态回到初始值</span></div>
 <div class="line"><span class="keywordtype">void</span> set_bias_estimate(<span class="keyword">const</span> Vec3 &amp;bias, <span class="keywordtype">float</span> sigma);</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md292"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md223"></a>
 采样率约定</h2>
 <ul>
 <li>单采样率构造：<span class="tt">VQF(0.001f)</span>，所有更新都按 1 kHz 积分。</li>
@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>采样率只影响积分步长和滤波器系数，构造后不再改变。<span class="tt">update_*</span> 不带 <span class="tt">dt</span>。</li>
 <li>调用顺序按上游约定：<span class="tt">update_gyro</span> → <span class="tt">update_accel</span> → <span class="tt">update_mag</span>。不同采样率时，每个传感器按自己的周期调用对应函数。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md293"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md224"></a>
 典型用法</h2>
 <div class="fragment"><div class="line">VQF vqf{0.001f};</div>
 <div class="line"> </div>
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line"><span class="keyword">const</span> Quaternion q6 = vqf.quat_6d();</div>
 <div class="line"><span class="keyword">const</span> Quaternion q9 = vqf.quat_9d();</div>
 </div><!-- fragment --><p>无磁力计时只调用前两个，<span class="tt">quat_6d()</span> 即可；<span class="tt">quat_9d()</span> 在整段时间内没有磁更新时等于 6D。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md294"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md225"></a>
 参数</h1>
 <p>字段名与官方一致。默认值也一致。</p>
 <table class="markdownTable">
@@ -256,14 +256,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <td class="markdownTableBodyNone"><span class="tt">magRejectionFactor</span>  </td><td class="markdownTableBodyNone">2.0  </td><td class="markdownTableBodyNone">-  </td><td class="markdownTableBodyNone">长时间干扰下的修正减速倍数  </td></tr>
 </table>
 <p><span class="tt">VQF_NO_MOTION_BIAS_ESTIMATION</span> 条件编译保留，但默认不定义，即运动零偏估计开启。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md295"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md226"></a>
 核心流程</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md296"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md227"></a>
 1. 陀螺积分</h2>
 <div class="fragment"><div class="line">ω = ωm - b</div>
 <div class="line">q_gyr ← normalize(q_gyr ⊗ Exp(ω Ts))</div>
 </div><!-- fragment --><p><span class="tt">q_gyr</span> 是随体坐标系的捷联积分，不包含倾角修正。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md297"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md228"></a>
 2. 加速度低通与倾角修正</h2>
 <div class="fragment"><div class="line">a_I = q_gyr ⊗ a ⊗ q_gyr⁻¹          // 转到惯性系</div>
 <div class="line">a_I_lp = Butterworth2(a_I, tauAcc)  // 二阶低通，double 系数</div>
@@ -272,17 +272,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">q_acc ← normalize(q_corr ⊗ q_acc)</div>
 </div><!-- fragment --><p>加速度低通的前 <span class="tt">tauAcc</span> 秒用均值初始化，避免单样本决定初值。低通在惯性系进行，所以旋转不会把重力方向抹平。</p>
 <p><span class="tt">tauAcc &lt; Ts/2</span> 时（截止频率接近奈奎斯特）直接直通，这是 2.1.0 的稳定性保护。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md298"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md229"></a>
 3. 6D 与 9D</h2>
 <div class="fragment"><div class="line">q_6d = q_acc ⊗ q_gyr</div>
 <div class="line">q_9d = Rz(δ) ⊗ q_6d</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md299"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md230"></a>
 4. 静止检测</h2>
 <p>陀螺和加速度分别经过 <span class="tt">restFilterTau</span> 二阶低通得到参考：</p>
 <div class="fragment"><div class="line">d_gyr = |ω - ω_lp|²</div>
 <div class="line">d_acc = |a - a_lp|²</div>
 </div><!-- fragment --><p>两者都低于阈值（<span class="tt">restThGyr</span>、<span class="tt">restThAcc</span>），且陀螺低通各轴不超过 <span class="tt">biasClip</span> 时，<span class="tt">restT</span> 累加；达到 <span class="tt">restMinT</span> 后 <span class="tt">restDetected = true</span>。任一路超阈值立即清零。2.0 起静止检测不再使用磁力计。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md300"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md231"></a>
 5. 零偏估计</h2>
 <p>零偏 <span class="tt">b</span> 和协方差 <span class="tt">P</span>（3×3，内部单位 <span class="tt">(0.01 °/s)²</span>）用 Kalman 形式更新：</p>
 <ul>
@@ -290,7 +290,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>静止：量测直接用静止检测的陀螺低通 <span class="tt">restLastGyrLp</span>，量测噪声 <span class="tt">biasRestW</span>。</li>
 <li>每拍先做 <span class="tt">P += biasV</span>，再更新，最后把 <span class="tt">b</span> 限幅到 <span class="tt">±biasClip</span>。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md301"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md232"></a>
 6. 磁干扰检测与拒绝</h2>
 <p>磁场转到 6D 地球系后计算模长和倾角：</p>
 <div class="fragment"><div class="line">norm = |m_E|</div>
@@ -302,13 +302,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>新磁场需要连续 <span class="tt">magNewTime</span>（首次为 <span class="tt">magNewFirstTime</span>）且期间角速度超过 <span class="tt">magNewMinGyr</span> 才被接受为新参考。</li>
 </ul>
 <p>因此，磁干扰拒绝开启时，静止上电不会建立磁参考：机器人必须先转动到角速度超过 <span class="tt">magNewMinGyr</span> 并持续 <span class="tt">magNewFirstTime</span> 秒，航向修正才会生效。只在桌面静止测试 9D 收敛时，可以临时关闭 <span class="tt">magDistRejectionEnabled</span>，或把 <span class="tt">magNewMinGyr</span> / <span class="tt">magNewFirstTime</span> 调小。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md302"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md233"></a>
 7. 磁航向修正</h2>
 <div class="fragment"><div class="line">δ̂ = atan2(m_E.x, m_E.y)</div>
 <div class="line">δ ← δ + k (δ̂ - δ)</div>
 </div><!-- fragment --><p><span class="tt">k</span> 由 <span class="tt">tauMag</span> 换算的一阶增益；启动阶段用 <span class="tt">kMagInit = 1, 1/2, 1/3, ...</span> 保证快速初始收敛，<span class="tt">tauMag</span> 秒后关闭。<span class="tt">δ</span> 归一到 <span class="tt">(-π, π]</span>。</p>
 <p>磁航向参考是磁场的水平方向：磁场沿导航 <span class="tt">+y</span> 时 <span class="tt">δ = 0</span>。移植保持上游这一约定，不额外加 90° 偏移。需要“磁北为 0°”的调用方自己在输出层做偏移。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md303"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md234"></a>
 与 Mahony / ESKF 对比</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -336,7 +336,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>只要一个便宜稳定的姿态、上层已有门控：Mahony。</li>
 <li>需要不确定度、要融合轮速/视觉等额外量测：ESKF。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md304"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md235"></a>
 行为约定</h1>
 <ul>
 <li>构造时采样时间非有限或 <span class="tt">&lt;= 0</span>、<span class="tt">tauAcc/tauMag/restFilterTau/magRefTau &lt;= 0</span>、<span class="tt">biasSigma* &lt; 0</span> 等非法参数触发 <span class="tt"><a class="el" href="assert_8hpp.html#a742dde6694a47d012ba326fd72964025" title="断言宏 UNIMUX_ASSERT(expr)">UNIMUX_ASSERT</a></span>。</li>
@@ -347,7 +347,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li><span class="tt">set_bias_estimate</span> 写入零偏；<span class="tt">sigma &gt; 0</span> 时把协方差重置为 <span class="tt">σ²I</span>，<span class="tt">sigma = 0</span> 只改零偏。</li>
 <li>所有 float 计算与上游单精度版本一致；Butterworth 设计和滤波器状态用 double，和上游相同。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md305"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md236"></a>
 验证项</h1>
 <p>主机测试覆盖：</p>
 <ul>
