@@ -6,7 +6,9 @@
 
 PROJECT_NAME           = "unimux"
 PROJECT_NUMBER         = "@UNIMUX_VERSION@"
-PROJECT_BRIEF          = "RoboMaster 平台库:Core / Algorithm / Pal / Device / Module / System"
+# 留空:标题下那行简介删掉,分层信息已由顶栏 chips 与首页卡片提供。
+# header.html 里的 $projectbrief 占位符保持原样,以后想恢复只需在这里填回文字。
+PROJECT_BRIEF          = ""
 
 OUTPUT_DIRECTORY       = @UNIMUX_DOC_OUTPUT_DIR@
 
@@ -18,6 +20,7 @@ INPUT                  = @CMAKE_CURRENT_SOURCE_DIR@/include \
 # 变更记录不是 API 文档,单独留在仓库里;生成目录也在 docs 下,必须一并排除,
 # 否则下次生成会把上一轮的产物读回 INPUT。
 EXCLUDE                = @CMAKE_CURRENT_SOURCE_DIR@/docs/migration \
+                         @CMAKE_CURRENT_SOURCE_DIR@/docs/doxygen \
                          @UNIMUX_DOC_OUTPUT_DIR@
 
 FILE_PATTERNS          = *.hpp *.h *.md
@@ -45,22 +48,37 @@ INTERNAL_DOCS          = NO
 # 基线阶段保留全部警告:没写文档的成员逐条记进日志,用来量缺口。
 WARN_IF_UNDOCUMENTED   = YES
 WARN_LOGFILE           = @UNIMUX_DOC_WARN_LOG@
+# 另有两个可选缓存变量(见 CMakeLists.txt 的 docs 段):@UNIMUX_DOC_REPO_URL@ 顶栏仓库链接(留空不渲染)、
+# @UNIMUX_DOT_PATH@ dot 路径(留空走 PATH)。
 
 GENERATE_HTML          = YES
 HTML_OUTPUT            = .
 GENERATE_TREEVIEW      = YES
 
-# 外观:明暗可手动切换,侧栏只留目录树并加宽,再叠一层仓库自带的排版覆盖。
-# 覆盖样式放在 docs/doxygen 下,.css 不在 FILE_PATTERNS 里,不会被当成文档输入。
+# 外观:明暗双主题(TOGGLE:默认跟随系统,手动选择写进 cookie),蓝色系变量覆盖在 custom.css。
+# 骨架:自定义顶栏,header.html/footer.html 由 doxygen 1.17 官方模板导出后改造(见文件头注释)。
+# FULL_SIDEBAR=NO:顶栏全宽,侧栏只留目录树;navtree.js 按 #top 的实际高度算布局,不用改自带 JS。
+# 主题资产都在 docs/doxygen 下,.css/.html/.js 不在 FILE_PATTERNS 里,不会被当成文档输入。
 HTML_COLORSTYLE       = TOGGLE
-FULL_SIDEBAR          = YES
+FULL_SIDEBAR          = NO
 TREEVIEW_WIDTH        = 280
+HTML_HEADER           = @CMAKE_CURRENT_SOURCE_DIR@/docs/doxygen/header.html
+HTML_FOOTER           = @CMAKE_CURRENT_SOURCE_DIR@/docs/doxygen/footer.html
 HTML_EXTRA_STYLESHEET = @CMAKE_CURRENT_SOURCE_DIR@/docs/doxygen/custom.css
+HTML_EXTRA_FILES      = @CMAKE_CURRENT_SOURCE_DIR@/docs/doxygen/topbar.js \
+                         @CMAKE_CURRENT_BINARY_DIR@/unimux-repo-url.js
 GENERATE_LATEX         = NO
 
 # 需要 graphviz 的 dot 在 PATH 上;没有时 doxygen 退化成无图,不会报错。
 # 开启后生成类继承图、协作图与头文件包含依赖图;调用图需另开 CALL_GRAPH。
 HAVE_DOT               = YES
+
+# 项目里没有 mermaid 图:CLI 模式不会往每页注入 jsdelivr 的 mermaid 脚本,文档可离线看。
+# 以后真要画 mermaid 图,要么装 mmdc,要么把这一行改回 AUTO。
+MERMAID_RENDER_MODE    = CLI
+
+# dot 路径留空则走 PATH;仓库外有 tools/graphviz 时用 -DUNIMUX_DOT_PATH=<目录> 指过去。
+DOT_PATH               = @UNIMUX_DOT_PATH@
 
 # 平台头文件整块包在芯片宏里(例如 hal1 的 bxCAN 是 #if defined(CAN1) && !defined(FDCAN1)),
 # 不给宏就整份被预处理掉。要覆盖某条平台路径时在这里定义对应宏,

@@ -1,0 +1,112 @@
+<!-- HTML header for doxygen 1.17.0-->
+<!--
+  unimux 顶栏改造版。来源:doxygen 1.17.0 官方模板,导出命令
+    doxygen -w html header.html footer.html <stylesheet> <已展开的 Doxyfile>
+  升级 doxygen 后:重新导出官方 header.html,再把下面 BEGIN/END unimux 之间的块整块搬过去。
+  约束:只增不删——官方占位符与 JS 依赖的 ID(#top/#titlearea/#projectname/#projectnumber/#projectbrief)
+  必须原样保留。不要在这里再放搜索框占位符:FULL_SIDEBAR=NO 时 doxygen 自己会在 #main-nav 里输出
+  #MSearchBox,重复的 ID 会让搜索与暗色切换失效。
+  注意:注释里不要写美元符开头的占位符名——doxygen 在注释里同样会做替换,会把脚本和搜索框再注入一遍。
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="$langISO">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen $doxygenversion"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<!--BEGIN PROJECT_NAME--><title>$projectname: $title</title><!--END PROJECT_NAME-->
+<!--BEGIN !PROJECT_NAME--><title>$title</title><!--END !PROJECT_NAME-->
+<!--BEGIN PROJECT_ICON-->
+<link rel="icon" href="$relpath^$projecticon" type="image/x-icon" />
+<!--END PROJECT_ICON-->
+<link href="$relpath^tabs.css" rel="stylesheet" type="text/css"/>
+<!--BEGIN FULL_SIDEBAR-->
+<script type="text/javascript">var page_layout=1;</script>
+<!--END FULL_SIDEBAR-->
+<!--BEGIN HTML_DYNAMIC_SECTIONS-->
+<script type="text/javascript" src="$relpath^dynsections.js"></script>
+<!--END HTML_DYNAMIC_SECTIONS-->
+<!--BEGIN HTML_CODE_FOLDING-->
+<script type="text/javascript" src="$relpath^codefolding.js"></script>
+<!--END HTML_CODE_FOLDING-->
+<!--BEGIN COPY_CLIPBOARD-->
+<script type="text/javascript" src="$relpath^clipboard.js"></script>
+<!--END COPY_CLIPBOARD-->
+$treeview
+$search
+$mathjax
+$darkmode
+$mermaidjs
+<link href="$relpath^$stylesheet" rel="stylesheet" type="text/css" />
+$extrastylesheet
+<!-- BEGIN unimux scripts -->
+<script type="text/javascript" src="$relpath^unimux-repo-url.js"></script>
+<script type="text/javascript" src="$relpath^topbar.js"></script>
+<!-- END unimux scripts -->
+</head>
+<body>
+<!--BEGIN FULL_SIDEBAR-->
+<div id="side-nav" class="ui-resizable side-nav-resizable"><!-- do not remove this div, it is closed by doxygen! -->
+<!--END FULL_SIDEBAR-->
+
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+
+<!--BEGIN TITLEAREA-->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <!--BEGIN PROJECT_LOGO-->
+  <td id="projectlogo"><img alt="Logo" src="$relpath^$projectlogo"$logosize/></td>
+  <!--END PROJECT_LOGO-->
+  <!--BEGIN PROJECT_NAME-->
+  <td id="projectalign">
+   <div id="projectname">$projectname<!--BEGIN PROJECT_NUMBER--><span id="projectnumber">&#160;$projectnumber</span><!--END PROJECT_NUMBER-->
+   </div>
+   <!--BEGIN PROJECT_BRIEF--><div id="projectbrief">$projectbrief</div><!--END PROJECT_BRIEF-->
+  </td>
+  <!--END PROJECT_NAME-->
+  <!--BEGIN !PROJECT_NAME-->
+   <!--BEGIN PROJECT_BRIEF-->
+    <td>
+    <div id="projectbrief">$projectbrief</div>
+    </td>
+   <!--END PROJECT_BRIEF-->
+  <!--END !PROJECT_NAME-->
+  <!--BEGIN DISABLE_INDEX-->
+   <!--BEGIN SEARCHENGINE-->
+     <!--BEGIN !FULL_SIDEBAR-->
+    <td>$searchbox</td>
+     <!--END !FULL_SIDEBAR-->
+   <!--END SEARCHENGINE-->
+  <!--END DISABLE_INDEX-->
+ </tr>
+  <!--BEGIN SEARCHENGINE-->
+   <!--BEGIN FULL_SIDEBAR-->
+   <tr><td colspan="2">$searchbox</td></tr>
+   <!--END FULL_SIDEBAR-->
+  <!--END SEARCHENGINE-->
+ </tbody>
+</table>
+</div>
+<!--END TITLEAREA-->
+
+<!-- BEGIN unimux topbar -->
+<nav class="ux-nav" aria-label="模块导航">
+  <a class="ux-nav-link ux-nav-home" href="$relpath^index.html">首页<span class="ux-nav-caret" aria-hidden="true"></span></a>
+  <a class="ux-nav-link" href="$relpath^core.html">Core<span class="ux-nav-caret" aria-hidden="true"></span></a>
+  <a class="ux-nav-link" href="$relpath^algorithm.html">Algorithm<span class="ux-nav-caret" aria-hidden="true"></span></a>
+  <a class="ux-nav-link" href="$relpath^pal.html">Pal<span class="ux-nav-caret" aria-hidden="true"></span></a>
+  <a class="ux-nav-link" href="$relpath^device.html">Device<span class="ux-nav-caret" aria-hidden="true"></span></a>
+  <a class="ux-nav-link" href="$relpath^module.html">Module<span class="ux-nav-caret" aria-hidden="true"></span></a>
+  <a class="ux-nav-link" href="$relpath^system.html">System<span class="ux-nav-caret" aria-hidden="true"></span></a>
+  <a class="ux-nav-link ux-repo" id="ux-repo-link" href="#" target="_blank" rel="noopener noreferrer">仓库</a>
+</nav>
+<!-- 窄屏抽屉入口:>=768px 由 CSS 隐藏,导航走侧栏树;子菜单面板与抽屉本体由 topbar.js 渲染。 -->
+<button type="button" id="ux-drawer-btn" aria-label="打开文档导航" aria-expanded="false" aria-controls="ux-drawer">
+  <span class="ux-drawer-btn-bars" aria-hidden="true"></span>
+</button>
+<!-- END unimux topbar -->
+
+<!-- end header part -->

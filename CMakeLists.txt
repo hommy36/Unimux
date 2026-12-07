@@ -208,6 +208,12 @@ if(NOT CMAKE_CROSSCOMPILING)
     if(DOXYGEN_EXECUTABLE)
         set(UNIMUX_DOC_OUTPUT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/docs/api)
         set(UNIMUX_DOC_WARN_LOG ${CMAKE_CURRENT_BINARY_DIR}/doxygen-warnings.log)
+        # 顶栏仓库链接与 dot 路径都是可选的:留空时顶栏不渲染链接、dot 走 PATH。
+        set(UNIMUX_DOC_REPO_URL "" CACHE STRING "文档顶栏仓库链接(留空则不显示)")
+        set(UNIMUX_DOT_PATH "" CACHE STRING "graphviz dot 所在目录(留空则走 PATH)")
+        # Doxyfile.in 的 HTML_EXTRA_FILES 引用这份生成物,所以必须先于 Doxyfile 展开。
+        configure_file(${CMAKE_CURRENT_SOURCE_DIR}/docs/doxygen/repo-url.js.in
+                       ${CMAKE_CURRENT_BINARY_DIR}/unimux-repo-url.js @ONLY)
         configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in
                        ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
         add_custom_target(docs
@@ -215,6 +221,19 @@ if(NOT CMAKE_CROSSCOMPILING)
                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
                 COMMENT "生成 API 文档到 ${UNIMUX_DOC_OUTPUT_DIR}"
                 VERBATIM)
+        # 函数速览数据:doxygen 跑完后从产物里聚合出 docs/api/ux-members.js,
+        # 首页与各模块页的速览面板由 topbar.js 按需加载。找不到 Python 时跳过:
+        # topbar.js 拿不到这份数据就不渲染面板,页面仍是原生文档,不会报错。
+        find_package(Python3 COMPONENTS Interpreter QUIET)
+        if(Python3_Interpreter_FOUND)
+            add_custom_command(TARGET docs POST_BUILD
+                    COMMAND ${Python3_EXECUTABLE}
+                            ${CMAKE_CURRENT_SOURCE_DIR}/docs/doxygen/gen-members.py
+                            --api-dir ${UNIMUX_DOC_OUTPUT_DIR}
+                            --out ${UNIMUX_DOC_OUTPUT_DIR}/ux-members.js
+                    COMMENT "生成函数速览数据 ${UNIMUX_DOC_OUTPUT_DIR}/ux-members.js"
+                    VERBATIM)
+        endif()
     endif()
 endif()
 

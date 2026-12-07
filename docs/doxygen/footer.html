@@ -1,0 +1,25 @@
+<!-- HTML footer for doxygen 1.17.0-->
+<!--
+  unimux 页脚。来源:doxygen 1.17.0 官方模板(导出命令见 header.html 文件头)。
+  #nav-path 必须保留:navtree.js 用它算页脚高度。自定义内容只放在 BEGIN/END unimux footer 之间,
+  目前为空——放可见内容会顶高页脚,和 navtree.js 算出的高度对不上。
+-->
+<!-- start footer part -->
+<!--BEGIN GENERATE_TREEVIEW-->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    $navpath
+    <li class="footer">$generatedby <a href="https://www.doxygen.org/index.html"><img class="footer" src="$relpath^doxygen.svg" width="104" height="31" alt="doxygen"/></a> $doxygenversion </li>
+  </ul>
+</div>
+<!--END GENERATE_TREEVIEW-->
+<!--BEGIN !GENERATE_TREEVIEW-->
+<hr class="footer"/><address class="footer"><small>
+$generatedby&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="$relpath^doxygen.svg" width="104" height="31" alt="doxygen"/></a> $doxygenversion
+</small></address>
+</div><!-- doc-content -->
+<!--END !GENERATE_TREEVIEW-->
+<!-- BEGIN unimux footer -->
+<!-- END unimux footer -->
+</body>
+</html>

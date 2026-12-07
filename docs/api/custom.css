@@ -107,14 +107,17 @@ html {
 	--ux-icon-link: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/><path d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/></svg>");
 	--ux-icon-link-off: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 17H7A5 5 0 0 1 7 7h2'/><path d='M15 7h2a5 5 0 0 1 4 8'/><line x1='3' y1='3' x2='21' y2='21'/></svg>");
 
-	/* 代码配色 */
-	--ux-code-keyword: #0550ae;
-	--ux-code-type: #0e7490;
-	--ux-code-flow: #9a3412;
-	--ux-code-comment: #6f7f97;
-	--ux-code-preproc: #8250df;
-	--ux-code-string: #1a7f37;
-	--ux-code-char: #0e7490;
+	/* 代码配色:拉高饱和度,每个语义一种色相 */
+	--ux-code-keyword: #7c3aed;
+	--ux-code-type: #0891b2;
+	--ux-code-flow: #ea580c;
+	--ux-code-comment: #64748b;
+	--ux-code-preproc: #c026d3;
+	--ux-code-string: #16a34a;
+	--ux-code-char: #d97706;
+	--ux-code-number: #e11d48;
+	--ux-code-punct: #475569;
+	--ux-code-namespace: #0d9488;
 
 	/* ---- 映射到 doxygen 1.17 的变量:让自带组件也落在同一套色板上 ---- */
 	--page-background-color: var(--ux-bg);
@@ -290,13 +293,16 @@ html.dark-mode {
 	--ux-ring: 0 0 0 3px rgba(127, 176, 255, .22);
 	--ux-backdrop: rgba(4, 7, 12, .62);
 
-	--ux-code-keyword: #79c0ff;
-	--ux-code-type: #56d4dd;
-	--ux-code-flow: #ffa657;
-	--ux-code-comment: #8b98ad;
-	--ux-code-preproc: #d2a8ff;
-	--ux-code-string: #7ee787;
-	--ux-code-char: #56d4dd;
+	--ux-code-keyword: #c4b5fd;
+	--ux-code-type: #67e8f9;
+	--ux-code-flow: #fdba74;
+	--ux-code-comment: #94a3b8;
+	--ux-code-preproc: #f0abfc;
+	--ux-code-string: #86efac;
+	--ux-code-char: #fcd34d;
+	--ux-code-number: #fda4af;
+	--ux-code-punct: #94a3b8;
+	--ux-code-namespace: #5eead4;
 
 	--nav-menu-active-bg: var(--ux-accent-soft);
 	--fragment-highlight-filter: 5;
@@ -1485,7 +1491,7 @@ div.headertitle .title {
 	padding-bottom: var(--ux-sp-4);
 	border-bottom: 1px solid var(--ux-border);
 	font-family: var(--ux-font-sans);
-	font-size: var(--ux-fs-2xl);
+	font-size: var(--ux-fs-3xl);
 	font-weight: 700;
 	line-height: var(--ux-lh-tight);
 	letter-spacing: var(--ux-ls-tight);
@@ -1806,7 +1812,7 @@ div.fragment {
 	background-color: var(--ux-surface-2);
 	color: var(--ux-text);
 	font-family: var(--ux-font-mono);
-	font-size: var(--ux-fs-sm);
+	font-size: var(--ux-fs-base);
 	line-height: 1.7;
 	overflow-x: auto;
 	box-shadow: var(--ux-shadow-1);
@@ -1824,13 +1830,42 @@ pre.fragment {
 	overflow-wrap: break-word;
 }
 
+/* 语法高亮:doxygen 只在源码页和示例片段里输出这些 span */
+.fragment span.keyword {
+	color: var(--ux-code-keyword);
+}
+
+.fragment span.keywordtype {
+	color: var(--ux-code-type);
+}
+
+.fragment span.keywordflow {
+	color: var(--ux-code-flow);
+}
+
+.fragment span.comment {
+	color: var(--ux-code-comment);
+}
+
+.fragment span.preprocessor {
+	color: var(--ux-code-preproc);
+}
+
+.fragment span.stringliteral {
+	color: var(--ux-code-string);
+}
+
+.fragment span.charliteral {
+	color: var(--ux-code-char);
+}
+
 div.line {
 	min-height: 0;
 	margin: 0;
 	padding-left: 0;
 	text-indent: 0;
 	font-family: var(--ux-font-mono);
-	font-size: var(--ux-fs-sm);
+	font-size: var(--ux-fs-base);
 	line-height: 1.7;
 	white-space: pre-wrap;
 	overflow-wrap: break-word;
@@ -1851,7 +1886,7 @@ span.lineno {
 	border-right: 1px solid var(--ux-border);
 	background-color: transparent;
 	color: var(--ux-text-3);
-	font-size: var(--ux-fs-xs);
+	font-size: var(--ux-fs-sm);
 }
 
 span.lineno a,
@@ -2022,14 +2057,14 @@ table.memberdecls .memItemLeft {
 	white-space: nowrap;
 	color: var(--ux-text-3);
 	font-family: var(--ux-font-mono);
-	font-size: var(--ux-fs-xs);
+	font-size: var(--ux-fs-sm);
 }
 
 table.memberdecls .memItemRight {
 	width: 100%;
 	vertical-align: top;
 	font-family: var(--ux-font-mono);
-	font-size: var(--ux-fs-sm);
+	font-size: var(--ux-fs-base);
 	line-height: 1.7;
 }
 
@@ -2037,7 +2072,7 @@ table.memberdecls .memTemplParams {
 	padding: 13px 18px 4px;
 	color: var(--ux-accent);
 	font-family: var(--ux-font-mono);
-	font-size: var(--ux-fs-xs);
+	font-size: var(--ux-fs-sm);
 	line-height: 1.6;
 	white-space: normal;
 }
@@ -2050,7 +2085,7 @@ table.memberdecls .mdescLeft,
 table.memberdecls .mdescRight {
 	padding: 0 18px 13px;
 	color: var(--ux-text-3);
-	font-size: var(--ux-fs-xs);
+	font-size: var(--ux-fs-sm);
 	line-height: 1.6;
 }
 
@@ -2147,9 +2182,48 @@ div.memitem.glow {
 	border-radius: 0;
 	background-color: var(--ux-surface);
 	color: var(--ux-text);
-	font-size: var(--ux-fs-sm);
+	font-size: var(--ux-fs-base);
 	font-weight: 500;
 	line-height: 1.7;
+}
+
+/* 成员签名:doxygen 这里只给语义单元格,不输出语法 span,按单元格上色 */
+.memproto .paramtype {
+	color: var(--ux-code-type);
+}
+
+.memproto .paramdefval {
+	color: var(--ux-code-number);
+}
+
+.memproto .paramdefsep {
+	color: var(--ux-code-punct);
+}
+
+.memproto .paramname em {
+	color: var(--ux-accent);
+}
+
+/* 签名文本着色:topbar.js 把 td.memname / .memItemRight 里的纯文本切成
+   返回类型、命名空间链、成员名后包 span,这里只负责上色 */
+div.memproto .ux-sig-scope,
+table.memberdecls .ux-sig-scope {
+	color: var(--ux-code-namespace);
+}
+
+div.memproto .ux-sig-type,
+table.memberdecls .ux-sig-type {
+	color: var(--ux-code-type);
+}
+
+div.memproto .ux-sig-kw,
+table.memberdecls .ux-sig-kw {
+	color: var(--ux-code-keyword);
+}
+
+div.memproto .ux-sig-punct,
+table.memberdecls .ux-sig-punct {
+	color: var(--ux-code-punct);
 }
 
 .memdoc,
@@ -2184,12 +2258,12 @@ table.memname td {
 	padding: 0;
 	vertical-align: bottom;
 	font-family: var(--ux-font-mono);
-	font-size: var(--ux-fs-sm);
+	font-size: var(--ux-fs-base);
 }
 
 .memname {
 	font-family: var(--ux-font-mono);
-	font-size: var(--ux-fs-sm);
+	font-size: var(--ux-fs-base);
 	font-weight: 600;
 }
 
@@ -2813,6 +2887,14 @@ details > summary::before {
 	color: var(--ux-text);
 }
 
+/* 卡片标题是 div.textblock 里的 h3,上面的单类规则会被 div.textblock h3(0,1,2) 盖掉,
+   标题上边距被撑成 1.9em、字号被压回 --ux-fs-lg。这里用两层 class 提回优先级:
+   额头只留卡片内边距,字号放大到 --ux-fs-xl。 */
+.ux-card .ux-card-title {
+	margin: 0 0 var(--ux-sp-2);
+	font-size: var(--ux-fs-xl);
+}
+
 .ux-card-desc {
 	margin: 0 0 var(--ux-sp-3);
 	font-size: var(--ux-fs-sm);
@@ -2981,7 +3063,7 @@ details > summary::before {
 	}
 
 	div.headertitle .title {
-		font-size: var(--ux-fs-xl);
+		font-size: var(--ux-fs-2xl);
 	}
 
 	.ux-hero {
@@ -3061,5 +3143,280 @@ details > summary::before {
 	div.fragment {
 		box-shadow: none;
 		break-inside: avoid;
+	}
+}
+
+/* ================================================================== */
+/* 15. 模块函数速览                                                    */
+/* ================================================================== */
+
+/* 面板由 topbar.js 在首页与六个模块页注入,数据来自 ux-members.js。
+   选择器一律带 .ux-fn 前缀:doxygen 基础样式里有 div.contents a / li 这类
+   元素级规则,不加前缀会被它们盖掉。 */
+
+.ux-fn {
+	margin: 0 0 var(--ux-sp-6);
+	border: 1px solid var(--ux-border);
+	border-radius: var(--ux-r-md);
+	background-color: var(--ux-surface);
+	box-shadow: var(--ux-shadow-1);
+	overflow: hidden;
+}
+
+.ux-fn [hidden] {
+	display: none !important;
+}
+
+/* 面板是 details:标题栏就是 summary,默认折叠,展开后下面才出筛选框与分组 */
+.ux-fn .ux-fn-top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ux-sp-2) var(--ux-sp-3);
+	padding: 10px 14px;
+	background-color: var(--ux-surface-2);
+	cursor: pointer;
+	list-style: none;
+}
+
+.ux-fn .ux-fn-top::-webkit-details-marker {
+	display: none;
+}
+
+.ux-fn .ux-fn-top::after {
+	content: "";
+	flex: none;
+	margin-left: auto;
+	width: 0;
+	height: 0;
+	border-left: 5px solid currentColor;
+	border-top: 5px solid transparent;
+	border-bottom: 5px solid transparent;
+	opacity: .55;
+	transition: transform var(--ux-dur-2) var(--ux-ease-out);
+}
+
+.ux-fn[open] > .ux-fn-top {
+	border-bottom: 1px solid var(--ux-border);
+}
+
+.ux-fn[open] > .ux-fn-top::after {
+	transform: rotate(90deg);
+}
+
+.ux-fn .ux-fn-top:hover .ux-fn-title {
+	color: var(--ux-accent);
+}
+
+.ux-fn .ux-fn-title {
+	color: var(--ux-text);
+	font-size: var(--ux-fs-md);
+	font-weight: 600;
+}
+
+.ux-fn .ux-fn-status {
+	color: var(--ux-text-3);
+	font-size: var(--ux-fs-xs);
+	font-variant-numeric: tabular-nums;
+}
+
+.ux-fn .ux-fn-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ux-sp-2);
+	margin: 0 0 var(--ux-sp-3);
+}
+
+.ux-fn .ux-fn-tools .ux-fn-toggle {
+	margin-left: auto;
+}
+
+.ux-fn .ux-fn-filter,
+.ux-fn .ux-fn-toggle {
+	min-width: 0;
+	padding: 5px 10px;
+	border: 1px solid var(--ux-border);
+	border-radius: var(--ux-r-sm);
+	background-color: var(--ux-surface);
+	color: var(--ux-text);
+	font-family: var(--ux-font-sans);
+	font-size: var(--ux-fs-sm);
+	line-height: 1.5;
+}
+
+.ux-fn .ux-fn-filter {
+	width: 220px;
+	max-width: 100%;
+}
+
+.ux-fn .ux-fn-filter::placeholder {
+	color: var(--ux-text-3);
+}
+
+.ux-fn .ux-fn-filter:focus,
+.ux-fn .ux-fn-toggle:focus-visible {
+	outline: none;
+	border-color: var(--ux-accent);
+	box-shadow: var(--ux-ring);
+}
+
+.ux-fn .ux-fn-toggle {
+	cursor: pointer;
+	color: var(--ux-text-2);
+	transition: border-color var(--ux-dur-2) var(--ux-ease-out),
+		color var(--ux-dur-2) var(--ux-ease-out);
+}
+
+.ux-fn .ux-fn-toggle:hover {
+	border-color: var(--ux-border-strong);
+	color: var(--ux-text);
+}
+
+.ux-fn .ux-fn-body {
+	padding: var(--ux-sp-3) 14px 14px;
+}
+
+.ux-fn .ux-fn-group {
+	margin: 0 0 var(--ux-sp-2);
+	border: 1px solid var(--ux-border);
+	border-radius: var(--ux-r-sm);
+	background-color: var(--ux-surface);
+}
+
+.ux-fn .ux-fn-group:last-of-type {
+	margin-bottom: 0;
+}
+
+.ux-fn .ux-fn-head {
+	display: flex;
+	align-items: center;
+	gap: var(--ux-sp-2);
+	padding: 8px 12px;
+	cursor: pointer;
+	color: var(--ux-text-2);
+	font-size: var(--ux-fs-sm);
+	list-style: none;
+}
+
+.ux-fn .ux-fn-head::-webkit-details-marker {
+	display: none;
+}
+
+.ux-fn .ux-fn-head::before {
+	content: "";
+	flex: none;
+	width: 0;
+	height: 0;
+	border-top: 5px solid currentColor;
+	border-right: 5px solid transparent;
+	border-left: 5px solid transparent;
+	opacity: .55;
+	transition: transform var(--ux-dur-2) var(--ux-ease-out);
+}
+
+.ux-fn .ux-fn-group[open] > .ux-fn-head::before {
+	transform: rotate(180deg);
+}
+
+.ux-fn .ux-fn-head:hover {
+	background-color: var(--ux-surface-2);
+	color: var(--ux-text);
+}
+
+.ux-fn .ux-fn-owner {
+	min-width: 0;
+	font-family: var(--ux-font-mono);
+	overflow-wrap: anywhere;
+}
+
+.ux-fn .ux-fn-badge {
+	flex: none;
+	margin-left: auto;
+	padding: 1px 8px;
+	border-radius: var(--ux-r-pill);
+	background-color: var(--ux-surface-3);
+	color: var(--ux-text-3);
+	font-size: var(--ux-fs-2xs);
+	font-variant-numeric: tabular-nums;
+}
+
+.ux-fn .ux-fn-list {
+	margin: 0;
+	padding: 0 12px 8px;
+	list-style: none;
+}
+
+.ux-fn .ux-fn-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px var(--ux-sp-2);
+	padding: 5px 0;
+	border-top: 1px solid var(--ux-border);
+}
+
+.ux-fn .ux-fn-item:first-child {
+	border-top: 0;
+}
+
+.ux-fn .ux-fn-name {
+	color: var(--ux-accent);
+	font-family: var(--ux-font-mono);
+	font-size: var(--ux-fs-sm);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.ux-fn .ux-fn-name:hover {
+	text-decoration: underline;
+}
+
+.ux-fn .ux-fn-args {
+	min-width: 0;
+	color: var(--ux-text-3);
+	font-family: var(--ux-font-mono);
+	font-size: var(--ux-fs-xs);
+	overflow-wrap: anywhere;
+}
+
+.ux-fn .ux-fn-more {
+	display: inline-block;
+	margin: 0 12px 10px;
+	color: var(--ux-accent);
+	font-size: var(--ux-fs-xs);
+	text-decoration: none;
+}
+
+.ux-fn .ux-fn-more:hover {
+	text-decoration: underline;
+}
+
+.ux-fn .ux-fn-empty {
+	margin: 0;
+	padding: var(--ux-sp-2) 2px;
+	color: var(--ux-text-3);
+	font-size: var(--ux-fs-sm);
+}
+
+/* 首页的模块分组:标题用无衬线,和顶栏 chip 的写法一致 */
+.ux-fn .ux-fn-module > .ux-fn-head .ux-fn-owner {
+	color: var(--ux-text);
+	font-family: var(--ux-font-sans);
+	font-size: var(--ux-fs-base);
+	font-weight: 600;
+}
+
+.ux-fn .ux-fn-module-body {
+	padding: 0 12px 12px;
+}
+
+.ux-fn .ux-fn-module-body > .ux-fn-more {
+	margin: 0 0 var(--ux-sp-2);
+}
+
+@media print {
+	.ux-fn .ux-fn-tools {
+		display: none !important;
 	}
 }
