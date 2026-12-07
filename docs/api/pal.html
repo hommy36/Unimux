@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="fragment"><div class="line">Pal/Ports/    平台无关契约,只依赖 Core,不出现 HAL 头</div>
 <div class="line">Pal/Platform/STM32/    上述契约的 STM32 实现,允许使用 CMSIS/HAL</div>
 </div><!-- fragment --><p>STM32 的经典 HAL 驱动位于 <span class="tt">Hal1/</span>，C593 HAL2 驱动位于 <span class="tt">Hal2/</span>。时钟和引脚编码共用。后端引脚映射在 <span class="tt"><a class="el" href="hal1_2stm32__pin__map_8hpp_source.html">include/unimux/pal/platform/stm32/hal1/stm32_pin_map.hpp</a></span> 和 <span class="tt"><a class="el" href="hal2_2stm32__pin__map_8hpp_source.html">include/unimux/pal/platform/stm32/hal2/stm32_pin_map.hpp</a></span>，公共 Pin 编码/解码在 <span class="tt"><a class="el" href="stm32__pin__codec_8hpp_source.html">include/unimux/pal/platform/stm32/stm32_pin_codec.hpp</a></span>。USB CDC 适配同样按后端放在 <span class="tt">Hal1/stm32_usb_cdc.*</span>（ST USB Device）和 <span class="tt">Hal2/stm32_usb_cdc.*</span>（USBX）。<a class="el" href="md_docs_2pal_2hal2.html" title="在 STM32C593 上使用 HAL2">C593 HAL2 接入与端口支持</a></p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md849"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md843"></a>
 已实现</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </table>
 <p>USB CDC 后端（<span class="tt"><a class="el" href="hal1_2stm32__usb__cdc_8hpp_source.html">include/unimux/pal/platform/stm32/hal1/stm32_usb_cdc.hpp</a>、pal/platform/stm32/hal1/stm32_usb_cdc.cpp</span>、<span class="tt"><a class="el" href="hal2_2stm32__usb__cdc_8hpp_source.html">include/unimux/pal/platform/stm32/hal2/stm32_usb_cdc.hpp</a>、pal/platform/stm32/hal2/stm32_usb_cdc.cpp</span>）实现的是 <span class="tt">pal::UARTPort</span> 契约，所以归在 UART 那一行，没有单独的 USB CDC 契约；它的用法见 <a class="el" href="md_docs_2pal_2usb__cdc.html" title="USB CDC">usb_cdc.md</a>。</p>
 <p>看门狗有两代 STM32 后端：Hal1 走 HAL 的 IWDG 模块（工程需打开 <span class="tt">HAL_IWDG_MODULE_ENABLED</span>），Hal2 直接写 IWDG 寄存器（LL 层，不依赖 HAL 模块开关）。可用性取决于板卡启用的 HAL 模块。各外设的配置及使用约束见<a href=".">本目录</a>。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md850"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md844"></a>
 约束</h2>
 <ul>
 <li><span class="tt">Ports/</span> 只允许包含 Core 和标准库，不得出现 <span class="tt">stm32h7xx_hal.h</span>。</li>
@@ -207,16 +207,16 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>CAN/UART/Clock 的生命周期也进了契约：板级装配应通过 <span class="tt">pal::XXXPort&amp;</span> 调用 <span class="tt">start()</span> / <span class="tt">stop()</span> / <span class="tt">init()</span>，这样换后端只改构造参数。</li>
 <li>能力以编译期 <span class="tt">#if</span>/别名是否存在为准；配置相关的能力（CAN FD、PWM 流式 DMA）由调用方按板级配置直接使用，失败时以 <span class="tt">Status</span> 为准。不额外提供 <span class="tt">supports_*</span> 运行时查询接口。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md851"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md845"></a>
 构建目标</h2>
 <ul>
 <li><span class="tt">unimux_pal_ports</span>：INTERFACE，与其它层共用同一个 include 根 <span class="tt">include/</span>，因此写 <span class="tt">#include "<a class="el" href="clock_8hpp_source.html">unimux/pal/ports/clock.hpp</a>"</span>。</li>
 <li><span class="tt">unimux_pal_stm32</span> 对消费方统一是 INTERFACE，转发到后端库 <span class="tt">unimux_pal_stm32_hal1</span> 或 <span class="tt">unimux_pal_stm32_hal2</span>。HAL1 与提供 <span class="tt">stm32cubemx</span> 目标的 HAL2 工程把后端编成静态库，源码只编译一次；CubeMX2 工程不提供 <span class="tt">stm32cubemx</span> 目标，HAL2 源码仍随固件目标编译，继承其组件配置和 CPU 参数。消费方只链接 <span class="tt">unimux_pal_stm32</span>。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md852"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md846"></a>
 验证</h2>
 <p>主机侧通过假端口验证 Device。Chassis 和 Booster 可启用 <span class="tt">UNIMUX_BOARD_LINK_CHECK</span> 验证应用侧头文件和链接。外设时序需要在实板上验证。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md853"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md847"></a>
 文档索引</h2>
 <p><a class="el" href="md_docs_2pal_2adc.html" title="adc.hpp">adc.hpp</a></p>
 <p><a class="el" href="md_docs_2pal_2can.html" title="can.hpp">can.hpp</a></p>

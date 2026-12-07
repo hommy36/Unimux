@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['loglevel_0',['LogLevel',['../namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245',1,'unimux::core']]]
+  ['edge_0',['Edge',['../namespaceunimux_1_1pal.html#a7b9d9851842f66f417dfb5fd65cbfffa',1,'unimux::pal']]]
 ];

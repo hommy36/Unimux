@@ -159,9 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">attitude_eskf.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md312"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md306"></a></p>
 <p>姿态误差状态 Kalman 滤波器。名义状态是四元数与陀螺零偏，误差状态 6 维：姿态误差 3 + 陀螺零偏误差 3。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md313"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md307"></a>
 Z 零偏与可观测性</h1>
 <p>加速度计的观测矩阵后三列全零，它观测不到任何零偏；磁力计提供航向后，绕重力轴的偏航和 Z 零偏才同时变得可观。</p>
 <p>所以 Z 零偏用一个构造期开关控制：</p>
@@ -175,12 +175,12 @@ Z 零偏与可观测性</h1>
 </table>
 <p><span class="tt">false</span> 时 <span class="tt">bz</span> 只能由 <span class="tt">set_z_gyro_bias()</span> 从 ZARU 或标定结果同步。<span class="tt">true</span> 时该方法作为初值或外部覆盖，之后滤波器继续修正。</p>
 <p>开关只在构造时生效，没有运行时切换接口。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md314"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md308"></a>
 状态</h1>
 <div class="fragment"><div class="line">名义：q（机体系到导航系）、b（陀螺零偏）</div>
 <div class="line">误差：δθ（旋转向量 3）、δb（3，第 6 维可关）</div>
 </div><!-- fragment --><p>约定与 <span class="tt">Quaternion</span> 一致：<span class="tt">q.rotate(v)</span> 是机体到世界，<span class="tt">q.conjugate().rotate(g_world)</span> 是机体系下的重力方向。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md315"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md309"></a>
 预测</h1>
 <p>输入陀螺读数 <span class="tt">ω_m</span>：</p>
 <div class="fragment"><div class="line">ω = ω_m - b</div>
@@ -192,9 +192,9 @@ Z 零偏与可观测性</h1>
 <div class="line">Q = diag(σg²dt, σg²dt, σg²dt, σb²dt, σb²dt, σb²dt)</div>
 <div class="line">P⁺ = Φ P Φᵀ + Q</div>
 </div><!-- fragment --><p><span class="tt">is_z_bias_estimated = false</span> 时 <span class="tt">Q(5,5) = 0</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md316"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md310"></a>
 校正</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md317"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md311"></a>
 加速度</h2>
 <p>输入加速度 <span class="tt">a</span>，先归一化，再算机体坐标系下的重力预测：</p>
 <div class="fragment"><div class="line">h(q) = q.conjugate().rotate(g_dir)</div>
@@ -205,7 +205,7 @@ Z 零偏与可观测性</h1>
 <div class="line">K    = P Hᵀ S⁻¹</div>
 <div class="line">δx   = K y</div>
 </div><!-- fragment --><p>增益的姿态部分再投影到重力切平面 <span class="tt">T = I - h hᵀ</span>，显式剔除绕重力轴的分量。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md318"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md312"></a>
 磁力计</h2>
 <p>输入磁向量 <span class="tt">m</span>（机体系，已做硬磁/软磁校准）：</p>
 <div class="fragment"><div class="line">m̂_nav = q ⊗ (m/|m|)</div>
@@ -220,7 +220,7 @@ Z 零偏与可观测性</h1>
 <div class="line">δx = K y</div>
 </div><!-- fragment --><p><span class="tt">H</span> 是负号：航向误差是绕导航 z 轴的，乘 <span class="tt">-1</span> 是因为机体系误差 <span class="tt">δθ</span> 与导航系航向误差方向相反。这样 <span class="tt">y = H δx</span> 与加速度那边保持同一套残差定义。</p>
 <p>磁力计只修航向，不参与倾斜。磁倾角、磁偏角和软磁残差不会污染横滚/俯仰。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md319"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md313"></a>
 注入与重置</h2>
 <p>两种量测共用：</p>
 <div class="fragment"><div class="line">q⁺ = q ⊗ Exp(δθ)</div>
@@ -228,7 +228,7 @@ Z 零偏与可观测性</h1>
 <div class="line"> </div>
 <div class="line">P⁺ = Joseph(P, K, H, R)</div>
 <div class="line">P⁺ = G P⁺ Gᵀ,  G = [[I - ½[δθ]×, 0], [0, I]]</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md320"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md314"></a>
 参数</h1>
 <p><span class="tt">AttitudeESKFParams</span>：</p>
 <table class="markdownTable">
@@ -258,7 +258,7 @@ Z 零偏与可观测性</h1>
 <td class="markdownTableBodyNone"><span class="tt">is_z_bias_estimated</span>  </td><td class="markdownTableBodyNone">false  </td><td class="markdownTableBodyNone">是否在线估计 Z 零偏  </td></tr>
 </table>
 <p>前 8 项默认值与老 <span class="tt">AHRS_6D_ESKF</span> 一致；磁相关参数是新加的。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md321"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md315"></a>
 接口</h1>
 <div class="fragment"><div class="line">AttitudeESKF(<span class="keyword">const</span> AttitudeESKFParams &amp;params, <span class="keyword">const</span> Quaternion &amp;initial_attitude,</div>
 <div class="line">             Vec3 initial_gyro_bias = Vec3{});</div>
@@ -273,12 +273,12 @@ Z 零偏与可观测性</h1>
 <div class="line">Vec3 b_;            <span class="comment">// 陀螺零偏</span></div>
 <div class="line">ErrorMatrix P_;     <span class="comment">// 误差状态协方差</span></div>
 </div><!-- fragment --><p>调用顺序：每拍 <span class="tt">predict</span>，加速度到了 <span class="tt">correct_accel</span>，磁力计到了 <span class="tt">correct_mag</span>。后两者都不需要 <span class="tt">dt</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md322"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md316"></a>
 与老实现的关系</h1>
 <p>数学内核逐项对齐老 <span class="tt">AHRS_6D_ESKF</span>：<span class="tt">Φ</span>、<span class="tt">Q</span>、<span class="tt">H</span>、增益投影、Joseph、<span class="tt">G</span> 重置、<span class="tt">Exp</span> 注入都相同。磁航向更新是新加的，没有老实现可对齐。</p>
 <p>没有搬过来的部分：</p>
 <p>| 老实现 | 现在 | |&mdash;|&mdash;| | <span class="tt">AccelGate</span> 模长门控与恢复迟滞 | 不做，调用方按需在外部判 <span class="tt">|a|</span> | | 门控放行后 R 按 smoothstep 缩放 | 不做，R 固定 | | 零偏修正按秒限速 | 不做，增益全量注入 | | <span class="tt">estimate_bias</span> 开关 | 用 <span class="tt">is_z_bias_estimated</span> 只控制 Z 轴 | | 轴映射、<span class="tt">accel_bias</span>、上电重力对准 | 不做，属于 Device 层职责 | | 磁干扰检测与磁校准 | 不做，属于 Device / Module 层 | | 输出侧 <span class="tt">yaw_offset_</span> 与欧拉角缓存 | 不做，调用方用自己的 <span class="tt">quat_to_euler</span> |</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md323"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md317"></a>
 行为约定</h1>
 <ul>
 <li><span class="tt">predict</span> 的 <span class="tt">dt &lt;= 0</span> 触发断言。</li>
@@ -289,7 +289,7 @@ Z 零偏与可观测性</h1>
 <li>初始四元数在构造时归一化。</li>
 <li><span class="tt">is_z_bias_estimated = false</span> 时 <span class="tt">b_.z</span> 只由 <span class="tt">set_z_gyro_bias()</span> 改变。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md324"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md318"></a>
 验证</h1>
 <ul>
 <li>静止时残差为零，姿态不变</li>

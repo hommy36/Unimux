@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['ok_0',['Ok',['../namespaceunimux_1_1core.html#a0380def6f2c9080f6e35a2970504621e',1,'unimux::core']]]
+  ['nm_0',['nm',['../structunimux_1_1core_1_1_nm.html#af005b85ab912df60238e3de6f5c1dd6f',1,'unimux::core::Nm']]]
 ];

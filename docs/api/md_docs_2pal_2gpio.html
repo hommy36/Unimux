@@ -159,8 +159,8 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">通 用 GPIO 端口 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md814"></a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md815"></a>
+<div class="textblock"><p><a class="anchor" id="autotoc_md808"></a></p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md809"></a>
 1. 职责</h1>
 <p>提供运行期的引脚配置与电平读写：</p>
 <ul>
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>读电平、写电平。</li>
 </ul>
 <p>不负责：引脚复用（SPI/UART 的 AF 配置由各自外设初始化完成）、板级引脚分配、去抖、外部中断（属于 <span class="tt">exti</span> 端口）。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md816"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md810"></a>
 2. 契约</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <td class="markdownTableBodyNone"><span class="tt">read(pin)</span>  </td><td class="markdownTableBodyNone"><span class="tt">core::Result&lt;bool&gt;</span>  </td><td class="markdownTableBodyNone">任意，含中断  </td><td class="markdownTableBodyNone">引脚非法返回 <span class="tt">InvalidArgument</span>，成功时值为电平  </td></tr>
 </table>
 <p><span class="tt">read</span> 与其它端口保持一致，用 <span class="tt">core::Result&lt;bool&gt;</span> 同时带回电平和失败原因；非法引脚返回 <span class="tt">InvalidArgument</span>，成功时 <span class="tt">value()</span> 才是电平。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md817"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md811"></a>
 3. 引脚表示</h1>
 <div class="fragment"><div class="line"><span class="keyword">using </span>Pin = std::uint16_t;   <span class="comment">// 编码由后端定义</span></div>
 </div><!-- fragment --><p>上层只透传 ID，不解释位含义。STM32 后端把 ID 编码为 <span class="tt">(端口序号 &lt;&lt; 4) | 引脚号</span>，解码时校验范围，并提供与原理图同名的常量：</p>
@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>端口不存在（例如小封装没有 GPIOK）时 <span class="tt">configure_*</span> 返回 <span class="tt">InvalidArgument</span>，<span class="tt">write</span> 触发断言。</li>
 <li>ESP32 这类没有端口概念的芯片，直接把 GPIO 编号当 ID，不需要改 <span class="tt">GPIO</span> 接口。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md818"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md812"></a>
 4. 配置语义</h1>
 <ul>
 <li><span class="tt">set_output</span> 先把输出锁存器写成 <span class="tt">initial_high</span> 指定的电平，再配置输出模式，保证切换瞬间即为目标电平、不产生毛刺。</li>
@@ -205,14 +205,14 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>开漏输出必须由外部上拉，端口不会自动打开内部上拉。</li>
 <li>输入模式支持内部上拉/下拉，配置为 <span class="tt">none</span> 时引脚浮空。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md819"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md813"></a>
 5. 上下文</h1>
 <ul>
 <li><span class="tt">set_input</span> / <span class="tt">set_output</span> 会调用 HAL 初始化，只应在启动阶段或任务上下文执行；不要在中断里重配引脚。</li>
 <li><span class="tt">write</span> / <span class="tt">read</span> 是寄存器读写，可在中断中直接调用。</li>
 <li>同一引脚被多个任务读写时，调用方负责互斥；端口本身不加锁。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md820"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md814"></a>
 6. 与旧 pal 的关系</h1>
 <p>旧代码的引脚初始化由 CubeMX 生成的 <span class="tt">MX_GPIO_Init()</span> 完成，业务直接调用 <span class="tt">HAL_GPIO_WritePin</span>。新端口不接管 CubeMX 的初始化，只提供：</p>
 <ul>
@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>统一的可测试抽象，方便 Device 层注入假实现。</li>
 </ul>
 <p>两者操作同一组寄存器，新旧代码不要对同一引脚做相反的配置。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md821"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md815"></a>
 7. 用法</h1>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &quot;unimux/pal/ports/gpio.hpp&quot;</span></div>
 <div class="line"> </div>
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line">    <span class="comment">// 高电平</span></div>
 <div class="line">}</div>
 <div class="ttc" id="aclassunimux_1_1pal_1_1_g_p_i_o_html_a04a9292a26303f5c241ecd62dbbb72be"><div class="ttname"><a href="classunimux_1_1pal_1_1_g_p_i_o.html#a04a9292a26303f5c241ecd62dbbb72be">unimux::pal::GPIO::read</a></div><div class="ttdeci">virtual core::Result&lt; bool &gt; read(Pin pin) const noexcept=0</div><div class="ttdoc">读取高/低电平</div></div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md822"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md816"></a>
 8. 验证清单</h1>
 <ul class="check">
 <li class="unchecked">输出配置后为 <span class="tt">initial_high</span> 指定的电平，且切换瞬间无毛刺。</li>

@@ -159,9 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">trapezoidal.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md505"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md499"></a></p>
 <p>加速度受限的一维点到点轨迹 <span class="tt">TrapezoidalTrajectory</span>。把边界条件变成一个最多四段的**恒加速度解析轨迹**，按时间采样，而不是逐拍积分。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md506"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md500"></a>
 能力边界</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">末速度非零  </td><td class="markdownTableBodyNone">否  </td><td class="markdownTableBodyNone">终点固定为静止  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md507"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md501"></a>
 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">static</span> PlanStatus plan(<span class="keywordtype">float</span> start, <span class="keywordtype">float</span> goal, KinematicLimits limits,</div>
 <div class="line">                       TrapezoidalTrajectory&amp; out) <span class="keyword">noexcept</span>;</div>
@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line"><span class="keywordtype">bool</span> is_valid() const noexcept;</div>
 </div><!-- fragment --><p><span class="tt">out</span> 只在返回 <span class="tt">PlanStatus::Ok</span> 时被写入；失败时旧内容原样保留。默认构造得到无效轨迹，<span class="tt">sample</span> 返回全 NaN。</p>
 <p><span class="tt">plan(MotionState, ...)</span> 只使用位置和速度。**起始加速度不参与求解**：梯形族在段间本来就允许加速度跳变，新轨迹的第一段会按需要重新设定加速度。需要加速度连续的接续请用 S 曲线。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md508"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md502"></a>
 静止到静止</h1>
 <p>设位移 <span class="tt">L = |goal - start|</span>，速度上限 <span class="tt">V</span>，加速度上限 <span class="tt">A</span>。</p>
 <p>长距离条件 <span class="tt">L &gt;= V²/A</span>：</p>
@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line">ta = td = vp / A</div>
 <div class="line">tc = 0</div>
 </div><!-- fragment --><p>零时长段在构建时直接跳过，因此三角形天然只有两段。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md509"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md503"></a>
 带初速度直达</h1>
 <p>沿目标方向的速度分量记为 <span class="tt">v0</span>，刹车距离 <span class="tt">ds = v0² / (2A)</span>。</p>
 <ul>
@@ -222,12 +222,12 @@ document.addEventListener('DOMContentLoaded', () => {
 <li><span class="tt">vp &gt; V</span>：加速到 <span class="tt">V</span>、匀速、再减速，三段。当前速度已超过 <span class="tt">V</span> 时返回 <span class="tt">infeasible</span>，因为梯形无法从超速状态平滑接管。</li>
 </ul>
 <p>这里的 <span class="tt">infeasible</span> 是设计的一部分：是否接受“先冲出去再返回”由调用方决定，在线规划器据此选择刹车或拒绝。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md510"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md504"></a>
 刹停</h1>
 <div class="fragment"><div class="line">duration = |v| / A</div>
 <div class="line">位移 = v² / (2A) · sign(v)</div>
 </div><!-- fragment --><p>速度为零时得到零时长保持轨迹，停止位置就是当前位置。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md511"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md505"></a>
 采样</h1>
 <ul>
 <li><span class="tt">time &lt; 0</span> 返回起点状态（可能带非零速度）。</li>
@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li><span class="tt">time &gt;= duration</span> 返回**终点保持状态**：位置为目标，速度和加速度都为零。这一步很关键，否则末段的非零加速度会在轨迹结束后一直作为前馈输出。</li>
 </ul>
 <p><span class="tt">sample</span> 是纯查询，不修改轨迹，也不依赖调用周期。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md512"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md506"></a>
 数值处理</h1>
 <ul>
 <li>上限必须有限且大于零，否则返回 <span class="tt">invalid_argument</span>。</li>
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>终点残差只用于发现公式错误：位置容差 <span class="tt">1e-4 · max(1, |goal|)</span>，速度容差 <span class="tt">1e-3 · max(1, V)</span>。残差超限返回 <span class="tt">numerical_failure</span>，不会把剩余速度硬钉成零来掩盖问题。</li>
 <li>位移接近刹车距离时，峰值速度被钳到不小于当前速度，避免浮点误差产生负的加速时长。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md513"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md507"></a>
 示例</h1>
 <div class="fragment"><div class="line">KinematicLimits limits{0.5f, 2.0f};        <span class="comment">// 0.5 m/s，2 m/s²</span></div>
 <div class="line"> </div>
@@ -256,7 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </div><!-- fragment --><p>在线使用：</p>
 <div class="fragment"><div class="line">TrapezoidalTrajectory stop;</div>
 <div class="line">TrapezoidalTrajectory::plan_stop(current_reference, limits, stop);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md514"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md508"></a>
 验证</h1>
 <ul>
 <li>长行程：加速、匀速、减速三段的边界值与解析式一致</li>

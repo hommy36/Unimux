@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['uartmode_0',['UARTMode',['../namespaceunimux_1_1pal.html#a001d9e3f5bc3eef04647719134761a00',1,'unimux::pal']]]
+  ['source_0',['Source',['../namespaceunimux_1_1core.html#a1c2b95bb646c92eb910762e68b5325be',1,'unimux::core']]],
+  ['statuscode_1',['StatusCode',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0',1,'unimux::core']]]
 ];

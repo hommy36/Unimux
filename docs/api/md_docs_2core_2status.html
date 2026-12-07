@@ -159,9 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">status.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md623"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md617"></a></p>
 <p>一次函数调用的结果：出了什么错、谁报的、细节是什么。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md624"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md618"></a>
 StatusCode</h1>
 <p>错误种类，<span class="tt">enum class</span>，底层类型 <span class="tt">std::uint8_t</span>。</p>
 <table class="markdownTable">
@@ -202,14 +202,14 @@ StatusCode</h1>
 <li><span class="tt">Busy</span> 与 <span class="tt">Timeout</span>：立刻失败，还是等过之后失败</li>
 <li><span class="tt">PlatformError</span> 与 <span class="tt">ChecksumError</span>：字节没送出去，还是送到了但内容坏了</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md625"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md619"></a>
 Source</h1>
 <p>错误由哪一层报出。取值与分层一一对应：</p>
 <div class="fragment"><div class="line"><span class="keyword">enum class</span> Source : std::uint8_t {</div>
 <div class="line">    None = 0, Core, Algorithm, Pal, Device, Module, System, App,</div>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">None</span> 表示未指定，<span class="tt">Ok</span> 常量用它。同一个 <span class="tt">Timeout</span> 可能来自 Pal 的总线应答，也可能来自 Device 的设备应答，<span class="tt">source</span> 用来区分。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md626"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md620"></a>
 Status</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>Status {</div>
 <div class="line">    StatusCode code{StatusCode::Ok};</div>
@@ -249,11 +249,11 @@ Status</h1>
 </table>
 <p>4 字节（<span class="tt">code</span> + <span class="tt">source</span> 各 1 字节、<span class="tt">detail</span> 2 字节，无填充），可平凡复制，可以按值传递。<span class="tt">Result&lt;T&gt;</span> 里对 <span class="tt">alignof(T) &gt;= 4</span> 的 payload 尺寸不变——3 字节的 <span class="tt">Status</span> 本来就要补一个字节到 4 字节边界；只有 <span class="tt">Result&lt;bool&gt;</span> / <span class="tt">Result&lt;std::uint8_t&gt;</span> 这类小 payload 会从 4 字节变成 6 字节。</p>
 <p>注意 <span class="tt">operator==</span> 会比较 <span class="tt">detail</span>。测试里只想判种类时写 <span class="tt">s.code == StatusCode::Timeout</span>，不要写 <span class="tt">s == Status{StatusCode::Timeout}</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md627"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md621"></a>
 Ok</h1>
 <div class="fragment"><div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> Status Ok{};</div>
 </div><!-- fragment --><p>成功常量，放在只读区。<span class="tt">return Ok;</span> 与 <span class="tt">return Status{};</span> 等价，前者更能说明意图。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md628"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md622"></a>
 示例</h1>
 <div class="fragment"><div class="line">Status init()</div>
 <div class="line">{</div>
@@ -271,7 +271,7 @@ Ok</h1>
 <div class="line"><span class="keywordflow">if</span> (!s) {</div>
 <div class="line">    <span class="comment">// s.code、s.source、s.detail 都可用</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md629"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md623"></a>
 边界</h1>
 <p><span class="tt">Status</span> 只描述一次调用的结果，不承担日志、重试或状态机。需要"某时刻发生过什么"的诊断记录时，另外定义结构，不要往 <span class="tt">detail</span> 里塞时间。</p>
 <p>可预期的运行时失败用 <span class="tt">Status</span> 返回；代码写错（越界、用未初始化对象、失败结果取值）用断言处理，见 <a class="el" href="md_docs_2core_2assert.html" title="assert.hpp">assert.md</a>。 </p>

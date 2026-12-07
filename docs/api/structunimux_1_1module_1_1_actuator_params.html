@@ -159,13 +159,18 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">unimux::module::ActuatorParams Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>执行器配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="actuator_8hpp_source.html">actuator.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::module::ActuatorParams:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1module_1_1_actuator_params__coll__graph.png" border="0" usemap="#aunimux_1_1module_1_1_actuator_params_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1module_1_1_actuator_params_coll__map" id="aunimux_1_1module_1_1_actuator_params_coll__map">
-<area shape="rect" title=" " alt="" coords="177,136,348,176"/>
-<area shape="rect" href="structunimux_1_1module_1_1_actuator_gains.html" title=" " alt="" coords="5,5,176,45"/>
+<area shape="rect" title="执行器配置" alt="" coords="177,136,348,176"/>
+<area shape="rect" href="structunimux_1_1module_1_1_actuator_gains.html" title="一组 PID 增益" alt="" coords="5,5,176,45"/>
 <area shape="poly" title=" " alt="" coords="114,55,138,83,167,110,210,134,207,138,164,114,134,87,109,58"/>
 <area shape="rect" href="structunimux_1_1core_1_1_nm.html" title="牛米" alt="" coords="200,13,325,38"/>
 <area shape="poly" title=" " alt="" coords="265,52,265,136,260,136,260,52"/>
@@ -177,19 +182,27 @@ Collaboration diagram for unimux::module::ActuatorParams:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a6a9480af93392e36e99bad092f06a552" id="r_a6a9480af93392e36e99bad092f06a552"><td class="memItemLeft"><a id="a6a9480af93392e36e99bad092f06a552" name="a6a9480af93392e36e99bad092f06a552"></a>
-ActuatorMode&#160;</td><td class="memItemRight"><b>mode</b> {ActuatorMode::Coast}</td></tr>
+<a class="el" href="namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2">ActuatorMode</a>&#160;</td><td class="memItemRight"><b>mode</b> {<a class="el" href="namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2a44f027304a424f444963d27ad46da394">ActuatorMode::Coast</a>}</td></tr>
+<tr class="memdesc:a6a9480af93392e36e99bad092f06a552"><td class="mdescLeft">&#160;</td><td class="mdescRight">初始工作模式 <br /></td></tr>
 <tr class="memitem:a856d7890f04913e94e4e8aa1517d2718" id="r_a856d7890f04913e94e4e8aa1517d2718"><td class="memItemLeft"><a id="a856d7890f04913e94e4e8aa1517d2718" name="a856d7890f04913e94e4e8aa1517d2718"></a>
 <a class="el" href="structunimux_1_1module_1_1_actuator_gains.html">ActuatorGains</a>&#160;</td><td class="memItemRight"><b>velocity_gains</b> {}</td></tr>
+<tr class="memdesc:a856d7890f04913e94e4e8aa1517d2718"><td class="mdescLeft">&#160;</td><td class="mdescRight">速度环增益 <br /></td></tr>
 <tr class="memitem:ac66dccba24523a97279443c427b89429" id="r_ac66dccba24523a97279443c427b89429"><td class="memItemLeft"><a id="ac66dccba24523a97279443c427b89429" name="ac66dccba24523a97279443c427b89429"></a>
 <a class="el" href="structunimux_1_1module_1_1_actuator_gains.html">ActuatorGains</a>&#160;</td><td class="memItemRight"><b>position_gains</b> {}</td></tr>
+<tr class="memdesc:ac66dccba24523a97279443c427b89429"><td class="mdescLeft">&#160;</td><td class="mdescRight">位置环增益 <br /></td></tr>
 <tr class="memitem:ab194b6483cf64f9accf1c6dcd50fc279" id="r_ab194b6483cf64f9accf1c6dcd50fc279"><td class="memItemLeft"><a id="ab194b6483cf64f9accf1c6dcd50fc279" name="ab194b6483cf64f9accf1c6dcd50fc279"></a>
 <a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a>&#160;</td><td class="memItemRight"><b>torque_limit</b> {10.0f}</td></tr>
+<tr class="memdesc:ab194b6483cf64f9accf1c6dcd50fc279"><td class="mdescLeft">&#160;</td><td class="mdescRight">速度环输出限幅,也是力矩模式的手动限幅 <br /></td></tr>
 <tr class="memitem:af3fb96a1d0986156c09cbb71ff39f263" id="r_af3fb96a1d0986156c09cbb71ff39f263"><td class="memItemLeft"><a id="af3fb96a1d0986156c09cbb71ff39f263" name="af3fb96a1d0986156c09cbb71ff39f263"></a>
 <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a>&#160;</td><td class="memItemRight"><b>velocity_limit</b> {30.0f}</td></tr>
+<tr class="memdesc:af3fb96a1d0986156c09cbb71ff39f263"><td class="mdescLeft">&#160;</td><td class="mdescRight">位置环输出限幅 <br /></td></tr>
 <tr class="memitem:a43a68d1b3dfd5f771990a9cddbe85ca0" id="r_a43a68d1b3dfd5f771990a9cddbe85ca0"><td class="memItemLeft"><a id="a43a68d1b3dfd5f771990a9cddbe85ca0" name="a43a68d1b3dfd5f771990a9cddbe85ca0"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>online_timeout</b> {std::chrono::milliseconds{100}}</td></tr>
+<tr class="memdesc:a43a68d1b3dfd5f771990a9cddbe85ca0"><td class="mdescLeft">&#160;</td><td class="mdescRight">超过此时长没有新反馈判为离线 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>执行器配置 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/module/actuator/<a class="el" href="actuator_8hpp_source.html">actuator.hpp</a></li>
 </ul>
 </div><!-- contents -->

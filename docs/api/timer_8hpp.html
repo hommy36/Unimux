@@ -230,10 +230,10 @@ Namespaces</h2></td></tr>
       ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
       ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
        ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md262"></a>
+</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md256"></a>
 last update: 2026-12-07</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md263"></a>
-autotoc_md263</h1>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md257"></a>
+autotoc_md257</h1>
 <p>提供公共硬件定时器端口接口。 </p><dl class="section note"><dt>Note</dt><dd>存在的理由:1 kHz 控制环靠 RTOS tick 唤醒时抖动受 tick 限制(1 kHz tick 下没有余量); 硬件定时器 + 高优先级更新中断是机器人控制的常规做法,框架应该提供而不是让每个工程 自己去摸 TIM。不上 RTOS 的裸机工程也用它做周期基准。 </dd></dl>
 </div></div><!-- contents -->
 </div><!-- doc-content -->

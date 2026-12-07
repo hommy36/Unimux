@@ -122,14 +122,14 @@ var annotated_dup =
         [ "XDPowerMeterConfig", "structunimux_1_1device_1_1_x_d_power_meter_config.html", null ]
       ] ],
       [ "module", "namespaceunimux_1_1module.html", [
-        [ "Actuator", "classunimux_1_1module_1_1_actuator.html", null ],
-        [ "ActuatorCommand", "structunimux_1_1module_1_1_actuator_command.html", null ],
-        [ "ActuatorGains", "structunimux_1_1module_1_1_actuator_gains.html", null ],
-        [ "ActuatorParams", "structunimux_1_1module_1_1_actuator_params.html", null ],
-        [ "ActuatorTarget", "structunimux_1_1module_1_1_actuator_target.html", null ],
+        [ "Actuator", "classunimux_1_1module_1_1_actuator.html", "classunimux_1_1module_1_1_actuator" ],
+        [ "ActuatorCommand", "structunimux_1_1module_1_1_actuator_command.html", "structunimux_1_1module_1_1_actuator_command" ],
+        [ "ActuatorGains", "structunimux_1_1module_1_1_actuator_gains.html", "structunimux_1_1module_1_1_actuator_gains" ],
+        [ "ActuatorParams", "structunimux_1_1module_1_1_actuator_params.html", "structunimux_1_1module_1_1_actuator_params" ],
+        [ "ActuatorTarget", "structunimux_1_1module_1_1_actuator_target.html", "structunimux_1_1module_1_1_actuator_target" ],
         [ "Attitude", "classunimux_1_1module_1_1_attitude.html", "classunimux_1_1module_1_1_attitude" ],
-        [ "AttitudeParams", "structunimux_1_1module_1_1_attitude_params.html", null ],
-        [ "AttitudeState", "structunimux_1_1module_1_1_attitude_state.html", null ]
+        [ "AttitudeParams", "structunimux_1_1module_1_1_attitude_params.html", "structunimux_1_1module_1_1_attitude_params" ],
+        [ "AttitudeState", "structunimux_1_1module_1_1_attitude_state.html", "structunimux_1_1module_1_1_attitude_state" ]
       ] ],
       [ "pal", "namespaceunimux_1_1pal.html", [
         [ "stm32", "namespaceunimux_1_1pal_1_1stm32.html", [

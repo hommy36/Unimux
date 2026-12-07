@@ -5,7 +5,8 @@ var searchData=
   ['pin_5fport_2',['pin_port',['../namespaceunimux_1_1pal_1_1stm32.html#a8b960031138618dea1e2b4c3ed520195',1,'unimux::pal::stm32']]],
   ['poll_3',['poll',['../classunimux_1_1device_1_1_motion_collector.html#a50e6835d58e1b354c2871ddacb9ff276',1,'unimux::device::MotionCollector']]],
   ['pop_4',['pop',['../classunimux_1_1core_1_1_ring_buffer.html#a8e3715d2bf291228ac1c64bad8d7fdaa',1,'unimux::core::RingBuffer']]],
-  ['predict_5',['predict',['../structunimux_1_1algorithm_1_1_attitude_e_s_k_f.html#a5c21c652ea6538c7cebd8d1f1b597fa7',1,'unimux::algorithm::AttitudeESKF']]],
-  ['publish_6',['publish',['../classunimux_1_1core_1_1_latest_value.html#a331f99f7e7dccdcdecdcf9f8a46188a1',1,'unimux::core::LatestValue']]],
-  ['push_7',['push',['../classunimux_1_1core_1_1_ring_buffer.html#a1d03f1cd5a496b9648e204320bde7650',1,'unimux::core::RingBuffer']]]
+  ['position_5fmulti_5fturn_5',['position_multi_turn',['../classunimux_1_1module_1_1_actuator.html#a68258a44848b758f0fefe97673872c21',1,'unimux::module::Actuator']]],
+  ['predict_6',['predict',['../structunimux_1_1algorithm_1_1_attitude_e_s_k_f.html#a5c21c652ea6538c7cebd8d1f1b597fa7',1,'unimux::algorithm::AttitudeESKF']]],
+  ['publish_7',['publish',['../classunimux_1_1core_1_1_latest_value.html#a331f99f7e7dccdcdecdcf9f8a46188a1',1,'unimux::core::LatestValue']]],
+  ['push_8',['push',['../classunimux_1_1core_1_1_ring_buffer.html#a1d03f1cd5a496b9648e204320bde7650',1,'unimux::core::RingBuffer']]]
 ];

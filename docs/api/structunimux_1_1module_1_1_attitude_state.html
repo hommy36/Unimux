@@ -159,12 +159,17 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">unimux::module::AttitudeState Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>模块输出  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="attitude_8hpp_source.html">attitude.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::module::AttitudeState:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1module_1_1_attitude_state__coll__graph.png" border="0" usemap="#aunimux_1_1module_1_1_attitude_state_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1module_1_1_attitude_state_coll__map" id="aunimux_1_1module_1_1_attitude_state_coll__map">
-<area shape="rect" title=" " alt="" coords="67,116,234,156"/>
+<area shape="rect" title="模块输出" alt="" coords="67,116,234,156"/>
 <area shape="rect" href="structunimux_1_1algorithm_1_1_quaternion.html" title=" " alt="" coords="5,5,139,45"/>
 <area shape="poly" title=" " alt="" coords="96,55,139,114,135,117,92,58"/>
 <area shape="rect" href="structunimux_1_1algorithm_1_1_euler_z_y_x.html" title=" " alt="" coords="163,5,296,45"/>
@@ -176,18 +181,27 @@ Collaboration diagram for unimux::module::AttitudeState:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:aeb3c7409d9e283500c6c41d4b6f02cc3" id="r_aeb3c7409d9e283500c6c41d4b6f02cc3"><td class="memItemLeft"><a id="aeb3c7409d9e283500c6c41d4b6f02cc3" name="aeb3c7409d9e283500c6c41d4b6f02cc3"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_quaternion.html">algorithm::Quaternion</a>&#160;</td><td class="memItemRight"><b>quaternion</b> {}</td></tr>
+<tr class="memdesc:aeb3c7409d9e283500c6c41d4b6f02cc3"><td class="mdescLeft">&#160;</td><td class="mdescRight">机体系到导航系的姿态四元数 <br /></td></tr>
 <tr class="memitem:a080d981082fbae3dde54dc853621cd97" id="r_a080d981082fbae3dde54dc853621cd97"><td class="memItemLeft"><a id="a080d981082fbae3dde54dc853621cd97" name="a080d981082fbae3dde54dc853621cd97"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_euler_z_y_x.html">algorithm::EulerZYX</a>&#160;</td><td class="memItemRight"><b>euler</b> {}</td></tr>
+<tr class="memdesc:a080d981082fbae3dde54dc853621cd97"><td class="mdescLeft">&#160;</td><td class="mdescRight">同一姿态的 ZYX 欧拉角 <br /></td></tr>
 <tr class="memitem:a5acdf8e28aef9aa278853b795769b4eb" id="r_a5acdf8e28aef9aa278853b795769b4eb"><td class="memItemLeft"><a id="a5acdf8e28aef9aa278853b795769b4eb" name="a5acdf8e28aef9aa278853b795769b4eb"></a>
 std::array&lt; <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a>, 3 &gt;&#160;</td><td class="memItemRight"><b>gyro_bias</b> {}</td></tr>
+<tr class="memdesc:a5acdf8e28aef9aa278853b795769b4eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">VQF 在线零偏估计 <br /></td></tr>
 <tr class="memitem:a45847a16f2314b419994767fbebd09bb" id="r_a45847a16f2314b419994767fbebd09bb"><td class="memItemLeft"><a id="a45847a16f2314b419994767fbebd09bb" name="a45847a16f2314b419994767fbebd09bb"></a>
 <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a>&#160;</td><td class="memItemRight"><b>timestamp</b> {}</td></tr>
+<tr class="memdesc:a45847a16f2314b419994767fbebd09bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">最后一次成功更新的采样时刻 <br /></td></tr>
 <tr class="memitem:a3a6cbf020b2336b42a51e583481ebb8b" id="r_a3a6cbf020b2336b42a51e583481ebb8b"><td class="memItemLeft"><a id="a3a6cbf020b2336b42a51e583481ebb8b" name="a3a6cbf020b2336b42a51e583481ebb8b"></a>
 bool&#160;</td><td class="memItemRight"><b>is_valid</b> {false}</td></tr>
+<tr class="memdesc:a3a6cbf020b2336b42a51e583481ebb8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">输出是否有效 <br /></td></tr>
 <tr class="memitem:a786b74582b5421473a10a5713a7054ec" id="r_a786b74582b5421473a10a5713a7054ec"><td class="memItemLeft"><a id="a786b74582b5421473a10a5713a7054ec" name="a786b74582b5421473a10a5713a7054ec"></a>
 bool&#160;</td><td class="memItemRight"><b>is_9d</b> {false}</td></tr>
+<tr class="memdesc:a786b74582b5421473a10a5713a7054ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">true 表示偏航由磁力计修正过 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>模块输出 </p>
+<dl class="section note"><dt>Note</dt><dd>时间戳取自最后一次成功更新的样本。失效后姿态保留,is_valid 置 false。 </dd></dl>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/module/attitude/<a class="el" href="attitude_8hpp_source.html">attitude.hpp</a></li>
 </ul>
 </div><!-- contents -->

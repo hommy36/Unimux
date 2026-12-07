@@ -159,15 +159,15 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">high_pass.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md373"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md367"></a></p>
 <p>高通滤波器集合：</p>
 <ul>
 <li><span class="tt">FirstOrderHighPass</span>：一阶，去直流和零漂。</li>
 <li><span class="tt">ButterworthHighPass</span>：二阶巴特沃斯，通带最大平坦。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md374"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md368"></a>
 FirstOrderHighPass</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md375"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md369"></a>
 结构</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -186,7 +186,7 @@ FirstOrderHighPass</h1>
 <td class="markdownTableBodyNone"><span class="tt">set_cutoff(fc)</span>  </td><td class="markdownTableBodyNone">修改截止频率，极点缓存失效、状态保留  </td></tr>
 </table>
 <p>构造参数里的 <span class="tt">initial</span> 作为第一帧的输入历史，输出从 0 开始：上电时如果输入本来就是 <span class="tt">initial</span>，不会冲出一个阶跃脉冲。<span class="tt">update</span> 的 <span class="tt">dt</span> 必须有限且大于 0。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md376"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md370"></a>
 系数</h1>
 <div class="fragment"><div class="line">alpha = exp(-2π * cutoff_hz * dt)</div>
 <div class="line">delta = input - previous_input</div>
@@ -194,7 +194,7 @@ FirstOrderHighPass</h1>
 </div><!-- fragment --><p><span class="tt">alpha</span> 是极点位置，恒在 (0, 1) 内。恒定输入下 <span class="tt">delta</span> 精确为 0，输出按 <span class="tt">alpha</span> 衰减到 0，所以直流增益为 0。</p>
 <p>必须先算差分再相加。如果写成 <span class="tt">alpha * (value + input - previous_input)</span>，<span class="tt">value</span>（小量）会先被加到 <span class="tt">input</span>（可能是 1e6 量级的基线）上，在 float 的 ULP 里被舍入掉，之后减去 <span class="tt">previous_input</span> 也无法恢复，结果是输出停在大基线附近不衰减。对编码器累计值、里程计这类带大偏置的输入，这个顺序差别是决定性的。</p>
 <p>和低通一样，<span class="tt">exp</span> 只在第一次调用和 <span class="tt">dt</span> 变化超过 0.1% 时重算。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md377"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md371"></a>
 行为约定</h1>
 <ul>
 <li>**非有限输入**：原样返回，<span class="tt">value_</span> 和 <span class="tt">last_input_</span> 都不变。</li>
@@ -203,18 +203,18 @@ FirstOrderHighPass</h1>
 <li>**<span class="tt">set_cutoff</span>**：只让极点缓存失效，状态保留，下一拍按新系数继续。</li>
 <li>**中间溢出**：有限输入也可能让 <span class="tt">input - last_input_</span> 溢出成无穷。检测到结果非有限时回到“当前输入为新基线”的初始状态并返回 0，避免状态永久污染。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md378"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md372"></a>
 示例</h1>
 <div class="fragment"><div class="line">FirstOrderHighPass accel_hp{0.5f};              <span class="comment">// 去掉 0.5 Hz 以下的漂移</span></div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> dynamic_accel = accel_hp.update(accel_z, 0.001f);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md379"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md373"></a>
 验证</h1>
 <ul>
 <li>阶跃第一拍等于 <span class="tt">exp(-2π·fc·dt)</span></li>
 <li>恒定输入长时间后收敛到 0</li>
 <li>非有限输入直通</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md380"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md374"></a>
 ButterworthHighPass</h1>
 <p>二阶巴特沃斯高通，内部用一个 <span class="tt">Biquad</span>。固定采样率接口。</p>
 <div class="fragment"><div class="line">ButterworthHighPass filter{1000.0f, 0.5f};    <span class="comment">// 1 kHz 采样，0.5 Hz</span></div>

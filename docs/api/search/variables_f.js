@@ -1,7 +1,5 @@
 var searchData=
 [
-  ['version_5fmajor_0',['version_major',['../namespaceunimux_1_1core.html#ab78b5bc5011c109ca8973710f54a0a4b',1,'unimux::core']]],
-  ['version_5fminor_1',['version_minor',['../namespaceunimux_1_1core.html#aadb8158f52d768aabb966ed3c7e58f1e',1,'unimux::core']]],
-  ['version_5fpatch_2',['version_patch',['../namespaceunimux_1_1core.html#a697792f804f10016a404bfc88a000954',1,'unimux::core']]],
-  ['volt_3',['volt',['../structunimux_1_1core_1_1_volt.html#a33d463dfad510b4f2b51f455add6882e',1,'unimux::core::Volt']]]
+  ['size_0',['size',['../structunimux_1_1core_1_1_ring_view.html#ae6856e47e270d4efaca476dd001b3f60',1,'unimux::core::RingView']]],
+  ['source_1',['source',['../structunimux_1_1core_1_1_status.html#a75ab92c28f08f58bd349d2e38008ab3e',1,'unimux::core::Status']]]
 ];

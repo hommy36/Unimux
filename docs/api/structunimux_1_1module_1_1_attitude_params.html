@@ -159,12 +159,17 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">unimux::module::AttitudeParams Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>姿态模块配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="attitude_8hpp_source.html">attitude.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::module::AttitudeParams:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1module_1_1_attitude_params__coll__graph.png" border="0" usemap="#aunimux_1_1module_1_1_attitude_params_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1module_1_1_attitude_params_coll__map" id="aunimux_1_1module_1_1_attitude_params_coll__map">
-<area shape="rect" title=" " alt="" coords="5,116,172,156"/>
+<area shape="rect" title="姿态模块配置" alt="" coords="5,116,172,156"/>
 <area shape="rect" href="structunimux_1_1algorithm_1_1_v_q_f_params.html" title=" " alt="" coords="22,5,155,45"/>
 <area shape="poly" title=" " alt="" coords="91,59,91,116,86,116,86,59"/>
 </map>
@@ -174,16 +179,24 @@ Collaboration diagram for unimux::module::AttitudeParams:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ae76a268b21c4d4026ebe222fad4a2f15" id="r_ae76a268b21c4d4026ebe222fad4a2f15"><td class="memItemLeft"><a id="ae76a268b21c4d4026ebe222fad4a2f15" name="ae76a268b21c4d4026ebe222fad4a2f15"></a>
 float&#160;</td><td class="memItemRight"><b>gyro_rate_hz</b> {1000.0f}</td></tr>
+<tr class="memdesc:ae76a268b21c4d4026ebe222fad4a2f15"><td class="mdescLeft">&#160;</td><td class="mdescRight">陀螺采样率,对应 VQF 一个积分步长 <br /></td></tr>
 <tr class="memitem:a84c7c5ec3014c93a75300aba2c65f954" id="r_a84c7c5ec3014c93a75300aba2c65f954"><td class="memItemLeft"><a id="a84c7c5ec3014c93a75300aba2c65f954" name="a84c7c5ec3014c93a75300aba2c65f954"></a>
 float&#160;</td><td class="memItemRight"><b>accel_rate_hz</b> {1000.0f}</td></tr>
+<tr class="memdesc:a84c7c5ec3014c93a75300aba2c65f954"><td class="mdescLeft">&#160;</td><td class="mdescRight">加速度采样率 <br /></td></tr>
 <tr class="memitem:af8018d04ff633406b7f9db4d9ab7676b" id="r_af8018d04ff633406b7f9db4d9ab7676b"><td class="memItemLeft"><a id="af8018d04ff633406b7f9db4d9ab7676b" name="af8018d04ff633406b7f9db4d9ab7676b"></a>
 float&#160;</td><td class="memItemRight"><b>mag_rate_hz</b> {0.0f}</td></tr>
+<tr class="memdesc:af8018d04ff633406b7f9db4d9ab7676b"><td class="mdescLeft">&#160;</td><td class="mdescRight">磁力计采样率,0 表示没有磁力计,只跑 6D <br /></td></tr>
 <tr class="memitem:ab1b5b20aa6ab28aa755cf3c5ccc58ff2" id="r_ab1b5b20aa6ab28aa755cf3c5ccc58ff2"><td class="memItemLeft"><a id="ab1b5b20aa6ab28aa755cf3c5ccc58ff2" name="ab1b5b20aa6ab28aa755cf3c5ccc58ff2"></a>
 <a class="el" href="structunimux_1_1algorithm_1_1_v_q_f_params.html">algorithm::VQFParams</a>&#160;</td><td class="memItemRight"><b>vqf</b> {}</td></tr>
+<tr class="memdesc:ab1b5b20aa6ab28aa755cf3c5ccc58ff2"><td class="mdescLeft">&#160;</td><td class="mdescRight">VQF 参数,默认 tauAcc 为 3 s. <br /></td></tr>
 <tr class="memitem:a7b93773b9bcb7e8dcb540d77caf1057a" id="r_a7b93773b9bcb7e8dcb540d77caf1057a"><td class="memItemLeft"><a id="a7b93773b9bcb7e8dcb540d77caf1057a" name="a7b93773b9bcb7e8dcb540d77caf1057a"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>online_timeout</b> {std::chrono::milliseconds{20}}</td></tr>
+<tr class="memdesc:a7b93773b9bcb7e8dcb540d77caf1057a"><td class="mdescLeft">&#160;</td><td class="mdescRight">多久没有新陀螺判为失效 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>姿态模块配置 </p>
+<dl class="section note"><dt>Note</dt><dd>三个速率填传感器实际 ODR。采集频率必须不低于最快通道的 ODR,否则会丢样本, 那种情况下应填等效投喂率,即采集频率本身。 </dd></dl>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/module/attitude/<a class="el" href="attitude_8hpp_source.html">attitude.hpp</a></li>
 </ul>
 </div><!-- contents -->

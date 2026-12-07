@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['gravity_0',['GRAVITY',['../namespaceunimux_1_1core.html#a433fe281eeab3c23607f1d70b7691a27',1,'unimux::core']]],
-  ['gravity_1',['gravity',['../structunimux_1_1core_1_1_gravity.html#af8257a3b3547efb08f4f07f797286a49',1,'unimux::core::Gravity']]]
+  ['fresh_0',['fresh',['../structunimux_1_1device_1_1_motion_sample.html#a734057176ff3c7b0f5442d0a96d721f4',1,'unimux::device::MotionSample']]]
 ];

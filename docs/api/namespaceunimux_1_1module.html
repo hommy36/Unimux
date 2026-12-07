@@ -160,58 +160,82 @@ document.addEventListener('DOMContentLoaded', () => {
 </div><!--header-->
 <div class="contents">
 
-<p>unimux 库文件:<a class="el" href="actuator_8hpp_source.html">include/unimux/module/actuator/actuator.hpp</a>  
+<p>可直接装配的功能模块,把设备观测转成上层可消费的量。  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:Actuator" id="r_Actuator"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1module_1_1_actuator.html">Actuator</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">执行器控制律  <a href="classunimux_1_1module_1_1_actuator.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ActuatorCommand" id="r_ActuatorCommand"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1module_1_1_actuator_command.html">ActuatorCommand</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">单拍输出命令  <a href="structunimux_1_1module_1_1_actuator_command.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ActuatorGains" id="r_ActuatorGains"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1module_1_1_actuator_gains.html">ActuatorGains</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">一组 PID 增益  <a href="structunimux_1_1module_1_1_actuator_gains.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ActuatorParams" id="r_ActuatorParams"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1module_1_1_actuator_params.html">ActuatorParams</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">执行器配置  <a href="structunimux_1_1module_1_1_actuator_params.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ActuatorTarget" id="r_ActuatorTarget"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1module_1_1_actuator_target.html">ActuatorTarget</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">单拍目标  <a href="structunimux_1_1module_1_1_actuator_target.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Attitude" id="r_Attitude"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1module_1_1_attitude.html">Attitude</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">姿态解算模块  <a href="classunimux_1_1module_1_1_attitude.html#details">More...</a><br /></td></tr>
 <tr class="memitem:AttitudeParams" id="r_AttitudeParams"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1module_1_1_attitude_params.html">AttitudeParams</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">姿态模块配置  <a href="structunimux_1_1module_1_1_attitude_params.html#details">More...</a><br /></td></tr>
 <tr class="memitem:AttitudeState" id="r_AttitudeState"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1module_1_1_attitude_state.html">AttitudeState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">模块输出  <a href="structunimux_1_1module_1_1_attitude_state.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:ad23a7a2be721f2f577b5e29b96ed43b2" id="r_ad23a7a2be721f2f577b5e29b96ed43b2"><td class="memItemLeft"><a id="ad23a7a2be721f2f577b5e29b96ed43b2" name="ad23a7a2be721f2f577b5e29b96ed43b2"></a>enum class &#160;</td><td class="memItemRight"><b>ActuatorMode</b> : std::uint8_t { <br />
-&#160;&#160;<b>Coast</b> = 0
-, <b>Torque</b>
-, <b>Velocity</b>
-, <b>Position</b>
+<tr class="memitem:ad23a7a2be721f2f577b5e29b96ed43b2" id="r_ad23a7a2be721f2f577b5e29b96ed43b2"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ad23a7a2be721f2f577b5e29b96ed43b2">ActuatorMode</a> : std::uint8_t { <br />
+&#160;&#160;<a class="el" href="#ad23a7a2be721f2f577b5e29b96ed43b2a44f027304a424f444963d27ad46da394">Coast</a> = 0
+, <a class="el" href="#ad23a7a2be721f2f577b5e29b96ed43b2a1aaf5a08dfe16d89a8ca6f8de4cfb0ca">Torque</a>
+, <a class="el" href="#ad23a7a2be721f2f577b5e29b96ed43b2a88156d46910a2d733443c339a9231d12">Velocity</a>
+, <a class="el" href="#ad23a7a2be721f2f577b5e29b96ed43b2a52f5e0bc3859bc5f5e25130b6c7e8881">Position</a>
 , <br />
-&#160;&#160;<b>MIT</b>
+&#160;&#160;<a class="el" href="#ad23a7a2be721f2f577b5e29b96ed43b2a7abc1a233092fc104c7af72a89c0829c">MIT</a>
 <br />
  }</td></tr>
+<tr class="memdesc:ad23a7a2be721f2f577b5e29b96ed43b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">执行器工作模式  <a href="#ad23a7a2be721f2f577b5e29b96ed43b2">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>unimux 库文件:<a class="el" href="actuator_8hpp_source.html">include/unimux/module/actuator/actuator.hpp</a> </p>
-<p>消费一帧合并样本</p>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md118"></a>
-last update: 2026-12-06</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md119"></a>
-autotoc_md119</h1>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md121"></a>
-last update: 2026-12-06</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md122"></a>
-autotoc_md122</h1>
-</div></div><!-- contents -->
+<div class="textblock"><p>可直接装配的功能模块,把设备观测转成上层可消费的量。 </p>
+<p>建立在 Device 之上:System 提供运行时服务,Device 提供芯片与协议, Module 提供控制律与状态估计。不选设备、不读寄存器、不建任务。 </p>
+</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="ad23a7a2be721f2f577b5e29b96ed43b2" name="ad23a7a2be721f2f577b5e29b96ed43b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad23a7a2be721f2f577b5e29b96ed43b2">&#9670;&#160;</a></span>ActuatorMode</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ad23a7a2be721f2f577b5e29b96ed43b2">unimux::module::ActuatorMode</a> : std::uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>执行器工作模式 </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ad23a7a2be721f2f577b5e29b96ed43b2a44f027304a424f444963d27ad46da394" name="ad23a7a2be721f2f577b5e29b96ed43b2a44f027304a424f444963d27ad46da394"></a>Coast&#160;</td><td class="fielddoc"><p>不输出,上层应失能或滑行 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad23a7a2be721f2f577b5e29b96ed43b2a1aaf5a08dfe16d89a8ca6f8de4cfb0ca" name="ad23a7a2be721f2f577b5e29b96ed43b2a1aaf5a08dfe16d89a8ca6f8de4cfb0ca"></a>Torque&#160;</td><td class="fielddoc"><p>直出力矩 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad23a7a2be721f2f577b5e29b96ed43b2a88156d46910a2d733443c339a9231d12" name="ad23a7a2be721f2f577b5e29b96ed43b2a88156d46910a2d733443c339a9231d12"></a>Velocity&#160;</td><td class="fielddoc"><p>速度环转为力矩 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad23a7a2be721f2f577b5e29b96ed43b2a52f5e0bc3859bc5f5e25130b6c7e8881" name="ad23a7a2be721f2f577b5e29b96ed43b2a52f5e0bc3859bc5f5e25130b6c7e8881"></a>Position&#160;</td><td class="fielddoc"><p>位置环输出速度目标,再经速度环转为力矩 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ad23a7a2be721f2f577b5e29b96ed43b2a7abc1a233092fc104c7af72a89c0829c" name="ad23a7a2be721f2f577b5e29b96ed43b2a7abc1a233092fc104c7af72a89c0829c"></a>MIT&#160;</td><td class="fielddoc"><p>位置、速度、Kp、Kd 透传,力矩由电机内部 PD 计算 </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>

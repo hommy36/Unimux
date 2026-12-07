@@ -159,9 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">mcp25625.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md677"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md671"></a></p>
 <p>MCP25625 SPI-CAN 控制器,阻塞收发。适用于主控没有 CAN 外设或需要额外 CAN 通道的场合。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md678"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md672"></a>
 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>MCP25625Config</div>
 <div class="line">{</div>
@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line">    <span class="keywordtype">bool</span> is_initialized() const noexcept;</div>
 <div class="line">    std::uint32_t error_count() const noexcept;</div>
 <div class="line">};</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md679"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md673"></a>
 实现范围</h1>
 <ul>
 <li>只使用 TXB0 和 RXB0/RXB1,不使用中断和软件发送队列。</li>
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li><span class="tt">receive</span> 读状态字,从 RXB0 或 RXB1 取一帧,清对应中断标志,无数据返回 <span class="tt">NotReady</span>。</li>
 <li>收发支持标准和扩展数据帧。读取远程帧时清除对应接收标志并返回 <span class="tt">Unsupported</span>,调用方拿不到帧。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md680"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md674"></a>
 初始化</h1>
 <ol type="1">
 <li>片选和复位脚配成推挽输出,硬复位 1 ms。</li>
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>切换到配置的模式。</li>
 </ol>
 <p>位时序按 20 MHz 晶振计算,支持 125k / 250k / 500k / 1 Mbps。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md681"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md675"></a>
 用法</h1>
 <div class="fragment"><div class="line">MCP25625 can_ext{spi3, gpio, clock,</div>
 <div class="line">                 MCP25625Config{pins::can_cs, pins::can_rst, 20&#39;000&#39;000U, 1&#39;000&#39;000U}};</div>
@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line">{</div>
 <div class="line">    router.dispatch(result.value());</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md682"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md676"></a>
 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -253,13 +253,13 @@ document.addEventListener('DOMContentLoaded', () => {
 <td class="markdownTableBodyNone">错误被动、bus-off 或读取 EFLG 失败  </td><td class="markdownTableBodyNone"><span class="tt">is_bus_ok()</span> 返回 <span class="tt">false</span>  </td></tr>
 </table>
 <p><span class="tt">PlatformError</span> 的 <span class="tt">detail</span>：1 读状态寄存器、2 写发送缓冲、3 写 TXB0CTRL、4 请求发送。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md683"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md677"></a>
 与 STM32 内置 CAN 的区别</h1>
 <ul>
 <li>内置 FDCAN/bxCAN 通过中断写软件环形缓冲；消费者过慢时会覆盖最旧帧。</li>
 <li>MCP25625 是阻塞轮询,<span class="tt">receive()</span> 需要应用按周期调用;两帧同时到达时先读 RXB0,下一次再读 RXB1。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md684"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md678"></a>
 验证清单</h1>
 <ul>
 <li><span class="tt">init()</span> 返回 <span class="tt">Ok</span>,Config 模式切换成功。</li>

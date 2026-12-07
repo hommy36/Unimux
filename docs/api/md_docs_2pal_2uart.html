@@ -159,9 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">uart.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md866"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md860"></a></p>
 <p>字节流串口，发送按帧非阻塞受理、由 IT/DMA 搬走，任务侧非阻塞读取。接收可选逐字节中断，或 direct/normal DMA + IDLE 后重新挂载。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md867"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md861"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>UARTPort</div>
 <div class="line">{</div>
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li><span class="tt">consume_to</span>:推进到指定绝对序号,只能前进,超出时钳到写位置。</li>
 <li><span class="tt">read_available</span>:当前积压字节数。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md868"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md862"></a>
 1.1 生命周期</h1>
 <p>端口只管「开始收」和「停止收」。外设本身的初始化（时钟、引脚）由 CubeMX 生成的代码负责。</p>
 <div class="fragment"><div class="line">[[nodiscard]] <span class="keyword">virtual</span> core::Status start() noexcept;   <span class="comment">// 启动接收:使能接收中断</span></div>
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li><span class="tt">start()</span> 使能接收中断，收到的字节进环形缓冲。</li>
 <li><span class="tt">stop()</span> 关闭接收中断：不再有新字节进缓冲。**缓冲里已收到的字节仍可读**——<span class="tt">read()</span> / <span class="tt">peek()</span> / <span class="tt">read_available()</span> 照常工作，直到被消费掉。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md869"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md863"></a>
 1.2 事件钩子</h1>
 <p><span class="tt">UARTPort</span> 只有一个通知入口：</p>
 <div class="fragment"><div class="line"><span class="keyword">virtual</span> <span class="keywordtype">void</span> set_event_hook(core::EventHook hook) <span class="keyword">noexcept</span>;</div>
@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line">    }</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>事件钩子的语义与三种接线范式（回调直连 / 队列 + 唤醒 / 裸机标志位）的完整示例见 <a class="el" href="md_docs_2core_2event__hook.html" title="event_hook.hpp">event_hook.md</a>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md870"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md864"></a>
 2. STM32 实现</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>STM32UART final : <span class="keyword">public</span> UARTPort</div>
 <div class="line">{</div>
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </ul>
 <p>实例上限为 8 个。HAL 的接收完成、接收事件和错误回调由本模块分发。</p>
 <p>HAL2 后端使用同一套接收启停 / 3 槽发送队列 / 诊断计数；<span class="tt">DMA</span> 接收同样要求 direct 模式，<span class="tt">Interrupt</span> 仍为逐字节中断。两代后端的差异只在 HAL 调用和 DMA 字段校验，端口语义一致。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md871"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md865"></a>
 3. CubeMX 前提</h1>
 <ol type="1">
 <li>USART/UART 模式为 Asynchronous,波特率、校验位、停止位按设备要求配置。</li>
@@ -267,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>若使用 RS485 收发器,方向引脚单独配成推挽输出,不在本模块内处理。</li>
 <li>DMA + IDLE 模式要求 HAL 提供 ReceiveToIdle、开启 RX DMA 中断、DMA 配置为 **direct/normal**（不要用 linked-list circular）、外设和内存均按字节对齐、内存地址递增。C5 CubeMX2 的 UART RX DMA 要选 Direct；H5/U5 GPDMA 的 <span class="tt">SrcInc</span> 为固定、<span class="tt">DestInc</span> 为递增、数据宽度为 byte。H7 的 <span class="tt">.dma_buffer</span> 须位于 DMA 可访问的 RAM。direct DMA 重新挂载期间存在接收间隙，连续字节流应在目标波特率下验证。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md872"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md866"></a>
 4. 典型用法</h1>
 <div class="fragment"><div class="line">platform::UART uart1{huart1};</div>
 <div class="line"><span class="keywordflow">if</span> (!uart1.start().is_ok())</div>
@@ -292,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line">{</div>
 <div class="line">    <span class="comment">// Busy 表示队列满,可由上层下个周期重试或直接丢弃</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md873"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md867"></a>
 4.1 不丢字节地解析变长帧</h1>
 <p><span class="tt">read</span> 取走数据后,半帧只能由调用方另存。用 <span class="tt">peek</span> + <span class="tt">consume</span> 可以直接在接收缓冲里等整帧:</p>
 <div class="fragment"><div class="line">std::uint8_t view[256];</div>
@@ -313,14 +313,14 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>帧长必须小于等于 256 字节。</li>
 <li><span class="tt">peek</span> 之后到达的新字节不在视图里,<span class="tt">consume</span> 只按自己看过的长度推进,不会误吃掉新数据。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md874"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md868"></a>
 5. RS485 方向控制</h1>
 <p>方向切换必须确认最后一字节已在线上，因此用 <span class="tt">write_blocking</span>，不能用会立刻返回的 <span class="tt">write</span>:</p>
 <div class="fragment"><div class="line">de.write(pins::rs485_de, <span class="keyword">true</span>);</div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">bool</span> is_ok = uart1.write_blocking(frame, size, core::ms{10}).is_ok();</div>
 <div class="line">de.write(pins::rs485_de, <span class="keyword">false</span>);</div>
 </div><!-- fragment --><p>如果收发器需要额外的建立时间,在拉高 <span class="tt">DE</span> 后加几微秒延时。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md875"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md869"></a>
 6. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">调用 <span class="tt">start()</span> / <span class="tt">stop()</span>,后端没有覆写  </td><td class="markdownTableBodyNone"><span class="tt">Unsupported</span>  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md876"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md870"></a>
 7. 验证清单</h1>
 <ul>
 <li>上电后 <span class="tt">start()</span> 返回 <span class="tt">Ok</span>,发送一段数据后回环能读到相同字节。</li>

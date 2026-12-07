@@ -159,12 +159,17 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">unimux::module::ActuatorTarget Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>单拍目标  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="actuator_8hpp_source.html">actuator.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::module::ActuatorTarget:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1module_1_1_actuator_target__coll__graph.png" border="0" usemap="#aunimux_1_1module_1_1_actuator_target_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1module_1_1_actuator_target_coll__map" id="aunimux_1_1module_1_1_actuator_target_coll__map">
-<area shape="rect" title=" " alt="" coords="141,101,312,141"/>
+<area shape="rect" title="单拍目标" alt="" coords="141,101,312,141"/>
 <area shape="rect" href="structunimux_1_1core_1_1_nm.html" title="牛米" alt="" coords="5,5,131,31"/>
 <area shape="poly" title=" " alt="" coords="99,36,198,99,195,103,96,40"/>
 <area shape="rect" href="structunimux_1_1core_1_1_radps.html" title="弧度/秒" alt="" coords="155,5,298,31"/>
@@ -178,16 +183,24 @@ Collaboration diagram for unimux::module::ActuatorTarget:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a4bc80a9f1613af1d1b139d37f04d233d" id="r_a4bc80a9f1613af1d1b139d37f04d233d"><td class="memItemLeft"><a id="a4bc80a9f1613af1d1b139d37f04d233d" name="a4bc80a9f1613af1d1b139d37f04d233d"></a>
 <a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a>&#160;</td><td class="memItemRight"><b>torque</b> {}</td></tr>
+<tr class="memdesc:a4bc80a9f1613af1d1b139d37f04d233d"><td class="mdescLeft">&#160;</td><td class="mdescRight">目标力矩 <br /></td></tr>
 <tr class="memitem:a0521cc53a5269ad6ab1a1ad0df525262" id="r_a0521cc53a5269ad6ab1a1ad0df525262"><td class="memItemLeft"><a id="a0521cc53a5269ad6ab1a1ad0df525262" name="a0521cc53a5269ad6ab1a1ad0df525262"></a>
 <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a>&#160;</td><td class="memItemRight"><b>velocity</b> {}</td></tr>
+<tr class="memdesc:a0521cc53a5269ad6ab1a1ad0df525262"><td class="mdescLeft">&#160;</td><td class="mdescRight">目标速度 <br /></td></tr>
 <tr class="memitem:ad8404f620a889cd74fafe8c89899c101" id="r_ad8404f620a889cd74fafe8c89899c101"><td class="memItemLeft"><a id="ad8404f620a889cd74fafe8c89899c101" name="ad8404f620a889cd74fafe8c89899c101"></a>
 <a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a>&#160;</td><td class="memItemRight"><b>position</b> {}</td></tr>
+<tr class="memdesc:ad8404f620a889cd74fafe8c89899c101"><td class="mdescLeft">&#160;</td><td class="mdescRight">目标多圈位置,0 为上电位置,可正可负 <br /></td></tr>
 <tr class="memitem:a7c4208dd47d2c57f2d1ef25373bd2f91" id="r_a7c4208dd47d2c57f2d1ef25373bd2f91"><td class="memItemLeft"><a id="a7c4208dd47d2c57f2d1ef25373bd2f91" name="a7c4208dd47d2c57f2d1ef25373bd2f91"></a>
 float&#160;</td><td class="memItemRight"><b>kp</b> {0.0f}</td></tr>
+<tr class="memdesc:a7c4208dd47d2c57f2d1ef25373bd2f91"><td class="mdescLeft">&#160;</td><td class="mdescRight">MIT 位置增益,裸 float:标度取决于电机内部 PD. <br /></td></tr>
 <tr class="memitem:a330270d47ce99ddf91b8450e81ac603a" id="r_a330270d47ce99ddf91b8450e81ac603a"><td class="memItemLeft"><a id="a330270d47ce99ddf91b8450e81ac603a" name="a330270d47ce99ddf91b8450e81ac603a"></a>
 float&#160;</td><td class="memItemRight"><b>kd</b> {0.0f}</td></tr>
+<tr class="memdesc:a330270d47ce99ddf91b8450e81ac603a"><td class="mdescLeft">&#160;</td><td class="mdescRight">MIT 速度增益,裸 float. <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>单拍目标 </p>
+<dl class="section note"><dt>Note</dt><dd>只用当前模式需要的字段,其余忽略。 </dd></dl>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/module/actuator/<a class="el" href="actuator_8hpp_source.html">actuator.hpp</a></li>
 </ul>
 </div><!-- contents -->

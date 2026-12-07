@@ -159,21 +159,153 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">unimux::module::Attitude Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>姿态解算模块  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="attitude_8hpp_source.html">attitude.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a34c1fc8c2df9ddeb988e1b43bbb70dba" id="r_a34c1fc8c2df9ddeb988e1b43bbb70dba"><td class="memItemLeft"><a id="a34c1fc8c2df9ddeb988e1b43bbb70dba" name="a34c1fc8c2df9ddeb988e1b43bbb70dba"></a>
-&#160;</td><td class="memItemRight"><b>Attitude</b> (const <a class="el" href="structunimux_1_1module_1_1_attitude_params.html">AttitudeParams</a> &amp;params={})</td></tr>
+<tr class="memitem:a34c1fc8c2df9ddeb988e1b43bbb70dba" id="r_a34c1fc8c2df9ddeb988e1b43bbb70dba"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a34c1fc8c2df9ddeb988e1b43bbb70dba">Attitude</a> (const <a class="el" href="structunimux_1_1module_1_1_attitude_params.html">AttitudeParams</a> &amp;params={})</td></tr>
+<tr class="memdesc:a34c1fc8c2df9ddeb988e1b43bbb70dba"><td class="mdescLeft">&#160;</td><td class="mdescRight">构造姿态模块  <br /></td></tr>
 <tr class="memitem:a04e8abda87378c70dc9e565ddb8ffdb4" id="r_a04e8abda87378c70dc9e565ddb8ffdb4"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a04e8abda87378c70dc9e565ddb8ffdb4">update</a> (const <a class="el" href="structunimux_1_1device_1_1_motion_sample.html">device::MotionSample</a> &amp;sample) noexcept</td></tr>
 <tr class="memdesc:a04e8abda87378c70dc9e565ddb8ffdb4"><td class="mdescLeft">&#160;</td><td class="mdescRight">消费一帧合并样本  <br /></td></tr>
-<tr class="memitem:a41a7b9aaa3af62e854f695f903e496a9" id="r_a41a7b9aaa3af62e854f695f903e496a9"><td class="memItemLeft"><a id="a41a7b9aaa3af62e854f695f903e496a9" name="a41a7b9aaa3af62e854f695f903e496a9"></a>
-void&#160;</td><td class="memItemRight"><b>expire</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
-<tr class="memitem:ad85625d97ef77fb777c1b35d8676c986" id="r_ad85625d97ef77fb777c1b35d8676c986"><td class="memItemLeft"><a id="ad85625d97ef77fb777c1b35d8676c986" name="ad85625d97ef77fb777c1b35d8676c986"></a>
-const <a class="el" href="structunimux_1_1module_1_1_attitude_state.html">AttitudeState</a> &amp;&#160;</td><td class="memItemRight"><b>state</b> () const noexcept</td></tr>
-<tr class="memitem:a246848a7277727710114720573700e5c" id="r_a246848a7277727710114720573700e5c"><td class="memItemLeft"><a id="a246848a7277727710114720573700e5c" name="a246848a7277727710114720573700e5c"></a>
-void&#160;</td><td class="memItemRight"><b>reset</b> () noexcept</td></tr>
+<tr class="memitem:a41a7b9aaa3af62e854f695f903e496a9" id="r_a41a7b9aaa3af62e854f695f903e496a9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a41a7b9aaa3af62e854f695f903e496a9">expire</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
+<tr class="memdesc:a41a7b9aaa3af62e854f695f903e496a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">超时检查,把失效的输出标记出来  <br /></td></tr>
+<tr class="memitem:ad85625d97ef77fb777c1b35d8676c986" id="r_ad85625d97ef77fb777c1b35d8676c986"><td class="memItemLeft">const <a class="el" href="structunimux_1_1module_1_1_attitude_state.html">AttitudeState</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ad85625d97ef77fb777c1b35d8676c986">state</a> () const noexcept</td></tr>
+<tr class="memdesc:ad85625d97ef77fb777c1b35d8676c986"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取最近一次解算结果  <br /></td></tr>
+<tr class="memitem:a246848a7277727710114720573700e5c" id="r_a246848a7277727710114720573700e5c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a246848a7277727710114720573700e5c">reset</a> () noexcept</td></tr>
+<tr class="memdesc:a246848a7277727710114720573700e5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">回到初始值  <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>姿态解算模块 </p>
+<p>持有 VQF 滤波器与自己的输出。输入形态由每拍样本的新鲜标志决定, 不假设三路同时到达。 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a34c1fc8c2df9ddeb988e1b43bbb70dba" name="a34c1fc8c2df9ddeb988e1b43bbb70dba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a34c1fc8c2df9ddeb988e1b43bbb70dba">&#9670;&#160;</a></span>Attitude()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::module::Attitude::Attitude </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1module_1_1_attitude_params.html">AttitudeParams</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>params</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>构造姿态模块 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">params</td><td>配置,默认值对应纯陀螺加 6D 的常见组合 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a41a7b9aaa3af62e854f695f903e496a9" name="a41a7b9aaa3af62e854f695f903e496a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41a7b9aaa3af62e854f695f903e496a9">&#9670;&#160;</a></span>expire()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::module::Attitude::expire </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>超时检查,把失效的输出标记出来 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>没有新样本时也要每拍调用:超过 online_timeout 未更新会把输出置为失效。 姿态值保留,避免上层读到被清零的角度。 </dd></dl>
+
+</div>
+</div>
+<a id="a246848a7277727710114720573700e5c" name="a246848a7277727710114720573700e5c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a246848a7277727710114720573700e5c">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::module::Attitude::reset </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>回到初始值 </p>
+<dl class="section note"><dt>Note</dt><dd>姿态与滤波器状态一起重置,参数不变。 </dd></dl>
+
+</div>
+</div>
+<a id="ad85625d97ef77fb777c1b35d8676c986" name="ad85625d97ef77fb777c1b35d8676c986"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad85625d97ef77fb777c1b35d8676c986">&#9670;&#160;</a></span>state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structunimux_1_1module_1_1_attitude_state.html">AttitudeState</a> &amp; unimux::module::Attitude::state </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取最近一次解算结果 </p>
+<dl class="section return"><dt>Returns</dt><dd>输出的只读引用 </dd></dl>
+
+</div>
+</div>
 <a id="a04e8abda87378c70dc9e565ddb8ffdb4" name="a04e8abda87378c70dc9e565ddb8ffdb4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a04e8abda87378c70dc9e565ddb8ffdb4">&#9670;&#160;</a></span>update()</h2>
 
@@ -201,7 +333,7 @@ void&#160;</td><td class="memItemRight"><b>reset</b> () noexcept</td></tr>
 <dl class="section note"><dt>Note</dt><dd>只看 MotionSample::fresh:本拍没有新陀螺就不推进,用旧数据重复积分 会让角度随调用次数虚增。加速度、磁力计同理,只在自己新鲜时才喂。 </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">sample</td><td>合并样本(通常来自 <a class="el" href="classunimux_1_1device_1_1_motion_collector.html#aeed16b67477c970d1e3e605e5136f440" title="最近一次合并结果">device::MotionCollector::sample()</a>) </td></tr>
+    <tr><td class="paramname">sample</td><td>合并样本,通常来自 <a class="el" href="classunimux_1_1device_1_1_motion_collector.html#aeed16b67477c970d1e3e605e5136f440" title="最近一次合并结果">device::MotionCollector::sample()</a> </td></tr>
   </table>
   </dd>
 </dl>

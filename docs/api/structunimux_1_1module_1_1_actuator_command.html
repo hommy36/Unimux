@@ -159,12 +159,17 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">unimux::module::ActuatorCommand Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>单拍输出命令  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="actuator_8hpp_source.html">actuator.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::module::ActuatorCommand:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1module_1_1_actuator_command__coll__graph.png" border="0" usemap="#aunimux_1_1module_1_1_actuator_command_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1module_1_1_actuator_command_coll__map" id="aunimux_1_1module_1_1_actuator_command_coll__map">
-<area shape="rect" title=" " alt="" coords="133,101,304,141"/>
+<area shape="rect" title="单拍输出命令" alt="" coords="133,101,304,141"/>
 <area shape="rect" href="structunimux_1_1core_1_1_nm.html" title="牛米" alt="" coords="5,5,131,31"/>
 <area shape="poly" title=" " alt="" coords="98,36,192,99,189,103,95,41"/>
 <area shape="rect" href="structunimux_1_1core_1_1_rad.html" title="弧度" alt="" coords="155,5,283,31"/>
@@ -178,18 +183,27 @@ Collaboration diagram for unimux::module::ActuatorCommand:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a90a68b377b15a9ae28253bf1013003f2" id="r_a90a68b377b15a9ae28253bf1013003f2"><td class="memItemLeft"><a id="a90a68b377b15a9ae28253bf1013003f2" name="a90a68b377b15a9ae28253bf1013003f2"></a>
 <a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a>&#160;</td><td class="memItemRight"><b>torque</b> {}</td></tr>
+<tr class="memdesc:a90a68b377b15a9ae28253bf1013003f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">力矩指令 <br /></td></tr>
 <tr class="memitem:a266d313e8dc150e926d82de6f0d01943" id="r_a266d313e8dc150e926d82de6f0d01943"><td class="memItemLeft"><a id="a266d313e8dc150e926d82de6f0d01943" name="a266d313e8dc150e926d82de6f0d01943"></a>
 <a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a>&#160;</td><td class="memItemRight"><b>position</b> {}</td></tr>
+<tr class="memdesc:a266d313e8dc150e926d82de6f0d01943"><td class="mdescLeft">&#160;</td><td class="mdescRight">多圈位置 <br /></td></tr>
 <tr class="memitem:a9fe31bf22312ffe2909658cbc02f608e" id="r_a9fe31bf22312ffe2909658cbc02f608e"><td class="memItemLeft"><a id="a9fe31bf22312ffe2909658cbc02f608e" name="a9fe31bf22312ffe2909658cbc02f608e"></a>
 <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a>&#160;</td><td class="memItemRight"><b>velocity</b> {}</td></tr>
+<tr class="memdesc:a9fe31bf22312ffe2909658cbc02f608e"><td class="mdescLeft">&#160;</td><td class="mdescRight">速度指令 <br /></td></tr>
 <tr class="memitem:a729869b986a8b422a15d801fdb88fc0f" id="r_a729869b986a8b422a15d801fdb88fc0f"><td class="memItemLeft"><a id="a729869b986a8b422a15d801fdb88fc0f" name="a729869b986a8b422a15d801fdb88fc0f"></a>
 float&#160;</td><td class="memItemRight"><b>kp</b> {0.0f}</td></tr>
+<tr class="memdesc:a729869b986a8b422a15d801fdb88fc0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">MIT 位置增益 <br /></td></tr>
 <tr class="memitem:a2c59895b131c9f439196ccf70452ca9e" id="r_a2c59895b131c9f439196ccf70452ca9e"><td class="memItemLeft"><a id="a2c59895b131c9f439196ccf70452ca9e" name="a2c59895b131c9f439196ccf70452ca9e"></a>
 float&#160;</td><td class="memItemRight"><b>kd</b> {0.0f}</td></tr>
+<tr class="memdesc:a2c59895b131c9f439196ccf70452ca9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">MIT 速度增益 <br /></td></tr>
 <tr class="memitem:abf8efc48a3e56d147d86738c493ec591" id="r_abf8efc48a3e56d147d86738c493ec591"><td class="memItemLeft"><a id="abf8efc48a3e56d147d86738c493ec591" name="abf8efc48a3e56d147d86738c493ec591"></a>
 bool&#160;</td><td class="memItemRight"><b>is_active</b> {false}</td></tr>
+<tr class="memdesc:abf8efc48a3e56d147d86738c493ec591"><td class="mdescLeft">&#160;</td><td class="mdescRight">本拍是否有有效输出 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>单拍输出命令 </p>
+<dl class="section note"><dt>Note</dt><dd>is_active 为 false 时其余字段无意义,上层应视为不输出。 </dd></dl>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/module/actuator/<a class="el" href="actuator_8hpp_source.html">actuator.hpp</a></li>
 </ul>
 </div><!-- contents -->

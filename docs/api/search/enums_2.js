@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['motionchannels_0',['MotionChannels',['../namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4a',1,'unimux::device']]]
+  ['loglevel_0',['LogLevel',['../namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245',1,'unimux::core']]]
 ];

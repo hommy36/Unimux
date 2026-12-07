@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['fresh_0',['fresh',['../structunimux_1_1device_1_1_motion_sample.html#a734057176ff3c7b0f5442d0a96d721f4',1,'unimux::device::MotionSample']]]
+  ['euler_0',['euler',['../structunimux_1_1module_1_1_attitude_state.html#a080d981082fbae3dde54dc853621cd97',1,'unimux::module::AttitudeState']]]
 ];

@@ -159,9 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">dji_motor.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md663"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md657"></a></p>
 <p>大疆电机(C620 / C610 电调)的反馈解析与命令打包。设备层只做协议,不做 PID。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md664"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md658"></a>
 1. 型号与接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> DJIMotorType M3508{...};</div>
 <div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> DJIMotorType M3508P19{...};</div>
@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">version</span>  </td><td class="markdownTableBodyNone"><span class="tt">std::uint32_t</span>  </td><td class="markdownTableBodyNone">反馈帧序号,每解出一帧加一,与 <span class="tt">feedback_version()</span> 相同  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md665"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md659"></a>
 2. 反馈与命令</h1>
 <ul>
 <li>反馈帧 ID = <span class="tt">feedback_base + id</span>;ID 1~4 走 <span class="tt">command_id_low</span>,5~8 走 <span class="tt">command_id_high</span>。</li>
@@ -230,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>原始值 = <span class="tt">目标电流 / 型号上限 × 原始上限</span>,使能后才非零。</li>
 <li><span class="tt">disable()</span> 立即把目标电流清零并停止输出。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md666"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md660"></a>
 3. 典型用法</h1>
 <div class="fragment"><div class="line">DJIMotor motor{{M3508, 1U, <span class="keyword">false</span>, 100U}};</div>
 <div class="line">DJIMotorBus bus{can1};</div>
@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line">    }</div>
 <div class="line">}</div>
 </div><!-- fragment --><p><span class="tt">feed</span> 只在自己 ID 匹配时返回 <span class="tt">true</span>,所以循环分发不会互相干扰。真实工程建议按 <span class="tt">frame.id.value</span> 建索引,避免每次遍历全部电机。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md667"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md661"></a>
 4. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">电流超过型号上限  </td><td class="markdownTableBodyNone">钳位到上限  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md668"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md662"></a>
 5. 验证清单</h1>
 <ul>
 <li>上电后 <span class="tt">feed()</span> 持续返回 <span class="tt">true</span>,<span class="tt">is_online()</span> 为真。</li>

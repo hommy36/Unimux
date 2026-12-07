@@ -159,24 +159,266 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">unimux::module::Actuator Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>执行器控制律  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="actuator_8hpp_source.html">actuator.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:adfc1b9ee0e85661c233fc318b9a94a7a" id="r_adfc1b9ee0e85661c233fc318b9a94a7a"><td class="memItemLeft"><a id="adfc1b9ee0e85661c233fc318b9a94a7a" name="adfc1b9ee0e85661c233fc318b9a94a7a"></a>
-&#160;</td><td class="memItemRight"><b>Actuator</b> (const <a class="el" href="structunimux_1_1module_1_1_actuator_params.html">ActuatorParams</a> &amp;params)</td></tr>
-<tr class="memitem:ab93a588bc8c4aa214b341bba3ac6c7ea" id="r_ab93a588bc8c4aa214b341bba3ac6c7ea"><td class="memItemLeft"><a id="ab93a588bc8c4aa214b341bba3ac6c7ea" name="ab93a588bc8c4aa214b341bba3ac6c7ea"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>update</b> (const <a class="el" href="structunimux_1_1module_1_1_actuator_target.html">ActuatorTarget</a> &amp;target, const <a class="el" href="structunimux_1_1device_1_1_motor_feedback.html">device::MotorFeedback</a> &amp;feedback, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now, <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> dt) noexcept</td></tr>
-<tr class="memitem:ac9aae65ebf2962e13f1ba7c7967f570c" id="r_ac9aae65ebf2962e13f1ba7c7967f570c"><td class="memItemLeft"><a id="ac9aae65ebf2962e13f1ba7c7967f570c" name="ac9aae65ebf2962e13f1ba7c7967f570c"></a>
-void&#160;</td><td class="memItemRight"><b>set_mode</b> (ActuatorMode mode) noexcept</td></tr>
-<tr class="memitem:a84fb7adc81d254ff37136fb315cff654" id="r_a84fb7adc81d254ff37136fb315cff654"><td class="memItemLeft"><a id="a84fb7adc81d254ff37136fb315cff654" name="a84fb7adc81d254ff37136fb315cff654"></a>
-ActuatorMode&#160;</td><td class="memItemRight"><b>mode</b> () const noexcept</td></tr>
-<tr class="memitem:a66107d35d07dbec7f1ac34f139e2f253" id="r_a66107d35d07dbec7f1ac34f139e2f253"><td class="memItemLeft"><a id="a66107d35d07dbec7f1ac34f139e2f253" name="a66107d35d07dbec7f1ac34f139e2f253"></a>
-const <a class="el" href="structunimux_1_1module_1_1_actuator_command.html">ActuatorCommand</a> &amp;&#160;</td><td class="memItemRight"><b>command</b> () const noexcept</td></tr>
-<tr class="memitem:a68258a44848b758f0fefe97673872c21" id="r_a68258a44848b758f0fefe97673872c21"><td class="memItemLeft"><a id="a68258a44848b758f0fefe97673872c21" name="a68258a44848b758f0fefe97673872c21"></a>
-<a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a>&#160;</td><td class="memItemRight"><b>position_multi_turn</b> () const noexcept</td></tr>
-<tr class="memitem:a78645cb7e6d90fa751c449114889ad15" id="r_a78645cb7e6d90fa751c449114889ad15"><td class="memItemLeft"><a id="a78645cb7e6d90fa751c449114889ad15" name="a78645cb7e6d90fa751c449114889ad15"></a>
-void&#160;</td><td class="memItemRight"><b>reset</b> () noexcept</td></tr>
+<tr class="memitem:adfc1b9ee0e85661c233fc318b9a94a7a" id="r_adfc1b9ee0e85661c233fc318b9a94a7a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#adfc1b9ee0e85661c233fc318b9a94a7a">Actuator</a> (const <a class="el" href="structunimux_1_1module_1_1_actuator_params.html">ActuatorParams</a> &amp;params)</td></tr>
+<tr class="memdesc:adfc1b9ee0e85661c233fc318b9a94a7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">构造执行器  <br /></td></tr>
+<tr class="memitem:ab93a588bc8c4aa214b341bba3ac6c7ea" id="r_ab93a588bc8c4aa214b341bba3ac6c7ea"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab93a588bc8c4aa214b341bba3ac6c7ea">update</a> (const <a class="el" href="structunimux_1_1module_1_1_actuator_target.html">ActuatorTarget</a> &amp;target, const <a class="el" href="structunimux_1_1device_1_1_motor_feedback.html">device::MotorFeedback</a> &amp;feedback, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now, <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> dt) noexcept</td></tr>
+<tr class="memdesc:ab93a588bc8c4aa214b341bba3ac6c7ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">推进一拍,把目标与反馈合成命令  <br /></td></tr>
+<tr class="memitem:ac9aae65ebf2962e13f1ba7c7967f570c" id="r_ac9aae65ebf2962e13f1ba7c7967f570c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac9aae65ebf2962e13f1ba7c7967f570c">set_mode</a> (<a class="el" href="namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2">ActuatorMode</a> mode) noexcept</td></tr>
+<tr class="memdesc:ac9aae65ebf2962e13f1ba7c7967f570c"><td class="mdescLeft">&#160;</td><td class="mdescRight">切换工作模式  <br /></td></tr>
+<tr class="memitem:a84fb7adc81d254ff37136fb315cff654" id="r_a84fb7adc81d254ff37136fb315cff654"><td class="memItemLeft"><a class="el" href="namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2">ActuatorMode</a>&#160;</td><td class="memItemRight"><a class="el" href="#a84fb7adc81d254ff37136fb315cff654">mode</a> () const noexcept</td></tr>
+<tr class="memdesc:a84fb7adc81d254ff37136fb315cff654"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取当前工作模式  <br /></td></tr>
+<tr class="memitem:a66107d35d07dbec7f1ac34f139e2f253" id="r_a66107d35d07dbec7f1ac34f139e2f253"><td class="memItemLeft">const <a class="el" href="structunimux_1_1module_1_1_actuator_command.html">ActuatorCommand</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a66107d35d07dbec7f1ac34f139e2f253">command</a> () const noexcept</td></tr>
+<tr class="memdesc:a66107d35d07dbec7f1ac34f139e2f253"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取最近一拍生成的命令  <br /></td></tr>
+<tr class="memitem:a68258a44848b758f0fefe97673872c21" id="r_a68258a44848b758f0fefe97673872c21"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a>&#160;</td><td class="memItemRight"><a class="el" href="#a68258a44848b758f0fefe97673872c21">position_multi_turn</a> () const noexcept</td></tr>
+<tr class="memdesc:a68258a44848b758f0fefe97673872c21"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取展开后的多圈位置  <br /></td></tr>
+<tr class="memitem:a78645cb7e6d90fa751c449114889ad15" id="r_a78645cb7e6d90fa751c449114889ad15"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a78645cb7e6d90fa751c449114889ad15">reset</a> () noexcept</td></tr>
+<tr class="memdesc:a78645cb7e6d90fa751c449114889ad15"><td class="mdescLeft">&#160;</td><td class="mdescRight">回到构造后的状态  <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>执行器控制律 </p>
+<p>按 <a class="el" href="structunimux_1_1module_1_1_actuator_params.html#a6a9480af93392e36e99bad092f06a552" title="初始工作模式">ActuatorParams::mode</a> 选择环路:力矩直出、速度环、位置环串速度环, 或把位置、速度、增益透传给电机内部 PD。单圈反馈在这里展开成多圈位置。 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="adfc1b9ee0e85661c233fc318b9a94a7a" name="adfc1b9ee0e85661c233fc318b9a94a7a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adfc1b9ee0e85661c233fc318b9a94a7a">&#9670;&#160;</a></span>Actuator()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::module::Actuator::Actuator </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1module_1_1_actuator_params.html">ActuatorParams</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>params</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>构造执行器 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">params</td><td>初始配置,内部保存一份副本 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a66107d35d07dbec7f1ac34f139e2f253" name="a66107d35d07dbec7f1ac34f139e2f253"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66107d35d07dbec7f1ac34f139e2f253">&#9670;&#160;</a></span>command()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structunimux_1_1module_1_1_actuator_command.html">ActuatorCommand</a> &amp; unimux::module::Actuator::command </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取最近一拍生成的命令 </p>
+<dl class="section return"><dt>Returns</dt><dd>命令的只读引用 </dd></dl>
+
+</div>
+</div>
+<a id="a84fb7adc81d254ff37136fb315cff654" name="a84fb7adc81d254ff37136fb315cff654"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84fb7adc81d254ff37136fb315cff654">&#9670;&#160;</a></span>mode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2">ActuatorMode</a> unimux::module::Actuator::mode </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取当前工作模式 </p>
+<dl class="section return"><dt>Returns</dt><dd>当前模式 </dd></dl>
+
+</div>
+</div>
+<a id="a68258a44848b758f0fefe97673872c21" name="a68258a44848b758f0fefe97673872c21"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68258a44848b758f0fefe97673872c21">&#9670;&#160;</a></span>position_multi_turn()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a> unimux::module::Actuator::position_multi_turn </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取展开后的多圈位置 </p>
+<dl class="section return"><dt>Returns</dt><dd>多圈位置,0 为上电位置,可正可负 </dd></dl>
+
+</div>
+</div>
+<a id="a78645cb7e6d90fa751c449114889ad15" name="a78645cb7e6d90fa751c449114889ad15"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78645cb7e6d90fa751c449114889ad15">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::module::Actuator::reset </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>回到构造后的状态 </p>
+<dl class="section note"><dt>Note</dt><dd>清空积分、命令与多圈累计,配置不变。 </dd></dl>
+
+</div>
+</div>
+<a id="ac9aae65ebf2962e13f1ba7c7967f570c" name="ac9aae65ebf2962e13f1ba7c7967f570c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9aae65ebf2962e13f1ba7c7967f570c">&#9670;&#160;</a></span>set_mode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::module::Actuator::set_mode </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2">ActuatorMode</a></td>          <td class="paramname"><span class="paramname"><em>mode</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>切换工作模式 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">mode</td><td>新模式 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>切换会清积分,避免上一模式积累的积分带进新环路。 </dd></dl>
+
+</div>
+</div>
+<a id="ab93a588bc8c4aa214b341bba3ac6c7ea" name="ab93a588bc8c4aa214b341bba3ac6c7ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab93a588bc8c4aa214b341bba3ac6c7ea">&#9670;&#160;</a></span>update()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::module::Actuator::update </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1module_1_1_actuator_target.html">ActuatorTarget</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>target</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_motor_feedback.html">device::MotorFeedback</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>feedback</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a></td>          <td class="paramname"><span class="paramname"><em>dt</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>推进一拍,把目标与反馈合成命令 </p>
+<p>反馈无效返回 NotReady,超过 online_timeout 返回 Timeout, dt 非法返回 InvalidArgument,计算结果非有限返回 OutOfRange; 这些情况下命令置为不输出。Coast 模式返回 Ok,但 is_active 为 false。</p>
+<p>反馈的 version 与上一拍相同时返回 NotReady,命令保持上一拍的值不清空: 重复帧不是故障,清零会让力矩在两帧之间掉一拍。 version 为 0 表示装配层没填版本,不做这项检查。 </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">target</td><td>本拍目标,只用当前模式需要的字段 </td></tr>
+    <tr><td class="paramname">feedback</td><td>驱动侧反馈,单圈位置在此展开为多圈 </td></tr>
+    <tr><td class="paramname">now</td><td>采样时刻 </td></tr>
+    <tr><td class="paramname">dt</td><td>距上一拍的时长 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>计算状态 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>dt 用 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e" title="时间长度，微秒">core::Duration</a> 而不是 float:它和 target 里的量并排出现, 裸 float 会让「1 ms 当 1 s 传」这类错误编译器一声不响。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/module/actuator/<a class="el" href="actuator_8hpp_source.html">actuator.hpp</a></li>
 </ul>

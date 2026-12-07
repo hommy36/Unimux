@@ -159,8 +159,8 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">外部中断端口 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md794"></a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md795"></a>
+<div class="textblock"><p><a class="anchor" id="autotoc_md788"></a></p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md789"></a>
 1. 职责</h1>
 <p>把引脚绑定到外部中断，并在中断到来时把控制权交给注册的回调：</p>
 <ul>
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li><span class="tt">detach</span>：解除绑定，引脚恢复为模拟态。</li>
 </ul>
 <p>不负责：NVIC 使能与优先级、去抖、业务判断、等待队列。这些属于 CubeMX 配置或 Device/Module 层。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md796"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md790"></a>
 2. 契约</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li><span class="tt">in_isr</span> 由后端现场判定，不硬编码；应用不需要自己判断「我在不在中断里」。</li>
 <li>签名带 <span class="tt">noexcept</span>：异常穿过中断边界在裸机是 HardFault，没有兜底。目标必须自身声明 <span class="tt">noexcept</span>，由 <span class="tt">core::Callback</span> 构造函数的 <span class="tt">static_assert</span> 保证，详见 <a class="el" href="md_docs_2core_2callback.html" title="callback.hpp">callback.md</a>。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md797"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md791"></a>
 3. EXTI 线共享规则</h1>
 <p>STM32 的 EXTI 线按**引脚编号**编号，不按端口：<span class="tt">PA5</span>、<span class="tt">PB5</span>、<span class="tt">PC5</span> 共用 <span class="tt">EXTI5</span>。因此：</p>
 <ul>
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li><span class="tt">detach</span> 校验完整引脚一致，防止误释放别人的线。</li>
 </ul>
 <p>这条规则来源于硬件，端口层不做额外抽象。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md798"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md792"></a>
 4. 中断上下文约束</h1>
 <p>回调在 ISR 中执行，必须满足：</p>
 <ul>
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>目标函数必须自身声明 <span class="tt">noexcept</span>，编译期由 <span class="tt">static_assert</span> 保证。</li>
 </ul>
 <p><span class="tt">dispatch_exti</span> 只在中断里调用，本身不加锁。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md799"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md793"></a>
 5. NVIC 配置</h1>
 <p><span class="tt">attach</span> 只配置 GPIO 和 EXTI 线，**不改 NVIC**。中断能否进入 CPU 取决于：</p>
 <ul>
@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>优先级已按系统要求设置。</li>
 </ul>
 <p>这样 pal 不替系统决定中断优先级，符合分层约定。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md800"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md794"></a>
 6. 回调接线</h1>
 <p>本模块定义 HAL 的弱回调并分发：</p>
 <div class="fragment"><div class="line"><span class="keyword">extern</span> <span class="stringliteral">&quot;C&quot;</span> <span class="keywordtype">void</span> HAL_GPIO_EXTI_Callback(uint16_t pin_mask)</div>
@@ -222,14 +222,14 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html_a660f821078e49733e17ac0e55b380620"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html#a660f821078e49733e17ac0e55b380620">unimux::pal::stm32::dispatch_exti</a></div><div class="ttdeci">void dispatch_exti(std::uint16_t pin_mask) noexcept</div><div class="ttdoc">供hal回调入口使用</div></div>
 </div><!-- fragment --><p>应用侧不要重复定义同名函数，否则链接会报重复符号。<span class="tt">dispatch_exti</span> 也对外公开，便于主机测试或在自定义中断入口里调用。</p>
 <p>HAL 的 <span class="tt">EXTIx_IRQHandler</span> 会调用 <span class="tt">HAL_GPIO_EXTI_IRQHandler</span>，后者清除挂起位后再调用回调，因此回调里不需要手动清标志。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md801"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md795"></a>
 7. 引脚状态</h1>
 <ul>
 <li><span class="tt">attach</span> 用 HAL 把引脚配置为 <span class="tt">GPIO_MODE_IT_RISING</span>、<span class="tt">IT_FALLING</span> 或 <span class="tt">IT_RISING_FALLING</span>，并按参数设置上下拉。</li>
 <li><span class="tt">detach</span> 调用 <span class="tt">HAL_GPIO_DeInit</span>，H7 上会恢复为模拟态，降低漏电。</li>
 <li>同一个引脚如果之前被 <span class="tt">GPIO</span> 配成输出，<span class="tt">attach</span> 会覆盖为输入，调用方要自行保证不冲突。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md802"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md796"></a>
 8. 用法</h1>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &quot;unimux/pal/ports/exti.hpp&quot;</span></div>
 <div class="line"><span class="preprocessor">#include &quot;unimux/pal/platform/stm32/stm32_pin_codec.hpp&quot;</span></div>
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line">    button_context.pressed = <span class="keyword">false</span>;</div>
 <div class="line">    <span class="comment">// 处理按键</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md803"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md797"></a>
 9. 验证清单</h1>
 <ul class="check">
 <li class="unchecked">同一编号的第二个 <span class="tt">attach</span> 返回 <span class="tt">Busy</span>，原有绑定不受影响。</li>

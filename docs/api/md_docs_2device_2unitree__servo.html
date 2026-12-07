@@ -159,9 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="headertitle"><div class="title">unitree_servo.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md719"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md713"></a></p>
 <p>宇树 J288/S288 数字舵机。单总线半双工,6 Mbps、8N1,20 字节命令,26 字节应答。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md720"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md714"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>UnitreeServoConfig</div>
 <div class="line">{</div>
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line">    <span class="keywordtype">bool</span> is_online(core::TimePoint now) const noexcept;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>所有位置、速度、力矩、刚度都是**转子端**量。输出端换算除以 <span class="tt">REDUCTION_RATIO = 288.35</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md721"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md715"></a>
 2. 命令帧(20 字节)</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <td class="markdownTableBodyNone">Kd  </td><td class="markdownTableBodyNone"><span class="tt">× 128000000</span>  </td></tr>
 </table>
 <p>力矩原始值是 int16,所以前馈力矩上限约 0.128 Nm(转子端)。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md722"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md716"></a>
 3. 应答帧(26 字节)</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </table>
 <p>驱动扫描 <span class="tt">FC EE</span> 帧头并校验 CRC,失败丢 1 字节重同步。故障码和警告码的位定义见说明书第十、十一节。</p>
 <p>装配层把它转成 <span class="tt">MotorFeedback</span> 喂给 <span class="tt">module::Actuator</span> 时,<span class="tt">version</span> 要填 <span class="tt">feedback_version()</span>;不填则 Actuator 不做重复帧检查。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md723"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md717"></a>
 4. 典型用法</h1>
 <div class="fragment"><div class="line">UnitreeServo servo{uart_servo, {}};    <span class="comment">// device_id 默认 0</span></div>
 <div class="line"> </div>
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line">servo.poll(clock.now());</div>
 <div class="line"><span class="keyword">const</span> UnitreeServoFeedback fb = servo.feedback();</div>
 </div><!-- fragment --><p><span class="tt">send()</span> 之后要立刻 <span class="tt">poll()</span> 或由同一任务轮询,因为协议是半双工:发完命令舵机才回一帧。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md724"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md718"></a>
 5. CubeMX 前提</h1>
 <ol type="1">
 <li>UART 波特率 6 Mbps,8 数据位、无校验、1 停止位。</li>
@@ -287,7 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>同一总线最多 15 个舵机,ID 不能重复。</li>
 <li>6 Mbps 对 MCU 时钟和 UART 分频有要求,确认 <span class="tt">UART_BRR</span> 误差在 3% 以内。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md725"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md719"></a>
 6. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -303,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">超时保护触发  </td><td class="markdownTableBodyNone">应答 bit7 置位,<span class="tt">feedback().is_protect_triggered</span> 为真,下次 <span class="tt">send()</span> 自动复位  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md726"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md720"></a>
 7. 验证清单</h1>
 <ul>
 <li>上电后 <span class="tt">send()</span> + <span class="tt">poll()</span> 能持续拿到应答,<span class="tt">is_online()</span> 为真。</li>
