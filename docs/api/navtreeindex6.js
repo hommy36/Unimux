@@ -1,13 +1,5 @@
 var NAVTREEINDEX6 =
 {
-"functions_vars_v.html":[10,3,2,20],
-"functions_vars_w.html":[10,3,2,21],
-"functions_w.html":[10,3,0,21],
-"functions_x.html":[10,3,0,22],
-"functions_~.html":[10,3,0,23],
-"globals.html":[11,1,0],
-"globals_defs.html":[11,1,2],
-"globals_func.html":[11,1,1],
 "gpio_8hpp.html":[11,0,0,0,4,1,5],
 "gpio_8hpp_source.html":[11,0,0,0,4,1,5],
 "hal1_2stm32__adc_8hpp.html":[11,0,0,0,4,0,0,0,0],
@@ -249,5 +241,13 @@ var NAVTREEINDEX6 =
 "md_docs_2algorithm_2online.html":[2,15],
 "md_docs_2algorithm_2online.html#autotoc_md151":[2,15,0],
 "md_docs_2algorithm_2online.html#autotoc_md152":[2,15,1],
-"md_docs_2algorithm_2online.html#autotoc_md153":[2,15,1,0]
+"md_docs_2algorithm_2online.html#autotoc_md153":[2,15,1,0],
+"md_docs_2algorithm_2online.html#autotoc_md154":[2,15,2],
+"md_docs_2algorithm_2online.html#autotoc_md155":[2,15,3],
+"md_docs_2algorithm_2online.html#autotoc_md156":[2,15,4],
+"md_docs_2algorithm_2pid.html":[2,16],
+"md_docs_2algorithm_2pid.html#autotoc_md158":[2,16,0],
+"md_docs_2algorithm_2pid.html#autotoc_md159":[2,16,1],
+"md_docs_2algorithm_2pid.html#autotoc_md160":[2,16,2],
+"md_docs_2algorithm_2pid.html#autotoc_md161":[2,16,3]
 };

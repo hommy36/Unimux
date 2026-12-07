@@ -15,7 +15,7 @@ var searchData=
   ['led_5fmax_12',['LED_MAX',['../classunimux_1_1device_1_1_w_s2812_pattern.html#a9222689696d851c02f2467d911161aa5',1,'unimux::device::WS2812Pattern::LED_MAX'],['../classunimux_1_1device_1_1_w_s2812_s_p_i.html#a92da7097d610f55706026b78386b86dd',1,'unimux::device::WS2812SPI::LED_MAX'],['../classunimux_1_1device_1_1_w_s2812_p_w_m.html#af79b2d983d6d75902db7df86c7bb7cf6',1,'unimux::device::WS2812PWM::LED_MAX']]],
   ['length_13',['length_squared 与 length',['../md_docs_2algorithm_2vec3.html#autotoc_md215',1,'']]],
   ['length_5fsquared_20与_20length_14',['length_squared 与 length',['../md_docs_2algorithm_2vec3.html#autotoc_md215',1,'']]],
-  ['lerp_15',['lerp',['../md_docs_2algorithm_2math.html#autotoc_md115',1,'']]],
+  ['lerp_15',['lerp',['../math_8hpp.html#ad9dffc2e77caf8a258d7f21c00671cc9',1,'unimux::algorithm::lerp()'],['../md_docs_2algorithm_2math.html#autotoc_md115',1,'lerp']]],
   ['listenonly_16',['ListenOnly',['../namespaceunimux_1_1device.html#a844f27983ec4807ff6f298e3ffd54f87a3db5be2c0f1a2c52d4efc1d475551ba9',1,'unimux::device']]],
   ['load_17',['load',['../classunimux_1_1system_1_1_param_store.html#ac62310357f86f08b45305d2c4d4cf250',1,'unimux::system::ParamStore']]],
   ['lock_18',['Lock',['../classunimux_1_1system_1_1_lock.html',1,'unimux::system::Lock'],['../classunimux_1_1system_1_1_lock.html#a69b69441dd6dcaf8a45e6c68aa2d93ec',1,'unimux::system::Lock::Lock(Mutex &amp;mutex, core::Duration timeout) noexcept'],['../classunimux_1_1system_1_1_lock.html#aa47e4f8445331d63503cf31ac4d09528',1,'unimux::system::Lock::Lock(const Lock &amp;)=delete']]],

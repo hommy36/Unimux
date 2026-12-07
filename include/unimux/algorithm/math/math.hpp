@@ -8,41 +8,36 @@
 //            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 //
 // ================================================================================
-
 /**
  * @file math.hpp
  * @brief 提供角度归约、限幅、插值、死区与容差等标量工具。
  * @date 2026-12-06
- */
-
-/**
- * @namespace unimux::algorithm
- * @brief 纯计算层:输入数值,输出数值。
- * @details 不读时钟、不访问设备、不做内存分配,只依赖 unimux::core。
- *          内部一律用 float 计算,单位类型只在边界换算;
- *          数值失败返回 NaN 而不是错误码,调用方在边界用 is_finite() 检查一次
- *          (轨迹生成例外:返回 PlanStatus,因为一个 NaN 无法区分参数错误与物理上不可行)。
+ * @details 算法内部一律用 float 计算,单位类型只在边界换算。
  */
 #pragma once
 #include "unimux/core/units.hpp"
 #include <cmath>
 #include <limits>
 
-// 通用数学工具。算法内部一律使用 float,单位类型只在边界换算。
 namespace unimux::algorithm
 {
 using core::PI;
 
-// 判断"接近零"用的阈值,只服务 is_near_zero。
+/// 判断接近零用的阈值,只服务 is_near_zero
 inline constexpr float ZERO_TOLERANCE = 1e-6f;
 
-// 归一化前的最小模长阈值。小于它的输入被视作没有方向,返回 NaN。
+/// 归一化前的最小模长阈值,小于它的输入被视作没有方向,返回 NaN
 inline constexpr float NORMALIZE_TOLERANCE = 1e-6f;
 
-// wrap_pi 在 -pi 边界上的吸附阈值
+/// wrap_pi 在负 pi 边界上的吸附阈值
 inline constexpr float ANGLE_TOLERANCE = 1e-6f;
 
-// 归一化到 (-pi, pi]
+/**
+ * @brief 把角度归一化到 (-pi, pi]
+ * @param rad 角度,单位弧度
+ * @return 归一化后的角度;输入非有限时返回 NaN
+ * @note 落在负 pi 边界上的值被吸到正 pi,保证区间左开右闭。
+ */
 inline float wrap_pi(float rad)
 {
     if (!std::isfinite(rad))
@@ -57,25 +52,49 @@ inline float wrap_pi(float rad)
     return (wrapped <= -PI + ANGLE_TOLERANCE) ? PI : wrapped;
 }
 
-// 从 from 转到 to 的最短角差,结果在 (-pi, pi]。
+/**
+ * @brief 求从 from 转到 to 的最短角差
+ * @param from 起始角度,单位弧度
+ * @param to 目标角度,单位弧度
+ * @return 角差,落在 (-pi, pi]
+ */
 inline float angle_diff(float from, float to)
 {
     return wrap_pi(to - from);
 }
 
-// 限制值在 [low, high] 范围内
+/**
+ * @brief 把值限制到闭区间
+ * @param value 原值
+ * @param low 下界
+ * @param high 上界
+ * @return 限制后的值
+ */
 constexpr float clamp(float value, float low, float high)
 {
     return value < low ? low : (value > high ? high : value);
 }
 
-// 线性插值。转发标准实现
+/**
+ * @brief 线性插值
+ * @param a t 为 0 时的值
+ * @param b t 为 1 时的值
+ * @param t 插值参数
+ * @return 插值结果
+ * @note 转发标准库实现。
+ */
 constexpr float lerp(float a, float b, float t)
 {
     return std::lerp(a, b, t);
 }
 
-// 由值反算插值参数:value == a 时得 0,value == b 时得 1。
+/**
+ * @brief 由值反算插值参数
+ * @param a 区间起点
+ * @param b 区间终点
+ * @param value 当前值
+ * @return value 等于 a 时为 0,等于 b 时为 1;a 与 b 相等时返回 0
+ */
 constexpr float inverse_lerp(float a, float b, float value)
 {
     if (a == b)
@@ -85,13 +104,23 @@ constexpr float inverse_lerp(float a, float b, float value)
     return (value - a) / (b - a);
 }
 
-// 绝对值小于 half_width 时归零,用于消除摇杆与传感器的死区抖动。
+/**
+ * @brief 对绝对值小于半宽的值归零
+ * @param value 原值
+ * @param half_width 死区半宽
+ * @return 归零或原值
+ * @note 用于消除摇杆与传感器的死区抖动。
+ */
 constexpr float deadzone(float value, float half_width)
 {
     return (value > -half_width && value < half_width) ? 0.0f : value;
 }
 
-// 判断值是否近似零
+/**
+ * @brief 判断值是否近似零
+ * @param value 待判断的值
+ * @return true 表示绝对值小于 ZERO_TOLERANCE
+ */
 constexpr bool is_near_zero(float value)
 {
     return value > -ZERO_TOLERANCE && value < ZERO_TOLERANCE;

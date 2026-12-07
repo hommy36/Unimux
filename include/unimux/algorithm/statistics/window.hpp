@@ -8,11 +8,12 @@
 //            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 //
 // ================================================================================
-
 /**
  * @file window.hpp
- * @brief 提供固定长度滑窗统计,含均值、方差与极值。
+ * @brief 提供固定长度滑窗统计。
  * @date 2026-12-06
+ * @details 只统计最近 Capacity 个样本,老样本到期后完全移除。
+ *          环形缓冲占 O(Capacity) 内存;均值与方差增量维护,极值查询时遍历。
  */
 #pragma once
 
@@ -21,16 +22,23 @@
 #include <cstddef>
 #include <limits>
 
-// 固定长度滑动窗口统计:最近 Capacity 个样本,老样本到期后完全移除。
-// 环形缓冲 O(Capacity) 内存;均值/方差增量维护,min/max 查询时遍历。
 namespace unimux::algorithm
 {
+/**
+ * @brief 固定长度滑窗统计
+ * @tparam Capacity 窗口容量,必须大于 0
+ */
 template <std::size_t Capacity>
 struct WindowStatistics
 {
     static_assert(Capacity > 0U, "窗口容量必须大于 0");
 
-    // 加入一个样本。非有限值拒绝,返回 false 且不改状态。
+    /**
+     * @brief 加入一个样本
+     * @param sample 样本值
+     * @return true 表示已加入;false 表示非有限值,状态不变
+     * @note 窗口已满时最老的样本被移出,不参与后续统计。
+     */
     bool update(float sample)
     {
         if (!std::isfinite(sample))
@@ -56,6 +64,9 @@ struct WindowStatistics
         return true;
     }
 
+    /**
+     * @brief 清空窗口
+     */
     void reset()
     {
         count_ = 0U;
@@ -64,22 +75,37 @@ struct WindowStatistics
         squared_deviation_sum_ = 0.0f;
     }
 
+    /**
+     * @brief 当前窗口内的样本数
+     * @return 样本数,不超过 Capacity
+     */
     std::size_t count() const
     {
         return count_;
     }
 
+    /**
+     * @brief 判断窗口是否已满
+     * @return true 表示样本数已达到 Capacity
+     */
     bool is_full() const
     {
         return count_ == Capacity;
     }
 
+    /**
+     * @brief 读取窗口均值
+     * @return 均值,无样本时为 0
+     */
     float average() const
     {
         return count_ == 0U ? 0.0f : average_;
     }
 
-    // 窗口内总体方差,分母为当前样本数。
+    /**
+     * @brief 读取窗口方差
+     * @return 分母为当前样本数的总体方差,无样本时为 0
+     */
     float variance() const
     {
         if (count_ == 0U)
@@ -90,34 +116,57 @@ struct WindowStatistics
         return value > 0.0f ? value : 0.0f;
     }
 
+    /**
+     * @brief 读取标准差
+     * @return 方差的平方根
+     */
     float standard_deviation() const
     {
         return std::sqrt(variance());
     }
 
-    // 最小/最大值。无样本时返回 NaN。
+    /**
+     * @brief 读取窗口内的最小值
+     * @return 最小值;无样本时返回 NaN
+     */
     float minimum() const
     {
         return count_ == 0U ? NaN : extremum(true);
     }
 
+    /**
+     * @brief 读取窗口内的最大值
+     * @return 最大值;无样本时返回 NaN
+     */
     float maximum() const
     {
         return count_ == 0U ? NaN : extremum(false);
     }
 
+    /**
+     * @brief 读取窗口内的峰峰值
+     * @return 最大值减最小值;无样本时返回 NaN
+     */
     float peak_to_peak() const
     {
         return count_ == 0U ? NaN : maximum() - minimum();
     }
 
 private:
-    // 最老样本的下标。窗口未满时它总是 0。
+    /**
+     * @brief 计算最老样本在环形缓冲中的下标
+     * @return 下标;窗口未满时它总是 0
+     */
     std::size_t oldest_index() const
     {
         return (write_index_ + Capacity - count_) % Capacity;
     }
 
+    /**
+     * @brief 遍历窗口求极值
+     * @param want_minimum true 求最小值,false 求最大值
+     * @return 极值
+     */
     float extremum(bool want_minimum) const
     {
         const std::size_t oldest = oldest_index();
@@ -133,7 +182,11 @@ private:
         return value;
     }
 
-    // 标准 Welford 加入,调用前 count_ 必须已经加 1
+    /**
+     * @brief Welford 加入一段贡献
+     * @param sample 新样本
+     * @note 调用前 count_ 必须已经加 1。
+     */
     void accumulate(float sample)
     {
         const float deviation = sample - average_;
@@ -141,7 +194,11 @@ private:
         squared_deviation_sum_ += deviation * (sample - average_);
     }
 
-    // 反向 Welford 移除,调用后 count_ 减 1
+    /**
+     * @brief 反向 Welford 移除一段贡献
+     * @param removed 被移除的样本
+     * @note 调用后 count_ 减 1。
+     */
     void remove(float removed)
     {
         if (count_ == 1U)
@@ -163,12 +220,12 @@ private:
         }
     }
 
-    static constexpr float NaN = std::numeric_limits<float>::quiet_NaN();
+    static constexpr float NaN = std::numeric_limits<float>::quiet_NaN();    ///< 无样本时的返回值
 
-    std::array<float, Capacity> buffer_{};
-    std::size_t count_{0U};
-    std::size_t write_index_{0U};
-    float average_{0.0f};
-    float squared_deviation_sum_{0.0f};
+    std::array<float, Capacity> buffer_{};    ///< 环形缓冲
+    std::size_t count_{0U};                   ///< 当前窗口内的样本数
+    std::size_t write_index_{0U};             ///< 下一个写入位置
+    float average_{0.0f};                     ///< 窗口均值
+    float squared_deviation_sum_{0.0f};       ///< 离差平方和
 };
 }    // namespace unimux::algorithm

@@ -10,7 +10,7 @@ var searchData=
   ['dbus_7',['DBUS',['../namespaceunimux_1_1device.html#a310943d222a33dc145609d5018767b4ba8195a0aed03e96f5c19570d83a3b9e60',1,'unimux::device']]],
   ['deactivate_8',['deactivate',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a68a7ecc10affae176d9337ca9d9f1fd1',1,'unimux::pal::stm32::STM32USBCDC']]],
   ['deadline_9',['deadline',['../structunimux_1_1system_1_1_runtime_task_config.html#aca8bf8f439f149a9e5871c38de0bc7c5',1,'unimux::system::RuntimeTaskConfig']]],
-  ['deadzone_10',['deadzone',['../md_docs_2algorithm_2math.html#autotoc_md117',1,'']]],
+  ['deadzone_10',['deadzone',['../math_8hpp.html#a7b215caea47f1921b5762af3bef902dd',1,'unimux::algorithm::deadzone()'],['../md_docs_2algorithm_2math.html#autotoc_md117',1,'deadzone']]],
   ['debounce_11',['debounce',['../structunimux_1_1system_1_1_health_source_config.html#abdd219cbbf609901ebb43782e2b09e97',1,'unimux::system::HealthSourceConfig']]],
   ['debug_12',['Debug',['../namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245aa603905470e2a5b8c13e96b579ef0dba',1,'unimux::core']]],
   ['deg_13',['Deg',['../structunimux_1_1core_1_1_deg.html',1,'unimux::core']]],

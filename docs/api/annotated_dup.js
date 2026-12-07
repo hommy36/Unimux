@@ -1,7 +1,7 @@
 var annotated_dup =
 [
     [ "unimux", null, [
-      [ "algorithm", "namespaceunimux_1_1algorithm.html", [
+      [ "algorithm", null, [
         [ "detail", null, [
           [ "NoInput", "structunimux_1_1algorithm_1_1detail_1_1_no_input.html", null ]
         ] ],
@@ -9,17 +9,17 @@ var annotated_dup =
         [ "AccelGateParams", "structunimux_1_1algorithm_1_1_accel_gate_params.html", null ],
         [ "AttitudeESKF", "structunimux_1_1algorithm_1_1_attitude_e_s_k_f.html", "structunimux_1_1algorithm_1_1_attitude_e_s_k_f" ],
         [ "AttitudeESKFParams", "structunimux_1_1algorithm_1_1_attitude_e_s_k_f_params.html", null ],
-        [ "BandPass", "structunimux_1_1algorithm_1_1_band_pass.html", null ],
-        [ "Biquad", "structunimux_1_1algorithm_1_1_biquad.html", null ],
+        [ "BandPass", "structunimux_1_1algorithm_1_1_band_pass.html", "structunimux_1_1algorithm_1_1_band_pass" ],
+        [ "Biquad", "structunimux_1_1algorithm_1_1_biquad.html", "structunimux_1_1algorithm_1_1_biquad" ],
         [ "ButterworthHighPass", "structunimux_1_1algorithm_1_1_butterworth_high_pass.html", null ],
         [ "ButterworthLowPass", "structunimux_1_1algorithm_1_1_butterworth_low_pass.html", null ],
         [ "ChebyshevLowPass", "structunimux_1_1algorithm_1_1_chebyshev_low_pass.html", null ],
         [ "ConstantJerkSegment", "structunimux_1_1algorithm_1_1_constant_jerk_segment.html", null ],
         [ "EulerZYX", "structunimux_1_1algorithm_1_1_euler_z_y_x.html", null ],
-        [ "FadeStatistics", "structunimux_1_1algorithm_1_1_fade_statistics.html", null ],
+        [ "FadeStatistics", "structunimux_1_1algorithm_1_1_fade_statistics.html", "structunimux_1_1algorithm_1_1_fade_statistics" ],
         [ "FirstOrderHighPass", "structunimux_1_1algorithm_1_1_first_order_high_pass.html", null ],
         [ "FirstOrderLowPass", "structunimux_1_1algorithm_1_1_first_order_low_pass.html", null ],
-        [ "FullStatistics", "structunimux_1_1algorithm_1_1_full_statistics.html", null ],
+        [ "FullStatistics", "structunimux_1_1algorithm_1_1_full_statistics.html", "structunimux_1_1algorithm_1_1_full_statistics" ],
         [ "JerkLimits", "structunimux_1_1algorithm_1_1_jerk_limits.html", null ],
         [ "KalmanFilter", "structunimux_1_1algorithm_1_1_kalman_filter.html", null ],
         [ "KinematicLimits", "structunimux_1_1algorithm_1_1_kinematic_limits.html", null ],
@@ -29,16 +29,16 @@ var annotated_dup =
         [ "MotionRange", "structunimux_1_1algorithm_1_1_motion_range.html", null ],
         [ "MotionSample", "structunimux_1_1algorithm_1_1_motion_sample.html", null ],
         [ "MotionState", "structunimux_1_1algorithm_1_1_motion_state.html", null ],
-        [ "Notch", "structunimux_1_1algorithm_1_1_notch.html", null ],
+        [ "Notch", "structunimux_1_1algorithm_1_1_notch.html", "structunimux_1_1algorithm_1_1_notch" ],
         [ "OnlinePlanner", "classunimux_1_1algorithm_1_1_online_planner.html", null ],
         [ "OnlinePlannerParams", "structunimux_1_1algorithm_1_1_online_planner_params.html", null ],
-        [ "PID", "structunimux_1_1algorithm_1_1_p_i_d.html", null ],
+        [ "PID", "structunimux_1_1algorithm_1_1_p_i_d.html", "structunimux_1_1algorithm_1_1_p_i_d" ],
         [ "PiecewiseTrajectory", "classunimux_1_1algorithm_1_1_piecewise_trajectory.html", null ],
         [ "Quaternion", "structunimux_1_1algorithm_1_1_quaternion.html", null ],
         [ "QuinticTrajectory", "classunimux_1_1algorithm_1_1_quintic_trajectory.html", null ],
         [ "RateLimiter", "classunimux_1_1algorithm_1_1_rate_limiter.html", null ],
         [ "SCurveTrajectory", "classunimux_1_1algorithm_1_1_s_curve_trajectory.html", null ],
-        [ "SecondOrderBandPass", "structunimux_1_1algorithm_1_1_second_order_band_pass.html", null ],
+        [ "SecondOrderBandPass", "structunimux_1_1algorithm_1_1_second_order_band_pass.html", "structunimux_1_1algorithm_1_1_second_order_band_pass" ],
         [ "TrajectoryRunner", "classunimux_1_1algorithm_1_1_trajectory_runner.html", null ],
         [ "TrapezoidalTrajectory", "classunimux_1_1algorithm_1_1_trapezoidal_trajectory.html", null ],
         [ "Vec3", "structunimux_1_1algorithm_1_1_vec3.html", null ],
@@ -46,7 +46,7 @@ var annotated_dup =
         [ "VQFCoefficients", "structunimux_1_1algorithm_1_1_v_q_f_coefficients.html", null ],
         [ "VQFParams", "structunimux_1_1algorithm_1_1_v_q_f_params.html", null ],
         [ "VQFState", "structunimux_1_1algorithm_1_1_v_q_f_state.html", null ],
-        [ "WindowStatistics", "structunimux_1_1algorithm_1_1_window_statistics.html", null ]
+        [ "WindowStatistics", "structunimux_1_1algorithm_1_1_window_statistics.html", "structunimux_1_1algorithm_1_1_window_statistics" ]
       ] ],
       [ "core", "namespaceunimux_1_1core.html", [
         [ "detail", null, [

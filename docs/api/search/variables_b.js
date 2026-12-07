@@ -24,13 +24,14 @@ var searchData=
   ['max_5fwrite_5funit_21',['MAX_WRITE_UNIT',['../classunimux_1_1system_1_1_param_store.html#acf3a6d96b736a0ca9979f4aca4625ea9',1,'unimux::system::ParamStore']]],
   ['min_22',['min',['../structunimux_1_1system_1_1_param.html#ae347b21e8099f37d687ab6d5357494b4',1,'unimux::system::Param']]],
   ['min_5fdistance_5fm_23',['min_distance_m',['../structunimux_1_1device_1_1_t_o_f_sense_config.html#af39c7bf395cbc15f3f4d15ae3dfac6bd',1,'unimux::device::TOFSenseConfig']]],
-  ['mit_5fkd_5fmax_24',['MIT_KD_MAX',['../classunimux_1_1device_1_1_da_miao_motor.html#a492b1d40f34d20e00da913ed3b2c85fe',1,'unimux::device::DaMiaoMotor']]],
-  ['mit_5fkp_5fmax_25',['MIT_KP_MAX',['../classunimux_1_1device_1_1_da_miao_motor.html#a8e6b52e691984409dce51cd0c53c1efa',1,'unimux::device::DaMiaoMotor']]],
-  ['mode_26',['mode',['../structunimux_1_1device_1_1_robo_stride_motor_feedback.html#a627391c288e91deb31827f14cf5b21ea',1,'unimux::device::RoboStrideMotorFeedback::mode'],['../structunimux_1_1device_1_1_unitree_servo_feedback.html#a9cdf517b320ed00354ac7b213070622c',1,'unimux::device::UnitreeServoFeedback::mode'],['../structunimux_1_1device_1_1_m_c_p25625_config.html#aa5de5a7cfb5dff6ac9ad834897830243',1,'unimux::device::MCP25625Config::mode'],['../structunimux_1_1module_1_1_actuator_params.html#a6a9480af93392e36e99bad092f06a552',1,'unimux::module::ActuatorParams::mode']]],
-  ['mode_5ftimeout_5fms_27',['MODE_TIMEOUT_MS',['../classunimux_1_1device_1_1_m_c_p25625.html#af60b9d3a169f4aa49dad8e2587bff90a',1,'unimux::device::MCP25625']]],
-  ['mos_5ftemperature_5fc_28',['mos_temperature_c',['../structunimux_1_1device_1_1_da_miao_motor_feedback.html#aae0789cf24ea9b1a717c81f02ff6cdd3',1,'unimux::device::DaMiaoMotorFeedback']]],
-  ['mouse_5fx_29',['mouse_x',['../structunimux_1_1device_1_1_r_c_state.html#a7376504b28b7d5fc04b659582aeedf08',1,'unimux::device::RCState']]],
-  ['mouse_5fy_30',['mouse_y',['../structunimux_1_1device_1_1_r_c_state.html#aa3e9c071ce3942a655998688ef62beea',1,'unimux::device::RCState']]],
-  ['mouse_5fz_31',['mouse_z',['../structunimux_1_1device_1_1_r_c_state.html#a15fec5d76dd8eae609d1c93f64b7222d',1,'unimux::device::RCState']]],
-  ['mps2_32',['mps2',['../structunimux_1_1core_1_1_mps2.html#a8d1570924076d396863ab9f8c45c0d55',1,'unimux::core::Mps2']]]
+  ['min_5ffrequency_5fratio_24',['MIN_FREQUENCY_RATIO',['../structunimux_1_1algorithm_1_1_notch.html#af1679284dc803b9d001768d1935f7a10',1,'unimux::algorithm::Notch']]],
+  ['mit_5fkd_5fmax_25',['MIT_KD_MAX',['../classunimux_1_1device_1_1_da_miao_motor.html#a492b1d40f34d20e00da913ed3b2c85fe',1,'unimux::device::DaMiaoMotor']]],
+  ['mit_5fkp_5fmax_26',['MIT_KP_MAX',['../classunimux_1_1device_1_1_da_miao_motor.html#a8e6b52e691984409dce51cd0c53c1efa',1,'unimux::device::DaMiaoMotor']]],
+  ['mode_27',['mode',['../structunimux_1_1device_1_1_robo_stride_motor_feedback.html#a627391c288e91deb31827f14cf5b21ea',1,'unimux::device::RoboStrideMotorFeedback::mode'],['../structunimux_1_1device_1_1_unitree_servo_feedback.html#a9cdf517b320ed00354ac7b213070622c',1,'unimux::device::UnitreeServoFeedback::mode'],['../structunimux_1_1device_1_1_m_c_p25625_config.html#aa5de5a7cfb5dff6ac9ad834897830243',1,'unimux::device::MCP25625Config::mode'],['../structunimux_1_1module_1_1_actuator_params.html#a6a9480af93392e36e99bad092f06a552',1,'unimux::module::ActuatorParams::mode']]],
+  ['mode_5ftimeout_5fms_28',['MODE_TIMEOUT_MS',['../classunimux_1_1device_1_1_m_c_p25625.html#af60b9d3a169f4aa49dad8e2587bff90a',1,'unimux::device::MCP25625']]],
+  ['mos_5ftemperature_5fc_29',['mos_temperature_c',['../structunimux_1_1device_1_1_da_miao_motor_feedback.html#aae0789cf24ea9b1a717c81f02ff6cdd3',1,'unimux::device::DaMiaoMotorFeedback']]],
+  ['mouse_5fx_30',['mouse_x',['../structunimux_1_1device_1_1_r_c_state.html#a7376504b28b7d5fc04b659582aeedf08',1,'unimux::device::RCState']]],
+  ['mouse_5fy_31',['mouse_y',['../structunimux_1_1device_1_1_r_c_state.html#aa3e9c071ce3942a655998688ef62beea',1,'unimux::device::RCState']]],
+  ['mouse_5fz_32',['mouse_z',['../structunimux_1_1device_1_1_r_c_state.html#a15fec5d76dd8eae609d1c93f64b7222d',1,'unimux::device::RCState']]],
+  ['mps2_33',['mps2',['../structunimux_1_1core_1_1_mps2.html#a8d1570924076d396863ab9f8c45c0d55',1,'unimux::core::Mps2']]]
 ];

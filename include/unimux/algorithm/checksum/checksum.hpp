@@ -8,11 +8,13 @@
 //            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 //
 // ================================================================================
-
 /**
  * @file checksum.hpp
- * @brief 校验算法:累加和、异或校验、奇偶校验位与 CRC-8 / CRC-16。
+ * @brief 提供校验算法:累加和、异或校验、奇偶校验位与 CRC-8 / CRC-16。
  * @date 2026-12-06
+ * @details 和校验与奇偶校验适合短帧,实现为 constexpr 便于编译期生成查找数据;
+ *          CRC 由调用方给出参数模型,常用模型在文件末尾提供具名函数。
+ * @note 和校验的检错能力弱于 CRC,只防偶发位错,不防多字节交换。
  */
 #pragma once
 #include "unimux/core/bytes.hpp"
@@ -22,11 +24,13 @@
 
 namespace unimux::algorithm
 {
-// ---- 和校验 ----
-// 8 位和校验:累加和与异或校验。适合短帧,检错能力弱于 CRC。
-
-// 各字节相加取低 8 位。
-// Nooploop ToF 等简单协议使用该方式,只防偶发位错。
+/**
+ * @brief 8 位累加和
+ * @param data 待校验数据
+ * @param initial 累加初值,用于分段累加
+ * @return 各字节相加后的低 8 位
+ * @note Nooploop ToF 等简单协议使用该方式。
+ */
 constexpr std::uint8_t sum8(core::ByteView data, std::uint8_t initial = 0x00)
 {
     std::uint8_t sum = initial;
@@ -37,7 +41,12 @@ constexpr std::uint8_t sum8(core::ByteView data, std::uint8_t initial = 0x00)
     return sum;
 }
 
-// 各字节逐次异或,初值通常为 0。
+/**
+ * @brief 8 位异或校验
+ * @param data 待校验数据
+ * @param initial 异或初值,通常为 0
+ * @return 各字节逐次异或的结果
+ */
 constexpr std::uint8_t xor8(core::ByteView data, std::uint8_t initial = 0x00)
 {
     std::uint8_t result = initial;
@@ -48,10 +57,12 @@ constexpr std::uint8_t xor8(core::ByteView data, std::uint8_t initial = 0x00)
     return result;
 }
 
-// ---- 奇偶校验 ----
-// 奇偶校验位:统计数据中 1 的个数,只能发现奇数个位错。
-
-// 数据中 1 的个数,奇偶校验的基础。
+/**
+ * @brief 统计整段数据里 1 的个数
+ * @param data 待统计数据
+ * @return 1 的个数
+ * @note 奇偶校验的基础。
+ */
 constexpr std::size_t count_ones(core::ByteView data)
 {
     std::size_t total = 0;
@@ -63,23 +74,33 @@ constexpr std::size_t count_ones(core::ByteView data)
     return total;
 }
 
-// 偶校验位:把这个 0/1 追加到数据末尾后,整段的 1 的个数为偶数。
+/**
+ * @brief 计算偶校验位
+ * @param data 待校验数据
+ * @return 校验位,把它追加到数据末尾后整段 1 的个数为偶数
+ */
 constexpr std::uint8_t even_parity_bit(core::ByteView data)
 {
     return static_cast<std::uint8_t>(count_ones(data) & 1U);
 }
 
-// 奇校验位:追加后整段 1 的个数为奇数。
+/**
+ * @brief 计算奇校验位
+ * @param data 待校验数据
+ * @return 校验位,把它追加到数据末尾后整段 1 的个数为奇数
+ */
 constexpr std::uint8_t odd_parity_bit(core::ByteView data)
 {
     return static_cast<std::uint8_t>(1U - (count_ones(data) & 1U));
 }
 
-// ---- CRC ----
-// CRC 校验。参数模型由调用方给出,常用模型在文件末尾提供具名函数。
-
 namespace detail
 {
+/**
+ * @brief 按位反转一个字节
+ * @param value 原值
+ * @return 反转后的值
+ */
 constexpr std::uint8_t reflect8(std::uint8_t value)
 {
     std::uint8_t result = 0;
@@ -91,6 +112,11 @@ constexpr std::uint8_t reflect8(std::uint8_t value)
     return result;
 }
 
+/**
+ * @brief 按位反转一个 16 位字
+ * @param value 原值
+ * @return 反转后的值
+ */
 constexpr std::uint16_t reflect16(std::uint16_t value)
 {
     std::uint16_t result = 0;
@@ -103,11 +129,16 @@ constexpr std::uint16_t reflect16(std::uint16_t value)
 }
 }    // namespace detail
 
-// ---- CRC-8 ----
-// Polynomial 按未反射形式给出,反射版本在内部转换。
-// initial 是寄存器初值,可用于分段累加;XorOut 在最后应用,
-// 因此 XorOut 非零时不能把上一段结果直接当作下一段初值。
-
+/**
+ * @brief 反射式 CRC-8
+ * @tparam Polynomial 多项式,按未反射形式给出,内部自行转换
+ * @tparam Initial 寄存器初值
+ * @tparam XorOut 结果异或值,在最后应用
+ * @param data 待校验数据
+ * @param initial 本段寄存器的起点值,用于分段累加
+ * @return 校验值
+ * @note XorOut 非零时不能把上一段的结果直接当作下一段的初值。
+ */
 template <std::uint8_t Polynomial, std::uint8_t Initial, std::uint8_t XorOut = 0x00>
 constexpr std::uint8_t crc8_reflected(core::ByteView data, std::uint8_t initial = Initial)
 {
@@ -125,6 +156,15 @@ constexpr std::uint8_t crc8_reflected(core::ByteView data, std::uint8_t initial 
     return static_cast<std::uint8_t>(crc ^ XorOut);
 }
 
+/**
+ * @brief 正向 CRC-8
+ * @tparam Polynomial 多项式
+ * @tparam Initial 寄存器初值
+ * @tparam XorOut 结果异或值
+ * @param data 待校验数据
+ * @param initial 本段寄存器的起点值
+ * @return 校验值
+ */
 template <std::uint8_t Polynomial, std::uint8_t Initial, std::uint8_t XorOut = 0x00>
 constexpr std::uint8_t crc8_forward(core::ByteView data, std::uint8_t initial = Initial)
 {
@@ -141,8 +181,16 @@ constexpr std::uint8_t crc8_forward(core::ByteView data, std::uint8_t initial = 
     return static_cast<std::uint8_t>(crc ^ XorOut);
 }
 
-// ---- CRC-16 ----
-
+/**
+ * @brief 反射式 CRC-16
+ * @tparam Polynomial 多项式,按未反射形式给出,内部自行转换
+ * @tparam Initial 寄存器初值
+ * @tparam XorOut 结果异或值
+ * @param data 待校验数据
+ * @param initial 本段寄存器的起点值,用于分段累加
+ * @return 校验值
+ * @note XorOut 非零时不能把上一段的结果直接当作下一段的初值。
+ */
 template <std::uint16_t Polynomial, std::uint16_t Initial, std::uint16_t XorOut = 0x0000>
 constexpr std::uint16_t crc16_reflected(core::ByteView data, std::uint16_t initial = Initial)
 {
@@ -160,6 +208,15 @@ constexpr std::uint16_t crc16_reflected(core::ByteView data, std::uint16_t initi
     return static_cast<std::uint16_t>(crc ^ XorOut);
 }
 
+/**
+ * @brief 正向 CRC-16
+ * @tparam Polynomial 多项式
+ * @tparam Initial 寄存器初值
+ * @tparam XorOut 结果异或值
+ * @param data 待校验数据
+ * @param initial 本段寄存器的起点值
+ * @return 校验值
+ */
 template <std::uint16_t Polynomial, std::uint16_t Initial, std::uint16_t XorOut = 0x0000>
 constexpr std::uint16_t crc16_forward(core::ByteView data, std::uint16_t initial = Initial)
 {
@@ -176,15 +233,23 @@ constexpr std::uint16_t crc16_forward(core::ByteView data, std::uint16_t initial
     return static_cast<std::uint16_t>(crc ^ XorOut);
 }
 
-// ---- 常用模型 ----
-
-// DJI 电机与裁判系统:反射,多项式 0x31,初值 0xFF
+/**
+ * @brief 大疆电机与裁判系统使用的 CRC-8
+ * @param data 待校验数据
+ * @return 校验值
+ * @note 反射,多项式 0x31,初值 0xFF。
+ */
 constexpr std::uint8_t crc8_dji(core::ByteView data)
 {
     return crc8_reflected<0x31, 0xFF>(data, 0xFF);
 }
 
-// CRC-16/MODBUS:反射,多项式 0x8005,初值 0xFFFF,校验值 0x4B37
+/**
+ * @brief CRC-16/MODBUS
+ * @param data 待校验数据
+ * @return 校验值
+ * @note 反射,多项式 0x8005,初值 0xFFFF,标准校验值 0x4B37。
+ */
 constexpr std::uint16_t crc16_modbus(core::ByteView data)
 {
     return crc16_reflected<0x8005, 0xFFFF>(data, 0xFFFF);

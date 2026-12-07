@@ -1,13 +1,5 @@
 var NAVTREEINDEX7 =
 {
-"md_docs_2algorithm_2online.html#autotoc_md154":[2,15,2],
-"md_docs_2algorithm_2online.html#autotoc_md155":[2,15,3],
-"md_docs_2algorithm_2online.html#autotoc_md156":[2,15,4],
-"md_docs_2algorithm_2pid.html":[2,16],
-"md_docs_2algorithm_2pid.html#autotoc_md158":[2,16,0],
-"md_docs_2algorithm_2pid.html#autotoc_md159":[2,16,1],
-"md_docs_2algorithm_2pid.html#autotoc_md160":[2,16,2],
-"md_docs_2algorithm_2pid.html#autotoc_md161":[2,16,3],
 "md_docs_2algorithm_2pid.html#autotoc_md162":[2,16,4],
 "md_docs_2algorithm_2pid.html#autotoc_md163":[2,16,5],
 "md_docs_2algorithm_2quaternion.html":[2,17],
@@ -249,5 +241,13 @@ var NAVTREEINDEX7 =
 "md_docs_2device_2unitree__servo.html#autotoc_md418":[4,10,1],
 "md_docs_2device_2unitree__servo.html#autotoc_md419":[4,10,2],
 "md_docs_2device_2unitree__servo.html#autotoc_md420":[4,10,3],
-"md_docs_2device_2unitree__servo.html#autotoc_md421":[4,10,4]
+"md_docs_2device_2unitree__servo.html#autotoc_md421":[4,10,4],
+"md_docs_2device_2unitree__servo.html#autotoc_md422":[4,10,5],
+"md_docs_2device_2unitree__servo.html#autotoc_md423":[4,10,6],
+"md_docs_2device_2vofa.html":[4,11],
+"md_docs_2device_2vofa.html#autotoc_md425":[4,11,0],
+"md_docs_2device_2vofa.html#autotoc_md426":[4,11,1],
+"md_docs_2device_2vofa.html#autotoc_md427":[4,11,2],
+"md_docs_2device_2vofa.html#autotoc_md428":[4,11,3],
+"md_docs_2device_2ws2812.html":[4,12]
 };

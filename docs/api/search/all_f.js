@@ -2,7 +2,7 @@ var searchData=
 [
   ['fade_20hpp_0',['fade.hpp',['../md_docs_2algorithm_2fade.html',1,'algorithm']]],
   ['fade_2ehpp_1',['fade.hpp',['../fade_8hpp.html',1,'']]],
-  ['fadestatistics_2',['FadeStatistics',['../structunimux_1_1algorithm_1_1_fade_statistics.html',1,'unimux::algorithm']]],
+  ['fadestatistics_2',['FadeStatistics',['../structunimux_1_1algorithm_1_1_fade_statistics.html',1,'unimux::algorithm::FadeStatistics'],['../structunimux_1_1algorithm_1_1_fade_statistics.html#a0fb9247b426c5526d3a6130d78af05e9',1,'unimux::algorithm::FadeStatistics::FadeStatistics()']]],
   ['fatal_5fhandler_5fslot_3',['fatal_handler_slot',['../assert_8hpp.html#a0c0333962b9667748679822b0fd2fe5c',1,'unimux::core::detail']]],
   ['fatalhandler_4',['FatalHandler',['../namespaceunimux_1_1core.html#ade457acd6d35496e687d6194c2b50489',1,'unimux::core']]],
   ['fault_5',['fault',['../structunimux_1_1device_1_1_da_miao_motor_feedback.html#a805ce4359c39a5011f2c259efb9b791a',1,'unimux::device::DaMiaoMotorFeedback::fault'],['../structunimux_1_1device_1_1_robo_stride_motor_feedback.html#a94631f3ebb90fdd28635e3cbafa26021',1,'unimux::device::RoboStrideMotorFeedback::fault'],['../structunimux_1_1device_1_1_unitree_servo_feedback.html#a7414f2ae86b858a8879ea9ac8cf48cc4',1,'unimux::device::UnitreeServoFeedback::fault']]],

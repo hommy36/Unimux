@@ -8,34 +8,42 @@
 //            ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
 //
 // ================================================================================
-
 /**
  * @file biquad.hpp
  * @brief 提供通用二阶节,采用 DF-II Transposed 结构。
  * @date 2026-12-06
+ * @details 系数为归一化形式,a0 固定为 1,传递函数为
+ *          (b0 + b1·z^-1 + b2·z^-2) / (1 + a1·z^-1 + a2·z^-2)。
+ * @note 用转置结构而不是普通 DF-II:普通 DF-II 的稳态状态是 value / (1 + a1 + a2),
+ *       低频时 1 + a1 + a2 很小,状态被放大到它的倒数倍。低通的输出由几个大状态相加得到,
+ *       高通的直流输出为 0 却由几个大数相消得到,残留无法衰减。
+ *       转置结构的状态直接是输出量级,两者都不需要大数相消。
  */
 #pragma once
 #include "unimux/core/assert.hpp"
 #include <cmath>
 
-// 二阶 IIR 节,Direct Form II Transposed。
-// 系数为归一化形式:a0 固定为 1,传递函数
-//   H(z) = (b0 + b1 z^-1 + b2 z^-2) / (1 + a1 z^-1 + a2 z^-2)
-//
-// 用转置结构而不是普通 DF-II:普通 DF-II 的稳态状态是 value / (1 + a1 + a2),
-// 低频时 1 + a1 + a2 很小,状态被放大到 1/(1 + a1 + a2) 量级。低通的输出由
-// 几个大状态相加得到,高通的直流输出为 0,却由几个大数相消得到,残留无法衰减。
-// 转置结构的状态直接是输出量级,两者都不需要大数相消。
 namespace unimux::algorithm
 {
-// 二阶节设计类共用的频率比下限。低于这个比例时 float 系数无法准确表示极点。
+/// 二阶节设计类共用的频率比下限;低于它时 float 系数无法准确表示极点
 inline constexpr float BIQUAD_MIN_FREQUENCY_RATIO = 1.0e-3f;
 
+/**
+ * @brief 通用二阶节
+ */
 struct Biquad
 {
-    // 设置系数。状态保留,由调用方负责状态映射:
-    // DF-II 的内部状态依赖系数,换系数后沿用旧状态会跳变。
-    // 上层滤波器都通过 reset(last_output_) 重建稳态,不要直接调这个接口重配。
+    /**
+     * @brief 设置系数,保留状态
+     * @param b0 前馈系数 b0
+     * @param b1 前馈系数 b1
+     * @param b2 前馈系数 b2
+     * @param a1 反馈系数 a1
+     * @param a2 反馈系数 a2
+     * @note 状态保留,由调用方负责状态映射:DF-II 的内部状态依赖系数,
+     *       换系数后沿用旧状态会跳变。上层滤波器都通过 reset() 重建稳态,
+     *       不要直接调这个接口重配。
+     */
     void set_coefficients(float b0, float b1, float b2, float a1, float a2)
     {
         UNIMUX_ASSERT(std::isfinite(b0) && std::isfinite(b1) && std::isfinite(b2));
@@ -61,7 +69,12 @@ struct Biquad
         a2_ = a2;
     }
 
-    // 非有限输入原样返回且不改状态;内部状态发散时用本次输入复位
+    /**
+     * @brief 推进一个样本
+     * @param input 输入值
+     * @return 滤波后的输出
+     * @note 非有限输入原样返回且不改状态;内部状态发散时用本次输入复位。
+     */
     float update(float input)
     {
         if (!std::isfinite(input))
@@ -85,9 +98,12 @@ struct Biquad
         return output;
     }
 
-    // 把状态放到"输入恒为 value"的稳态,避免复位后的启动阶跃。
-    // 稳态输出是 value * 直流增益;高通这类直流增益为 0 的节,稳态输出为 0,
-    // 状态仍在输出量级,不会出现 1/(1 + a1 + a2) 的放大。
+    /**
+     * @brief 把状态放到输入恒为给定值的稳态
+     * @param value 稳态输入
+     * @note 避免复位后的启动阶跃。稳态输出是 value 乘直流增益;高通这类直流增益为 0 的节,
+     *       稳态输出为 0,状态仍在输出量级,不会出现 1/(1 + a1 + a2) 的放大。
+     */
     void reset(float value)
     {
         UNIMUX_ASSERT(std::isfinite(value));
@@ -109,15 +125,15 @@ struct Biquad
     }
 
 private:
-    float b0_{0.0f};
-    float b1_{0.0f};
-    float b2_{0.0f};
-    float a1_{0.0f};
-    float a2_{0.0f};
+    float b0_{0.0f};    ///< 前馈系数 b0
+    float b1_{0.0f};    ///< 前馈系数 b1
+    float b2_{0.0f};    ///< 前馈系数 b2
+    float a1_{0.0f};    ///< 反馈系数 a1
+    float a2_{0.0f};    ///< 反馈系数 a2
 
-    static constexpr float MIN_DENOMINATOR = 1.0e-12f;
+    static constexpr float MIN_DENOMINATOR = 1.0e-12f;    ///< 直流增益计算的分母下限
 
-    float s1_{0.0f};
-    float s2_{0.0f};
+    float s1_{0.0f};    ///< 转置结构状态 1
+    float s2_{0.0f};    ///< 转置结构状态 2
 };
 }    // namespace unimux::algorithm
