@@ -151,15 +151,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:Config" id="r_Config"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1device_1_1_motion_collector_1_1_config.html">Config</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">新鲜度窗口配置  <a href="structunimux_1_1device_1_1_motion_collector_1_1_config.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ab4783ec79fe8bc61be7d3c00a679a7ca" id="r_ab4783ec79fe8bc61be7d3c00a679a7ca"><td class="memItemLeft"><a id="ab4783ec79fe8bc61be7d3c00a679a7ca" name="ab4783ec79fe8bc61be7d3c00a679a7ca"></a>
-&#160;</td><td class="memItemRight"><b>MotionCollector</b> (const <a class="el" href="structunimux_1_1device_1_1_motion_collector_1_1_config.html">Config</a> &amp;config) noexcept</td></tr>
+<tr class="memitem:a9a30c2d4fe4d1878cc7b38af5f6846f7" id="r_a9a30c2d4fe4d1878cc7b38af5f6846f7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9a30c2d4fe4d1878cc7b38af5f6846f7">MotionCollector</a> () noexcept=default</td></tr>
+<tr class="memitem:ab4783ec79fe8bc61be7d3c00a679a7ca" id="r_ab4783ec79fe8bc61be7d3c00a679a7ca"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab4783ec79fe8bc61be7d3c00a679a7ca">MotionCollector</a> (const <a class="el" href="structunimux_1_1device_1_1_motion_collector_1_1_config.html">Config</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:ab4783ec79fe8bc61be7d3c00a679a7ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">用给定窗口构造  <br /></td></tr>
 <tr class="memitem:a306599ac5d98f1a76246f0f903041d5c" id="r_a306599ac5d98f1a76246f0f903041d5c"><td class="memItemLeft"><a id="a306599ac5d98f1a76246f0f903041d5c" name="a306599ac5d98f1a76246f0f903041d5c"></a>
 &#160;</td><td class="memItemRight"><b>MotionCollector</b> (const MotionCollector &amp;)=delete</td></tr>
+<tr class="memdesc:a306599ac5d98f1a76246f0f903041d5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有源指针与合并状态 <br /></td></tr>
 <tr class="memitem:aad49e778140862996088ff693ab3fc4c" id="r_aad49e778140862996088ff693ab3fc4c"><td class="memItemLeft"><a id="aad49e778140862996088ff693ab3fc4c" name="aad49e778140862996088ff693ab3fc4c"></a>
-MotionCollector &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const MotionCollector &amp;)=delete</td></tr>
+<a class="el" href="#a9a30c2d4fe4d1878cc7b38af5f6846f7">MotionCollector</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a9a30c2d4fe4d1878cc7b38af5f6846f7">MotionCollector</a> &amp;)=delete</td></tr>
 <tr class="memitem:abc8a1f225d8fd233f9e19ff4cc4aaf31" id="r_abc8a1f225d8fd233f9e19ff4cc4aaf31"><td class="memItemLeft"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; std::size_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#abc8a1f225d8fd233f9e19ff4cc4aaf31">add</a> (<a class="el" href="classunimux_1_1device_1_1_motion_channel_source.html">MotionChannelSource</a> &amp;source) noexcept</td></tr>
 <tr class="memdesc:abc8a1f225d8fd233f9e19ff4cc4aaf31"><td class="mdescLeft">&#160;</td><td class="mdescRight">注册一个按通道读的源(分体式)  <br /></td></tr>
 <tr class="memitem:ac036e30891fef14c30863eac1223c3f6" id="r_ac036e30891fef14c30863eac1223c3f6"><td class="memItemLeft"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; std::size_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac036e30891fef14c30863eac1223c3f6">add</a> (<a class="el" href="classunimux_1_1device_1_1_motion_source.html">MotionSource</a> &amp;source) noexcept</td></tr>
@@ -167,17 +170,78 @@ MotionCollector &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const
 <tr class="memitem:a50e6835d58e1b354c2871ddacb9ff276" id="r_a50e6835d58e1b354c2871ddacb9ff276"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a50e6835d58e1b354c2871ddacb9ff276">poll</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
 <tr class="memdesc:a50e6835d58e1b354c2871ddacb9ff276"><td class="mdescLeft">&#160;</td><td class="mdescRight">采集一次并合并  <br /></td></tr>
 <tr class="memitem:aeed16b67477c970d1e3e605e5136f440" id="r_aeed16b67477c970d1e3e605e5136f440"><td class="memItemLeft">const <a class="el" href="structunimux_1_1device_1_1_motion_sample.html">MotionSample</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aeed16b67477c970d1e3e605e5136f440">sample</a> () const noexcept</td></tr>
-<tr class="memdesc:aeed16b67477c970d1e3e605e5136f440"><td class="mdescLeft">&#160;</td><td class="mdescRight">最近一次合并结果  <br /></td></tr>
+<tr class="memdesc:aeed16b67477c970d1e3e605e5136f440"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取最近一次合并结果  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a08867d4342adc19f9671f5ebdd7cc9c8" id="r_a08867d4342adc19f9671f5ebdd7cc9c8"><td class="memItemLeft"><a id="a08867d4342adc19f9671f5ebdd7cc9c8" name="a08867d4342adc19f9671f5ebdd7cc9c8"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>MAX_SOURCES</b> = 4</td></tr>
+<tr class="memdesc:a08867d4342adc19f9671f5ebdd7cc9c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">可注册的源数上限 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>IMU 多源合并器 </p>
 <dl class="section note"><dt>Note</dt><dd>用法(控制任务里,每拍一次): collector.poll(now); attitude.update(collector.sample()); </dd></dl>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a9a30c2d4fe4d1878cc7b38af5f6846f7" name="a9a30c2d4fe4d1878cc7b38af5f6846f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a30c2d4fe4d1878cc7b38af5f6846f7">&#9670;&#160;</a></span>MotionCollector() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::MotionCollector::MotionCollector </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel default">default</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>用 <a class="el" href="structunimux_1_1device_1_1_motion_collector_1_1_config.html" title="新鲜度窗口配置">Config</a> 的默认值构造 </p><dl class="section note"><dt>Note</dt><dd>不合并成一个带默认实参的构造函数:GCC 不允许在同一类里把嵌套类型 的默认实参用到它自己的默认成员初始化器之前。 </dd></dl>
+
+</div>
+</div>
+<a id="ab4783ec79fe8bc61be7d3c00a679a7ca" name="ab4783ec79fe8bc61be7d3c00a679a7ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4783ec79fe8bc61be7d3c00a679a7ca">&#9670;&#160;</a></span>MotionCollector() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::MotionCollector::MotionCollector </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_motion_collector_1_1_config.html">Config</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>用给定窗口构造 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">config</td><td>新鲜度窗口配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="abc8a1f225d8fd233f9e19ff4cc4aaf31" name="abc8a1f225d8fd233f9e19ff4cc4aaf31"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abc8a1f225d8fd233f9e19ff4cc4aaf31">&#9670;&#160;</a></span>add() <span class="overload">[1/2]</span></h2>
 
@@ -208,7 +272,7 @@ static constexpr std::size_t&#160;</td><td class="memItemRight"><b>MAX_SOURCES</
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classunimux_1_1core_1_1_result.html" title="值与状态的组合容器">core::Result&lt;std::size_t&gt;</a> 成功时带槽位序号;已满返回 Overflow </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>成功时带槽位序号;已满返回 Overflow </dd></dl>
 
 </div>
 </div>
@@ -236,14 +300,14 @@ static constexpr std::size_t&#160;</td><td class="memItemRight"><b>MAX_SOURCES</
 </div><div class="memdoc">
 
 <p>注册一个一体式源 </p>
-<dl class="section note"><dt>Note</dt><dd>每拍只调用一次它的 read(),三个通道从这一次结果里切片——不会因为 收集器问了三次就多发两次总线事务。 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>每拍只调用一次它的 read(),三个通道从这一次结果里切片, 不会因为收集器问了三次就多发两次总线事务。 </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">source</td><td>源,生命周期须覆盖本对象 </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classunimux_1_1core_1_1_result.html" title="值与状态的组合容器">core::Result&lt;std::size_t&gt;</a> 成功时带槽位序号;已满返回 Overflow </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>成功时带槽位序号;已满返回 Overflow </dd></dl>
 
 </div>
 </div>
@@ -277,7 +341,7 @@ static constexpr std::size_t&#160;</td><td class="memItemRight"><b>MAX_SOURCES</
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structunimux_1_1core_1_1_status.html" title="状态结构体">core::Status</a> Ok 表示至少有一个通道拿到了新读数; NotReady 表示这一拍什么都没拿到(上电初期或全部掉线) </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Ok 表示至少有一个通道拿到了新读数; NotReady 表示这一拍什么都没拿到,可能是上电初期或全部掉线 </dd></dl>
 
 </div>
 </div>
@@ -304,8 +368,8 @@ static constexpr std::size_t&#160;</td><td class="memItemRight"><b>MAX_SOURCES</
 </table>
 </div><div class="memdoc">
 
-<p>最近一次合并结果 </p>
-<dl class="section return"><dt>Returns</dt><dd>const <a class="el" href="structunimux_1_1device_1_1_motion_sample.html" title="一次 IMU 采样。单位由字段类型携带,换算在驱动内完成。">MotionSample</a>&amp; fresh 字段表示「上一次 poll 新到的通道」 </dd></dl>
+<p>读取最近一次合并结果 </p>
+<dl class="section return"><dt>Returns</dt><dd>样本,fresh 字段表示上一次 poll 新到的通道 </dd></dl>
 
 </div>
 </div>

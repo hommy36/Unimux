@@ -142,25 +142,39 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::DJIMotorType Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>大疆电机型号参数  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="dji__motor_8hpp_source.html">dji_motor.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a7c977717a91d66f06f9a0aa9c325fb65" id="r_a7c977717a91d66f06f9a0aa9c325fb65"><td class="memItemLeft"><a id="a7c977717a91d66f06f9a0aa9c325fb65" name="a7c977717a91d66f06f9a0aa9c325fb65"></a>
 std::uint16_t&#160;</td><td class="memItemRight"><b>feedback_base</b></td></tr>
+<tr class="memdesc:a7c977717a91d66f06f9a0aa9c325fb65"><td class="mdescLeft">&#160;</td><td class="mdescRight">反馈帧 ID 基址 <br /></td></tr>
 <tr class="memitem:a61dfe12191f186266c3729757859514c" id="r_a61dfe12191f186266c3729757859514c"><td class="memItemLeft"><a id="a61dfe12191f186266c3729757859514c" name="a61dfe12191f186266c3729757859514c"></a>
 std::uint16_t&#160;</td><td class="memItemRight"><b>command_id_low</b></td></tr>
+<tr class="memdesc:a61dfe12191f186266c3729757859514c"><td class="mdescLeft">&#160;</td><td class="mdescRight">ID 1 到 4 的命令帧 ID. <br /></td></tr>
 <tr class="memitem:acb29473347346b323e01e6747d800186" id="r_acb29473347346b323e01e6747d800186"><td class="memItemLeft"><a id="acb29473347346b323e01e6747d800186" name="acb29473347346b323e01e6747d800186"></a>
 std::uint16_t&#160;</td><td class="memItemRight"><b>command_id_high</b></td></tr>
+<tr class="memdesc:acb29473347346b323e01e6747d800186"><td class="mdescLeft">&#160;</td><td class="mdescRight">ID 5 到 8 的命令帧 ID. <br /></td></tr>
 <tr class="memitem:a80dc811b6d4759c532695297df15ceba" id="r_a80dc811b6d4759c532695297df15ceba"><td class="memItemLeft"><a id="a80dc811b6d4759c532695297df15ceba" name="a80dc811b6d4759c532695297df15ceba"></a>
 float&#160;</td><td class="memItemRight"><b>reduction_ratio</b></td></tr>
+<tr class="memdesc:a80dc811b6d4759c532695297df15ceba"><td class="mdescLeft">&#160;</td><td class="mdescRight">减速比 <br /></td></tr>
 <tr class="memitem:a3ecb909032eb4210f9db6c0e1e175ecf" id="r_a3ecb909032eb4210f9db6c0e1e175ecf"><td class="memItemLeft"><a id="a3ecb909032eb4210f9db6c0e1e175ecf" name="a3ecb909032eb4210f9db6c0e1e175ecf"></a>
 float&#160;</td><td class="memItemRight"><b>current_max_a</b></td></tr>
+<tr class="memdesc:a3ecb909032eb4210f9db6c0e1e175ecf"><td class="mdescLeft">&#160;</td><td class="mdescRight">允许的最大电流,单位安 <br /></td></tr>
 <tr class="memitem:a36e702170ddf04f467738a6f68c0908d" id="r_a36e702170ddf04f467738a6f68c0908d"><td class="memItemLeft"><a id="a36e702170ddf04f467738a6f68c0908d" name="a36e702170ddf04f467738a6f68c0908d"></a>
 float&#160;</td><td class="memItemRight"><b>current_raw_max</b></td></tr>
+<tr class="memdesc:a36e702170ddf04f467738a6f68c0908d"><td class="mdescLeft">&#160;</td><td class="mdescRight">电流对应原始值的满量程 <br /></td></tr>
 <tr class="memitem:a3cb69a9a5c6f7218f7455c57e6901d5b" id="r_a3cb69a9a5c6f7218f7455c57e6901d5b"><td class="memItemLeft"><a id="a3cb69a9a5c6f7218f7455c57e6901d5b" name="a3cb69a9a5c6f7218f7455c57e6901d5b"></a>
 float&#160;</td><td class="memItemRight"><b>torque_constant_nm_per_a</b></td></tr>
+<tr class="memdesc:a3cb69a9a5c6f7218f7455c57e6901d5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">输出轴力矩常数,按电流折算 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>大疆电机型号参数 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="dji__motor_8hpp_source.html">dji_motor.hpp</a></li>
 </ul>
 </div><!-- contents -->

@@ -142,52 +142,497 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::CANRouter Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>CAN 帧路由表  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="can__router_8hpp_source.html">can_router.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:aa6b4bb4009377b44b1109e216943b55e" id="r_aa6b4bb4009377b44b1109e216943b55e"><td class="memItemLeft"><a id="aa6b4bb4009377b44b1109e216943b55e" name="aa6b4bb4009377b44b1109e216943b55e"></a>
 using&#160;</td><td class="memItemRight"><b>Handler</b> = <a class="el" href="classunimux_1_1core_1_1_callback.html">core::Callback</a>&lt;void(const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;) noexcept&gt;</td></tr>
+<tr class="memdesc:aa6b4bb4009377b44b1109e216943b55e"><td class="mdescLeft">&#160;</td><td class="mdescRight">经典帧的处理器,目标必须 noexcept <br /></td></tr>
 <tr class="memitem:abf4370d84475b089250ef66f40c5b27c" id="r_abf4370d84475b089250ef66f40c5b27c"><td class="memItemLeft"><a id="abf4370d84475b089250ef66f40c5b27c" name="abf4370d84475b089250ef66f40c5b27c"></a>
 using&#160;</td><td class="memItemRight"><b>FDHandler</b> = <a class="el" href="classunimux_1_1core_1_1_callback.html">core::Callback</a>&lt;void(const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_f_d_frame.html">pal::CANFDFrame</a> &amp;) noexcept&gt;</td></tr>
+<tr class="memdesc:abf4370d84475b089250ef66f40c5b27c"><td class="mdescLeft">&#160;</td><td class="mdescRight">FD 帧的处理器,目标必须 noexcept. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a6690efca06a3180787415ae9ddaa474f" id="r_a6690efca06a3180787415ae9ddaa474f"><td class="memItemLeft"><a id="a6690efca06a3180787415ae9ddaa474f" name="a6690efca06a3180787415ae9ddaa474f"></a>
+&#160;</td><td class="memItemRight"><b>CANRouter</b> () noexcept=default</td></tr>
+<tr class="memdesc:a6690efca06a3180787415ae9ddaa474f"><td class="mdescLeft">&#160;</td><td class="mdescRight">构造空路由表 <br /></td></tr>
 <tr class="memitem:a3be2748442bc4020c7871d864079d804" id="r_a3be2748442bc4020c7871d864079d804"><td class="memItemLeft"><a id="a3be2748442bc4020c7871d864079d804" name="a3be2748442bc4020c7871d864079d804"></a>
 &#160;</td><td class="memItemRight"><b>CANRouter</b> (const CANRouter &amp;)=delete</td></tr>
+<tr class="memdesc:a3be2748442bc4020c7871d864079d804"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有处理器回调 <br /></td></tr>
 <tr class="memitem:af6981d57f2d640099a0837832ad99a41" id="r_af6981d57f2d640099a0837832ad99a41"><td class="memItemLeft"><a id="af6981d57f2d640099a0837832ad99a41" name="af6981d57f2d640099a0837832ad99a41"></a>
-CANRouter &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const CANRouter &amp;)=delete</td></tr>
-<tr class="memitem:a918c77f1e8591e4e8c51ac665dca291c" id="r_a918c77f1e8591e4e8c51ac665dca291c"><td class="memItemLeft"><a id="a918c77f1e8591e4e8c51ac665dca291c" name="a918c77f1e8591e4e8c51ac665dca291c"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>add</b> (<a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a> id, Handler handler) noexcept</td></tr>
-<tr class="memitem:ac9733c28fb073b7e2ee3f8df2125fde4" id="r_ac9733c28fb073b7e2ee3f8df2125fde4"><td class="memItemLeft"><a id="ac9733c28fb073b7e2ee3f8df2125fde4" name="ac9733c28fb073b7e2ee3f8df2125fde4"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>add_masked</b> (<a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a> id, std::uint32_t mask, Handler handler) noexcept</td></tr>
-<tr class="memitem:a0808e41a8d1f34909fd636590db23b1b" id="r_a0808e41a8d1f34909fd636590db23b1b"><td class="memItemLeft"><a id="a0808e41a8d1f34909fd636590db23b1b" name="a0808e41a8d1f34909fd636590db23b1b"></a>
-bool&#160;</td><td class="memItemRight"><b>dispatch</b> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame) noexcept</td></tr>
-<tr class="memitem:a9c3f1c297fe9f006aed5bc4628bcbd5a" id="r_a9c3f1c297fe9f006aed5bc4628bcbd5a"><td class="memItemLeft"><a id="a9c3f1c297fe9f006aed5bc4628bcbd5a" name="a9c3f1c297fe9f006aed5bc4628bcbd5a"></a>
-<a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; std::size_t &gt;&#160;</td><td class="memItemRight"><b>poll</b> (<a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;can, std::size_t budget=MAX_ROUTES) noexcept</td></tr>
-<tr class="memitem:a9a55c0c2148429e6be962f26de0f512f" id="r_a9a55c0c2148429e6be962f26de0f512f"><td class="memItemLeft"><a id="a9a55c0c2148429e6be962f26de0f512f" name="a9a55c0c2148429e6be962f26de0f512f"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>add_fd</b> (<a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a> id, FDHandler handler) noexcept</td></tr>
-<tr class="memitem:a85095beaf71c6078a427c25cb52c8983" id="r_a85095beaf71c6078a427c25cb52c8983"><td class="memItemLeft"><a id="a85095beaf71c6078a427c25cb52c8983" name="a85095beaf71c6078a427c25cb52c8983"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>add_masked_fd</b> (<a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a> id, std::uint32_t mask, FDHandler handler) noexcept</td></tr>
-<tr class="memitem:aee64dca41c87deb3a692fa4b09f17735" id="r_aee64dca41c87deb3a692fa4b09f17735"><td class="memItemLeft"><a id="aee64dca41c87deb3a692fa4b09f17735" name="aee64dca41c87deb3a692fa4b09f17735"></a>
-bool&#160;</td><td class="memItemRight"><b>dispatch</b> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_f_d_frame.html">pal::CANFDFrame</a> &amp;frame) noexcept</td></tr>
-<tr class="memitem:a2d4ee0bac7ae81d470d528c98ef7d026" id="r_a2d4ee0bac7ae81d470d528c98ef7d026"><td class="memItemLeft"><a id="a2d4ee0bac7ae81d470d528c98ef7d026" name="a2d4ee0bac7ae81d470d528c98ef7d026"></a>
-<a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; std::size_t &gt;&#160;</td><td class="memItemRight"><b>poll_fd</b> (<a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;can, std::size_t budget=MAX_FD_ROUTES) noexcept</td></tr>
-<tr class="memitem:ae79a936f97437de4fcffecc66b5ee49e" id="r_ae79a936f97437de4fcffecc66b5ee49e"><td class="memItemLeft"><a id="ae79a936f97437de4fcffecc66b5ee49e" name="ae79a936f97437de4fcffecc66b5ee49e"></a>
-std::size_t&#160;</td><td class="memItemRight"><b>count</b> () const noexcept</td></tr>
-<tr class="memitem:ab62f5c798e9e26719d3daf15f42bdd06" id="r_ab62f5c798e9e26719d3daf15f42bdd06"><td class="memItemLeft"><a id="ab62f5c798e9e26719d3daf15f42bdd06" name="ab62f5c798e9e26719d3daf15f42bdd06"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>dropped</b> () const noexcept</td></tr>
-<tr class="memitem:a35ce1f0e18502b062706d79cede2b1e1" id="r_a35ce1f0e18502b062706d79cede2b1e1"><td class="memItemLeft"><a id="a35ce1f0e18502b062706d79cede2b1e1" name="a35ce1f0e18502b062706d79cede2b1e1"></a>
-std::size_t&#160;</td><td class="memItemRight"><b>fd_count</b> () const noexcept</td></tr>
-<tr class="memitem:af38c141c836cf38e4646f91d11f51eca" id="r_af38c141c836cf38e4646f91d11f51eca"><td class="memItemLeft"><a id="af38c141c836cf38e4646f91d11f51eca" name="af38c141c836cf38e4646f91d11f51eca"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>fd_dropped</b> () const noexcept</td></tr>
+<a class="el" href="#a6690efca06a3180787415ae9ddaa474f">CANRouter</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a6690efca06a3180787415ae9ddaa474f">CANRouter</a> &amp;)=delete</td></tr>
+<tr class="memitem:a918c77f1e8591e4e8c51ac665dca291c" id="r_a918c77f1e8591e4e8c51ac665dca291c"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a918c77f1e8591e4e8c51ac665dca291c">add</a> (<a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a> id, <a class="el" href="#aa6b4bb4009377b44b1109e216943b55e">Handler</a> handler) noexcept</td></tr>
+<tr class="memdesc:a918c77f1e8591e4e8c51ac665dca291c"><td class="mdescLeft">&#160;</td><td class="mdescRight">注册一条精确匹配的经典帧路由  <br /></td></tr>
+<tr class="memitem:ac9733c28fb073b7e2ee3f8df2125fde4" id="r_ac9733c28fb073b7e2ee3f8df2125fde4"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac9733c28fb073b7e2ee3f8df2125fde4">add_masked</a> (<a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a> id, std::uint32_t mask, <a class="el" href="#aa6b4bb4009377b44b1109e216943b55e">Handler</a> handler) noexcept</td></tr>
+<tr class="memdesc:ac9733c28fb073b7e2ee3f8df2125fde4"><td class="mdescLeft">&#160;</td><td class="mdescRight">注册一条掩码匹配的经典帧路由  <br /></td></tr>
+<tr class="memitem:a0808e41a8d1f34909fd636590db23b1b" id="r_a0808e41a8d1f34909fd636590db23b1b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a0808e41a8d1f34909fd636590db23b1b">dispatch</a> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame) noexcept</td></tr>
+<tr class="memdesc:a0808e41a8d1f34909fd636590db23b1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">分发一帧经典帧  <br /></td></tr>
+<tr class="memitem:a9c3f1c297fe9f006aed5bc4628bcbd5a" id="r_a9c3f1c297fe9f006aed5bc4628bcbd5a"><td class="memItemLeft"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; std::size_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9c3f1c297fe9f006aed5bc4628bcbd5a">poll</a> (<a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;can, std::size_t budget=<a class="el" href="#a039f1669c2cfe03e79207bf2c41bc561">MAX_ROUTES</a>) noexcept</td></tr>
+<tr class="memdesc:a9c3f1c297fe9f006aed5bc4628bcbd5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">从端口取帧并分发  <br /></td></tr>
+<tr class="memitem:a9a55c0c2148429e6be962f26de0f512f" id="r_a9a55c0c2148429e6be962f26de0f512f"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9a55c0c2148429e6be962f26de0f512f">add_fd</a> (<a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a> id, <a class="el" href="#abf4370d84475b089250ef66f40c5b27c">FDHandler</a> handler) noexcept</td></tr>
+<tr class="memdesc:a9a55c0c2148429e6be962f26de0f512f"><td class="mdescLeft">&#160;</td><td class="mdescRight">注册一条精确匹配的 FD 帧路由  <br /></td></tr>
+<tr class="memitem:a85095beaf71c6078a427c25cb52c8983" id="r_a85095beaf71c6078a427c25cb52c8983"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a85095beaf71c6078a427c25cb52c8983">add_masked_fd</a> (<a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a> id, std::uint32_t mask, <a class="el" href="#abf4370d84475b089250ef66f40c5b27c">FDHandler</a> handler) noexcept</td></tr>
+<tr class="memdesc:a85095beaf71c6078a427c25cb52c8983"><td class="mdescLeft">&#160;</td><td class="mdescRight">注册一条掩码匹配的 FD 帧路由  <br /></td></tr>
+<tr class="memitem:aee64dca41c87deb3a692fa4b09f17735" id="r_aee64dca41c87deb3a692fa4b09f17735"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aee64dca41c87deb3a692fa4b09f17735">dispatch</a> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_f_d_frame.html">pal::CANFDFrame</a> &amp;frame) noexcept</td></tr>
+<tr class="memdesc:aee64dca41c87deb3a692fa4b09f17735"><td class="mdescLeft">&#160;</td><td class="mdescRight">分发一帧 FD 帧  <br /></td></tr>
+<tr class="memitem:a2d4ee0bac7ae81d470d528c98ef7d026" id="r_a2d4ee0bac7ae81d470d528c98ef7d026"><td class="memItemLeft"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; std::size_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2d4ee0bac7ae81d470d528c98ef7d026">poll_fd</a> (<a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;can, std::size_t budget=<a class="el" href="#a7c9ab881df34312b404024bb6545476e">MAX_FD_ROUTES</a>) noexcept</td></tr>
+<tr class="memdesc:a2d4ee0bac7ae81d470d528c98ef7d026"><td class="mdescLeft">&#160;</td><td class="mdescRight">从端口取 FD 帧并分发  <br /></td></tr>
+<tr class="memitem:ae79a936f97437de4fcffecc66b5ee49e" id="r_ae79a936f97437de4fcffecc66b5ee49e"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ae79a936f97437de4fcffecc66b5ee49e">count</a> () const noexcept</td></tr>
+<tr class="memdesc:ae79a936f97437de4fcffecc66b5ee49e"><td class="mdescLeft">&#160;</td><td class="mdescRight">已注册的经典帧路由数  <br /></td></tr>
+<tr class="memitem:ab62f5c798e9e26719d3daf15f42bdd06" id="r_ab62f5c798e9e26719d3daf15f42bdd06"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#ab62f5c798e9e26719d3daf15f42bdd06">dropped</a> () const noexcept</td></tr>
+<tr class="memdesc:ab62f5c798e9e26719d3daf15f42bdd06"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计未命中路由的经典帧数  <br /></td></tr>
+<tr class="memitem:a35ce1f0e18502b062706d79cede2b1e1" id="r_a35ce1f0e18502b062706d79cede2b1e1"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a35ce1f0e18502b062706d79cede2b1e1">fd_count</a> () const noexcept</td></tr>
+<tr class="memdesc:a35ce1f0e18502b062706d79cede2b1e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">已注册的 FD 帧路由数  <br /></td></tr>
+<tr class="memitem:af38c141c836cf38e4646f91d11f51eca" id="r_af38c141c836cf38e4646f91d11f51eca"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#af38c141c836cf38e4646f91d11f51eca">fd_dropped</a> () const noexcept</td></tr>
+<tr class="memdesc:af38c141c836cf38e4646f91d11f51eca"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计未命中路由的 FD 帧数  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a039f1669c2cfe03e79207bf2c41bc561" id="r_a039f1669c2cfe03e79207bf2c41bc561"><td class="memItemLeft"><a id="a039f1669c2cfe03e79207bf2c41bc561" name="a039f1669c2cfe03e79207bf2c41bc561"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>MAX_ROUTES</b> = 16U</td></tr>
+<tr class="memdesc:a039f1669c2cfe03e79207bf2c41bc561"><td class="mdescLeft">&#160;</td><td class="mdescRight">经典帧路由数上限 <br /></td></tr>
 <tr class="memitem:a7c9ab881df34312b404024bb6545476e" id="r_a7c9ab881df34312b404024bb6545476e"><td class="memItemLeft"><a id="a7c9ab881df34312b404024bb6545476e" name="a7c9ab881df34312b404024bb6545476e"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>MAX_FD_ROUTES</b> = 8U</td></tr>
+<tr class="memdesc:a7c9ab881df34312b404024bb6545476e"><td class="mdescLeft">&#160;</td><td class="mdescRight">FD 帧路由数上限 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>CAN 帧路由表 </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a918c77f1e8591e4e8c51ac665dca291c" name="a918c77f1e8591e4e8c51ac665dca291c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a918c77f1e8591e4e8c51ac665dca291c">&#9670;&#160;</a></span>add()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::CANRouter::add </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#aa6b4bb4009377b44b1109e216943b55e">Handler</a></td>          <td class="paramname"><span class="paramname"><em>handler</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>注册一条精确匹配的经典帧路由 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td>帧标识 </td></tr>
+    <tr><td class="paramname">handler</td><td>处理器 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;空回调或非法 ID 返回 InvalidArgument; ID 已注册返回 Busy;表满返回 Overflow </dd></dl>
+
+</div>
+</div>
+<a id="a9a55c0c2148429e6be962f26de0f512f" name="a9a55c0c2148429e6be962f26de0f512f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a55c0c2148429e6be962f26de0f512f">&#9670;&#160;</a></span>add_fd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::CANRouter::add_fd </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#abf4370d84475b089250ef66f40c5b27c">FDHandler</a></td>          <td class="paramname"><span class="paramname"><em>handler</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>注册一条精确匹配的 FD 帧路由 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td>帧标识 </td></tr>
+    <tr><td class="paramname">handler</td><td>处理器 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;空回调或非法 ID 返回 InvalidArgument; ID 已注册返回 Busy;表满返回 Overflow </dd></dl>
+
+</div>
+</div>
+<a id="ac9733c28fb073b7e2ee3f8df2125fde4" name="ac9733c28fb073b7e2ee3f8df2125fde4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9733c28fb073b7e2ee3f8df2125fde4">&#9670;&#160;</a></span>add_masked()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::CANRouter::add_masked </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint32_t</td>          <td class="paramname"><span class="paramname"><em>mask</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#aa6b4bb4009377b44b1109e216943b55e">Handler</a></td>          <td class="paramname"><span class="paramname"><em>handler</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>注册一条掩码匹配的经典帧路由 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td>帧标识 </td></tr>
+    <tr><td class="paramname">mask</td><td>掩码,为 1 的位参与比较 </td></tr>
+    <tr><td class="paramname">handler</td><td>处理器 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;空回调或非法 ID 返回 InvalidArgument; ID 已注册返回 Busy;表满返回 Overflow </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>重叠时按注册顺序分发给第一个匹配项。 </dd></dl>
+
+</div>
+</div>
+<a id="a85095beaf71c6078a427c25cb52c8983" name="a85095beaf71c6078a427c25cb52c8983"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85095beaf71c6078a427c25cb52c8983">&#9670;&#160;</a></span>add_masked_fd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::CANRouter::add_masked_fd </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">pal::CANId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint32_t</td>          <td class="paramname"><span class="paramname"><em>mask</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#abf4370d84475b089250ef66f40c5b27c">FDHandler</a></td>          <td class="paramname"><span class="paramname"><em>handler</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>注册一条掩码匹配的 FD 帧路由 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td>帧标识 </td></tr>
+    <tr><td class="paramname">mask</td><td>掩码,为 1 的位参与比较 </td></tr>
+    <tr><td class="paramname">handler</td><td>处理器 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;空回调或非法 ID 返回 InvalidArgument; ID 已注册返回 Busy;表满返回 Overflow </dd></dl>
+
+</div>
+</div>
+<a id="ae79a936f97437de4fcffecc66b5ee49e" name="ae79a936f97437de4fcffecc66b5ee49e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae79a936f97437de4fcffecc66b5ee49e">&#9670;&#160;</a></span>count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t unimux::device::CANRouter::count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>已注册的经典帧路由数 </p>
+<dl class="section return"><dt>Returns</dt><dd>路由数 </dd></dl>
+
+</div>
+</div>
+<a id="aee64dca41c87deb3a692fa4b09f17735" name="aee64dca41c87deb3a692fa4b09f17735"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee64dca41c87deb3a692fa4b09f17735">&#9670;&#160;</a></span>dispatch() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::CANRouter::dispatch </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_f_d_frame.html">pal::CANFDFrame</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>frame</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>分发一帧 FD 帧 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">frame</td><td>收到的帧 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示命中路由 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>没有匹配路由时计入 fd_dropped。 </dd></dl>
+
+</div>
+</div>
+<a id="a0808e41a8d1f34909fd636590db23b1b" name="a0808e41a8d1f34909fd636590db23b1b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0808e41a8d1f34909fd636590db23b1b">&#9670;&#160;</a></span>dispatch() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::CANRouter::dispatch </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>frame</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>分发一帧经典帧 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">frame</td><td>收到的帧 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示命中路由 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>没有匹配路由时计入 dropped。返回值是业务语义,不是错误。 </dd></dl>
+
+</div>
+</div>
+<a id="ab62f5c798e9e26719d3daf15f42bdd06" name="ab62f5c798e9e26719d3daf15f42bdd06"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab62f5c798e9e26719d3daf15f42bdd06">&#9670;&#160;</a></span>dropped()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::CANRouter::dropped </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计未命中路由的经典帧数 </p>
+<dl class="section return"><dt>Returns</dt><dd>帧数 </dd></dl>
+
+</div>
+</div>
+<a id="a35ce1f0e18502b062706d79cede2b1e1" name="a35ce1f0e18502b062706d79cede2b1e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a35ce1f0e18502b062706d79cede2b1e1">&#9670;&#160;</a></span>fd_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t unimux::device::CANRouter::fd_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>已注册的 FD 帧路由数 </p>
+<dl class="section return"><dt>Returns</dt><dd>路由数 </dd></dl>
+
+</div>
+</div>
+<a id="af38c141c836cf38e4646f91d11f51eca" name="af38c141c836cf38e4646f91d11f51eca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af38c141c836cf38e4646f91d11f51eca">&#9670;&#160;</a></span>fd_dropped()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::CANRouter::fd_dropped </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计未命中路由的 FD 帧数 </p>
+<dl class="section return"><dt>Returns</dt><dd>帧数 </dd></dl>
+
+</div>
+</div>
+<a id="a9c3f1c297fe9f006aed5bc4628bcbd5a" name="a9c3f1c297fe9f006aed5bc4628bcbd5a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c3f1c297fe9f006aed5bc4628bcbd5a">&#9670;&#160;</a></span>poll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; std::size_t &gt; unimux::device::CANRouter::poll </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>can</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>budget</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="#a039f1669c2cfe03e79207bf2c41bc561">MAX_ROUTES</a></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>从端口取帧并分发 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">can</td><td>CAN 端口 </td></tr>
+    <tr><td class="paramname">budget</td><td>本次最多消费的帧数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功时带已消费帧数;队列空(NotReady)视为正常收工; 其他状态码说明后端异常,原样向上传 </dd></dl>
+
+</div>
+</div>
+<a id="a2d4ee0bac7ae81d470d528c98ef7d026" name="a2d4ee0bac7ae81d470d528c98ef7d026"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d4ee0bac7ae81d470d528c98ef7d026">&#9670;&#160;</a></span>poll_fd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; std::size_t &gt; unimux::device::CANRouter::poll_fd </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>can</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>budget</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="#a7c9ab881df34312b404024bb6545476e">MAX_FD_ROUTES</a></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>从端口取 FD 帧并分发 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">can</td><td>CAN 端口 </td></tr>
+    <tr><td class="paramname">budget</td><td>本次最多消费的帧数 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>语义同 poll </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/link/<a class="el" href="can__router_8hpp_source.html">can_router.hpp</a></li>
 </ul>

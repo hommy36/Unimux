@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">accel_gate.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md105"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md69"></a></p>
 <p>加速度模长门控 <span class="tt">AccelGate</span>。决定这一拍的加速度能不能用于姿态修正，不估状态，只做量测有效性判断。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md106"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md70"></a>
 接口</h1>
 <div class="fragment"><div class="line">AccelGate(<span class="keyword">const</span> AccelGateParams &amp;params = {});</div>
 <div class="line"> </div>
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line"><span class="keywordtype">float</span> reject_ratio() <span class="keyword">const</span>;</div>
 <div class="line"><span class="keywordtype">void</span> reset();</div>
 </div><!-- fragment --><p>输入是加速度模长，不是向量。调用方通常已经算过模长，门控只关心幅值。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md107"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md71"></a>
 判据</h1>
 <div class="fragment"><div class="line">| ‖a‖ − g | / g ≤ 1/cosθ − 1</div>
 </div><!-- fragment --><p><span class="tt">θ</span> 是等效倾角刻度，默认 12°，对应阈值约 2.23。</p>
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="fragment"><div class="line">竖直：‖a‖ = g + a_v       → 相对误差 = a_v / g        （一阶）</div>
 <div class="line">水平：‖a‖ = √(g² + a_h²)  → 相对误差 ≈ a_h² / (2g²)   （二阶）</div>
 </div><!-- fragment --><p>除了 0 和 2g，没有哪个阈值能让两者同时相等。竖直方向更敏感，是因为门限按"最大方向误差"（水平情况）标定，竖直属于保守拒绝。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md108"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md72"></a>
 为什么不做方向判据</h1>
 <p>用估计器自己的姿态预测重力方向，再比较测量方向，会自锁：</p>
 <ul>
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 </ul>
 <p>旧实现实测过：循环工况下方向误差 12.44°，而模长判据只有 0.01。所以这里只保留模长。</p>
 <p>如果将来要加方向信息，参考方向必须由陀螺传播，不能来自估计器姿态，并且不能阻止姿态回正。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md109"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md73"></a>
 迟滞</h1>
 <ul>
 <li>判为污染：立即关门，<span class="tt">trust_time</span> 清零</li>
@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>迟滞期间返回 <span class="tt">false</span>，并计入 <span class="tt">reject_ratio</span></li>
 </ul>
 <p>门在开关之间来回抖动会给估计器内部注入瞬态，实测比多关一会更差。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md110"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md74"></a>
 参数</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <td class="markdownTableBodyNone"><span class="tt">min_norm</span>  </td><td class="markdownTableBodyNone">1.0  </td><td class="markdownTableBodyNone">模长下限，失重/失效  </td></tr>
 </table>
 <p>构造时校验：<span class="tt">gravity &gt; 0</span>、<span class="tt">0 &lt; limit_angle &lt; π/2</span>、<span class="tt">trust_streak &gt;= 0</span>、<span class="tt">min_norm &gt; 0</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md111"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md75"></a>
 行为</h1>
 <ul>
 <li>模长非有限、小于 <span class="tt">min_norm</span>、或相对误差超限：关门</li>
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li><span class="tt">reject_ratio()</span>：实际拒收帧数 / 总帧数，包含迟滞等待帧</li>
 <li><span class="tt">reset()</span>：开门、清计时器和统计</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md112"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md76"></a>
 和估计器怎么接</h1>
 <p>门控在外层决定调用哪个重载：</p>
 <div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">bool</span> accel_ok = gate.update(accel.length(), dt);</div>
@@ -234,7 +234,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">vqf.update_gyro(gyro);</div>
 <div class="line"><span class="keywordflow">if</span> (accel_ok) vqf.update_accel(accel);</div>
 </div><!-- fragment --><p>VQF 官方实现不使用这个门控，它靠 <span class="tt">tauAcc = 3 s</span> 的二阶低通平滑加速度；是否在外面再加一层由使用方决定。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md113"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md77"></a>
 验证</h1>
 <ul>
 <li>静止时开门，拒收比例为 0</li>

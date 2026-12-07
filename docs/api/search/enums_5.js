@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['source_0',['Source',['../namespaceunimux_1_1core.html#a1c2b95bb646c92eb910762e68b5325be',1,'unimux::core']]],
-  ['statuscode_1',['StatusCode',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0',1,'unimux::core']]]
+  ['mcp25625mode_0',['MCP25625Mode',['../namespaceunimux_1_1device.html#a844f27983ec4807ff6f298e3ffd54f87',1,'unimux::device']]],
+  ['motionchannels_1',['MotionChannels',['../namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4a',1,'unimux::device']]]
 ];

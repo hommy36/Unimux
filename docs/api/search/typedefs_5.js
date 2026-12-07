@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['i2ccompletion_0',['I2CCompletion',['../namespaceunimux_1_1pal.html#a8bdc5cca6578a468422e149871e55423',1,'unimux::pal']]],
-  ['icm45686drdycontrol_1',['ICM45686DrdyControl',['../namespaceunimux_1_1device.html#a0ba343ad2e4c91ef1b97abb0619c2365',1,'unimux::device']]]
+  ['handler_0',['Handler',['../classunimux_1_1device_1_1_c_a_n_router.html#aa6b4bb4009377b44b1109e216943b55e',1,'unimux::device::CANRouter']]]
 ];

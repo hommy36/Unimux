@@ -142,39 +142,60 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::RCState Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>遥控器状态  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="rc_8hpp_source.html">rc.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a0b3a04536c4eee2d8e07d8266c8a4d98" id="r_a0b3a04536c4eee2d8e07d8266c8a4d98"><td class="memItemLeft"><a id="a0b3a04536c4eee2d8e07d8266c8a4d98" name="a0b3a04536c4eee2d8e07d8266c8a4d98"></a>
 float&#160;</td><td class="memItemRight"><b>channel</b> [16] {}</td></tr>
+<tr class="memdesc:a0b3a04536c4eee2d8e07d8266c8a4d98"><td class="mdescLeft">&#160;</td><td class="mdescRight">归一化通道值,范围 -1 到 1;DBUS 只填前 4 个 <br /></td></tr>
 <tr class="memitem:ad5b44f55a8b869e40d417f1584c8eaff" id="r_ad5b44f55a8b869e40d417f1584c8eaff"><td class="memItemLeft"><a id="ad5b44f55a8b869e40d417f1584c8eaff" name="ad5b44f55a8b869e40d417f1584c8eaff"></a>
 float&#160;</td><td class="memItemRight"><b>wheel</b> {0.0f}</td></tr>
+<tr class="memdesc:ad5b44f55a8b869e40d417f1584c8eaff"><td class="mdescLeft">&#160;</td><td class="mdescRight">DBUS 滚轮,归一化到 -1 到 1. <br /></td></tr>
 <tr class="memitem:a4553c0b2a948bd4b288a340565807451" id="r_a4553c0b2a948bd4b288a340565807451"><td class="memItemLeft"><a id="a4553c0b2a948bd4b288a340565807451" name="a4553c0b2a948bd4b288a340565807451"></a>
 float&#160;</td><td class="memItemRight"><b>s1</b> {0.0f}</td></tr>
+<tr class="memdesc:a4553c0b2a948bd4b288a340565807451"><td class="mdescLeft">&#160;</td><td class="mdescRight">三档开关位置,取 1、2 或 3 <br /></td></tr>
 <tr class="memitem:a1d7b8048c9480daf42a0098a168d958c" id="r_a1d7b8048c9480daf42a0098a168d958c"><td class="memItemLeft"><a id="a1d7b8048c9480daf42a0098a168d958c" name="a1d7b8048c9480daf42a0098a168d958c"></a>
 float&#160;</td><td class="memItemRight"><b>s2</b> {0.0f}</td></tr>
+<tr class="memdesc:a1d7b8048c9480daf42a0098a168d958c"><td class="mdescLeft">&#160;</td><td class="mdescRight">第二个三档开关位置 <br /></td></tr>
 <tr class="memitem:a7376504b28b7d5fc04b659582aeedf08" id="r_a7376504b28b7d5fc04b659582aeedf08"><td class="memItemLeft"><a id="a7376504b28b7d5fc04b659582aeedf08" name="a7376504b28b7d5fc04b659582aeedf08"></a>
 std::int16_t&#160;</td><td class="memItemRight"><b>mouse_x</b> {0}</td></tr>
+<tr class="memdesc:a7376504b28b7d5fc04b659582aeedf08"><td class="mdescLeft">&#160;</td><td class="mdescRight">鼠标横向位移 <br /></td></tr>
 <tr class="memitem:aa3e9c071ce3942a655998688ef62beea" id="r_aa3e9c071ce3942a655998688ef62beea"><td class="memItemLeft"><a id="aa3e9c071ce3942a655998688ef62beea" name="aa3e9c071ce3942a655998688ef62beea"></a>
 std::int16_t&#160;</td><td class="memItemRight"><b>mouse_y</b> {0}</td></tr>
+<tr class="memdesc:aa3e9c071ce3942a655998688ef62beea"><td class="mdescLeft">&#160;</td><td class="mdescRight">鼠标纵向位移 <br /></td></tr>
 <tr class="memitem:a15fec5d76dd8eae609d1c93f64b7222d" id="r_a15fec5d76dd8eae609d1c93f64b7222d"><td class="memItemLeft"><a id="a15fec5d76dd8eae609d1c93f64b7222d" name="a15fec5d76dd8eae609d1c93f64b7222d"></a>
 std::int16_t&#160;</td><td class="memItemRight"><b>mouse_z</b> {0}</td></tr>
+<tr class="memdesc:a15fec5d76dd8eae609d1c93f64b7222d"><td class="mdescLeft">&#160;</td><td class="mdescRight">滚轮位移 <br /></td></tr>
 <tr class="memitem:a6ad9f9307335bc1c17b6a0a1cdeaed14" id="r_a6ad9f9307335bc1c17b6a0a1cdeaed14"><td class="memItemLeft"><a id="a6ad9f9307335bc1c17b6a0a1cdeaed14" name="a6ad9f9307335bc1c17b6a0a1cdeaed14"></a>
 bool&#160;</td><td class="memItemRight"><b>is_left_clicked</b> {false}</td></tr>
+<tr class="memdesc:a6ad9f9307335bc1c17b6a0a1cdeaed14"><td class="mdescLeft">&#160;</td><td class="mdescRight">左键是否按下 <br /></td></tr>
 <tr class="memitem:a9143f3b9c8aef6c9a15edcfa62a41d6c" id="r_a9143f3b9c8aef6c9a15edcfa62a41d6c"><td class="memItemLeft"><a id="a9143f3b9c8aef6c9a15edcfa62a41d6c" name="a9143f3b9c8aef6c9a15edcfa62a41d6c"></a>
 bool&#160;</td><td class="memItemRight"><b>is_right_clicked</b> {false}</td></tr>
+<tr class="memdesc:a9143f3b9c8aef6c9a15edcfa62a41d6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">右键是否按下 <br /></td></tr>
 <tr class="memitem:a3d991890b9a9219cd60d77d3fd4fc93d" id="r_a3d991890b9a9219cd60d77d3fd4fc93d"><td class="memItemLeft"><a id="a3d991890b9a9219cd60d77d3fd4fc93d" name="a3d991890b9a9219cd60d77d3fd4fc93d"></a>
 std::uint16_t&#160;</td><td class="memItemRight"><b>keyboard</b> {0U}</td></tr>
+<tr class="memdesc:a3d991890b9a9219cd60d77d3fd4fc93d"><td class="mdescLeft">&#160;</td><td class="mdescRight">16 位键盘位图 <br /></td></tr>
 <tr class="memitem:a8475fa6c30e0d62e3fccf19c2a05da63" id="r_a8475fa6c30e0d62e3fccf19c2a05da63"><td class="memItemLeft"><a id="a8475fa6c30e0d62e3fccf19c2a05da63" name="a8475fa6c30e0d62e3fccf19c2a05da63"></a>
 bool&#160;</td><td class="memItemRight"><b>is_frame_lost</b> {false}</td></tr>
+<tr class="memdesc:a8475fa6c30e0d62e3fccf19c2a05da63"><td class="mdescLeft">&#160;</td><td class="mdescRight">接收机上报的丢帧标志 <br /></td></tr>
 <tr class="memitem:a45d23d7a757d4e02c6153153799ae108" id="r_a45d23d7a757d4e02c6153153799ae108"><td class="memItemLeft"><a id="a45d23d7a757d4e02c6153153799ae108" name="a45d23d7a757d4e02c6153153799ae108"></a>
 bool&#160;</td><td class="memItemRight"><b>is_fail_safe</b> {false}</td></tr>
+<tr class="memdesc:a45d23d7a757d4e02c6153153799ae108"><td class="mdescLeft">&#160;</td><td class="mdescRight">接收机上报的失控保护标志 <br /></td></tr>
 <tr class="memitem:a2d4449f9f57c0e61f4181d8e628102f2" id="r_a2d4449f9f57c0e61f4181d8e628102f2"><td class="memItemLeft"><a id="a2d4449f9f57c0e61f4181d8e628102f2" name="a2d4449f9f57c0e61f4181d8e628102f2"></a>
 <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a>&#160;</td><td class="memItemRight"><b>timestamp</b> {}</td></tr>
+<tr class="memdesc:a2d4449f9f57c0e61f4181d8e628102f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">这一帧对应的接收时刻 <br /></td></tr>
 <tr class="memitem:af1ee3b6f4fc3452177a0a450a140838c" id="r_af1ee3b6f4fc3452177a0a450a140838c"><td class="memItemLeft"><a id="af1ee3b6f4fc3452177a0a450a140838c" name="af1ee3b6f4fc3452177a0a450a140838c"></a>
 bool&#160;</td><td class="memItemRight"><b>is_valid</b> {false}</td></tr>
+<tr class="memdesc:af1ee3b6f4fc3452177a0a450a140838c"><td class="mdescLeft">&#160;</td><td class="mdescRight">本帧是否有效 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>遥控器状态 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/sensor/input/<a class="el" href="rc_8hpp_source.html">rc.hpp</a></li>
 </ul>
 </div><!-- contents -->

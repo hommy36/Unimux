@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['uartmode_0',['UARTMode',['../namespaceunimux_1_1pal.html#a001d9e3f5bc3eef04647719134761a00',1,'unimux::pal']]]
+  ['rcprotocol_0',['RCProtocol',['../namespaceunimux_1_1device.html#a310943d222a33dc145609d5018767b4b',1,'unimux::device']]]
 ];

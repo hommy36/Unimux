@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['mit_0',['MIT',['../namespaceunimux_1_1module.html#ad23a7a2be721f2f577b5e29b96ed43b2a7abc1a233092fc104c7af72a89c0829c',1,'unimux::module']]],
-  ['module_1',['Module',['../namespaceunimux_1_1core.html#a1c2b95bb646c92eb910762e68b5325beae55f75a29310d7b60f7ac1d390c8ae42',1,'unimux::core']]]
+  ['listenonly_0',['ListenOnly',['../namespaceunimux_1_1device.html#a844f27983ec4807ff6f298e3ffd54f87a3db5be2c0f1a2c52d4efc1d475551ba9',1,'unimux::device']]],
+  ['loopback_1',['Loopback',['../namespaceunimux_1_1device.html#a844f27983ec4807ff6f298e3ffd54f87a5fe85aee0186c2f1199f028218fb670a',1,'unimux::device']]]
 ];

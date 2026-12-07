@@ -142,31 +142,239 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::RC Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>遥控器接收机  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="rc_8hpp_source.html">rc.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:af89c5241dccc77c72edbbac207bc0050" id="r_af89c5241dccc77c72edbbac207bc0050"><td class="memItemLeft"><a id="af89c5241dccc77c72edbbac207bc0050" name="af89c5241dccc77c72edbbac207bc0050"></a>
-&#160;</td><td class="memItemRight"><b>RC</b> (<a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart, const <a class="el" href="structunimux_1_1device_1_1_r_c_config.html">RCConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memitem:af89c5241dccc77c72edbbac207bc0050" id="r_af89c5241dccc77c72edbbac207bc0050"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af89c5241dccc77c72edbbac207bc0050">RC</a> (<a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart, const <a class="el" href="structunimux_1_1device_1_1_r_c_config.html">RCConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:af89c5241dccc77c72edbbac207bc0050"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定串口端口并配置  <br /></td></tr>
 <tr class="memitem:a1e45218369cce83a4bee145f2a5a74fa" id="r_a1e45218369cce83a4bee145f2a5a74fa"><td class="memItemLeft"><a id="a1e45218369cce83a4bee145f2a5a74fa" name="a1e45218369cce83a4bee145f2a5a74fa"></a>
 &#160;</td><td class="memItemRight"><b>RC</b> (const RC &amp;)=delete</td></tr>
+<tr class="memdesc:a1e45218369cce83a4bee145f2a5a74fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有端口引用与同步状态 <br /></td></tr>
 <tr class="memitem:a1143e12642bdde621e160ddca7b49f8b" id="r_a1143e12642bdde621e160ddca7b49f8b"><td class="memItemLeft"><a id="a1143e12642bdde621e160ddca7b49f8b" name="a1143e12642bdde621e160ddca7b49f8b"></a>
-RC &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const RC &amp;)=delete</td></tr>
-<tr class="memitem:a8a5ca5ea1f70664edc3ab5b54616b8cc" id="r_a8a5ca5ea1f70664edc3ab5b54616b8cc"><td class="memItemLeft"><a id="a8a5ca5ea1f70664edc3ab5b54616b8cc" name="a8a5ca5ea1f70664edc3ab5b54616b8cc"></a>
-bool&#160;</td><td class="memItemRight"><b>poll</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
-<tr class="memitem:a7e637d239176ef5c4ed203bee521cec0" id="r_a7e637d239176ef5c4ed203bee521cec0"><td class="memItemLeft"><a id="a7e637d239176ef5c4ed203bee521cec0" name="a7e637d239176ef5c4ed203bee521cec0"></a>
-<a class="el" href="structunimux_1_1device_1_1_r_c_state.html">RCState</a>&#160;</td><td class="memItemRight"><b>state</b> () const noexcept</td></tr>
-<tr class="memitem:a7b85052f08d21563dd9c8142c3847664" id="r_a7b85052f08d21563dd9c8142c3847664"><td class="memItemLeft"><a id="a7b85052f08d21563dd9c8142c3847664" name="a7b85052f08d21563dd9c8142c3847664"></a>
-bool&#160;</td><td class="memItemRight"><b>is_key_pressed</b> (std::uint8_t index) const noexcept</td></tr>
-<tr class="memitem:a5e506bc007060e0baadec084f0c5a6bc" id="r_a5e506bc007060e0baadec084f0c5a6bc"><td class="memItemLeft"><a id="a5e506bc007060e0baadec084f0c5a6bc" name="a5e506bc007060e0baadec084f0c5a6bc"></a>
-bool&#160;</td><td class="memItemRight"><b>is_online</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
-<tr class="memitem:a4a80add978a0ead7b5ff10ac9b50caaf" id="r_a4a80add978a0ead7b5ff10ac9b50caaf"><td class="memItemLeft"><a id="a4a80add978a0ead7b5ff10ac9b50caaf" name="a4a80add978a0ead7b5ff10ac9b50caaf"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>checksum_errors</b> () const noexcept</td></tr>
+<a class="el" href="#af89c5241dccc77c72edbbac207bc0050">RC</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#af89c5241dccc77c72edbbac207bc0050">RC</a> &amp;)=delete</td></tr>
+<tr class="memitem:a8a5ca5ea1f70664edc3ab5b54616b8cc" id="r_a8a5ca5ea1f70664edc3ab5b54616b8cc"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a8a5ca5ea1f70664edc3ab5b54616b8cc">poll</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
+<tr class="memdesc:a8a5ca5ea1f70664edc3ab5b54616b8cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">解析一帧  <br /></td></tr>
+<tr class="memitem:a7e637d239176ef5c4ed203bee521cec0" id="r_a7e637d239176ef5c4ed203bee521cec0"><td class="memItemLeft"><a class="el" href="structunimux_1_1device_1_1_r_c_state.html">RCState</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7e637d239176ef5c4ed203bee521cec0">state</a> () const noexcept</td></tr>
+<tr class="memdesc:a7e637d239176ef5c4ed203bee521cec0"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取最近一帧状态  <br /></td></tr>
+<tr class="memitem:a7b85052f08d21563dd9c8142c3847664" id="r_a7b85052f08d21563dd9c8142c3847664"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a7b85052f08d21563dd9c8142c3847664">is_key_pressed</a> (std::uint8_t index) const noexcept</td></tr>
+<tr class="memdesc:a7b85052f08d21563dd9c8142c3847664"><td class="mdescLeft">&#160;</td><td class="mdescRight">查询某个按键是否按下  <br /></td></tr>
+<tr class="memitem:a5e506bc007060e0baadec084f0c5a6bc" id="r_a5e506bc007060e0baadec084f0c5a6bc"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5e506bc007060e0baadec084f0c5a6bc">is_online</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
+<tr class="memdesc:a5e506bc007060e0baadec084f0c5a6bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断接收机是否在线  <br /></td></tr>
+<tr class="memitem:a4a80add978a0ead7b5ff10ac9b50caaf" id="r_a4a80add978a0ead7b5ff10ac9b50caaf"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a4a80add978a0ead7b5ff10ac9b50caaf">checksum_errors</a> () const noexcept</td></tr>
+<tr class="memdesc:a4a80add978a0ead7b5ff10ac9b50caaf"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计丢弃的候选帧数  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a2dacbe213ade978ac5c49132e84afbea" id="r_a2dacbe213ade978ac5c49132e84afbea"><td class="memItemLeft"><a id="a2dacbe213ade978ac5c49132e84afbea" name="a2dacbe213ade978ac5c49132e84afbea"></a>
 static constexpr std::uint8_t&#160;</td><td class="memItemRight"><b>LOST_FRAMES</b> = 5U</td></tr>
+<tr class="memdesc:a2dacbe213ade978ac5c49132e84afbea"><td class="mdescLeft">&#160;</td><td class="mdescRight">连续丢帧达到此值即点亮丢帧标志 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>遥控器接收机 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="af89c5241dccc77c72edbbac207bc0050" name="af89c5241dccc77c72edbbac207bc0050"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af89c5241dccc77c72edbbac207bc0050">&#9670;&#160;</a></span>RC()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::RC::RC </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>uart</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_r_c_config.html">RCConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定串口端口并配置 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uart</td><td>接收机所在的串口端口,生命周期须覆盖本对象 </td></tr>
+    <tr><td class="paramname">config</td><td>配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a4a80add978a0ead7b5ff10ac9b50caaf" name="a4a80add978a0ead7b5ff10ac9b50caaf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a80add978a0ead7b5ff10ac9b50caaf">&#9670;&#160;</a></span>checksum_errors()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::RC::checksum_errors </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计丢弃的候选帧数 </p>
+<dl class="section return"><dt>Returns</dt><dd>次数 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>统计 DBUS 结构校验失败、SBUS 有帧头但凑不齐帧尾的情况。 不改变 <a class="el" href="#a8a5ca5ea1f70664edc3ab5b54616b8cc" title="解析一帧">poll()</a> 的返回值,只用于观察链路质量。 </dd></dl>
+
+</div>
+</div>
+<a id="a7b85052f08d21563dd9c8142c3847664" name="a7b85052f08d21563dd9c8142c3847664"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b85052f08d21563dd9c8142c3847664">&#9670;&#160;</a></span>is_key_pressed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::RC::is_key_pressed </td>
+          <td>(</td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>index</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>查询某个按键是否按下 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">index</td><td>按键下标,0 到 15 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示该位为 1 </dd></dl>
+
+</div>
+</div>
+<a id="a5e506bc007060e0baadec084f0c5a6bc" name="a5e506bc007060e0baadec084f0c5a6bc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e506bc007060e0baadec084f0c5a6bc">&#9670;&#160;</a></span>is_online()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::RC::is_online </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断接收机是否在线 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示拿到过有效帧且未超过 online_timeout </dd></dl>
+
+</div>
+</div>
+<a id="a8a5ca5ea1f70664edc3ab5b54616b8cc" name="a8a5ca5ea1f70664edc3ab5b54616b8cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a5ca5ea1f70664edc3ab5b54616b8cc">&#9670;&#160;</a></span>poll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::RC::poll </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>解析一帧 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示解析到新帧;数据不足或尚未同步返回 false </dd></dl>
+
+</div>
+</div>
+<a id="a7e637d239176ef5c4ed203bee521cec0" name="a7e637d239176ef5c4ed203bee521cec0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e637d239176ef5c4ed203bee521cec0">&#9670;&#160;</a></span>state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1device_1_1_r_c_state.html">RCState</a> unimux::device::RC::state </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取最近一帧状态 </p>
+<dl class="section return"><dt>Returns</dt><dd>状态的副本 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/sensor/input/<a class="el" href="rc_8hpp_source.html">rc.hpp</a></li>
 </ul>

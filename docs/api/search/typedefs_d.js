@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['watchdog_0',['Watchdog',['../namespaceunimux_1_1pal_1_1platform.html#ad4942e684b4bdc0aa8774c79a2e9c380',1,'unimux::pal::platform']]]
+  ['uartmode_0',['UARTMode',['../namespaceunimux_1_1pal_1_1platform.html#aaab58469e679dde3ec9cc0256d0aef3c',1,'unimux::pal::platform']]]
 ];

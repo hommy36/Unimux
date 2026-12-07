@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['xd_5fpower_5fmeter_2ehpp_0',['xd_power_meter.hpp',['../xd__power__meter_8hpp.html',1,'']]]
+  ['watchdog_2ehpp_0',['watchdog.hpp',['../watchdog_8hpp.html',1,'']]],
+  ['watchdog_5fsupervisor_2ehpp_1',['watchdog_supervisor.hpp',['../watchdog__supervisor_8hpp.html',1,'']]],
+  ['ws2812_2ehpp_2',['ws2812.hpp',['../ws2812_8hpp.html',1,'']]]
 ];

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['判据_0',['判据',['../md_docs_2algorithm_2accel__gate.html#autotoc_md107',1,'']]]
+  ['判据_0',['判据',['../md_docs_2algorithm_2accel__gate.html#autotoc_md71',1,'']]]
 ];

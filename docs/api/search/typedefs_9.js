@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['rep_0',['rep',['../structunimux_1_1core_1_1_steady_clock.html#a377b4c0fadae50818b99afa090e225de',1,'unimux::core::SteadyClock']]],
-  ['rxcallback_1',['RXCallback',['../classunimux_1_1pal_1_1_c_a_n_port.html#a87c53d3cda1c62de91aa2ecb1f567f6e',1,'unimux::pal::CANPort']]]
+  ['period_0',['period',['../structunimux_1_1core_1_1_steady_clock.html#ad2118e0e115147b14db1c7cf9254ec88',1,'unimux::core::SteadyClock']]]
 ];

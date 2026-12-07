@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('algorithm.html
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>纯计算层：输入数值，输出数值，不读时钟、不访问设备、不做内存分配。命名空间 <span class="tt"><a class="el" href="namespaceunimux_1_1algorithm.html" title="校验算法:累加和、异或校验、奇偶校验位与 CRC-8 / CRC-16。">unimux::algorithm</a></span>，只依赖 <span class="tt"><a class="el" href="namespaceunimux_1_1core.html" title="各层共享的值类型和错误通道，不含 IO、任务、设备知识和时间来源。">unimux::core</a></span>。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md291"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md255"></a>
 当前文件</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -197,10 +197,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('algorithm.html
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt"><a class="el" href="mahony_8hpp_source.html">include/unimux/algorithm/estimation/observer/mahony.hpp</a></span>  </td><td class="markdownTableBodyNone">Mahony 姿态观测器,6/9 轴  </td><td class="markdownTableBodyNone"><a class="el" href="md_docs_2algorithm_2mahony.html" title="mahony.hpp">mahony.md</a>  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md292"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md256"></a>
 后续模块</h2>
 <p>阶段 2 范围内没有待实现文件。旧 <span class="tt">AHRS/QuaternionEKF</span> 的四元数状态 EKF 不再移植：它只估计 <span class="tt">[q, bx, by]</span>，功能被 <span class="tt">attitude_eskf</span> 覆盖，而误差状态加 Joseph 形式数值更稳。旧实现随旧 <span class="tt">thm</span> target 一起保留作参考，在 Device/Module 阶段退场。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md293"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md257"></a>
 数值约定</h2>
 <ul>
 <li>内部一律用 <span class="tt">float</span>。<span class="tt">Rad</span>、<span class="tt">Rpm</span> 这类单位类型只出现在设备接口的边界，进算法前转成裸数值。</li>
@@ -209,20 +209,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('algorithm.html
 <li>数值失败返回 NaN，不返回 <span class="tt">Result</span>。调用方在边界用 <span class="tt">is_finite()</span> 检查一次。轨迹生成是例外：返回 <span class="tt">PlanStatus</span>，因为一个 NaN 无法区分参数错误和物理上不可行。</li>
 <li>容差分成三个常量，各有明确用途，见 <a class="el" href="md_docs_2algorithm_2math.html" title="math.hpp">math.md</a>。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md294"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md258"></a>
 使用约束</h2>
 <ul>
 <li>算法接收输入、参数和显式 <span class="tt">dt</span>，不调用 <span class="tt">now()</span>。</li>
 <li>不在算法里做配置校验以外的错误上报，也不写日志。</li>
 <li>需要失败原因、来源、重试策略的地方属于 Module 或 Device，不属于这一层。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md295"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md259"></a>
 验证</h2>
 <div class="fragment"><div class="line">cmake -S Unimux/Tests -B build/tests</div>
 <div class="line">cmake --build build/tests --config Debug</div>
 <div class="line">ctest --test-dir build/tests -C Debug --output-on-failure</div>
 </div><!-- fragment --><p>Algorithm 目前 1545 项检查，覆盖标量函数边界、向量运算、四元数往返、万向节锁、矩阵乘法、转置与单位阵别名、各尺寸求逆（含量级参差、极端缩放和非有限输入）、LU 与 Cholesky 求解、极端数值、一阶与二阶滤波器的阶跃、频响、大基线衰减和低频稳定性、低频直流增益与恒定输入残差、参数重配与中间溢出保护、二阶带通的 -3 dB 边界、加速度门控的模长判据与迟滞、PID 的限幅与抗饱和、限变化率与分段恒 jerk 内核、梯形/五次/S 曲线的边界、退化分支与失败保持、在线重规划的直达与刹停策略、三种在线统计的均值方差与滑窗极值、Kalman 的预测校正与奇异拒绝、姿态 ESKF 的倾斜收敛、陀螺积分、磁航向修正与 Z 零偏开关、VQF 的陀螺积分、六轴/九轴收敛、静止检测、非法输入拒绝与复位、CRC 与奇偶校验。同一份测试可用 <span class="tt">arm-none-eabi-g++</span> 交叉编译。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md296"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md260"></a>
 文档索引</h2>
 <p><a class="el" href="md_docs_2algorithm_2accel__gate.html" title="accel_gate.hpp">accel_gate.hpp</a></p>
 <p><a class="el" href="md_docs_2algorithm_2attitude__eskf.html" title="attitude_eskf.hpp">attitude_eskf.hpp</a></p>

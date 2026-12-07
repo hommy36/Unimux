@@ -142,34 +142,300 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::WS2812Pattern Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>WS2812 像素缓存  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="ws2812_8hpp_source.html">ws2812.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:af2a17cf5437e40b39b69ad1b66df26b7" id="r_af2a17cf5437e40b39b69ad1b66df26b7"><td class="memItemLeft"><a id="af2a17cf5437e40b39b69ad1b66df26b7" name="af2a17cf5437e40b39b69ad1b66df26b7"></a>
-constexpr&#160;</td><td class="memItemRight"><b>WS2812Pattern</b> (std::uint8_t led_count) noexcept</td></tr>
-<tr class="memitem:a3af5faa2efaaaee2b2280f390f236749" id="r_a3af5faa2efaaaee2b2280f390f236749"><td class="memItemLeft"><a id="a3af5faa2efaaaee2b2280f390f236749" name="a3af5faa2efaaaee2b2280f390f236749"></a>
-constexpr bool&#160;</td><td class="memItemRight"><b>is_valid</b> () const noexcept</td></tr>
-<tr class="memitem:a0e1a1f41b08d823b06be18245f0cf874" id="r_a0e1a1f41b08d823b06be18245f0cf874"><td class="memItemLeft"><a id="a0e1a1f41b08d823b06be18245f0cf874" name="a0e1a1f41b08d823b06be18245f0cf874"></a>
-constexpr std::uint8_t&#160;</td><td class="memItemRight"><b>led_count</b> () const noexcept</td></tr>
-<tr class="memitem:aac4096751c1b75979bc8b3dbc8a1c37f" id="r_aac4096751c1b75979bc8b3dbc8a1c37f"><td class="memItemLeft"><a id="aac4096751c1b75979bc8b3dbc8a1c37f" name="aac4096751c1b75979bc8b3dbc8a1c37f"></a>
-constexpr std::uint16_t&#160;</td><td class="memItemRight"><b>bit_count</b> () const noexcept</td></tr>
-<tr class="memitem:ad9b33651e6d7628f9b74146bcda9b2a7" id="r_ad9b33651e6d7628f9b74146bcda9b2a7"><td class="memItemLeft"><a id="ad9b33651e6d7628f9b74146bcda9b2a7" name="ad9b33651e6d7628f9b74146bcda9b2a7"></a>
-void&#160;</td><td class="memItemRight"><b>set_pixel</b> (std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept</td></tr>
-<tr class="memitem:afbbe5398fb53451833a8654a97ce6ce3" id="r_afbbe5398fb53451833a8654a97ce6ce3"><td class="memItemLeft"><a id="afbbe5398fb53451833a8654a97ce6ce3" name="afbbe5398fb53451833a8654a97ce6ce3"></a>
-void&#160;</td><td class="memItemRight"><b>set_all</b> (std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept</td></tr>
+<tr class="memitem:af2a17cf5437e40b39b69ad1b66df26b7" id="r_af2a17cf5437e40b39b69ad1b66df26b7"><td class="memItemLeft">constexpr&#160;</td><td class="memItemRight"><a class="el" href="#af2a17cf5437e40b39b69ad1b66df26b7">WS2812Pattern</a> (std::uint8_t led_count) noexcept</td></tr>
+<tr class="memdesc:af2a17cf5437e40b39b69ad1b66df26b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">按灯珠数构造  <br /></td></tr>
+<tr class="memitem:a3af5faa2efaaaee2b2280f390f236749" id="r_a3af5faa2efaaaee2b2280f390f236749"><td class="memItemLeft">constexpr bool&#160;</td><td class="memItemRight"><a class="el" href="#a3af5faa2efaaaee2b2280f390f236749">is_valid</a> () const noexcept</td></tr>
+<tr class="memdesc:a3af5faa2efaaaee2b2280f390f236749"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断灯珠数是否合法  <br /></td></tr>
+<tr class="memitem:a0e1a1f41b08d823b06be18245f0cf874" id="r_a0e1a1f41b08d823b06be18245f0cf874"><td class="memItemLeft">constexpr std::uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a0e1a1f41b08d823b06be18245f0cf874">led_count</a> () const noexcept</td></tr>
+<tr class="memdesc:a0e1a1f41b08d823b06be18245f0cf874"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取灯珠数  <br /></td></tr>
+<tr class="memitem:aac4096751c1b75979bc8b3dbc8a1c37f" id="r_aac4096751c1b75979bc8b3dbc8a1c37f"><td class="memItemLeft">constexpr std::uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#aac4096751c1b75979bc8b3dbc8a1c37f">bit_count</a> () const noexcept</td></tr>
+<tr class="memdesc:aac4096751c1b75979bc8b3dbc8a1c37f"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取位流总位数  <br /></td></tr>
+<tr class="memitem:ad9b33651e6d7628f9b74146bcda9b2a7" id="r_ad9b33651e6d7628f9b74146bcda9b2a7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad9b33651e6d7628f9b74146bcda9b2a7">set_pixel</a> (std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept</td></tr>
+<tr class="memdesc:ad9b33651e6d7628f9b74146bcda9b2a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置单颗灯珠的颜色  <br /></td></tr>
+<tr class="memitem:afbbe5398fb53451833a8654a97ce6ce3" id="r_afbbe5398fb53451833a8654a97ce6ce3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afbbe5398fb53451833a8654a97ce6ce3">set_all</a> (std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept</td></tr>
+<tr class="memdesc:afbbe5398fb53451833a8654a97ce6ce3"><td class="mdescLeft">&#160;</td><td class="mdescRight">把所有灯珠设成同一颜色  <br /></td></tr>
 <tr class="memitem:aa5b9c83f438e4762bb7c97e07b607df7" id="r_aa5b9c83f438e4762bb7c97e07b607df7"><td class="memItemLeft"><a id="aa5b9c83f438e4762bb7c97e07b607df7" name="aa5b9c83f438e4762bb7c97e07b607df7"></a>
 void&#160;</td><td class="memItemRight"><b>clear</b> () noexcept</td></tr>
-<tr class="memitem:a3812d6ba72d8fc01c18bd6d727473fe7" id="r_a3812d6ba72d8fc01c18bd6d727473fe7"><td class="memTemplParams" colspan="2"><a id="a3812d6ba72d8fc01c18bd6d727473fe7" name="a3812d6ba72d8fc01c18bd6d727473fe7"></a>
-template&lt;typename Emit&gt; </td></tr>
-<tr class="memitem:a3812d6ba72d8fc01c18bd6d727473fe7 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><b>visit_bits</b> (Emit emit) const noexcept</td></tr>
+<tr class="memdesc:aa5b9c83f438e4762bb7c97e07b607df7"><td class="mdescLeft">&#160;</td><td class="mdescRight">把所有灯珠设为熄灭 <br /></td></tr>
+<tr class="memitem:a3812d6ba72d8fc01c18bd6d727473fe7" id="r_a3812d6ba72d8fc01c18bd6d727473fe7"><td class="memTemplParams" colspan="2">template&lt;typename Emit&gt; </td></tr>
+<tr class="memitem:a3812d6ba72d8fc01c18bd6d727473fe7 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3812d6ba72d8fc01c18bd6d727473fe7">visit_bits</a> (Emit emit) const noexcept</td></tr>
+<tr class="memdesc:a3812d6ba72d8fc01c18bd6d727473fe7"><td class="mdescLeft">&#160;</td><td class="mdescRight">按 GRB 顺序逐位回调  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a9222689696d851c02f2467d911161aa5" id="r_a9222689696d851c02f2467d911161aa5"><td class="memItemLeft"><a id="a9222689696d851c02f2467d911161aa5" name="a9222689696d851c02f2467d911161aa5"></a>
 static constexpr std::uint8_t&#160;</td><td class="memItemRight"><b>LED_MAX</b> = 8U</td></tr>
+<tr class="memdesc:a9222689696d851c02f2467d911161aa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">支持的灯珠数上限 <br /></td></tr>
 <tr class="memitem:ad333a943a960db6b7df99df6d5722ed4" id="r_ad333a943a960db6b7df99df6d5722ed4"><td class="memItemLeft"><a id="ad333a943a960db6b7df99df6d5722ed4" name="ad333a943a960db6b7df99df6d5722ed4"></a>
 static constexpr std::uint8_t&#160;</td><td class="memItemRight"><b>BITS_PER_LED</b> = 24U</td></tr>
+<tr class="memdesc:ad333a943a960db6b7df99df6d5722ed4"><td class="mdescLeft">&#160;</td><td class="mdescRight">每颗灯珠的位数,三种颜色各 8 位 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>WS2812 像素缓存 </p>
+<p>保存颜色并按 GRB 顺序展开成位流,两个后端共用。 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="af2a17cf5437e40b39b69ad1b66df26b7" name="af2a17cf5437e40b39b69ad1b66df26b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2a17cf5437e40b39b69ad1b66df26b7">&#9670;&#160;</a></span>WS2812Pattern()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::WS2812Pattern::WS2812Pattern </td>
+          <td>(</td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>led_count</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel explicit">explicit</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>按灯珠数构造 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">led_count</td><td>灯珠数,1 到 LED_MAX </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="aac4096751c1b75979bc8b3dbc8a1c37f" name="aac4096751c1b75979bc8b3dbc8a1c37f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac4096751c1b75979bc8b3dbc8a1c37f">&#9670;&#160;</a></span>bit_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint16_t unimux::device::WS2812Pattern::bit_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取位流总位数 </p>
+<dl class="section return"><dt>Returns</dt><dd>灯珠数乘 24 </dd></dl>
+
+</div>
+</div>
+<a id="a3af5faa2efaaaee2b2280f390f236749" name="a3af5faa2efaaaee2b2280f390f236749"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3af5faa2efaaaee2b2280f390f236749">&#9670;&#160;</a></span>is_valid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::WS2812Pattern::is_valid </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断灯珠数是否合法 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示在 1 到 LED_MAX 之间 </dd></dl>
+
+</div>
+</div>
+<a id="a0e1a1f41b08d823b06be18245f0cf874" name="a0e1a1f41b08d823b06be18245f0cf874"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e1a1f41b08d823b06be18245f0cf874">&#9670;&#160;</a></span>led_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint8_t unimux::device::WS2812Pattern::led_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取灯珠数 </p>
+<dl class="section return"><dt>Returns</dt><dd>灯珠数 </dd></dl>
+
+</div>
+</div>
+<a id="afbbe5398fb53451833a8654a97ce6ce3" name="afbbe5398fb53451833a8654a97ce6ce3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afbbe5398fb53451833a8654a97ce6ce3">&#9670;&#160;</a></span>set_all()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::WS2812Pattern::set_all </td>
+          <td>(</td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>r</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>g</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>把所有灯珠设成同一颜色 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">r</td><td>红色分量 </td></tr>
+    <tr><td class="paramname">g</td><td>绿色分量 </td></tr>
+    <tr><td class="paramname">b</td><td>蓝色分量 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ad9b33651e6d7628f9b74146bcda9b2a7" name="ad9b33651e6d7628f9b74146bcda9b2a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9b33651e6d7628f9b74146bcda9b2a7">&#9670;&#160;</a></span>set_pixel()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::WS2812Pattern::set_pixel </td>
+          <td>(</td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>index</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>r</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>g</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>设置单颗灯珠的颜色 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">index</td><td>灯珠下标,从 0 开始 </td></tr>
+    <tr><td class="paramname">r</td><td>红色分量 </td></tr>
+    <tr><td class="paramname">g</td><td>绿色分量 </td></tr>
+    <tr><td class="paramname">b</td><td>蓝色分量 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>下标越界时忽略,不报错。 </dd></dl>
+
+</div>
+</div>
+<a id="a3812d6ba72d8fc01c18bd6d727473fe7" name="a3812d6ba72d8fc01c18bd6d727473fe7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3812d6ba72d8fc01c18bd6d727473fe7">&#9670;&#160;</a></span>visit_bits()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Emit&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::WS2812Pattern::visit_bits </td>
+          <td>(</td>
+          <td class="paramtype">Emit</td>          <td class="paramname"><span class="paramname"><em>emit</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>按 GRB 顺序逐位回调 </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Emit</td><td>可调用对象,接收 bool,true 表示 1 码 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">emit</td><td>位回调 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/actuator/led/<a class="el" href="ws2812_8hpp_source.html">ws2812.hpp</a></li>
 </ul>

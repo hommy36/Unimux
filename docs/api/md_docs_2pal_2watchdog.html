@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
   <div class="headertitle"><div class="title">watchdog.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md688"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md652"></a></p>
 <p>看门狗只有一件事可做:主循环卡死时把系统拉回复位。契约因此极小——启动、喂狗、查状态。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md689"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md653"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>WatchdogPort</div>
 <div class="line">{</div>
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li><span class="tt">is_running()</span>:看门狗是否在运行；<span class="tt">true</span> 在运行，<span class="tt">false</span> 未启动。</li>
 </ul>
 <p>三个方法都是纯虚：后端要么完整实现这个接口，要么不继承它。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md690"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md654"></a>
 2. 语义</h1>
 <ul>
 <li><span class="tt">init()</span> 之前看门狗没跑，<span class="tt">is_running()</span> 返回 <span class="tt">false</span>。</li>
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li><span class="tt">kick()</span> 只是把计数器重装回去，不改变超时上限；超时上限在 <span class="tt">init()</span> 时就定死了。</li>
 <li><span class="tt">timeout</span> 是上限而不是精确值：后端按硬件的分频与重装值换算，实际超时不会超过请求值，误差在**一个预分频周期**以内（预分频 4 时是 4 个计数，约 125 µs @32 kHz）。正常量程内预分频取到最小值，实际超时与请求值基本一致（相对误差千分之几）；只有短到硬件最短间隔以下（250 µs @32 kHz）才会被钳到最短间隔。硬件表达不了的时长（超出量程）会返回错误，不会悄悄给一个更长的实际超时。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md691"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md655"></a>
 3. 典型用法</h1>
 <div class="fragment"><div class="line"><span class="comment">// 板级装配持有具体后端,并以端口引用交给主循环</span></div>
 <div class="line">pal::WatchdogPort &amp;watchdog = platform_watchdog;</div>
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <div class="line">    (void)watchdog.kick();     <span class="comment">// 周期性喂狗;主循环卡死则超时复位</span></div>
 <div class="line">}</div>
 </div><!-- fragment --><p>典型用法是启动时 <span class="tt">init(超时)</span>，之后在主循环里周期性 <span class="tt">kick()</span>；一旦主循环卡死，超时后硬件复位。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md692"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md656"></a>
 4. 注意事项</h1>
 <ul>
 <li>**启动后不能停**：独立看门狗（IWDG）一旦启动就不能再停，只能靠复位结束它的运行期。所以契约里**没有 <span class="tt">stop()</span>**。</li>

@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
   <div class="headertitle"><div class="title">fade.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md163"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md127"></a></p>
 <p>指数遗忘在线均值与方差。历史权重按 <span class="tt">exp(-dt/tau)</span> 衰减，给出指数加权总体方差。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md164"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md128"></a>
 结构</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">reset()</span>  </td><td class="markdownTableBodyNone">清空均值、方差和计数，保留时间常数  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md165"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md129"></a>
 算法</h1>
 <div class="fragment"><div class="line">retained = exp(-dt / tau)</div>
 <div class="line">alpha = 1 - retained</div>
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">average += alpha * deviation</div>
 <div class="line">variance = retained * (variance + alpha * deviation²)</div>
 </div><!-- fragment --><p><span class="tt">1 - alpha = exp(-dt/tau)</span> 保证时间常数是物理秒数，不随采样率变化。和 <span class="tt">FirstOrderLowPass</span> 的 <span class="tt">1 - exp(-2π fc dt)</span> 是同一套思路。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md166"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md130"></a>
 行为约定</h1>
 <ul>
 <li>首个样本直接作为均值，方差置 0。避免启动阶段被默认零值拉偏。</li>
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <li>计数达到 <span class="tt">uint32_t</span> 上限后饱和，不归零。触顶后仍判定为“样本充足”。</li>
 <li>方差理论非负，浮点舍入产生的极小负值被夹到 0。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md167"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md131"></a>
 示例</h1>
 <div class="fragment"><div class="line">FadeStatistics speed_stats{2.0f};    <span class="comment">// 2 秒遗忘</span></div>
 <div class="line"><span class="keywordflow">for</span> (;;) {</div>
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2algor
 <div class="line">        <span class="keyword">const</span> <span class="keywordtype">float</span> jitter = speed_stats.standard_deviation();</div>
 <div class="line">    }</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md168"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md132"></a>
 验证</h1>
 <ul>
 <li>首样本直接作为均值</li>

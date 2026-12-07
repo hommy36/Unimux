@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
 </div><!--header-->
 <div class="contents">
 
-<p>一次 IMU 采样。单位由字段类型携带,换算在驱动内完成。  
+<p>一次 IMU 采样  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="device_2sensor_2motion_2motion_8hpp_source.html">motion.hpp</a>&gt;</code></p>
@@ -152,7 +152,7 @@ Collaboration diagram for unimux::device::MotionSample:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1device_1_1_motion_sample__coll__graph.png" border="0" usemap="#aunimux_1_1device_1_1_motion_sample_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1device_1_1_motion_sample_coll__map" id="aunimux_1_1device_1_1_motion_sample_coll__map">
-<area shape="rect" title="一次 IMU 采样。单位由字段类型携带,换算在驱动内完成。" alt="" coords="5,101,204,127"/>
+<area shape="rect" title="一次 IMU 采样" alt="" coords="5,101,204,127"/>
 <area shape="rect" href="structunimux_1_1core_1_1_cel.html" title="摄氏度" alt="" coords="43,5,167,31"/>
 <area shape="poly" title=" " alt="" coords="107,45,107,101,102,101,102,45"/>
 </map>
@@ -162,22 +162,27 @@ Collaboration diagram for unimux::device::MotionSample:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a322cecd8268186018ac243ebe647e732" id="r_a322cecd8268186018ac243ebe647e732"><td class="memItemLeft"><a id="a322cecd8268186018ac243ebe647e732" name="a322cecd8268186018ac243ebe647e732"></a>
 std::array&lt; <a class="el" href="structunimux_1_1core_1_1_mps2.html">core::Mps2</a>, 3 &gt;&#160;</td><td class="memItemRight"><b>accel</b> {}</td></tr>
+<tr class="memdesc:a322cecd8268186018ac243ebe647e732"><td class="mdescLeft">&#160;</td><td class="mdescRight">三轴加速度 <br /></td></tr>
 <tr class="memitem:ac02b594ae139908a07b9fd13b48eeb3f" id="r_ac02b594ae139908a07b9fd13b48eeb3f"><td class="memItemLeft"><a id="ac02b594ae139908a07b9fd13b48eeb3f" name="ac02b594ae139908a07b9fd13b48eeb3f"></a>
 std::array&lt; <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a>, 3 &gt;&#160;</td><td class="memItemRight"><b>gyro</b> {}</td></tr>
+<tr class="memdesc:ac02b594ae139908a07b9fd13b48eeb3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">三轴角速度 <br /></td></tr>
 <tr class="memitem:aa84bf9e50698f6533253212fffd48a8f" id="r_aa84bf9e50698f6533253212fffd48a8f"><td class="memItemLeft"><a id="aa84bf9e50698f6533253212fffd48a8f" name="aa84bf9e50698f6533253212fffd48a8f"></a>
 std::array&lt; <a class="el" href="structunimux_1_1core_1_1u_t.html">core::uT</a>, 3 &gt;&#160;</td><td class="memItemRight"><b>mag</b> {}</td></tr>
+<tr class="memdesc:aa84bf9e50698f6533253212fffd48a8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">三轴磁感应强度 <br /></td></tr>
 <tr class="memitem:a2142bf4cb15b65177dd3f213446611c8" id="r_a2142bf4cb15b65177dd3f213446611c8"><td class="memItemLeft"><a id="a2142bf4cb15b65177dd3f213446611c8" name="a2142bf4cb15b65177dd3f213446611c8"></a>
 <a class="el" href="structunimux_1_1core_1_1_cel.html">core::Cel</a>&#160;</td><td class="memItemRight"><b>temperature</b> {}</td></tr>
+<tr class="memdesc:a2142bf4cb15b65177dd3f213446611c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">芯片温度 <br /></td></tr>
 <tr class="memitem:a6fae4cb28f8e21e9d02e50829b27e830" id="r_a6fae4cb28f8e21e9d02e50829b27e830"><td class="memItemLeft"><a id="a6fae4cb28f8e21e9d02e50829b27e830" name="a6fae4cb28f8e21e9d02e50829b27e830"></a>
 <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a>&#160;</td><td class="memItemRight"><b>timestamp</b> {}</td></tr>
-<tr class="memitem:a734057176ff3c7b0f5442d0a96d721f4" id="r_a734057176ff3c7b0f5442d0a96d721f4"><td class="memItemLeft"><a class="el" href="namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4a">MotionChannels</a>&#160;</td><td class="memItemRight"><a class="el" href="#a734057176ff3c7b0f5442d0a96d721f4">fresh</a> {MotionChannels::Accel | MotionChannels::Gyro}</td></tr>
-<tr class="memdesc:a734057176ff3c7b0f5442d0a96d721f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">本次合并里「新到」的通道  <br /></td></tr>
+<tr class="memdesc:a6fae4cb28f8e21e9d02e50829b27e830"><td class="mdescLeft">&#160;</td><td class="mdescRight">这一帧的采样时刻 <br /></td></tr>
+<tr class="memitem:a734057176ff3c7b0f5442d0a96d721f4" id="r_a734057176ff3c7b0f5442d0a96d721f4"><td class="memItemLeft"><a class="el" href="namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4a">MotionChannels</a>&#160;</td><td class="memItemRight"><a class="el" href="#a734057176ff3c7b0f5442d0a96d721f4">fresh</a> {<a class="el" href="namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4aa050aa084e8ddadcadc28a30a5bc391b1">MotionChannels::Accel</a> | <a class="el" href="namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4aaf613d2d84bfcc9538ab8da90946cadac">MotionChannels::Gyro</a>}</td></tr>
+<tr class="memdesc:a734057176ff3c7b0f5442d0a96d721f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">本次合并里新到的通道  <br /></td></tr>
 <tr class="memitem:a07d09863f93f8cb0cd7b4d35441bf19f" id="r_a07d09863f93f8cb0cd7b4d35441bf19f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a07d09863f93f8cb0cd7b4d35441bf19f">is_valid</a> {false}</td></tr>
 <tr class="memdesc:a07d09863f93f8cb0cd7b4d35441bf19f"><td class="mdescLeft">&#160;</td><td class="mdescRight">样本结构可用  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>一次 IMU 采样。单位由字段类型携带,换算在驱动内完成。 </p>
-<dl class="section note"><dt>Note</dt><dd>三轴用 std::array&lt;强类型,3&gt; 而不是 float[3]:加速度和陀螺仪形状相同, 裸数组最容易在调用点传反,强类型能把这类错误挡在编译期。 </dd></dl>
+<div class="textblock"><p>一次 IMU 采样 </p>
+<dl class="section note"><dt>Note</dt><dd>三轴用 std::array 加星型类型而不是 float[3]:加速度和陀螺仪形状相同, 裸数组最容易在调用点传反,强类型能把这类错误挡在编译期。 </dd></dl>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a734057176ff3c7b0f5442d0a96d721f4" name="a734057176ff3c7b0f5442d0a96d721f4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a734057176ff3c7b0f5442d0a96d721f4">&#9670;&#160;</a></span>fresh</h2>
@@ -186,13 +191,13 @@ std::array&lt; <a class="el" href="structunimux_1_1core_1_1u_t.html">core::uT</a
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4a">MotionChannels</a> unimux::device::MotionSample::fresh {MotionChannels::Accel | MotionChannels::Gyro}</td>
+          <td class="memname"><a class="el" href="namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4a">MotionChannels</a> unimux::device::MotionSample::fresh {<a class="el" href="namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4aa050aa084e8ddadcadc28a30a5bc391b1">MotionChannels::Accel</a> | <a class="el" href="namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4aaf613d2d84bfcc9538ab8da90946cadac">MotionChannels::Gyro</a>}</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>本次合并里「新到」的通道 </p>
-<dl class="section note"><dt>Note</dt><dd>语义是「这一次新读到的」,不是「曾经有过」。 这是让滤波器按各通道真实 ODR 更新的前提:磁力计 100 Hz + 采集 1 kHz 时, 900 次采集里 mag 不在 fresh 里,就不会被以 1 kHz 重复喂给姿态估计。 </dd>
+<p>本次合并里新到的通道 </p>
+<dl class="section note"><dt>Note</dt><dd>语义是「这一次新读到的」,不是「曾经有过」。 这是让滤波器按各通道真实 ODR 更新的前提:磁力计 100 Hz 而采集 1 kHz 时, 900 次采集里 mag 不在 fresh 里,就不会被以 1 kHz 重复喂给姿态估计。 </dd>
 <dd>
 默认值正好覆盖一体式 6 轴驱动的行为,它们一行都不用改。 </dd></dl>
 
@@ -211,7 +216,7 @@ std::array&lt; <a class="el" href="structunimux_1_1core_1_1u_t.html">core::uT</a
 </div><div class="memdoc">
 
 <p>样本结构可用 </p>
-<dl class="section note"><dt>Note</dt><dd>语义是「至少有一个通道读到过值」,与 fresh 正交:fresh 说「这一拍新到」, is_valid 说「这份数据存在」。驱动读失败或从未读到数据时为 false。 上层据此区分「来源出错」与「这一拍没有新数据」,两者不能混为一谈。 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>语义是「至少有一个通道读到过值」,与 fresh 正交:fresh 说这一拍新到, is_valid 说这份数据存在。驱动读失败或从未读到数据时为 false。 上层据此区分来源出错与这一拍没有新数据。 </dd></dl>
 
 </div>
 </div>

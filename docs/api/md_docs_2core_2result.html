@@ -142,12 +142,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
   <div class="headertitle"><div class="title">result.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md409"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md373"></a></p>
 <p>带值返回的错误容器。只关心成败的接口继续返回 <span class="tt">Status</span>，<span class="tt">Result&lt;T&gt;</span> 用来同时带回「值」和「失败原因」。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md410"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md374"></a>
 为什么这样设计</h1>
 <p><span class="tt">Status</span> 只能表达「成败 + 来源」，带不了值。需要同时返回值和失败原因时，原先有三种变通：<span class="tt">bool f(T&amp; out)</span>（原因被压成 false，出参在失败时是垃圾值）、<span class="tt">size_t f(...)</span>（0 既是「没数据」也是「出错」）、哨兵返回值（<span class="tt">add()</span> 返回 <span class="tt">MAX_XXX</span> 表示失败）。<span class="tt">Result&lt;T&gt;</span> 把这些收成一种形状：值在返回值里，原因是 <span class="tt">Status</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md411"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md375"></a>
 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> T&gt; <span class="keyword">class </span>[[nodiscard]] Result;</div>
 <div class="line"> </div>
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <div class="ttc" id="aresult_8hpp_html_a10fa2541b30e8f0ade8fb46c4a46a43f"><div class="ttname"><a href="result_8hpp.html#a10fa2541b30e8f0ade8fb46c4a46a43f">UNIMUX_TRY</a></div><div class="ttdeci">#define UNIMUX_TRY(expr)</div><div class="ttdoc">传播 Status：失败时从当前函数返回同一个 Status</div><div class="ttdef"><b>Definition</b> result.hpp:142</div></div>
 <div class="ttc" id="aresult_8hpp_html_a8a3f39e25403a500a919955ef7227a7c"><div class="ttname"><a href="result_8hpp.html#a8a3f39e25403a500a919955ef7227a7c">UNIMUX_TRY_ASSIGN</a></div><div class="ttdeci">#define UNIMUX_TRY_ASSIGN(var, expr)</div><div class="ttdoc">取值并传播失败：失败时从当前函数返回 Status，成功时把值赋给 var</div><div class="ttdef"><b>Definition</b> result.hpp:156</div></div>
 </div><!-- fragment --><p><span class="tt"><a class="el" href="result_8hpp.html#a8a3f39e25403a500a919955ef7227a7c" title="取值并传播失败：失败时从当前函数返回 Status，成功时把值赋给 var">UNIMUX_TRY_ASSIGN</a></span> 展开是语句序列，只能用在代码块内，不能当表达式。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md412"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md376"></a>
 约束与坑</h1>
 <ul>
 <li>**失败构造有两个重载**：<span class="tt">return {StatusCode::X, Source::Y}</span> 走三元组那个，<span class="tt">return some_status</span> 走 <span class="tt">Status</span> 那个。两者不能合并：<span class="tt">Result</span> 不是聚合体，花括号初始化时元素是各自独立的构造函数实参，只带一个 <span class="tt">Status</span> 形参的构造函数接不住 <span class="tt">{code, source}</span> 两项。<span class="tt">Status</span> 自己能用这种写法，是因为它本身是聚合体。</li>
@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <li>**不要把 <span class="tt">Status</span> 包成 <span class="tt">Result&lt;Status&gt;</span>**：只关心成败的接口直接返回 <span class="tt">Status</span>。</li>
 <li>**业务语义的 bool 不改**：<span class="tt">CANRouter::dispatch</span>（有没有匹配路由）、<span class="tt">DJIMotor::feed</span>（这不是我的帧）、<span class="tt">SampleService::SampleFunction</span>（这一拍没有有效样本）都不是错误。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md413"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md377"></a>
 验证方法</h1>
 <p><span class="tt">Tests/Core/core_tests.cpp</span> 覆盖：默认构造、失败构造、值构造、<span class="tt">value_or</span> 在失败路径、<span class="tt">value()</span> 的断言、<span class="tt"><a class="el" href="result_8hpp.html#a10fa2541b30e8f0ade8fb46c4a46a43f" title="传播 Status：失败时从当前函数返回同一个 Status">UNIMUX_TRY</a></span> / <span class="tt"><a class="el" href="result_8hpp.html#a8a3f39e25403a500a919955ef7227a7c" title="取值并传播失败：失败时从当前函数返回 Status，成功时把值赋给 var">UNIMUX_TRY_ASSIGN</a></span> 的提前返回、<span class="tt">Result&lt;bool&gt;</span> 与 <span class="tt">Status</span> 的区分。 </p>
 </div></div><!-- contents -->

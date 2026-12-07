@@ -142,21 +142,33 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::TOFSenseConfig Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><a class="el" href="classunimux_1_1device_1_1_t_o_f_sense.html" title="北醒 TOFSense 激光测距">TOFSense</a> 的配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="tof__sense_8hpp_source.html">tof_sense.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a8704e34675af2ae14c627bddf3592b6b" id="r_a8704e34675af2ae14c627bddf3592b6b"><td class="memItemLeft"><a id="a8704e34675af2ae14c627bddf3592b6b" name="a8704e34675af2ae14c627bddf3592b6b"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>device_id</b> {0xFFU}</td></tr>
+<tr class="memdesc:a8704e34675af2ae14c627bddf3592b6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">模块 ID;0xFF 表示 UART 不校验,CAN 必须给具体值 <br /></td></tr>
 <tr class="memitem:a8a724f7955d915f983dcaecb74381010" id="r_a8a724f7955d915f983dcaecb74381010"><td class="memItemLeft"><a id="a8a724f7955d915f983dcaecb74381010" name="a8a724f7955d915f983dcaecb74381010"></a>
 std::uint32_t&#160;</td><td class="memItemRight"><b>can_base_id</b> {0x200U}</td></tr>
+<tr class="memdesc:a8a724f7955d915f983dcaecb74381010"><td class="mdescLeft">&#160;</td><td class="mdescRight">CAN 帧 ID 基址,实际 ID 为它加模块 ID. <br /></td></tr>
 <tr class="memitem:af39c7bf395cbc15f3f4d15ae3dfac6bd" id="r_af39c7bf395cbc15f3f4d15ae3dfac6bd"><td class="memItemLeft"><a id="af39c7bf395cbc15f3f4d15ae3dfac6bd" name="af39c7bf395cbc15f3f4d15ae3dfac6bd"></a>
 float&#160;</td><td class="memItemRight"><b>min_distance_m</b> {0.02f}</td></tr>
+<tr class="memdesc:af39c7bf395cbc15f3f4d15ae3dfac6bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">量程下限,单位米 <br /></td></tr>
 <tr class="memitem:a863ff5bd15a9d95eb46b7fe0dfcb9e41" id="r_a863ff5bd15a9d95eb46b7fe0dfcb9e41"><td class="memItemLeft"><a id="a863ff5bd15a9d95eb46b7fe0dfcb9e41" name="a863ff5bd15a9d95eb46b7fe0dfcb9e41"></a>
 float&#160;</td><td class="memItemRight"><b>max_distance_m</b> {8.0f}</td></tr>
+<tr class="memdesc:a863ff5bd15a9d95eb46b7fe0dfcb9e41"><td class="mdescLeft">&#160;</td><td class="mdescRight">量程上限,单位米 <br /></td></tr>
 <tr class="memitem:aa7b428da72c47a79edc4fe3b95c334c4" id="r_aa7b428da72c47a79edc4fe3b95c334c4"><td class="memItemLeft"><a id="aa7b428da72c47a79edc4fe3b95c334c4" name="aa7b428da72c47a79edc4fe3b95c334c4"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>online_timeout</b> {std::chrono::milliseconds{150}}</td></tr>
+<tr class="memdesc:aa7b428da72c47a79edc4fe3b95c334c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">超过此时长没有新帧判为离线 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p><a class="el" href="classunimux_1_1device_1_1_t_o_f_sense.html" title="北醒 TOFSense 激光测距">TOFSense</a> 的配置 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/sensor/distance/<a class="el" href="tof__sense_8hpp_source.html">tof_sense.hpp</a></li>
 </ul>
 </div><!-- contents -->

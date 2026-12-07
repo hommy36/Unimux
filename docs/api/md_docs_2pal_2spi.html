@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
   <div class="headertitle"><div class="title">SPI 总线 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md656"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md620"></a></p>
 <p>一次调用完成一次 SPI 事务：按需拉低片选，按段收发字节，再拉高片选。</p>
 <ul>
 <li>每个段 <span class="tt">tx_size</span> 与 <span class="tt">rx_size</span> 可以不同，时钟数取较大值；短的一侧补 <span class="tt">0xFF</span> 或丢弃多余接收。</li>
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>多个段在同一个片选窗口内连续执行。</li>
 </ul>
 <p>不负责：多设备仲裁、寄存器语义、DMA 生命周期。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md657"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md621"></a>
 1. 契约</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>SPISegment</div>
 <div class="line">{</div>
@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <td class="markdownTableBodyNone">HAL 返回错误或超时  </td><td class="markdownTableBodyNone"><span class="tt">PlatformError</span>，<span class="tt">detail</span> 为 HAL 返回码，片选已经恢复高电平  </td></tr>
 </table>
 <p><span class="tt">timeout</span> 是每次 HAL 调用的超时，<span class="tt">0</span> 表示不等待。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md658"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md622"></a>
 2. 用法</h1>
 <p>调用方用公开的 <span class="tt">write</span> / <span class="tt">read</span> / <span class="tt">write_read</span>，不直接调 <span class="tt">transfer</span>。</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &quot;<a class="code" href="platform_8hpp.html">unimux/pal/platform/platform.hpp</a>&quot;</span></div>
@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 </div><!-- fragment --><p>不控制片选（多设备共用总线时由上层统一处理）：</p>
 <div class="fragment"><div class="line">(void)spi1.write_read(<span class="keyword">nullptr</span>, tx, rx, core::ms{10});</div>
 </div><!-- fragment --><p><span class="tt">write_read</span> 的 <span class="tt">rx</span> 长度不能小于 <span class="tt">tx</span>，否则返回 <span class="tt">InvalidArgument</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md659"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md623"></a>
 3. 异步传输（DMA）</h1>
 <p><span class="tt">submit</span> 与同步方法在**同一个 <span class="tt">SPIPort</span> 上**：提交后立即返回，完成时回调。没有 DMA 的后端沿用默认实现，直接返回 <span class="tt">Unsupported</span>，设备不需要探测能力。</p>
 <p>同步与异步共用一台状态机，所以同一条总线上二者互斥；<span class="tt">is_busy()</span> 报的是**整条总线**的占用情况（阻塞事务在跑也算忙），不是「异步在跑」。</p>
@@ -295,7 +295,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 </table>
 <p><span class="tt">abort</span> 只能在任务上下文调用，中止后不回调；调用方需要自己记录“这次事务没有结果”。</p>
 <p>抢占总线到启动 DMA 这一段（含暂存拷贝与缓存维护）后端持有中断掩码，<span class="tt">abort()</span> 插不进来。否则 <span class="tt">abort()</span> 会把状态改成中止并清掉回调，而 <span class="tt">submit()</span> 随后仍会拉低片选并启动 DMA，留下没人收尾的在途传输——片选停在低电平，总线永久占用。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md660"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md624"></a>
 4. 实现细节</h1>
 <ul>
 <li>片选用 RAII 守卫，任何返回路径都会恢复高电平。</li>
@@ -305,7 +305,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>HAL2 的异步回调通过 <span class="tt">USE_HAL_SPI_REGISTER_CALLBACKS</span> 注册；未开启时由驱动定义 <span class="tt">HAL_SPI_TxRxCpltCallback</span> / <span class="tt">HAL_SPI_ErrorCallback</span> 弱回调。</li>
 <li>片选是 <span class="tt">CSPin</span> 对象（GPIO + Pin + 极性），<span class="tt">nullptr</span> 表示本次事务不控制片选；不再借 <span class="tt">Pin</span> 的数值空间表达「无片选」，所以不存在哨兵值与合法引脚冲突的问题。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md661"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md625"></a>
 5. 总线原子性与并发</h1>
 <ul>
 <li>**原子性**：一次 transfer 在总线层面是原子的，不会与同总线的其它传输交错。同一片选窗口内的多个段连续执行，中间不会被别的传输插进来。</li>
@@ -315,7 +315,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>**同一个 HAL 句柄只能包装一次**：第二个实例不注册（拿不到槽位），它的同步接口与 <span class="tt">submit</span> 一律返回 <span class="tt">NotInitialized</span>，既不会去抢先注册实例的外设，也不会重复注册 HAL 回调。注册表满时同样如此。</li>
 <li>阻塞调用耗时与字节数和分频有关，不要在中断里做。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md662"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md626"></a>
 6. 验证清单</h1>
 <ul class="check">
 <li class="unchecked">MOSI 接 MISO 回环，<span class="tt">transfer</span> 收到的数据与发送一致。</li>

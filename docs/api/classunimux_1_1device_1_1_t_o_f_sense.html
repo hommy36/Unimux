@@ -142,30 +142,310 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::TOFSense Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>北醒 <a class="el" href="classunimux_1_1device_1_1_t_o_f_sense.html" title="北醒 TOFSense 激光测距">TOFSense</a> 激光测距  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="tof__sense_8hpp_source.html">tof_sense.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a7b49d5cd981fac63d574e1b4e2873036" id="r_a7b49d5cd981fac63d574e1b4e2873036"><td class="memItemLeft"><a id="a7b49d5cd981fac63d574e1b4e2873036" name="a7b49d5cd981fac63d574e1b4e2873036"></a>
-&#160;</td><td class="memItemRight"><b>TOFSense</b> (<a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart, const <a class="el" href="structunimux_1_1device_1_1_t_o_f_sense_config.html">TOFSenseConfig</a> &amp;config) noexcept</td></tr>
-<tr class="memitem:a1d5b2974f550306f2133bd504192fd11" id="r_a1d5b2974f550306f2133bd504192fd11"><td class="memItemLeft"><a id="a1d5b2974f550306f2133bd504192fd11" name="a1d5b2974f550306f2133bd504192fd11"></a>
-&#160;</td><td class="memItemRight"><b>TOFSense</b> (<a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;can, const <a class="el" href="structunimux_1_1device_1_1_t_o_f_sense_config.html">TOFSenseConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memitem:a7b49d5cd981fac63d574e1b4e2873036" id="r_a7b49d5cd981fac63d574e1b4e2873036"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7b49d5cd981fac63d574e1b4e2873036">TOFSense</a> (<a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart, const <a class="el" href="structunimux_1_1device_1_1_t_o_f_sense_config.html">TOFSenseConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:a7b49d5cd981fac63d574e1b4e2873036"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定 UART 接口  <br /></td></tr>
+<tr class="memitem:a1d5b2974f550306f2133bd504192fd11" id="r_a1d5b2974f550306f2133bd504192fd11"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1d5b2974f550306f2133bd504192fd11">TOFSense</a> (<a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;can, const <a class="el" href="structunimux_1_1device_1_1_t_o_f_sense_config.html">TOFSenseConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:a1d5b2974f550306f2133bd504192fd11"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定 CAN 接口  <br /></td></tr>
 <tr class="memitem:a1b125f44cffb41c3f9998c8229134539" id="r_a1b125f44cffb41c3f9998c8229134539"><td class="memItemLeft"><a id="a1b125f44cffb41c3f9998c8229134539" name="a1b125f44cffb41c3f9998c8229134539"></a>
 &#160;</td><td class="memItemRight"><b>TOFSense</b> (const TOFSense &amp;)=delete</td></tr>
+<tr class="memdesc:a1b125f44cffb41c3f9998c8229134539"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有端口指针与解析状态 <br /></td></tr>
 <tr class="memitem:acc158c72eb125b440aa85bccb21f44ab" id="r_acc158c72eb125b440aa85bccb21f44ab"><td class="memItemLeft"><a id="acc158c72eb125b440aa85bccb21f44ab" name="acc158c72eb125b440aa85bccb21f44ab"></a>
-TOFSense &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const TOFSense &amp;)=delete</td></tr>
-<tr class="memitem:ad565a5a76ea9c5616f006a5b92858550" id="r_ad565a5a76ea9c5616f006a5b92858550"><td class="memItemLeft"><a id="ad565a5a76ea9c5616f006a5b92858550" name="ad565a5a76ea9c5616f006a5b92858550"></a>
-bool&#160;</td><td class="memItemRight"><b>poll</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
-<tr class="memitem:aa02d4ad0f42e8270c757dd6931b64514" id="r_aa02d4ad0f42e8270c757dd6931b64514"><td class="memItemLeft"><a id="aa02d4ad0f42e8270c757dd6931b64514" name="aa02d4ad0f42e8270c757dd6931b64514"></a>
-bool&#160;</td><td class="memItemRight"><b>feed</b> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
-<tr class="memitem:a7e9d1017daf7eceb7526564badd1174c" id="r_a7e9d1017daf7eceb7526564badd1174c"><td class="memItemLeft"><a id="a7e9d1017daf7eceb7526564badd1174c" name="a7e9d1017daf7eceb7526564badd1174c"></a>
-<a class="el" href="structunimux_1_1device_1_1_t_o_f_sense_sample.html">TOFSenseSample</a>&#160;</td><td class="memItemRight"><b>sample</b> () const noexcept</td></tr>
-<tr class="memitem:adaea136879862971d8aad3f92cda4a01" id="r_adaea136879862971d8aad3f92cda4a01"><td class="memItemLeft"><a id="adaea136879862971d8aad3f92cda4a01" name="adaea136879862971d8aad3f92cda4a01"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>sample_version</b> () const noexcept</td></tr>
-<tr class="memitem:a081e46fa41bdc0e86cca84fd3ba86b00" id="r_a081e46fa41bdc0e86cca84fd3ba86b00"><td class="memItemLeft"><a id="a081e46fa41bdc0e86cca84fd3ba86b00" name="a081e46fa41bdc0e86cca84fd3ba86b00"></a>
-bool&#160;</td><td class="memItemRight"><b>is_online</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
-<tr class="memitem:a49620b4e4ea83dc6156e07f6e190aaf2" id="r_a49620b4e4ea83dc6156e07f6e190aaf2"><td class="memItemLeft"><a id="a49620b4e4ea83dc6156e07f6e190aaf2" name="a49620b4e4ea83dc6156e07f6e190aaf2"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>bad_frame_count</b> () const noexcept</td></tr>
+<a class="el" href="#a7b49d5cd981fac63d574e1b4e2873036">TOFSense</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a7b49d5cd981fac63d574e1b4e2873036">TOFSense</a> &amp;)=delete</td></tr>
+<tr class="memitem:ad565a5a76ea9c5616f006a5b92858550" id="r_ad565a5a76ea9c5616f006a5b92858550"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ad565a5a76ea9c5616f006a5b92858550">poll</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
+<tr class="memdesc:ad565a5a76ea9c5616f006a5b92858550"><td class="mdescLeft">&#160;</td><td class="mdescRight">从串口环形缓冲解析一帧  <br /></td></tr>
+<tr class="memitem:aa02d4ad0f42e8270c757dd6931b64514" id="r_aa02d4ad0f42e8270c757dd6931b64514"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aa02d4ad0f42e8270c757dd6931b64514">feed</a> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
+<tr class="memdesc:aa02d4ad0f42e8270c757dd6931b64514"><td class="mdescLeft">&#160;</td><td class="mdescRight">解析由路由器分发的 CAN 帧  <br /></td></tr>
+<tr class="memitem:a7e9d1017daf7eceb7526564badd1174c" id="r_a7e9d1017daf7eceb7526564badd1174c"><td class="memItemLeft"><a class="el" href="structunimux_1_1device_1_1_t_o_f_sense_sample.html">TOFSenseSample</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7e9d1017daf7eceb7526564badd1174c">sample</a> () const noexcept</td></tr>
+<tr class="memdesc:a7e9d1017daf7eceb7526564badd1174c"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取最近一次测距结果  <br /></td></tr>
+<tr class="memitem:adaea136879862971d8aad3f92cda4a01" id="r_adaea136879862971d8aad3f92cda4a01"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#adaea136879862971d8aad3f92cda4a01">sample_version</a> () const noexcept</td></tr>
+<tr class="memdesc:adaea136879862971d8aad3f92cda4a01"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取结果版本号  <br /></td></tr>
+<tr class="memitem:a081e46fa41bdc0e86cca84fd3ba86b00" id="r_a081e46fa41bdc0e86cca84fd3ba86b00"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a081e46fa41bdc0e86cca84fd3ba86b00">is_online</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
+<tr class="memdesc:a081e46fa41bdc0e86cca84fd3ba86b00"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断设备是否在线  <br /></td></tr>
+<tr class="memitem:a49620b4e4ea83dc6156e07f6e190aaf2" id="r_a49620b4e4ea83dc6156e07f6e190aaf2"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a49620b4e4ea83dc6156e07f6e190aaf2">bad_frame_count</a> () const noexcept</td></tr>
+<tr class="memdesc:a49620b4e4ea83dc6156e07f6e190aaf2"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计无效帧数  <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>北醒 <a class="el" href="classunimux_1_1device_1_1_t_o_f_sense.html" title="北醒 TOFSense 激光测距">TOFSense</a> 激光测距 </p>
+<p>两个构造函数分别绑定 UART 与 CAN,只有被绑定的那条路径会工作: 另一个接口的 poll 或 feed 会恒返回 false。 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a7b49d5cd981fac63d574e1b4e2873036" name="a7b49d5cd981fac63d574e1b4e2873036"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b49d5cd981fac63d574e1b4e2873036">&#9670;&#160;</a></span>TOFSense() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::TOFSense::TOFSense </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>uart</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_t_o_f_sense_config.html">TOFSenseConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定 UART 接口 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uart</td><td>串口端口,生命周期须覆盖本对象 </td></tr>
+    <tr><td class="paramname">config</td><td>配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a1d5b2974f550306f2133bd504192fd11" name="a1d5b2974f550306f2133bd504192fd11"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d5b2974f550306f2133bd504192fd11">&#9670;&#160;</a></span>TOFSense() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::TOFSense::TOFSense </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>can</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_t_o_f_sense_config.html">TOFSenseConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定 CAN 接口 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">can</td><td>CAN 端口,生命周期须覆盖本对象 </td></tr>
+    <tr><td class="paramname">config</td><td>配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a49620b4e4ea83dc6156e07f6e190aaf2" name="a49620b4e4ea83dc6156e07f6e190aaf2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49620b4e4ea83dc6156e07f6e190aaf2">&#9670;&#160;</a></span>bad_frame_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::TOFSense::bad_frame_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计无效帧数 </p>
+<dl class="section return"><dt>Returns</dt><dd>收到过但校验失败或帧长不足的帧数 </dd></dl>
+
+</div>
+</div>
+<a id="aa02d4ad0f42e8270c757dd6931b64514" name="aa02d4ad0f42e8270c757dd6931b64514"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa02d4ad0f42e8270c757dd6931b64514">&#9670;&#160;</a></span>feed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::TOFSense::feed </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>frame</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>解析由路由器分发的 CAN 帧 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">frame</td><td>收到的帧 </td></tr>
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示解析到一帧 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>ID 不匹配或帧长不足返回 false。UART 接口上恒返回 false。 </dd></dl>
+
+</div>
+</div>
+<a id="a081e46fa41bdc0e86cca84fd3ba86b00" name="a081e46fa41bdc0e86cca84fd3ba86b00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a081e46fa41bdc0e86cca84fd3ba86b00">&#9670;&#160;</a></span>is_online()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::TOFSense::is_online </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断设备是否在线 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示在 online_timeout 内收到过帧 </dd></dl>
+
+</div>
+</div>
+<a id="ad565a5a76ea9c5616f006a5b92858550" name="ad565a5a76ea9c5616f006a5b92858550"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad565a5a76ea9c5616f006a5b92858550">&#9670;&#160;</a></span>poll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::TOFSense::poll </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>从串口环形缓冲解析一帧 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示解析到一帧 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>CAN 接口上恒返回 false。 </dd></dl>
+
+</div>
+</div>
+<a id="a7e9d1017daf7eceb7526564badd1174c" name="a7e9d1017daf7eceb7526564badd1174c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e9d1017daf7eceb7526564badd1174c">&#9670;&#160;</a></span>sample()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1device_1_1_t_o_f_sense_sample.html">TOFSenseSample</a> unimux::device::TOFSense::sample </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取最近一次测距结果 </p>
+<dl class="section return"><dt>Returns</dt><dd>结果副本 </dd></dl>
+
+</div>
+</div>
+<a id="adaea136879862971d8aad3f92cda4a01" name="adaea136879862971d8aad3f92cda4a01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adaea136879862971d8aad3f92cda4a01">&#9670;&#160;</a></span>sample_version()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::TOFSense::sample_version </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取结果版本号 </p>
+<dl class="section return"><dt>Returns</dt><dd>每解析一帧有效数据加一 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/sensor/distance/<a class="el" href="tof__sense_8hpp_source.html">tof_sense.hpp</a></li>
 </ul>

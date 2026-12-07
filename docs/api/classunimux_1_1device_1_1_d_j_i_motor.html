@@ -142,54 +142,636 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::DJIMotor Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>单台大疆电机  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="dji__motor_8hpp_source.html">dji_motor.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a04d26cc1f0344f2b30af0dd8376ba1ab" id="r_a04d26cc1f0344f2b30af0dd8376ba1ab"><td class="memItemLeft"><a id="a04d26cc1f0344f2b30af0dd8376ba1ab" name="a04d26cc1f0344f2b30af0dd8376ba1ab"></a>
-&#160;</td><td class="memItemRight"><b>DJIMotor</b> (const <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_config.html">DJIMotorConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memitem:a04d26cc1f0344f2b30af0dd8376ba1ab" id="r_a04d26cc1f0344f2b30af0dd8376ba1ab"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a04d26cc1f0344f2b30af0dd8376ba1ab">DJIMotor</a> (const <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_config.html">DJIMotorConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:a04d26cc1f0344f2b30af0dd8376ba1ab"><td class="mdescLeft">&#160;</td><td class="mdescRight">用配置构造  <br /></td></tr>
 <tr class="memitem:a32e4b5d7e41aad5cbb69b7936ecdef9f" id="r_a32e4b5d7e41aad5cbb69b7936ecdef9f"><td class="memItemLeft"><a id="a32e4b5d7e41aad5cbb69b7936ecdef9f" name="a32e4b5d7e41aad5cbb69b7936ecdef9f"></a>
 &#160;</td><td class="memItemRight"><b>DJIMotor</b> (const DJIMotor &amp;)=delete</td></tr>
+<tr class="memdesc:a32e4b5d7e41aad5cbb69b7936ecdef9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝也不可移动:内部按 ID 与总线登记 <br /></td></tr>
 <tr class="memitem:a57b3619618da2f55f5711eb845b768b1" id="r_a57b3619618da2f55f5711eb845b768b1"><td class="memItemLeft"><a id="a57b3619618da2f55f5711eb845b768b1" name="a57b3619618da2f55f5711eb845b768b1"></a>
-DJIMotor &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const DJIMotor &amp;)=delete</td></tr>
+<a class="el" href="#a04d26cc1f0344f2b30af0dd8376ba1ab">DJIMotor</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a04d26cc1f0344f2b30af0dd8376ba1ab">DJIMotor</a> &amp;)=delete</td></tr>
 <tr class="memitem:a7b1ba329c84db5936a2d9c5b65c3e990" id="r_a7b1ba329c84db5936a2d9c5b65c3e990"><td class="memItemLeft"><a id="a7b1ba329c84db5936a2d9c5b65c3e990" name="a7b1ba329c84db5936a2d9c5b65c3e990"></a>
 &#160;</td><td class="memItemRight"><b>DJIMotor</b> (DJIMotor &amp;&amp;)=delete</td></tr>
 <tr class="memitem:a1cd46d6573d1babb8d3a53bdb7d652c4" id="r_a1cd46d6573d1babb8d3a53bdb7d652c4"><td class="memItemLeft"><a id="a1cd46d6573d1babb8d3a53bdb7d652c4" name="a1cd46d6573d1babb8d3a53bdb7d652c4"></a>
-DJIMotor &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (DJIMotor &amp;&amp;)=delete</td></tr>
-<tr class="memitem:aba5ec6e2c24da3410d7dd691856f6a0e" id="r_aba5ec6e2c24da3410d7dd691856f6a0e"><td class="memItemLeft"><a id="aba5ec6e2c24da3410d7dd691856f6a0e" name="aba5ec6e2c24da3410d7dd691856f6a0e"></a>
-bool&#160;</td><td class="memItemRight"><b>feed</b> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
-<tr class="memitem:ab9f051da82ba40e3d9f5cea1b9b69994" id="r_ab9f051da82ba40e3d9f5cea1b9b69994"><td class="memItemLeft"><a id="ab9f051da82ba40e3d9f5cea1b9b69994" name="ab9f051da82ba40e3d9f5cea1b9b69994"></a>
-bool&#160;</td><td class="memItemRight"><b>enable</b> () noexcept</td></tr>
-<tr class="memitem:a438e556d355216921ae72ad95fe08d50" id="r_a438e556d355216921ae72ad95fe08d50"><td class="memItemLeft"><a id="a438e556d355216921ae72ad95fe08d50" name="a438e556d355216921ae72ad95fe08d50"></a>
-bool&#160;</td><td class="memItemRight"><b>disable</b> () noexcept</td></tr>
-<tr class="memitem:adf3bba6905c3d84385efd055333c6604" id="r_adf3bba6905c3d84385efd055333c6604"><td class="memItemLeft"><a id="adf3bba6905c3d84385efd055333c6604" name="adf3bba6905c3d84385efd055333c6604"></a>
-void&#160;</td><td class="memItemRight"><b>set_current_a</b> (float current_a) noexcept</td></tr>
-<tr class="memitem:a6ba249aef26e60ff3116768de79b9e5d" id="r_a6ba249aef26e60ff3116768de79b9e5d"><td class="memItemLeft"><a id="a6ba249aef26e60ff3116768de79b9e5d" name="a6ba249aef26e60ff3116768de79b9e5d"></a>
-bool&#160;</td><td class="memItemRight"><b>set_torque</b> (<a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque) noexcept</td></tr>
-<tr class="memitem:a69d07d19a4d4d7dd39c884f3013f1bdb" id="r_a69d07d19a4d4d7dd39c884f3013f1bdb"><td class="memItemLeft"><a id="a69d07d19a4d4d7dd39c884f3013f1bdb" name="a69d07d19a4d4d7dd39c884f3013f1bdb"></a>
-void&#160;</td><td class="memItemRight"><b>set_mit</b> (<a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a> position, <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a> velocity, <a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque, float kp, float kd) noexcept</td></tr>
-<tr class="memitem:a97c0d4357154e6756ea4ab5e67fe5a58" id="r_a97c0d4357154e6756ea4ab5e67fe5a58"><td class="memItemLeft"><a id="a97c0d4357154e6756ea4ab5e67fe5a58" name="a97c0d4357154e6756ea4ab5e67fe5a58"></a>
-<a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a>&#160;</td><td class="memItemRight"><b>position_multi_turn</b> () const noexcept</td></tr>
-<tr class="memitem:afe4c6d88453c4d2bc91936b31fe8c318" id="r_afe4c6d88453c4d2bc91936b31fe8c318"><td class="memItemLeft"><a id="afe4c6d88453c4d2bc91936b31fe8c318" name="afe4c6d88453c4d2bc91936b31fe8c318"></a>
-<a class="el" href="structunimux_1_1device_1_1_motor_feedback.html">MotorFeedback</a>&#160;</td><td class="memItemRight"><b>feedback</b> () const noexcept</td></tr>
-<tr class="memitem:a3620770885549d18809c61a0192d5808" id="r_a3620770885549d18809c61a0192d5808"><td class="memItemLeft"><a id="a3620770885549d18809c61a0192d5808" name="a3620770885549d18809c61a0192d5808"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>feedback_version</b> () const noexcept</td></tr>
-<tr class="memitem:ae041a619b6c637f72445dd73c97d834e" id="r_ae041a619b6c637f72445dd73c97d834e"><td class="memItemLeft"><a id="ae041a619b6c637f72445dd73c97d834e" name="ae041a619b6c637f72445dd73c97d834e"></a>
-bool&#160;</td><td class="memItemRight"><b>is_online</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
-<tr class="memitem:a82faaec4902659dbb6371964949c464b" id="r_a82faaec4902659dbb6371964949c464b"><td class="memItemLeft"><a id="a82faaec4902659dbb6371964949c464b" name="a82faaec4902659dbb6371964949c464b"></a>
-bool&#160;</td><td class="memItemRight"><b>is_enabled</b> () const noexcept</td></tr>
-<tr class="memitem:afda9319cc768d31679fd4f848a52dd41" id="r_afda9319cc768d31679fd4f848a52dd41"><td class="memItemLeft"><a id="afda9319cc768d31679fd4f848a52dd41" name="afda9319cc768d31679fd4f848a52dd41"></a>
-std::uint8_t&#160;</td><td class="memItemRight"><b>device_id</b> () const noexcept</td></tr>
-<tr class="memitem:a70e8e8786b2a99a9b1544bf9dae52f74" id="r_a70e8e8786b2a99a9b1544bf9dae52f74"><td class="memItemLeft"><a id="a70e8e8786b2a99a9b1544bf9dae52f74" name="a70e8e8786b2a99a9b1544bf9dae52f74"></a>
-std::uint16_t&#160;</td><td class="memItemRight"><b>feedback_id</b> () const noexcept</td></tr>
-<tr class="memitem:a69403347cdf0ea6e1276c42800213322" id="r_a69403347cdf0ea6e1276c42800213322"><td class="memItemLeft"><a id="a69403347cdf0ea6e1276c42800213322" name="a69403347cdf0ea6e1276c42800213322"></a>
-std::uint16_t&#160;</td><td class="memItemRight"><b>command_id</b> () const noexcept</td></tr>
-<tr class="memitem:afcaea3625428ab7c2be121da3900fd96" id="r_afcaea3625428ab7c2be121da3900fd96"><td class="memItemLeft"><a id="afcaea3625428ab7c2be121da3900fd96" name="afcaea3625428ab7c2be121da3900fd96"></a>
-std::uint8_t&#160;</td><td class="memItemRight"><b>slot</b> () const noexcept</td></tr>
-<tr class="memitem:aa5a0615f032f5b6ba0a737ef0d91bc85" id="r_aa5a0615f032f5b6ba0a737ef0d91bc85"><td class="memItemLeft"><a id="aa5a0615f032f5b6ba0a737ef0d91bc85" name="aa5a0615f032f5b6ba0a737ef0d91bc85"></a>
-std::int16_t&#160;</td><td class="memItemRight"><b>command_raw</b> () const noexcept</td></tr>
-<tr class="memitem:a755f3d80a7853a8b15952ec09ddd1761" id="r_a755f3d80a7853a8b15952ec09ddd1761"><td class="memItemLeft"><a id="a755f3d80a7853a8b15952ec09ddd1761" name="a755f3d80a7853a8b15952ec09ddd1761"></a>
-float&#160;</td><td class="memItemRight"><b>target_current_a</b> () const noexcept</td></tr>
+<a class="el" href="#a04d26cc1f0344f2b30af0dd8376ba1ab">DJIMotor</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (<a class="el" href="#a04d26cc1f0344f2b30af0dd8376ba1ab">DJIMotor</a> &amp;&amp;)=delete</td></tr>
+<tr class="memitem:aba5ec6e2c24da3410d7dd691856f6a0e" id="r_aba5ec6e2c24da3410d7dd691856f6a0e"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aba5ec6e2c24da3410d7dd691856f6a0e">feed</a> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
+<tr class="memdesc:aba5ec6e2c24da3410d7dd691856f6a0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">喂入一帧 CAN 数据  <br /></td></tr>
+<tr class="memitem:ab9f051da82ba40e3d9f5cea1b9b69994" id="r_ab9f051da82ba40e3d9f5cea1b9b69994"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab9f051da82ba40e3d9f5cea1b9b69994">enable</a> () noexcept</td></tr>
+<tr class="memdesc:ab9f051da82ba40e3d9f5cea1b9b69994"><td class="mdescLeft">&#160;</td><td class="mdescRight">使能电机  <br /></td></tr>
+<tr class="memitem:a438e556d355216921ae72ad95fe08d50" id="r_a438e556d355216921ae72ad95fe08d50"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a438e556d355216921ae72ad95fe08d50">disable</a> () noexcept</td></tr>
+<tr class="memdesc:a438e556d355216921ae72ad95fe08d50"><td class="mdescLeft">&#160;</td><td class="mdescRight">失能电机  <br /></td></tr>
+<tr class="memitem:adf3bba6905c3d84385efd055333c6604" id="r_adf3bba6905c3d84385efd055333c6604"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adf3bba6905c3d84385efd055333c6604">set_current_a</a> (float current_a) noexcept</td></tr>
+<tr class="memdesc:adf3bba6905c3d84385efd055333c6604"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置目标电流  <br /></td></tr>
+<tr class="memitem:a6ba249aef26e60ff3116768de79b9e5d" id="r_a6ba249aef26e60ff3116768de79b9e5d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a6ba249aef26e60ff3116768de79b9e5d">set_torque</a> (<a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque) noexcept</td></tr>
+<tr class="memdesc:a6ba249aef26e60ff3116768de79b9e5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">按力矩设置目标  <br /></td></tr>
+<tr class="memitem:a69d07d19a4d4d7dd39c884f3013f1bdb" id="r_a69d07d19a4d4d7dd39c884f3013f1bdb"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a69d07d19a4d4d7dd39c884f3013f1bdb">set_mit</a> (<a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a> position, <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a> velocity, <a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque, float kp, float kd) noexcept</td></tr>
+<tr class="memdesc:a69d07d19a4d4d7dd39c884f3013f1bdb"><td class="mdescLeft">&#160;</td><td class="mdescRight">软件 MIT:用反馈现算 PD 再折算成电流  <br /></td></tr>
+<tr class="memitem:a97c0d4357154e6756ea4ab5e67fe5a58" id="r_a97c0d4357154e6756ea4ab5e67fe5a58"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a>&#160;</td><td class="memItemRight"><a class="el" href="#a97c0d4357154e6756ea4ab5e67fe5a58">position_multi_turn</a> () const noexcept</td></tr>
+<tr class="memdesc:a97c0d4357154e6756ea4ab5e67fe5a58"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取转子侧多圈位置  <br /></td></tr>
+<tr class="memitem:afe4c6d88453c4d2bc91936b31fe8c318" id="r_afe4c6d88453c4d2bc91936b31fe8c318"><td class="memItemLeft"><a class="el" href="structunimux_1_1device_1_1_motor_feedback.html">MotorFeedback</a>&#160;</td><td class="memItemRight"><a class="el" href="#afe4c6d88453c4d2bc91936b31fe8c318">feedback</a> () const noexcept</td></tr>
+<tr class="memdesc:afe4c6d88453c4d2bc91936b31fe8c318"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取最近一帧反馈  <br /></td></tr>
+<tr class="memitem:a3620770885549d18809c61a0192d5808" id="r_a3620770885549d18809c61a0192d5808"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a3620770885549d18809c61a0192d5808">feedback_version</a> () const noexcept</td></tr>
+<tr class="memdesc:a3620770885549d18809c61a0192d5808"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取反馈版本号  <br /></td></tr>
+<tr class="memitem:ae041a619b6c637f72445dd73c97d834e" id="r_ae041a619b6c637f72445dd73c97d834e"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ae041a619b6c637f72445dd73c97d834e">is_online</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
+<tr class="memdesc:ae041a619b6c637f72445dd73c97d834e"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断电机是否在线  <br /></td></tr>
+<tr class="memitem:a82faaec4902659dbb6371964949c464b" id="r_a82faaec4902659dbb6371964949c464b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a82faaec4902659dbb6371964949c464b">is_enabled</a> () const noexcept</td></tr>
+<tr class="memdesc:a82faaec4902659dbb6371964949c464b"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取使能标志  <br /></td></tr>
+<tr class="memitem:afda9319cc768d31679fd4f848a52dd41" id="r_afda9319cc768d31679fd4f848a52dd41"><td class="memItemLeft">std::uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#afda9319cc768d31679fd4f848a52dd41">device_id</a> () const noexcept</td></tr>
+<tr class="memdesc:afda9319cc768d31679fd4f848a52dd41"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取器件号  <br /></td></tr>
+<tr class="memitem:a70e8e8786b2a99a9b1544bf9dae52f74" id="r_a70e8e8786b2a99a9b1544bf9dae52f74"><td class="memItemLeft">std::uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a70e8e8786b2a99a9b1544bf9dae52f74">feedback_id</a> () const noexcept</td></tr>
+<tr class="memdesc:a70e8e8786b2a99a9b1544bf9dae52f74"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取反馈帧 ID  <br /></td></tr>
+<tr class="memitem:a69403347cdf0ea6e1276c42800213322" id="r_a69403347cdf0ea6e1276c42800213322"><td class="memItemLeft">std::uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a69403347cdf0ea6e1276c42800213322">command_id</a> () const noexcept</td></tr>
+<tr class="memdesc:a69403347cdf0ea6e1276c42800213322"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取本机所在的命令帧 ID  <br /></td></tr>
+<tr class="memitem:afcaea3625428ab7c2be121da3900fd96" id="r_afcaea3625428ab7c2be121da3900fd96"><td class="memItemLeft">std::uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#afcaea3625428ab7c2be121da3900fd96">slot</a> () const noexcept</td></tr>
+<tr class="memdesc:afcaea3625428ab7c2be121da3900fd96"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取组内槽位  <br /></td></tr>
+<tr class="memitem:aa5a0615f032f5b6ba0a737ef0d91bc85" id="r_aa5a0615f032f5b6ba0a737ef0d91bc85"><td class="memItemLeft">std::int16_t&#160;</td><td class="memItemRight"><a class="el" href="#aa5a0615f032f5b6ba0a737ef0d91bc85">command_raw</a> () const noexcept</td></tr>
+<tr class="memdesc:aa5a0615f032f5b6ba0a737ef0d91bc85"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取即将打包进命令帧的原始电流值  <br /></td></tr>
+<tr class="memitem:a755f3d80a7853a8b15952ec09ddd1761" id="r_a755f3d80a7853a8b15952ec09ddd1761"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a755f3d80a7853a8b15952ec09ddd1761">target_current_a</a> () const noexcept</td></tr>
+<tr class="memdesc:a755f3d80a7853a8b15952ec09ddd1761"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取目标电流  <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>单台大疆电机 </p>
+<p>解析反馈帧、保存目标电流;命令帧由 <a class="el" href="classunimux_1_1device_1_1_d_j_i_motor_bus.html" title="大疆电机总线">DJIMotorBus</a> 统一打包。 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a04d26cc1f0344f2b30af0dd8376ba1ab" name="a04d26cc1f0344f2b30af0dd8376ba1ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04d26cc1f0344f2b30af0dd8376ba1ab">&#9670;&#160;</a></span>DJIMotor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::DJIMotor::DJIMotor </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_config.html">DJIMotorConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>用配置构造 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">config</td><td>配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a69403347cdf0ea6e1276c42800213322" name="a69403347cdf0ea6e1276c42800213322"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69403347cdf0ea6e1276c42800213322">&#9670;&#160;</a></span>command_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint16_t unimux::device::DJIMotor::command_id </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取本机所在的命令帧 ID </p>
+<dl class="section return"><dt>Returns</dt><dd>CAN ID </dd></dl>
+
+</div>
+</div>
+<a id="aa5a0615f032f5b6ba0a737ef0d91bc85" name="aa5a0615f032f5b6ba0a737ef0d91bc85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5a0615f032f5b6ba0a737ef0d91bc85">&#9670;&#160;</a></span>command_raw()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::int16_t unimux::device::DJIMotor::command_raw </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取即将打包进命令帧的原始电流值 </p>
+<dl class="section return"><dt>Returns</dt><dd>已按型号满量程换算的整数值 </dd></dl>
+
+</div>
+</div>
+<a id="afda9319cc768d31679fd4f848a52dd41" name="afda9319cc768d31679fd4f848a52dd41"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afda9319cc768d31679fd4f848a52dd41">&#9670;&#160;</a></span>device_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint8_t unimux::device::DJIMotor::device_id </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取器件号 </p>
+<dl class="section return"><dt>Returns</dt><dd>1 到 8 </dd></dl>
+
+</div>
+</div>
+<a id="a438e556d355216921ae72ad95fe08d50" name="a438e556d355216921ae72ad95fe08d50"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a438e556d355216921ae72ad95fe08d50">&#9670;&#160;</a></span>disable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::DJIMotor::disable </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>失能电机 </p>
+<dl class="section return"><dt>Returns</dt><dd>恒为 true </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>只改本地标志,目标电流随即归零。 </dd></dl>
+
+</div>
+</div>
+<a id="ab9f051da82ba40e3d9f5cea1b9b69994" name="ab9f051da82ba40e3d9f5cea1b9b69994"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9f051da82ba40e3d9f5cea1b9b69994">&#9670;&#160;</a></span>enable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::DJIMotor::enable </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>使能电机 </p>
+<dl class="section return"><dt>Returns</dt><dd>恒为 true </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>大疆没有使能帧,这里只改本地标志;未使能时目标电流恒为 0。 </dd></dl>
+
+</div>
+</div>
+<a id="aba5ec6e2c24da3410d7dd691856f6a0e" name="aba5ec6e2c24da3410d7dd691856f6a0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba5ec6e2c24da3410d7dd691856f6a0e">&#9670;&#160;</a></span>feed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::DJIMotor::feed </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>frame</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>喂入一帧 CAN 数据 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">frame</td><td>收到的帧 </td></tr>
+    <tr><td class="paramname">now</td><td>收到帧的时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示反馈帧 ID 匹配并已解析;false 表示不匹配,状态不变 </dd></dl>
+
+</div>
+</div>
+<a id="afe4c6d88453c4d2bc91936b31fe8c318" name="afe4c6d88453c4d2bc91936b31fe8c318"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe4c6d88453c4d2bc91936b31fe8c318">&#9670;&#160;</a></span>feedback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1device_1_1_motor_feedback.html">MotorFeedback</a> unimux::device::DJIMotor::feedback </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取最近一帧反馈 </p>
+<dl class="section return"><dt>Returns</dt><dd>统一格式的反馈结构 </dd></dl>
+
+</div>
+</div>
+<a id="a70e8e8786b2a99a9b1544bf9dae52f74" name="a70e8e8786b2a99a9b1544bf9dae52f74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70e8e8786b2a99a9b1544bf9dae52f74">&#9670;&#160;</a></span>feedback_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint16_t unimux::device::DJIMotor::feedback_id </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取反馈帧 ID </p>
+<dl class="section return"><dt>Returns</dt><dd>CAN ID </dd></dl>
+
+</div>
+</div>
+<a id="a3620770885549d18809c61a0192d5808" name="a3620770885549d18809c61a0192d5808"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3620770885549d18809c61a0192d5808">&#9670;&#160;</a></span>feedback_version()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::DJIMotor::feedback_version </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取反馈版本号 </p>
+<dl class="section return"><dt>Returns</dt><dd>每解析一帧新反馈加一 </dd></dl>
+
+</div>
+</div>
+<a id="a82faaec4902659dbb6371964949c464b" name="a82faaec4902659dbb6371964949c464b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82faaec4902659dbb6371964949c464b">&#9670;&#160;</a></span>is_enabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::DJIMotor::is_enabled </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取使能标志 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已使能 </dd></dl>
+
+</div>
+</div>
+<a id="ae041a619b6c637f72445dd73c97d834e" name="ae041a619b6c637f72445dd73c97d834e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae041a619b6c637f72445dd73c97d834e">&#9670;&#160;</a></span>is_online()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::DJIMotor::is_online </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断电机是否在线 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示拿到过反馈且未超过 online_timeout </dd></dl>
+
+</div>
+</div>
+<a id="a97c0d4357154e6756ea4ab5e67fe5a58" name="a97c0d4357154e6756ea4ab5e67fe5a58"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97c0d4357154e6756ea4ab5e67fe5a58">&#9670;&#160;</a></span>position_multi_turn()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a> unimux::device::DJIMotor::position_multi_turn </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取转子侧多圈位置 </p>
+<dl class="section return"><dt>Returns</dt><dd>多圈角,由反馈逐帧累加,上电位置为 0 </dd></dl>
+
+</div>
+</div>
+<a id="adf3bba6905c3d84385efd055333c6604" name="adf3bba6905c3d84385efd055333c6604"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf3bba6905c3d84385efd055333c6604">&#9670;&#160;</a></span>set_current_a()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::DJIMotor::set_current_a </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>current_a</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>设置目标电流 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">current_a</td><td>目标电流,单位安 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>超出型号上限时钳位。 </dd></dl>
+
+</div>
+</div>
+<a id="a69d07d19a4d4d7dd39c884f3013f1bdb" name="a69d07d19a4d4d7dd39c884f3013f1bdb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69d07d19a4d4d7dd39c884f3013f1bdb">&#9670;&#160;</a></span>set_mit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::DJIMotor::set_mit </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a></td>          <td class="paramname"><span class="paramname"><em>position</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a></td>          <td class="paramname"><span class="paramname"><em>velocity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a></td>          <td class="paramname"><span class="paramname"><em>torque</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>kp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>kd</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>软件 MIT:用反馈现算 PD 再折算成电流 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">position</td><td>目标位置,输出轴量 </td></tr>
+    <tr><td class="paramname">velocity</td><td>目标速度,输出轴量 </td></tr>
+    <tr><td class="paramname">torque</td><td>力矩前馈 </td></tr>
+    <tr><td class="paramname">kp</td><td>位置增益 </td></tr>
+    <tr><td class="paramname">kd</td><td>速度增益 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>力矩为 Kp 乘位置误差加 Kd 乘速度误差加前馈。大疆没有板载 PD, 所以必须用反馈现算。 </dd>
+<dd>
+参数用强类型:这个接口允许被越过 Actuator 直接调用,位置与速度传反 是这里最容易犯的错,靠类型在编译期挡住。 </dd></dl>
+
+</div>
+</div>
+<a id="a6ba249aef26e60ff3116768de79b9e5d" name="a6ba249aef26e60ff3116768de79b9e5d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ba249aef26e60ff3116768de79b9e5d">&#9670;&#160;</a></span>set_torque()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::DJIMotor::set_torque </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a></td>          <td class="paramname"><span class="paramname"><em>torque</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>按力矩设置目标 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">torque</td><td>输出轴目标力矩 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已折算成电流;false 表示型号未配置力矩常数 </dd></dl>
+
+</div>
+</div>
+<a id="afcaea3625428ab7c2be121da3900fd96" name="afcaea3625428ab7c2be121da3900fd96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afcaea3625428ab7c2be121da3900fd96">&#9670;&#160;</a></span>slot()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint8_t unimux::device::DJIMotor::slot </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取组内槽位 </p>
+<dl class="section return"><dt>Returns</dt><dd>1 到 4 </dd></dl>
+
+</div>
+</div>
+<a id="a755f3d80a7853a8b15952ec09ddd1761" name="a755f3d80a7853a8b15952ec09ddd1761"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a755f3d80a7853a8b15952ec09ddd1761">&#9670;&#160;</a></span>target_current_a()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float unimux::device::DJIMotor::target_current_a </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取目标电流 </p>
+<dl class="section return"><dt>Returns</dt><dd>已钳位的目标电流,单位安 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="dji__motor_8hpp_source.html">dji_motor.hpp</a></li>
 </ul>

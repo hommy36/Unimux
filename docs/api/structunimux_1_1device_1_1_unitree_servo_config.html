@@ -142,17 +142,27 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::UnitreeServoConfig Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>宇树舵机的配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="unitree__servo_8hpp_source.html">unitree_servo.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a7a26b146d2735e42e38b9faae9b6f3f0" id="r_a7a26b146d2735e42e38b9faae9b6f3f0"><td class="memItemLeft"><a id="a7a26b146d2735e42e38b9faae9b6f3f0" name="a7a26b146d2735e42e38b9faae9b6f3f0"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>device_id</b> {0U}</td></tr>
+<tr class="memdesc:a7a26b146d2735e42e38b9faae9b6f3f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">器件号 0 到 14,15 为广播 <br /></td></tr>
 <tr class="memitem:a84e25aa59de89a9c1b66af7cb61a8efd" id="r_a84e25aa59de89a9c1b66af7cb61a8efd"><td class="memItemLeft"><a id="a84e25aa59de89a9c1b66af7cb61a8efd" name="a84e25aa59de89a9c1b66af7cb61a8efd"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>online_timeout</b> {std::chrono::milliseconds{100}}</td></tr>
+<tr class="memdesc:a84e25aa59de89a9c1b66af7cb61a8efd"><td class="mdescLeft">&#160;</td><td class="mdescRight">超过此时长没有应答判为离线 <br /></td></tr>
 <tr class="memitem:a1c838895c411637adbb97dbdd2a43444" id="r_a1c838895c411637adbb97dbdd2a43444"><td class="memItemLeft"><a id="a1c838895c411637adbb97dbdd2a43444" name="a1c838895c411637adbb97dbdd2a43444"></a>
 bool&#160;</td><td class="memItemRight"><b>is_inverted</b> {false}</td></tr>
+<tr class="memdesc:a1c838895c411637adbb97dbdd2a43444"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否反向,影响位置与力矩的符号 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>宇树舵机的配置 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="unitree__servo_8hpp_source.html">unitree_servo.hpp</a></li>
 </ul>
 </div><!-- contents -->

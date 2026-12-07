@@ -142,12 +142,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::ICM45686Config Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><a class="el" href="classunimux_1_1device_1_1_i_c_m45686.html" title="ICM45686 六轴 IMU.">ICM45686</a> 的配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="icm45686_8hpp_source.html">icm45686.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::device::ICM45686Config:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1device_1_1_i_c_m45686_config__coll__graph.png" border="0" usemap="#aunimux_1_1device_1_1_i_c_m45686_config_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1device_1_1_i_c_m45686_config_coll__map" id="aunimux_1_1device_1_1_i_c_m45686_config_coll__map">
-<area shape="rect" title=" " alt="" coords="5,121,180,161"/>
+<area shape="rect" title="ICM45686 的配置" alt="" coords="5,121,180,161"/>
 <area shape="rect" href="structunimux_1_1pal_1_1_pin.html" title="不透明引脚标识" alt="" coords="35,5,151,31"/>
 <area shape="poly" title=" " alt="" coords="95,45,95,121,90,121,90,45"/>
 </map>
@@ -155,21 +160,57 @@ Collaboration diagram for unimux::device::ICM45686Config:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:ae4ad0a362cc8e0df0d9ebce163301e51" id="r_ae4ad0a362cc8e0df0d9ebce163301e51"><td class="memItemLeft"><a id="ae4ad0a362cc8e0df0d9ebce163301e51" name="ae4ad0a362cc8e0df0d9ebce163301e51"></a>
-<a class="el" href="structunimux_1_1pal_1_1_pin.html">pal::Pin</a>&#160;</td><td class="memItemRight"><b>cs</b> {<a class="el" href="namespaceunimux_1_1pal.html#a457526d2b8f2788876936acd82ee1362">pal::NO_PIN</a>}</td></tr>
-<tr class="memitem:af27bd1e87b7624e8c521d3e9ba99ef50" id="r_af27bd1e87b7624e8c521d3e9ba99ef50"><td class="memItemLeft"><a id="af27bd1e87b7624e8c521d3e9ba99ef50" name="af27bd1e87b7624e8c521d3e9ba99ef50"></a>
-<a class="el" href="structunimux_1_1pal_1_1_pin.html">pal::Pin</a>&#160;</td><td class="memItemRight"><b>drdy</b> {<a class="el" href="namespaceunimux_1_1pal.html#a457526d2b8f2788876936acd82ee1362">pal::NO_PIN</a>}</td></tr>
+<tr class="memitem:ae4ad0a362cc8e0df0d9ebce163301e51" id="r_ae4ad0a362cc8e0df0d9ebce163301e51"><td class="memItemLeft"><a class="el" href="structunimux_1_1pal_1_1_pin.html">pal::Pin</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae4ad0a362cc8e0df0d9ebce163301e51">cs</a> {<a class="el" href="namespaceunimux_1_1pal.html#a457526d2b8f2788876936acd82ee1362">pal::NO_PIN</a>}</td></tr>
+<tr class="memitem:af27bd1e87b7624e8c521d3e9ba99ef50" id="r_af27bd1e87b7624e8c521d3e9ba99ef50"><td class="memItemLeft"><a class="el" href="structunimux_1_1pal_1_1_pin.html">pal::Pin</a>&#160;</td><td class="memItemRight"><a class="el" href="#af27bd1e87b7624e8c521d3e9ba99ef50">drdy</a> {<a class="el" href="namespaceunimux_1_1pal.html#a457526d2b8f2788876936acd82ee1362">pal::NO_PIN</a>}</td></tr>
 <tr class="memitem:ad6fb29a26e279fb4fc97d2833def0d6c" id="r_ad6fb29a26e279fb4fc97d2833def0d6c"><td class="memItemLeft"><a id="ad6fb29a26e279fb4fc97d2833def0d6c" name="ad6fb29a26e279fb4fc97d2833def0d6c"></a>
-ICM45686AccelRange&#160;</td><td class="memItemRight"><b>accel_range</b> {ICM45686AccelRange::Range16G}</td></tr>
+<a class="el" href="namespaceunimux_1_1device.html#a4d046752db1afe834e44fe726a3ad411">ICM45686AccelRange</a>&#160;</td><td class="memItemRight"><b>accel_range</b> {<a class="el" href="namespaceunimux_1_1device.html#a4d046752db1afe834e44fe726a3ad411a91633859c9f59b6780028a9d1fd31dc5">ICM45686AccelRange::Range16G</a>}</td></tr>
+<tr class="memdesc:ad6fb29a26e279fb4fc97d2833def0d6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">加速度计量程 <br /></td></tr>
 <tr class="memitem:aa885c608ae9fc690c7b8e9c10de01071" id="r_aa885c608ae9fc690c7b8e9c10de01071"><td class="memItemLeft"><a id="aa885c608ae9fc690c7b8e9c10de01071" name="aa885c608ae9fc690c7b8e9c10de01071"></a>
-ICM45686GyroRange&#160;</td><td class="memItemRight"><b>gyro_range</b> {ICM45686GyroRange::Range2000}</td></tr>
+<a class="el" href="namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51a">ICM45686GyroRange</a>&#160;</td><td class="memItemRight"><b>gyro_range</b> {<a class="el" href="namespaceunimux_1_1device.html#aa89abfe86daa63f2b241c37ae938a51aaa51bd93a8c711cd34bcb698a105895cd">ICM45686GyroRange::Range2000</a>}</td></tr>
+<tr class="memdesc:aa885c608ae9fc690c7b8e9c10de01071"><td class="mdescLeft">&#160;</td><td class="mdescRight">陀螺仪量程 <br /></td></tr>
 <tr class="memitem:aa5897823053ead83e78e8ce676ce95cf" id="r_aa5897823053ead83e78e8ce676ce95cf"><td class="memItemLeft"><a id="aa5897823053ead83e78e8ce676ce95cf" name="aa5897823053ead83e78e8ce676ce95cf"></a>
-ICM45686ODR&#160;</td><td class="memItemRight"><b>accel_odr</b> {ICM45686ODR::Hz800}</td></tr>
+<a class="el" href="namespaceunimux_1_1device.html#aa7df217254b90663d67f07340c745fd4">ICM45686ODR</a>&#160;</td><td class="memItemRight"><b>accel_odr</b> {<a class="el" href="namespaceunimux_1_1device.html#aa7df217254b90663d67f07340c745fd4af9ede5ddbeb16aac941cf42d841c4fa6">ICM45686ODR::Hz800</a>}</td></tr>
+<tr class="memdesc:aa5897823053ead83e78e8ce676ce95cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">加速度计输出数据率 <br /></td></tr>
 <tr class="memitem:a8c2bcf675f6b201c38d5c655b4d35238" id="r_a8c2bcf675f6b201c38d5c655b4d35238"><td class="memItemLeft"><a id="a8c2bcf675f6b201c38d5c655b4d35238" name="a8c2bcf675f6b201c38d5c655b4d35238"></a>
-ICM45686ODR&#160;</td><td class="memItemRight"><b>gyro_odr</b> {ICM45686ODR::Hz800}</td></tr>
+<a class="el" href="namespaceunimux_1_1device.html#aa7df217254b90663d67f07340c745fd4">ICM45686ODR</a>&#160;</td><td class="memItemRight"><b>gyro_odr</b> {<a class="el" href="namespaceunimux_1_1device.html#aa7df217254b90663d67f07340c745fd4af9ede5ddbeb16aac941cf42d841c4fa6">ICM45686ODR::Hz800</a>}</td></tr>
+<tr class="memdesc:a8c2bcf675f6b201c38d5c655b4d35238"><td class="mdescLeft">&#160;</td><td class="mdescRight">陀螺仪输出数据率 <br /></td></tr>
 <tr class="memitem:acd8252ba19da9df0b7f93fdcd3c08ee2" id="r_acd8252ba19da9df0b7f93fdcd3c08ee2"><td class="memItemLeft"><a id="acd8252ba19da9df0b7f93fdcd3c08ee2" name="acd8252ba19da9df0b7f93fdcd3c08ee2"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>online_timeout</b> {std::chrono::milliseconds{20}}</td></tr>
+<tr class="memdesc:acd8252ba19da9df0b7f93fdcd3c08ee2"><td class="mdescLeft">&#160;</td><td class="mdescRight">超过此时长没有新样本判为离线 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p><a class="el" href="classunimux_1_1device_1_1_i_c_m45686.html" title="ICM45686 六轴 IMU.">ICM45686</a> 的配置 </p>
+</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ae4ad0a362cc8e0df0d9ebce163301e51" name="ae4ad0a362cc8e0df0d9ebce163301e51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4ad0a362cc8e0df0d9ebce163301e51">&#9670;&#160;</a></span>cs</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1pal_1_1_pin.html">pal::Pin</a> unimux::device::ICM45686Config::cs {<a class="el" href="namespaceunimux_1_1pal.html#a457526d2b8f2788876936acd82ee1362">pal::NO_PIN</a>}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>片选引脚 </p>
+
+</div>
+</div>
+<a id="af27bd1e87b7624e8c521d3e9ba99ef50" name="af27bd1e87b7624e8c521d3e9ba99ef50"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af27bd1e87b7624e8c521d3e9ba99ef50">&#9670;&#160;</a></span>drdy</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1pal_1_1_pin.html">pal::Pin</a> unimux::device::ICM45686Config::drdy {<a class="el" href="namespaceunimux_1_1pal.html#a457526d2b8f2788876936acd82ee1362">pal::NO_PIN</a>}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>数据就绪输出引脚。NO_PIN 表示不用中断,read() 保持阻塞轮询语义。 哪根 INT 脚、什么极性、写哪些寄存器取决于芯片手册与原理图, 由板级提供 drdy_control 回调去配置;驱动只负责中断来了就发起 DMA。 </p>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/sensor/motion/<a class="el" href="icm45686_8hpp_source.html">icm45686.hpp</a></li>
 </ul>

@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('motion__collec
 
 <p>把多个 IMU 通道源合并成一条 MotionSample 流。  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;unimux/device/sensor/motion/motion.hpp&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="device_2sensor_2motion_2motion_8hpp_source.html">unimux/device/sensor/motion/motion.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="result_8hpp_source.html">unimux/core/result.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="status_8hpp_source.html">unimux/core/status.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="time_8hpp_source.html">unimux/core/time.hpp</a>&quot;</code><br />
@@ -157,7 +157,7 @@ Include dependency graph for motion_collector.hpp:</div>
 <div class="center"><img src="motion__collector_8hpp__incl.png" border="0" usemap="#ainclude_2unimux_2device_2sensor_2motion_2motion__collector_8hpp" loading="lazy" alt=""/></div>
 <map name="ainclude_2unimux_2device_2sensor_2motion_2motion__collector_8hpp" id="ainclude_2unimux_2device_2sensor_2motion_2motion__collector_8hpp">
 <area shape="rect" title="把多个 IMU 通道源合并成一条 MotionSample 流。" alt="" coords="295,5,446,60"/>
-<area shape="rect" href="device_2sensor_2motion_2motion_8hpp_source.html" title=" " alt="" coords="353,108,500,148"/>
+<area shape="rect" href="device_2sensor_2motion_2motion_8hpp.html" title="定义 IMU 采样的数据形状与两种读取接口。" alt="" coords="353,108,500,148"/>
 <area shape="poly" title=" " alt="" coords="389,59,411,95,406,98,384,62"/>
 <area shape="rect" href="result_8hpp.html" title="带值返回的错误容器 Result&lt;T&gt; 与错误传播宏。" alt="" coords="223,196,377,221"/>
 <area shape="poly" title=" " alt="" coords="362,61,312,184,307,182,358,59"/>
@@ -198,26 +198,17 @@ Classes</h2></td></tr>
 <tr class="memitem:unimux_3A_3Adevice_3A_3AMotionCollector" id="r_unimux_3A_3Adevice_3A_3AMotionCollector"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1device_1_1_motion_collector.html">unimux::device::MotionCollector</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">IMU 多源合并器  <a href="classunimux_1_1device_1_1_motion_collector.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Adevice_3A_3AMotionCollector_3A_3AConfig" id="r_unimux_3A_3Adevice_3A_3AMotionCollector_3A_3AConfig"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1device_1_1_motion_collector_1_1_config.html">unimux::device::MotionCollector::Config</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">新鲜度窗口配置  <a href="structunimux_1_1device_1_1_motion_collector_1_1_config.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:unimux_3A_3Adevice" id="r_unimux_3A_3Adevice"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceunimux_1_1device.html">unimux::device</a></td></tr>
-<tr class="memdesc:namespaceunimux_1_1device"><td class="mdescLeft">&#160;</td><td class="mdescRight">unimux 库文件:<a class="el" href="ws2812_8hpp_source.html">include/unimux/device/actuator/led/ws2812.hpp</a> <br /></td></tr>
+<tr class="memdesc:namespaceunimux_1_1device"><td class="mdescLeft">&#160;</td><td class="mdescRight">芯片驱动与协议:把寄存器与报文转成各层可用的数据。 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>把多个 IMU 通道源合并成一条 MotionSample 流。 </p>
-<hr  />
- <pre class="fragment">      ██╗   ██╗  ███╗   ██╗  ██╗  ███╗   ███╗  ██╗   ██╗  ██╗  ██╗
-      ██║   ██║  ████╗  ██║  ██║  ████╗ ████║  ██║   ██║  ╚██╗██╔╝
-      ██║   ██║  ██╔██╗ ██║  ██║  ██╔████╔██║  ██║   ██║   ╚███╔╝
-      ██║   ██║  ██║╚██╗██║  ██║  ██║╚██╔╝██║  ██║   ██║   ██╔██╗
-      ╚██████╔╝  ██║ ╚████║  ██║  ██║ ╚═╝ ██║  ╚██████╔╝  ██╔╝ ██╗
-       ╚═════╝   ╚═╝  ╚═══╝  ╚═╝  ╚═╝     ╚═╝   ╚═════╝   ╚═╝  ╚═╝
-</pre> <h1 class="doxsection"><a class="anchor" id="autotoc_md103"></a>
-last update: 2026-12-06</h1>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md104"></a>
-autotoc_md104</h1>
-<p>把多个 IMU 通道源合并成一条 MotionSample 流。 </p><dl class="section note"><dt>Note</dt><dd>存在的理由:分体式装配里加速度、角速度、磁力计可能来自三颗不同芯片, 采样率和时刻都不同;一体式驱动的读法(一次事务读全)又和它们不一样。 「谁提供哪个通道」由装配层声明,合并与新鲜度判定收在这里做一次。 </dd>
+<dl class="section date"><dt>Date</dt><dd>2026-12-06 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>存在的理由:分体式装配里加速度、角速度、磁力计可能来自三颗不同芯片, 采样率和时刻都不同;一体式驱动的读法(一次事务读全)又和它们不一样。 「谁提供哪个通道」由装配层声明,合并与新鲜度判定收在这里做一次。 </dd>
 <dd>
 本类是纯数据逻辑,不碰总线、不建任务、不依赖 Algorithm。 </dd></dl>
 </div></div><!-- contents -->

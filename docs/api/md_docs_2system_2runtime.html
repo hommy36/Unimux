@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
   <div class="headertitle"><div class="title">runtime </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md708"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md672"></a></p>
 <p>OS 适配层与执行统计。上层代码只使用这里的接口,不直接调用 <span class="tt">xTask*</span> / <span class="tt">xSemaphore*</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md709"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md673"></a>
 0. 跨 OS 的公共接口</h1>
 <p>公共头是 <a href="../../include/unimux/system/os/os.hpp">include/unimux/system/os/os.hpp</a>,内部不出现任何 RTOS 类型:信号量、互斥量、任务的内部存储都是 <span class="tt">alignas(std::max_align_t)</span> 的字节数组,实际句柄是 <span class="tt">void*</span>。每类对象的存储尺寸由构建宏给出,后端在编译期用 <span class="tt">static_assert</span> 确认放得下:</p>
 <div class="fragment"><div class="line">UNIMUX_OS_SEM_STORAGE / UNIMUX_OS_MUTEX_STORAGE / UNIMUX_OS_TASK_STORAGE</div>
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">分配  </td><td class="markdownTableBodyNone">全部静态,不经过堆  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md710"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md674"></a>
 1. 时间</h1>
 <div class="fragment"><div class="line">core::TimePoint now() noexcept;</div>
 <div class="line"><span class="keywordtype">void</span> delay(core::Duration duration) noexcept;</div>
@@ -172,7 +172,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>tick 换算已收进后端,不再出现在公共头;一律向上取整,既避免 <span class="tt">1 ms</span> 在 100 Hz tick 下被算成 0,也保证超时不会提前到期。</li>
 <li>当前工程 tick 1 kHz,但接口不假设这个值;亚毫秒超时只有在更高的 tick 率下才分辨得出来。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md711"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md675"></a>
 2. 临界区</h1>
 <div class="fragment"><div class="line">{</div>
 <div class="line">    <span class="keyword">const</span> system::CriticalSection section;</div>
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>**只能在任务里使用**。中断里需要屏蔽时用 pal 的 <span class="tt">InterruptMask</span>(PRIMASK)。</li>
 <li>临界区只包内存操作,不要在里面延时、打印或等待。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md712"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md676"></a>
 3. 信号与互斥</h1>
 <div class="fragment"><div class="line">system::Signal signal;      <span class="comment">// 二值信号,静态分配</span></div>
 <div class="line">signal.notify_from_isr();   <span class="comment">// 中断里</span></div>
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li><span class="tt">Mutex</span> 不是递归锁,同一任务不要重复加锁。</li>
 <li>两者都使用 <span class="tt">StaticSemaphore_t</span>,不经过堆。</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md713"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md677"></a>
 3.1 绑成 EventHook</h2>
 <p><span class="tt">Signal</span> 可以绑成 Core 的 <span class="tt">EventHook</span>,供 Ports / 板级装配接线:</p>
 <div class="fragment"><div class="line">system::Signal signal;</div>
@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>钩子只负责“唤醒”,不携带数据;数据本身要用队列或快照传递。</li>
 <li>绑定时机:启动前绑定最省事,运行期改绑也安全——后端写侧关中断赋值,中断侧在临界区内取副本、临界区外调用;改绑后旧钩子可能仍在执行最后一次调用。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md714"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md678"></a>
 4. 任务</h1>
 <div class="fragment"><div class="line"><span class="keyword">static</span> std::uint32_t stack[512];    <span class="comment">// 2048 字节</span></div>
 <div class="line"><span class="keyword">static</span> system::Task task{<span class="stringliteral">&quot;control&quot;</span>, {&amp;control_entry, <span class="keyword">nullptr</span>}, stack, <span class="keyword">sizeof</span>(stack), 3};</div>
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li><span class="tt">start()</span> 只成功一次：已启动返回 <span class="tt">Busy</span>，入口、栈或栈长非法返回 <span class="tt">InvalidArgument</span>，后端建任务失败返回 <span class="tt">PlatformError</span>。</li>
 <li>任务数量、优先级、栈大小由固件 Task/Robot 层决定,本层不设默认值。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md715"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md679"></a>
 5. 周期等待</h1>
 <div class="fragment"><div class="line">system::PeriodicTimer timer{core::ms{1}};    <span class="comment">// 1 ms</span></div>
 <div class="line"> </div>
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>首次 <span class="tt">wait()</span> 建立基准;<span class="tt">set_period()</span> 会清掉基准,下一轮重新对齐。</li>
 <li>任务超时不会自动补偿,恢复后按原节拍继续;掉帧情况交给 <span class="tt">TaskMonitor</span> 统计。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md716"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md680"></a>
 6. 执行统计</h1>
 <div class="fragment"><div class="line">system::TaskMonitor monitor;</div>
 <div class="line"> </div>
@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>快照用 seqlock 发布(与 <span class="tt">core::LatestValue</span> 同一机制),写者不关中断也不等待;读侧最多重试 <span class="tt">MAX_READ_ATTEMPTS</span> 次就返回,不阻塞也不自旋——监督任务优先级高于业务任务时,读者自旋会饿死写者。</li>
 <li><span class="tt">reset()</span> 只在注册阶段调用,与 <span class="tt">begin</span> / <span class="tt">end</span> / <span class="tt">health</span> 并发时没有保护。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md717"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md681"></a>
 7. 看门狗监督</h1>
 <div class="fragment"><div class="line">system::WatchdogSupervisor supervisor;</div>
 <div class="line"><span class="keyword">const</span> <span class="keyword">auto</span> <span class="keywordtype">id</span> = supervisor.add(<span class="stringliteral">&quot;control&quot;</span>, core::ms{10});   <span class="comment">// 期限 10 ms</span></div>
@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>从未报到过的任务视为超期:注册之后必须先 <span class="tt">heartbeat()</span> 一次。</li>
 <li><span class="tt">on_miss</span> 必须 <span class="tt">noexcept</span>;超期位图按注册顺序占位。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md718"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md682"></a>
 8. Runtime 装配</h1>
 <p><span class="tt">Runtime</span> 把业务任务、采样、故障汇总与看门狗监督接成一条闭环,应用只提供「每拍做什么」。</p>
 <div class="fragment"><div class="line"><span class="keyword">static</span> system::Runtime&lt;8192U&gt; runtime{</div>
@@ -344,7 +344,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>停止是协作式的:<span class="tt">request_stop()</span> 置位并唤醒安全任务,各任务在下一个节拍退出。</li>
 <li>看门狗由监督任务首拍武装,不在 <span class="tt">start()</span> 里武装:武装后到第一次喂狗之间的初始化时间会算进超时。武装失败按 <span class="tt">Runtime::WATCHDOG_FAULT</span> 上报并且不喂狗;<span class="tt">watchdog_timeout</span> 必须不小于两个监督周期,否则 <span class="tt">start()</span> 返回 <span class="tt">InvalidArgument</span>。监督任务与安全任务不登记进看门狗表:它们自己卡死由硬件看门狗兜底。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md719"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md683"></a>
 9. 主机桩后端</h1>
 <p><span class="tt">unimux_system_host</span> 用 <span class="tt">std::thread</span> 实现任务,用可注入的时钟驱动全部等待类调用,只在主机工具链下构建。控制面在 <a href="../../include/unimux/system/os/host/host_os.hpp">include/unimux/system/os/host/host_os.hpp</a>:</p>
 <div class="fragment"><div class="line">host::use_manual_clock(core::TimePoint{});   <span class="comment">// now() 只由 advance() 推进</span></div>
@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li><span class="tt">wait_until_idle()</span> 判定「没有任务在跑,且没有任务已被唤醒还没恢复」:推进时钟前后各调一次,就能按节拍单步驱动整个 Runtime。</li>
 <li><span class="tt">PeriodicTimer</span> 直接用微秒当 tick,<span class="tt">period()</span> 原样往返;落后时不追帧,下一次 <span class="tt">wait()</span> 立刻返回。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md720"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md684"></a>
 10. 验证</h1>
 <ul>
 <li>主机测试覆盖 <span class="tt">TaskMonitor</span> 的周期、耗时、超时计数和下标越界。</li>

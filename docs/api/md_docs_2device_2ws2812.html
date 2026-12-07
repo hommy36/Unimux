@@ -142,8 +142,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">WS2812 / WS2812B </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md534"></a></p>
-<p>状态灯驱动，单头文件 <span class="tt"><a class="el" href="ws2812_8hpp_source.html">include/unimux/device/actuator/led/ws2812.hpp</a></span>，两套后端共用同一份像素缓存与 GRB 位序(<span class="tt">WS2812Pattern</span>)，只在"位怎么发出去"上不同。</p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md498"></a></p>
+<p>状态灯驱动，单头文件 <span class="tt"><a class="el" href="ws2812_8hpp.html" title="提供 WS2812/WS2812B 灯带的两种驱动:SPI 编码与 PWM 加 DMA。">include/unimux/device/actuator/led/ws2812.hpp</a></span>，两套后端共用同一份像素缓存与 GRB 位序(<span class="tt">WS2812Pattern</span>)，只在"位怎么发出去"上不同。</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">后端  </th><th class="markdownTableHeadNone">类  </th><th class="markdownTableHeadNone">一位的表示  </th><th class="markdownTableHeadNone">依赖  </th></tr>
@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li>颜色按 GRB 顺序编码，与灯珠实际顺序一致。</li>
 <li>阻塞发送，帧尾自动补复位低电平。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md535"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md499"></a>
 SPI 后端</h1>
 <p>每个 WS 位用 1 个 SPI 字节表示，<span class="tt">init()</span> 按实际波特率算出 0/1 码模板：</p>
 <ul>
@@ -182,7 +182,7 @@ SPI 后端</h1>
 <div class="line">led.set_all(0, 0, 32);</div>
 <div class="line"><span class="comment">// init 未成功返回 NotInitialized,否则原样返回 SPI 发送状态</span></div>
 <div class="line">led.show();</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md536"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md500"></a>
 PWM + DMA 后端</h1>
 <p>每个 WS 位占一个 PWM 周期，定时器必须配置成 **800 kHz**：</p>
 <ul>
@@ -207,7 +207,7 @@ PWM + DMA 后端</h1>
 <li>该通道的 DMA 已用 <span class="tt">__HAL_LINKDMA</span> 链接，DMA 流中断已使能。</li>
 <li>**DMA 搬运的比较值缓冲必须放在可被 DMA 访问的 RAM**。H7 上 DMA 访问不到 DTCM，<span class="tt">STM32PWM</span> 内部缓冲已放进 <span class="tt">.dma_buffer</span> 段；链接脚本必须保留该段。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md537"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md501"></a>
 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -223,7 +223,7 @@ PWM + DMA 后端</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">SPI 发送失败 / PWM 序列超时  </td><td class="markdownTableBodyNone">返回底层发送的状态码  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md538"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md502"></a>
 验证</h1>
 <p>主机测试用假 <span class="tt">SPIPort</span> / <span class="tt">PWMStream</span> 校验：帧长、GRB 字节顺序、0/1 码模板、帧尾复位，以及非法灯数。</p>
 <p>板上验证：</p>

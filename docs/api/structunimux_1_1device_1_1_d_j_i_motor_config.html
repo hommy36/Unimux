@@ -142,13 +142,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::DJIMotorConfig Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>单台大疆电机的配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="dji__motor_8hpp_source.html">dji_motor.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::device::DJIMotorConfig:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1device_1_1_d_j_i_motor_config__coll__graph.png" border="0" usemap="#aunimux_1_1device_1_1_d_j_i_motor_config_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1device_1_1_d_j_i_motor_config_coll__map" id="aunimux_1_1device_1_1_d_j_i_motor_config_coll__map">
-<area shape="rect" title=" " alt="" coords="19,101,186,141"/>
-<area shape="rect" href="structunimux_1_1device_1_1_d_j_i_motor_type.html" title=" " alt="" coords="5,5,200,31"/>
+<area shape="rect" title="单台大疆电机的配置" alt="" coords="19,101,186,141"/>
+<area shape="rect" href="structunimux_1_1device_1_1_d_j_i_motor_type.html" title="大疆电机型号参数" alt="" coords="5,5,200,31"/>
 <area shape="poly" title=" " alt="" coords="105,45,105,101,100,101,100,45"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -156,15 +161,21 @@ Collaboration diagram for unimux::device::DJIMotorConfig:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a1b1a836a3b2416cb1722486995936825" id="r_a1b1a836a3b2416cb1722486995936825"><td class="memItemLeft"><a id="a1b1a836a3b2416cb1722486995936825" name="a1b1a836a3b2416cb1722486995936825"></a>
-<a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>type</b> {M3508}</td></tr>
+<a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>type</b> {<a class="el" href="namespaceunimux_1_1device.html#ae8a3c7760fc597b68c2a312fa23a7e28">M3508</a>}</td></tr>
+<tr class="memdesc:a1b1a836a3b2416cb1722486995936825"><td class="mdescLeft">&#160;</td><td class="mdescRight">型号参数 <br /></td></tr>
 <tr class="memitem:a4f8eb5e3e9d4aacf5907bf41f49f8b77" id="r_a4f8eb5e3e9d4aacf5907bf41f49f8b77"><td class="memItemLeft"><a id="a4f8eb5e3e9d4aacf5907bf41f49f8b77" name="a4f8eb5e3e9d4aacf5907bf41f49f8b77"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>device_id</b> {1U}</td></tr>
+<tr class="memdesc:a4f8eb5e3e9d4aacf5907bf41f49f8b77"><td class="mdescLeft">&#160;</td><td class="mdescRight">器件号,1 到 8,决定反馈 ID 与命令槽位 <br /></td></tr>
 <tr class="memitem:a8d862a60219aa9a91d48d8bf4af69aea" id="r_a8d862a60219aa9a91d48d8bf4af69aea"><td class="memItemLeft"><a id="a8d862a60219aa9a91d48d8bf4af69aea" name="a8d862a60219aa9a91d48d8bf4af69aea"></a>
 bool&#160;</td><td class="memItemRight"><b>is_inverted</b> {false}</td></tr>
+<tr class="memdesc:a8d862a60219aa9a91d48d8bf4af69aea"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否反向,影响位置与电流的符号 <br /></td></tr>
 <tr class="memitem:a3bbc3f681f24e86a4f08e5c1618c1b3f" id="r_a3bbc3f681f24e86a4f08e5c1618c1b3f"><td class="memItemLeft"><a id="a3bbc3f681f24e86a4f08e5c1618c1b3f" name="a3bbc3f681f24e86a4f08e5c1618c1b3f"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>online_timeout</b> {std::chrono::milliseconds{100}}</td></tr>
+<tr class="memdesc:a3bbc3f681f24e86a4f08e5c1618c1b3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">超过此时长没有新反馈判为离线 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>单台大疆电机的配置 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="dji__motor_8hpp_source.html">dji_motor.hpp</a></li>
 </ul>
 </div><!-- contents -->

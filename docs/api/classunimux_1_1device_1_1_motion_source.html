@@ -153,26 +153,99 @@ Inheritance diagram for unimux::device::MotionSource:</div>
 <div class="center"><img src="classunimux_1_1device_1_1_motion_source__inherit__graph.png" border="0" usemap="#aunimux_1_1device_1_1_motion_source_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aunimux_1_1device_1_1_motion_source_inherit__map" id="aunimux_1_1device_1_1_motion_source_inherit__map">
 <area shape="rect" title="一体式 IMU:一次总线事务读出多个通道" alt="" coords="83,5,279,31"/>
-<area shape="rect" href="classunimux_1_1device_1_1_b_m_i088.html" title=" " alt="" coords="5,79,165,104"/>
+<area shape="rect" href="classunimux_1_1device_1_1_b_m_i088.html" title="BMI088 六轴 IMU." alt="" coords="5,79,165,104"/>
 <area shape="poly" title=" " alt="" coords="156,41,103,81,99,76,153,37"/>
-<area shape="rect" href="classunimux_1_1device_1_1_i_c_m45686.html" title=" " alt="" coords="190,79,365,104"/>
+<area shape="rect" href="classunimux_1_1device_1_1_i_c_m45686.html" title="ICM45686 六轴 IMU." alt="" coords="190,79,365,104"/>
 <area shape="poly" title=" " alt="" coords="209,37,263,76,260,81,206,41"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a7af10afb1f29ee9d26022c5ac58242a7" id="r_a7af10afb1f29ee9d26022c5ac58242a7"><td class="memItemLeft"><a id="a7af10afb1f29ee9d26022c5ac58242a7" name="a7af10afb1f29ee9d26022c5ac58242a7"></a>
-virtual <a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; <a class="el" href="structunimux_1_1device_1_1_motion_sample.html">MotionSample</a> &gt;&#160;</td><td class="memItemRight"><b>read</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept=0</td></tr>
-<tr class="memitem:a99c1988f7cba50c19968b32b4faaf695" id="r_a99c1988f7cba50c19968b32b4faaf695"><td class="memItemLeft"><a id="a99c1988f7cba50c19968b32b4faaf695" name="a99c1988f7cba50c19968b32b4faaf695"></a>
-virtual bool&#160;</td><td class="memItemRight"><b>is_online</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept=0</td></tr>
+<tr class="memitem:a7af10afb1f29ee9d26022c5ac58242a7" id="r_a7af10afb1f29ee9d26022c5ac58242a7"><td class="memItemLeft">virtual <a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; <a class="el" href="structunimux_1_1device_1_1_motion_sample.html">MotionSample</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7af10afb1f29ee9d26022c5ac58242a7">read</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept=0</td></tr>
+<tr class="memdesc:a7af10afb1f29ee9d26022c5ac58242a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">阻塞读取一帧  <br /></td></tr>
+<tr class="memitem:a99c1988f7cba50c19968b32b4faaf695" id="r_a99c1988f7cba50c19968b32b4faaf695"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#a99c1988f7cba50c19968b32b4faaf695">is_online</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept=0</td></tr>
+<tr class="memdesc:a99c1988f7cba50c19968b32b4faaf695"><td class="mdescLeft">&#160;</td><td class="mdescRight">最近一帧是否在超时窗口内  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>一体式 IMU:一次总线事务读出多个通道 </p>
-<dl class="section note"><dt>Note</dt><dd>位置、加速度常在同一颗芯片里,一次事务给出的是**时间对齐**的一组读数, 拆成三次独立读反而破坏时间一致性并多付总线事务。所以这个接口保留。 </dd>
+<dl class="section note"><dt>Note</dt><dd>位置与加速度常在同一颗芯片里,一次事务给出的是时间对齐的一组读数, 拆成三次独立读反而破坏时间一致性并多付总线事务。所以这个接口保留。 </dd>
 <dd>
-init / start 不在这里:初始化参数与数据就绪输出都是芯片专属的, 由装配层直接操作具体驱动。 </dd></dl>
-</div><hr/>The documentation for this class was generated from the following file:<ul>
+init 与 start 不在这里:初始化参数与数据就绪输出都是芯片专属的, 由装配层直接操作具体驱动。 </dd></dl>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a99c1988f7cba50c19968b32b4faaf695" name="a99c1988f7cba50c19968b32b4faaf695"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99c1988f7cba50c19968b32b4faaf695">&#9670;&#160;</a></span>is_online()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual bool unimux::device::MotionSource::is_online </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel pure-virtual">pure virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>最近一帧是否在超时窗口内 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示在线 </dd></dl>
+
+<p>Implemented in <a class="el" href="classunimux_1_1device_1_1_b_m_i088.html#a573d442c58308f0ea64db2fa7b93d98d">unimux::device::BMI088</a>, and <a class="el" href="classunimux_1_1device_1_1_i_c_m45686.html#a609a11db2875b493dc7bb334c5c6e5b0">unimux::device::ICM45686</a>.</p>
+
+</div>
+</div>
+<a id="a7af10afb1f29ee9d26022c5ac58242a7" name="a7af10afb1f29ee9d26022c5ac58242a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7af10afb1f29ee9d26022c5ac58242a7">&#9670;&#160;</a></span>read()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual <a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; <a class="el" href="structunimux_1_1device_1_1_motion_sample.html">MotionSample</a> &gt; unimux::device::MotionSource::read </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel pure-virtual">pure virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>阻塞读取一帧 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>调用方提供的时间,避免驱动依赖具体时钟实现 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功时带样本;未初始化返回 NotInitialized;总线事务失败返回 PlatformError </dd></dl>
+
+<p>Implemented in <a class="el" href="classunimux_1_1device_1_1_b_m_i088.html#a21ae64426f903563fa6b1ed18bc5312a">unimux::device::BMI088</a>, and <a class="el" href="classunimux_1_1device_1_1_i_c_m45686.html#a0ee3149b78967e8946d9955ef79f5424">unimux::device::ICM45686</a>.</p>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/sensor/motion/<a class="el" href="device_2sensor_2motion_2motion_8hpp_source.html">motion.hpp</a></li>
 </ul>
 </div><!-- contents -->

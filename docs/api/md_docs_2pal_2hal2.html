@@ -142,10 +142,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
   <div class="headertitle"><div class="title">在 STM32C593 上使用 HAL2 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md625"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md589"></a></p>
 <p>C593 后端使用 CubeMX2 工程自带的 CMSIS、STM32C5 HAL2 和板级初始化。完成板级初始化后，由装配对象持有驱动，通过 <span class="tt">Pal/Ports</span> 把端口传给 Device。</p>
 <p><span class="tt">Platform/STM32/Hal2/</span> 和 <span class="tt">Platform/STM32/Hal1/</span> 都按外设配对组织源码，类型同处 <span class="tt"><a class="el" href="namespaceunimux_1_1pal_1_1stm32.html" title="STM32 平台的端口实现。">unimux::pal::stm32</a></span>，平台别名同处 <span class="tt"><a class="el" href="platform__hal2_8hpp.html" title="提供 STM32 HAL2 后端的平台别名。">include/unimux/pal/platform/stm32/platform_hal2.hpp</a></span> 与 <span class="tt"><a class="el" href="platform__hal1_8hpp.html" title="提供 STM32 HAL1 后端的平台别名。">include/unimux/pal/platform/stm32/platform_hal1.hpp</a></span>。例如，两代 FDCAN 实现均位于各自的 <span class="tt">stm32_fdcan.hpp/.cpp</span>。SPI 和 I²C 的同步传输、DMA 收发和回调分别集中到各自的驱动。应用继续包含 <span class="tt"><a class="el" href="platform_8hpp.html" title="提供平台选择入口。">include/unimux/pal/platform/platform.hpp</a></span>，通过 <span class="tt">platform::CAN</span>、<span class="tt">platform::SPI</span> 等名称装配设备。<span class="tt">UARTMode</span> 由 <span class="tt"><a class="el" href="uart_8hpp.html" title="提供公共串口端口接口。">include/unimux/pal/ports/uart.hpp</a></span> 统一定义，两个后端共享同一套取值。共用的 DWT 时钟位于 <span class="tt">Platform/STM32/</span>，USBX CDC 适配位于 <span class="tt">Platform/STM32/Hal2/stm32_usb_cdc.*</span>，与 HAL1 的 ST USB Device 适配在 <span class="tt">Platform/STM32/Hal1/</span> 对应。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md626"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md590"></a>
 CMake 接入</h1>
 <p>在 C593 顶层 CMakeLists.txt 的 <span class="tt">include(cmake/components.cmake)</span> 之后加入以下内容。<span class="tt">UNIMUX_DIR</span> 指向本库的 Unimux 目录。CubeMX2 生成工程使用普通形式的 <span class="tt">target_link_libraries</span>，这里沿用相同形式。</p>
 <div class="fragment"><div class="line">set(UNIMUX_STM32_BACKEND HAL2)</div>
@@ -153,7 +153,7 @@ CMake 接入</h1>
 <div class="line">add_subdirectory(&quot;${UNIMUX_DIR}&quot; unimux)</div>
 <div class="line">target_link_libraries(${CMAKE_PROJECT_NAME} unimux_pal_stm32 unimux_device)</div>
 </div><!-- fragment --><p>保留生成工程的 GCC preset、CPU_FLAGS 与组件列表。使用支持生成文件中 <span class="tt">$&lt;QUOTE&gt;</span> 表达式的 CMake 3.30 或更新版本。HAL2 源码随固件目标编译，直接继承 SDK 头文件、芯片宏和预包含文件；工程若另外提供 <span class="tt">stm32cubemx</span> 目标，后端改为静态库 <span class="tt">unimux_pal_stm32_hal2</span>，源码只编译一次。H723 工程继续通过已有的 <span class="tt">stm32cubemx</span> 目标选择 HAL1。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md627"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md591"></a>
 板级装配</h1>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &quot;<a class="code" href="platform_8hpp.html">unimux/pal/platform/platform.hpp</a>&quot;</span></div>
 <div class="line"><span class="preprocessor">#include &quot;mx_usart1.h&quot;</span></div>
@@ -190,11 +190,11 @@ CMake 接入</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">USB CDC  </td><td class="markdownTableBodyNone">开启 UNIMUX_STM32_USB_CDC，使用 USBX Device Standalone 的 CDC ACM 类。发送为 3 槽 × 256 字节队列，整包结尾自动补零长包，按 DTR 判断主机是否打开串口  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md628"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md592"></a>
 USBX 接线</h1>
 <p>由同一 USB 服务上下文持有一个长生命周期的 <span class="tt">platform::USBCDC</span>。在生成的 CDC ACM activate / deactivate 回调中，将收到的 <span class="tt">UX_SLAVE_CLASS_CDC_ACM</span> 实例分别传给对象的 <span class="tt">activate()</span> 和 <span class="tt">deactivate()</span>。在每轮 USBX 设备处理后调用 <span class="tt">poll()</span>，推进在途发送、补零长包并收集接收数据。应用在此上下文调用 <span class="tt">write/read</span>，其他任务通过队列通信。</p>
 <p>发送队列为 3 槽 × 256 字节。驱动从 <span class="tt">UX_SLAVE_CLASS_CDC_ACM</span> 读取 DTR，主机撤销 DTR 时清空发送队列；<span class="tt">size % 64 == 0</span> 的帧会额外发送一个零长包。USBX 的主循环必须持续运行以处理连接状态。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md629"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md593"></a>
 构建验证</h1>
 <p>C593 专用的 Tests/Board/stm32c5_board_link.cpp 引用 CubeMX2 的生成句柄。可将它加入固件目标，并添加链接选项 <span class="tt">-Wl,--undefined=unimux_stm32c5_board_link_check</span> 来检测符号集成。该探针只用于链接，运行时由应用初始化真实外设。 </p>
 </div></div><!-- contents -->

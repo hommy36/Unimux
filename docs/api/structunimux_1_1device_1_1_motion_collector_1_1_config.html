@@ -142,17 +142,27 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::MotionCollector::Config Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>新鲜度窗口配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="motion__collector_8hpp_source.html">motion_collector.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a84f0010f15303ffd952aca2b860d13ed" id="r_a84f0010f15303ffd952aca2b860d13ed"><td class="memItemLeft"><a id="a84f0010f15303ffd952aca2b860d13ed" name="a84f0010f15303ffd952aca2b860d13ed"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>accel_stale</b> {<a class="el" href="namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec">core::ms</a>{50}}</td></tr>
+<tr class="memdesc:a84f0010f15303ffd952aca2b860d13ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">加速度通道超过这么久没有新读数就从 fresh 里摘掉;摘掉不等于清零,值保留 <br /></td></tr>
 <tr class="memitem:ab7530933d37f1f41a93b25028f3240cf" id="r_ab7530933d37f1f41a93b25028f3240cf"><td class="memItemLeft"><a id="ab7530933d37f1f41a93b25028f3240cf" name="ab7530933d37f1f41a93b25028f3240cf"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>gyro_stale</b> {<a class="el" href="namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec">core::ms</a>{50}}</td></tr>
+<tr class="memdesc:ab7530933d37f1f41a93b25028f3240cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">角速度通道超过这么久没有新读数就从 fresh 里摘掉 <br /></td></tr>
 <tr class="memitem:ad2712d2e0061db7d7dd5848895997cdc" id="r_ad2712d2e0061db7d7dd5848895997cdc"><td class="memItemLeft"><a id="ad2712d2e0061db7d7dd5848895997cdc" name="ad2712d2e0061db7d7dd5848895997cdc"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>mag_stale</b> {<a class="el" href="namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec">core::ms</a>{200}}</td></tr>
+<tr class="memdesc:ad2712d2e0061db7d7dd5848895997cdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">磁力计通道的新鲜度窗口;磁力计天然慢,窗口给宽 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>新鲜度窗口配置 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/sensor/motion/<a class="el" href="motion__collector_8hpp_source.html">motion_collector.hpp</a></li>
 </ul>
 </div><!-- contents -->

@@ -142,14 +142,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
   <div class="headertitle"><div class="title">units.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md439"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md403"></a></p>
 <p>边界接口上的物理量类型，以及它们之间的换算。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md440"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md404"></a>
 设计取舍</h1>
 <p>只在设备反馈、设备命令、模块输出这些接口上使用强类型。算法内部照常用 <span class="tt">float</span>，进入算法前转换一次。</p>
 <p>原因：算法里的表达式每行都要写 <span class="tt">.rpm</span> 与 <span class="tt">.rad</span>，噪音大于收益；而接口上把 rpm 当 rad/s 传，数值会差 60 倍或约 57 倍，这类错误靠命名习惯防不住。</p>
 <p>禁止给这些类型加隐式 <span class="tt">operator float</span>。加了以后混用不再报错，强类型失去作用。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md441"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md405"></a>
 类型</h1>
 <p>每个类型只有一个 <span class="tt">float</span> 字段，字段名与类型名一致，4 字节。</p>
 <table class="markdownTable">
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <div class="line">Rpm wrong = 3000.0f;      <span class="comment">// 编译错误：聚合体不接受隐式转换</span></div>
 <div class="line"><span class="keywordtype">float</span> raw = target.rpm;   <span class="comment">// 取值需要写字段</span></div>
 </div><!-- fragment --><p>正因为聚合体天然拒绝隐式转换，**不需要额外加 <span class="tt">explicit</span> 构造**；加了反而要连带补默认构造，没有收益。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md442"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md406"></a>
 换算</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -207,11 +207,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <td class="markdownTableBodyNone"><span class="tt">to_gravity</span>  </td><td class="markdownTableBodyNone"><span class="tt">Mps2 → Gravity</span>  </td><td class="markdownTableBodyNone">反向  </td></tr>
 </table>
 <p>全部是 <span class="tt">constexpr</span>，编译期可算，运行时是一次乘法。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md443"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md407"></a>
 PI</h1>
 <div class="fragment"><div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> <span class="keywordtype">float</span> PI = 3.14159265358979323846f;</div>
 </div><!-- fragment --><p>目前放在这里，因为只有换算函数用它。等 Algorithm 建立数学常量模块后再决定是否迁移。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md444"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md408"></a>
 示例</h1>
 <p>设备给的是转速，控制器要角速度：</p>
 <div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">float</span> w = to_radps(feedback.velocity_rpm).<a class="code hl_variable" href="structunimux_1_1core_1_1_radps.html#a26cd82fe07897b5bfc743e227f5b4f23">radps</a>;   <span class="comment">// 边界转换一次</span></div>
@@ -230,10 +230,10 @@ PI</h1>
 <div class="line">    <span class="keywordtype">bool</span> is_valid;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p><span class="tt">Module</span> 与 <span class="tt">Device</span> 之间用它，<span class="tt">Module</span> 内部把它转成裸 <span class="tt">float</span> / <span class="tt">Vec3</span> 再交给 <span class="tt">Algorithm</span>——**转换点只有一处**，所以强类型不会向下传染。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md445"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md409"></a>
 什么时候不加类型</h1>
 <p>同一个物理量不会与其它单位混用时，直接用 <span class="tt">float</span> 更省事。判断标准是"传错单位会不会静默算出错误结果"，会，就加类型。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md446"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md410"></a>
 已知限制</h1>
 <ul>
 <li>没有量纲运算，<span class="tt">Radps + Radps</span> 要写 <span class="tt">a.radps + b.radps</span></li>

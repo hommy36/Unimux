@@ -142,26 +142,55 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::RoboStrideMotorFeedback Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>灵足关节电机的反馈  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="robostride__motor_8hpp_source.html">robostride_motor.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a84eb16eaf6ebe1d98a6844c708faabf0" id="r_a84eb16eaf6ebe1d98a6844c708faabf0"><td class="memItemLeft"><a id="a84eb16eaf6ebe1d98a6844c708faabf0" name="a84eb16eaf6ebe1d98a6844c708faabf0"></a>
 float&#160;</td><td class="memItemRight"><b>position_rad</b> {}</td></tr>
+<tr class="memdesc:a84eb16eaf6ebe1d98a6844c708faabf0"><td class="mdescLeft">&#160;</td><td class="mdescRight">位置,单位弧度 <br /></td></tr>
 <tr class="memitem:ac324e137ce72ebb3ab9cbade01873734" id="r_ac324e137ce72ebb3ab9cbade01873734"><td class="memItemLeft"><a id="ac324e137ce72ebb3ab9cbade01873734" name="ac324e137ce72ebb3ab9cbade01873734"></a>
 float&#160;</td><td class="memItemRight"><b>velocity_radps</b> {}</td></tr>
+<tr class="memdesc:ac324e137ce72ebb3ab9cbade01873734"><td class="mdescLeft">&#160;</td><td class="mdescRight">速度,单位弧度每秒 <br /></td></tr>
 <tr class="memitem:acd2b5f4e50f01454694cf61fae8b0fd6" id="r_acd2b5f4e50f01454694cf61fae8b0fd6"><td class="memItemLeft"><a id="acd2b5f4e50f01454694cf61fae8b0fd6" name="acd2b5f4e50f01454694cf61fae8b0fd6"></a>
 float&#160;</td><td class="memItemRight"><b>torque_nm</b> {}</td></tr>
+<tr class="memdesc:acd2b5f4e50f01454694cf61fae8b0fd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">力矩,单位牛米 <br /></td></tr>
 <tr class="memitem:a014c4817a95528c58acbdfe5a937e597" id="r_a014c4817a95528c58acbdfe5a937e597"><td class="memItemLeft"><a id="a014c4817a95528c58acbdfe5a937e597" name="a014c4817a95528c58acbdfe5a937e597"></a>
 float&#160;</td><td class="memItemRight"><b>temperature_c</b> {}</td></tr>
-<tr class="memitem:a627391c288e91deb31827f14cf5b21ea" id="r_a627391c288e91deb31827f14cf5b21ea"><td class="memItemLeft"><a id="a627391c288e91deb31827f14cf5b21ea" name="a627391c288e91deb31827f14cf5b21ea"></a>
-std::uint8_t&#160;</td><td class="memItemRight"><b>mode</b> {0U}</td></tr>
+<tr class="memdesc:a014c4817a95528c58acbdfe5a937e597"><td class="mdescLeft">&#160;</td><td class="mdescRight">温度,单位摄氏度 <br /></td></tr>
+<tr class="memitem:a627391c288e91deb31827f14cf5b21ea" id="r_a627391c288e91deb31827f14cf5b21ea"><td class="memItemLeft">std::uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a627391c288e91deb31827f14cf5b21ea">mode</a> {0U}</td></tr>
 <tr class="memitem:a94631f3ebb90fdd28635e3cbafa26021" id="r_a94631f3ebb90fdd28635e3cbafa26021"><td class="memItemLeft"><a id="a94631f3ebb90fdd28635e3cbafa26021" name="a94631f3ebb90fdd28635e3cbafa26021"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>fault</b> {0U}</td></tr>
+<tr class="memdesc:a94631f3ebb90fdd28635e3cbafa26021"><td class="mdescLeft">&#160;</td><td class="mdescRight">故障字:bit0 欠压,bit1 驱动,bit2 过温,bit3 编码器,bit4 堵转,bit5 未标定 <br /></td></tr>
 <tr class="memitem:a85bc906a7400f6daec410446ce3b9bba" id="r_a85bc906a7400f6daec410446ce3b9bba"><td class="memItemLeft"><a id="a85bc906a7400f6daec410446ce3b9bba" name="a85bc906a7400f6daec410446ce3b9bba"></a>
 <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a>&#160;</td><td class="memItemRight"><b>timestamp</b> {}</td></tr>
+<tr class="memdesc:a85bc906a7400f6daec410446ce3b9bba"><td class="mdescLeft">&#160;</td><td class="mdescRight">这一帧对应的采样时刻 <br /></td></tr>
 <tr class="memitem:a6c3dfcd9e64797d1e476120f869d0406" id="r_a6c3dfcd9e64797d1e476120f869d0406"><td class="memItemLeft"><a id="a6c3dfcd9e64797d1e476120f869d0406" name="a6c3dfcd9e64797d1e476120f869d0406"></a>
 bool&#160;</td><td class="memItemRight"><b>is_valid</b> {}</td></tr>
+<tr class="memdesc:a6c3dfcd9e64797d1e476120f869d0406"><td class="mdescLeft">&#160;</td><td class="mdescRight">本帧是否有效 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>灵足关节电机的反馈 </p>
+</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a627391c288e91deb31827f14cf5b21ea" name="a627391c288e91deb31827f14cf5b21ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a627391c288e91deb31827f14cf5b21ea">&#9670;&#160;</a></span>mode</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint8_t unimux::device::RoboStrideMotorFeedback::mode {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>工作模式,0 复位,1 标定,2 运行 </p>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="robostride__motor_8hpp_source.html">robostride_motor.hpp</a></li>
 </ul>

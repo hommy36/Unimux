@@ -142,12 +142,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::ICM45686 Class Reference<span class="mlabels"><span class="mlabel final">final</span></span></div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><a class="el" href="classunimux_1_1device_1_1_i_c_m45686.html" title="ICM45686 六轴 IMU.">ICM45686</a> 六轴 IMU.  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="icm45686_8hpp_source.html">icm45686.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for unimux::device::ICM45686:</div>
 <div class="dyncontent">
 <div class="center"><img src="classunimux_1_1device_1_1_i_c_m45686__inherit__graph.png" border="0" usemap="#aunimux_1_1device_1_1_i_c_m45686_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aunimux_1_1device_1_1_i_c_m45686_inherit__map" id="aunimux_1_1device_1_1_i_c_m45686_inherit__map">
-<area shape="rect" title=" " alt="" coords="16,79,191,104"/>
+<area shape="rect" title="ICM45686 六轴 IMU." alt="" coords="16,79,191,104"/>
 <area shape="rect" href="classunimux_1_1device_1_1_motion_source.html" title="一体式 IMU:一次总线事务读出多个通道" alt="" coords="5,5,201,31"/>
 <area shape="poly" title=" " alt="" coords="106,44,106,79,101,79,101,44"/>
 </map>
@@ -157,7 +162,7 @@ Collaboration diagram for unimux::device::ICM45686:</div>
 <div class="dyncontent">
 <div class="center"><img src="classunimux_1_1device_1_1_i_c_m45686__coll__graph.png" border="0" usemap="#aunimux_1_1device_1_1_i_c_m45686_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1device_1_1_i_c_m45686_coll__map" id="aunimux_1_1device_1_1_i_c_m45686_coll__map">
-<area shape="rect" title=" " alt="" coords="16,79,191,104"/>
+<area shape="rect" title="ICM45686 六轴 IMU." alt="" coords="16,79,191,104"/>
 <area shape="rect" href="classunimux_1_1device_1_1_motion_source.html" title="一体式 IMU:一次总线事务读出多个通道" alt="" coords="5,5,201,31"/>
 <area shape="poly" title=" " alt="" coords="106,44,106,79,101,79,101,44"/>
 </map>
@@ -165,41 +170,280 @@ Collaboration diagram for unimux::device::ICM45686:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a7459b01b480f86fe0e7d0c270b80d4fd" id="r_a7459b01b480f86fe0e7d0c270b80d4fd"><td class="memItemLeft"><a id="a7459b01b480f86fe0e7d0c270b80d4fd" name="a7459b01b480f86fe0e7d0c270b80d4fd"></a>
-&#160;</td><td class="memItemRight"><b>ICM45686</b> (<a class="el" href="classunimux_1_1pal_1_1_s_p_i_port.html">pal::SPIPort</a> &amp;spi, <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">pal::GPIO</a> &amp;gpio, <a class="el" href="classunimux_1_1pal_1_1_clock.html">pal::Clock</a> &amp;clock, const <a class="el" href="structunimux_1_1device_1_1_i_c_m45686_config.html">ICM45686Config</a> &amp;config, <a class="el" href="classunimux_1_1pal_1_1_e_x_t_i_port.html">pal::EXTIPort</a> *exti=nullptr, <a class="el" href="namespaceunimux_1_1device.html#a0ba343ad2e4c91ef1b97abb0619c2365">ICM45686DrdyControl</a> drdy_control={}) noexcept</td></tr>
+<tr class="memitem:a7459b01b480f86fe0e7d0c270b80d4fd" id="r_a7459b01b480f86fe0e7d0c270b80d4fd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7459b01b480f86fe0e7d0c270b80d4fd">ICM45686</a> (<a class="el" href="classunimux_1_1pal_1_1_s_p_i_port.html">pal::SPIPort</a> &amp;spi, <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">pal::GPIO</a> &amp;gpio, <a class="el" href="classunimux_1_1pal_1_1_clock.html">pal::Clock</a> &amp;clock, const <a class="el" href="structunimux_1_1device_1_1_i_c_m45686_config.html">ICM45686Config</a> &amp;config, <a class="el" href="classunimux_1_1pal_1_1_e_x_t_i_port.html">pal::EXTIPort</a> *exti=nullptr, <a class="el" href="namespaceunimux_1_1device.html#a0ba343ad2e4c91ef1b97abb0619c2365">ICM45686DrdyControl</a> drdy_control={}) noexcept</td></tr>
+<tr class="memdesc:a7459b01b480f86fe0e7d0c270b80d4fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定总线与配置  <br /></td></tr>
 <tr class="memitem:a3a652ae147a3c1bb1c4b50f1cc7b9e32" id="r_a3a652ae147a3c1bb1c4b50f1cc7b9e32"><td class="memItemLeft"><a id="a3a652ae147a3c1bb1c4b50f1cc7b9e32" name="a3a652ae147a3c1bb1c4b50f1cc7b9e32"></a>
 &#160;</td><td class="memItemRight"><b>ICM45686</b> (const ICM45686 &amp;)=delete</td></tr>
+<tr class="memdesc:a3a652ae147a3c1bb1c4b50f1cc7b9e32"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有端口引用与中断链路状态 <br /></td></tr>
 <tr class="memitem:ab84a5f933292338ba1f7e42957d49df9" id="r_ab84a5f933292338ba1f7e42957d49df9"><td class="memItemLeft"><a id="ab84a5f933292338ba1f7e42957d49df9" name="ab84a5f933292338ba1f7e42957d49df9"></a>
-ICM45686 &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const ICM45686 &amp;)=delete</td></tr>
-<tr class="memitem:a3220d131bfddb7adda5ef6660a8c2355" id="r_a3220d131bfddb7adda5ef6660a8c2355"><td class="memItemLeft"><a id="a3220d131bfddb7adda5ef6660a8c2355" name="a3220d131bfddb7adda5ef6660a8c2355"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>init</b> () noexcept</td></tr>
+<a class="el" href="#a7459b01b480f86fe0e7d0c270b80d4fd">ICM45686</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a7459b01b480f86fe0e7d0c270b80d4fd">ICM45686</a> &amp;)=delete</td></tr>
+<tr class="memitem:a3220d131bfddb7adda5ef6660a8c2355" id="r_a3220d131bfddb7adda5ef6660a8c2355"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3220d131bfddb7adda5ef6660a8c2355">init</a> () noexcept</td></tr>
+<tr class="memdesc:a3220d131bfddb7adda5ef6660a8c2355"><td class="mdescLeft">&#160;</td><td class="mdescRight">复位、校验 WHO_AM_I、写量程与速率,最后使能并等待稳定  <br /></td></tr>
 <tr class="memitem:a0ee3149b78967e8946d9955ef79f5424" id="r_a0ee3149b78967e8946d9955ef79f5424"><td class="memItemLeft"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; <a class="el" href="structunimux_1_1device_1_1_motion_sample.html">MotionSample</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0ee3149b78967e8946d9955ef79f5424">read</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept override</td></tr>
+<tr class="memdesc:a0ee3149b78967e8946d9955ef79f5424"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取一帧样本  <br /></td></tr>
 <tr class="memitem:a609a11db2875b493dc7bb334c5c6e5b0" id="r_a609a11db2875b493dc7bb334c5c6e5b0"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a609a11db2875b493dc7bb334c5c6e5b0">is_online</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept override</td></tr>
+<tr class="memdesc:a609a11db2875b493dc7bb334c5c6e5b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断最近一帧是否在超时窗口内  <br /></td></tr>
 <tr class="memitem:a6a2c699e9950cab1a28fb0778c7d6016" id="r_a6a2c699e9950cab1a28fb0778c7d6016"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6a2c699e9950cab1a28fb0778c7d6016">start</a> () noexcept</td></tr>
-<tr class="memdesc:a6a2c699e9950cab1a28fb0778c7d6016"><td class="mdescLeft">&#160;</td><td class="mdescRight">使能数据就绪输出并挂上 EXTI,之后由中断链路自行采集  <br /></td></tr>
+<tr class="memdesc:a6a2c699e9950cab1a28fb0778c7d6016"><td class="mdescLeft">&#160;</td><td class="mdescRight">使能数据就绪输出并挂上外部中断,之后由中断链路自行采集  <br /></td></tr>
 <tr class="memitem:a8cbee66cc7a75a8342cbe91709913ed5" id="r_a8cbee66cc7a75a8342cbe91709913ed5"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8cbee66cc7a75a8342cbe91709913ed5">stop</a> () noexcept</td></tr>
-<tr class="memdesc:a8cbee66cc7a75a8342cbe91709913ed5"><td class="mdescLeft">&#160;</td><td class="mdescRight">停止采集并摘掉 EXTI  <br /></td></tr>
-<tr class="memitem:a8bb1e640dfe26174ecd544623b90c96c" id="r_a8bb1e640dfe26174ecd544623b90c96c"><td class="memItemLeft"><a id="a8bb1e640dfe26174ecd544623b90c96c" name="a8bb1e640dfe26174ecd544623b90c96c"></a>
-bool&#160;</td><td class="memItemRight"><b>is_async</b> () const noexcept</td></tr>
-<tr class="memitem:a82313ff0a1bc570ff1270cada7aa4af1" id="r_a82313ff0a1bc570ff1270cada7aa4af1"><td class="memItemLeft"><a id="a82313ff0a1bc570ff1270cada7aa4af1" name="a82313ff0a1bc570ff1270cada7aa4af1"></a>
-void&#160;</td><td class="memItemRight"><b>set_event_hook</b> (<a class="el" href="classunimux_1_1core_1_1_event_hook.html">core::EventHook</a> hook) noexcept</td></tr>
-<tr class="memitem:a76918b3d0d70727a98b5a7984eef286f" id="r_a76918b3d0d70727a98b5a7984eef286f"><td class="memItemLeft"><a id="a76918b3d0d70727a98b5a7984eef286f" name="a76918b3d0d70727a98b5a7984eef286f"></a>
-bool&#160;</td><td class="memItemRight"><b>is_initialized</b> () const noexcept</td></tr>
-<tr class="memitem:a76e927d03b3f3ed70fe53f1fec8792ef" id="r_a76e927d03b3f3ed70fe53f1fec8792ef"><td class="memItemLeft"><a id="a76e927d03b3f3ed70fe53f1fec8792ef" name="a76e927d03b3f3ed70fe53f1fec8792ef"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>frame_count</b> () const noexcept</td></tr>
-<tr class="memitem:a7ea3de52e2489caaa0a78113e8f486d5" id="r_a7ea3de52e2489caaa0a78113e8f486d5"><td class="memItemLeft"><a id="a7ea3de52e2489caaa0a78113e8f486d5" name="a7ea3de52e2489caaa0a78113e8f486d5"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>error_count</b> () const noexcept</td></tr>
-<tr class="memitem:af1b42c660284aa154a3ee48e9ec3caea" id="r_af1b42c660284aa154a3ee48e9ec3caea"><td class="memItemLeft"><a id="af1b42c660284aa154a3ee48e9ec3caea" name="af1b42c660284aa154a3ee48e9ec3caea"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>dropped</b> () const noexcept</td></tr>
+<tr class="memdesc:a8cbee66cc7a75a8342cbe91709913ed5"><td class="mdescLeft">&#160;</td><td class="mdescRight">停止采集并摘掉外部中断  <br /></td></tr>
+<tr class="memitem:a8bb1e640dfe26174ecd544623b90c96c" id="r_a8bb1e640dfe26174ecd544623b90c96c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a8bb1e640dfe26174ecd544623b90c96c">is_async</a> () const noexcept</td></tr>
+<tr class="memdesc:a8bb1e640dfe26174ecd544623b90c96c"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否处于中断触发模式  <br /></td></tr>
+<tr class="memitem:a82313ff0a1bc570ff1270cada7aa4af1" id="r_a82313ff0a1bc570ff1270cada7aa4af1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a82313ff0a1bc570ff1270cada7aa4af1">set_event_hook</a> (<a class="el" href="classunimux_1_1core_1_1_event_hook.html">core::EventHook</a> hook) noexcept</td></tr>
+<tr class="memdesc:a82313ff0a1bc570ff1270cada7aa4af1"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定采集链路的事件唤醒钩子  <br /></td></tr>
+<tr class="memitem:a76918b3d0d70727a98b5a7984eef286f" id="r_a76918b3d0d70727a98b5a7984eef286f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a76918b3d0d70727a98b5a7984eef286f">is_initialized</a> () const noexcept</td></tr>
+<tr class="memdesc:a76918b3d0d70727a98b5a7984eef286f"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否已成功初始化  <br /></td></tr>
+<tr class="memitem:a76e927d03b3f3ed70fe53f1fec8792ef" id="r_a76e927d03b3f3ed70fe53f1fec8792ef"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a76e927d03b3f3ed70fe53f1fec8792ef">frame_count</a> () const noexcept</td></tr>
+<tr class="memdesc:a76e927d03b3f3ed70fe53f1fec8792ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计成功读取的帧数  <br /></td></tr>
+<tr class="memitem:a7ea3de52e2489caaa0a78113e8f486d5" id="r_a7ea3de52e2489caaa0a78113e8f486d5"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a7ea3de52e2489caaa0a78113e8f486d5">error_count</a> () const noexcept</td></tr>
+<tr class="memdesc:a7ea3de52e2489caaa0a78113e8f486d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计 SPI 事务失败次数  <br /></td></tr>
+<tr class="memitem:af1b42c660284aa154a3ee48e9ec3caea" id="r_af1b42c660284aa154a3ee48e9ec3caea"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#af1b42c660284aa154a3ee48e9ec3caea">dropped</a> () const noexcept</td></tr>
+<tr class="memdesc:af1b42c660284aa154a3ee48e9ec3caea"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计丢失的数据就绪边沿数  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a58499ddf6428a835509708da48d6c403" id="r_a58499ddf6428a835509708da48d6c403"><td class="memItemLeft"><a id="a58499ddf6428a835509708da48d6c403" name="a58499ddf6428a835509708da48d6c403"></a>
 static constexpr std::uint32_t&#160;</td><td class="memItemRight"><b>TRANSFER_TIMEOUT_MS</b> = 5U</td></tr>
+<tr class="memdesc:a58499ddf6428a835509708da48d6c403"><td class="mdescLeft">&#160;</td><td class="mdescRight">单次 SPI 事务的超时,单位毫秒 <br /></td></tr>
 <tr class="memitem:af385612c43271420753c533f7b78918f" id="r_af385612c43271420753c533f7b78918f"><td class="memItemLeft"><a id="af385612c43271420753c533f7b78918f" name="af385612c43271420753c533f7b78918f"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>BURST_SIZE</b> = 14U</td></tr>
+<tr class="memdesc:af385612c43271420753c533f7b78918f"><td class="mdescLeft">&#160;</td><td class="mdescRight">一次突发读的字节数 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p><a class="el" href="classunimux_1_1device_1_1_i_c_m45686.html" title="ICM45686 六轴 IMU.">ICM45686</a> 六轴 IMU. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a7459b01b480f86fe0e7d0c270b80d4fd" name="a7459b01b480f86fe0e7d0c270b80d4fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7459b01b480f86fe0e7d0c270b80d4fd">&#9670;&#160;</a></span>ICM45686()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::ICM45686::ICM45686 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_s_p_i_port.html">pal::SPIPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>spi</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">pal::GPIO</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>gpio</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_clock.html">pal::Clock</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>clock</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_i_c_m45686_config.html">ICM45686Config</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_e_x_t_i_port.html">pal::EXTIPort</a> *</td>          <td class="paramname"><span class="paramname"><em>exti</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1device.html#a0ba343ad2e4c91ef1b97abb0619c2365">ICM45686DrdyControl</a></td>          <td class="paramname"><span class="paramname"><em>drdy_control</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定总线与配置 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">spi</td><td>SPI 端口 </td></tr>
+    <tr><td class="paramname">gpio</td><td>提供片选电平的端口 </td></tr>
+    <tr><td class="paramname">clock</td><td>时钟端口 </td></tr>
+    <tr><td class="paramname">config</td><td>配置 </td></tr>
+    <tr><td class="paramname">exti</td><td>外部中断端口,异步采集需要;nullptr 表示不用中断 </td></tr>
+    <tr><td class="paramname">drdy_control</td><td>数据就绪的使能回调,为空时写内建寄存器 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="af1b42c660284aa154a3ee48e9ec3caea" name="af1b42c660284aa154a3ee48e9ec3caea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af1b42c660284aa154a3ee48e9ec3caea">&#9670;&#160;</a></span>dropped()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::ICM45686::dropped </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计丢失的数据就绪边沿数 </p>
+<dl class="section return"><dt>Returns</dt><dd>中断模式下因为上一帧还在途而丢掉的次数 </dd></dl>
+
+</div>
+</div>
+<a id="a7ea3de52e2489caaa0a78113e8f486d5" name="a7ea3de52e2489caaa0a78113e8f486d5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ea3de52e2489caaa0a78113e8f486d5">&#9670;&#160;</a></span>error_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::ICM45686::error_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计 SPI 事务失败次数 </p>
+<dl class="section return"><dt>Returns</dt><dd>次数 </dd></dl>
+
+</div>
+</div>
+<a id="a76e927d03b3f3ed70fe53f1fec8792ef" name="a76e927d03b3f3ed70fe53f1fec8792ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76e927d03b3f3ed70fe53f1fec8792ef">&#9670;&#160;</a></span>frame_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::ICM45686::frame_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计成功读取的帧数 </p>
+<dl class="section return"><dt>Returns</dt><dd>帧数 </dd></dl>
+
+</div>
+</div>
+<a id="a3220d131bfddb7adda5ef6660a8c2355" name="a3220d131bfddb7adda5ef6660a8c2355"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3220d131bfddb7adda5ef6660a8c2355">&#9670;&#160;</a></span>init()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::ICM45686::init </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>复位、校验 WHO_AM_I、写量程与速率,最后使能并等待稳定 </p>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;片选非法返回 InvalidArgument; 总线事务失败返回 PlatformError;复位超时返回 Timeout </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>阻塞约 100 毫秒。 </dd></dl>
+
+</div>
+</div>
+<a id="a8bb1e640dfe26174ecd544623b90c96c" name="a8bb1e640dfe26174ecd544623b90c96c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8bb1e640dfe26174ecd544623b90c96c">&#9670;&#160;</a></span>is_async()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::ICM45686::is_async </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>是否处于中断触发模式 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示配置了 drdy 且已 start </dd></dl>
+
+</div>
+</div>
+<a id="a76918b3d0d70727a98b5a7984eef286f" name="a76918b3d0d70727a98b5a7984eef286f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76918b3d0d70727a98b5a7984eef286f">&#9670;&#160;</a></span>is_initialized()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::ICM45686::is_initialized </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>是否已成功初始化 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示 <a class="el" href="#a3220d131bfddb7adda5ef6660a8c2355" title="复位、校验 WHO_AM_I、写量程与速率,最后使能并等待稳定">init()</a> 成功过 </dd></dl>
+
+</div>
+</div>
 <a id="a609a11db2875b493dc7bb334c5c6e5b0" name="a609a11db2875b493dc7bb334c5c6e5b0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a609a11db2875b493dc7bb334c5c6e5b0">&#9670;&#160;</a></span>is_online()</h2>
 
@@ -223,7 +467,16 @@ static constexpr std::size_t&#160;</td><td class="memItemRight"><b>BURST_SIZE</b
 </table>
 </div><div class="memdoc">
 
-<p>Implements <a class="el" href="classunimux_1_1device_1_1_motion_source.html">unimux::device::MotionSource</a>.</p>
+<p>判断最近一帧是否在超时窗口内 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示在线 </dd></dl>
+
+<p>Implements <a class="el" href="classunimux_1_1device_1_1_motion_source.html#a99c1988f7cba50c19968b32b4faaf695">unimux::device::MotionSource</a>.</p>
 
 </div>
 </div>
@@ -250,7 +503,51 @@ static constexpr std::size_t&#160;</td><td class="memItemRight"><b>BURST_SIZE</b
 </table>
 </div><div class="memdoc">
 
-<p>Implements <a class="el" href="classunimux_1_1device_1_1_motion_source.html">unimux::device::MotionSource</a>.</p>
+<p>读取一帧样本 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功时带样本;未初始化返回 NotInitialized; 总线事务失败返回 PlatformError </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>阻塞模式下现场发起一次突发读;异步模式下取最近一帧,没有新帧返回 NotReady。 </dd></dl>
+
+<p>Implements <a class="el" href="classunimux_1_1device_1_1_motion_source.html#a7af10afb1f29ee9d26022c5ac58242a7">unimux::device::MotionSource</a>.</p>
+
+</div>
+</div>
+<a id="a82313ff0a1bc570ff1270cada7aa4af1" name="a82313ff0a1bc570ff1270cada7aa4af1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82313ff0a1bc570ff1270cada7aa4af1">&#9670;&#160;</a></span>set_event_hook()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::ICM45686::set_event_hook </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1core_1_1_event_hook.html">core::EventHook</a></td>          <td class="paramname"><span class="paramname"><em>hook</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定采集链路的事件唤醒钩子 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">hook</td><td>钩子,空钩子表示不通知 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>发布新帧后触发,供上层唤醒任务。 </dd></dl>
 
 </div>
 </div>
@@ -277,16 +574,8 @@ static constexpr std::size_t&#160;</td><td class="memItemRight"><b>BURST_SIZE</b
 </table>
 </div><div class="memdoc">
 
-<p>使能数据就绪输出并挂上 EXTI,之后由中断链路自行采集 </p>
-<dl class="section note"><dt>Note</dt><dd>只有配置里给了 drdy 且构造时传了 exti 才可用,否则返回 Unsupported。 </dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">exti</td><td>外部中断端口,生命周期须覆盖本对象 </td></tr>
-    <tr><td class="paramname">drdy_control</td><td>板级提供的 DRDY 使能钩子 </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structunimux_1_1core_1_1_status.html" title="状态结构体">core::Status</a> Ok 表示已启动 </dd></dl>
+<p>使能数据就绪输出并挂上外部中断,之后由中断链路自行采集 </p>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;配置里没给 drdy 或构造时没传 exti 时返回 Unsupported </dd></dl>
 
 </div>
 </div>
@@ -313,8 +602,8 @@ static constexpr std::size_t&#160;</td><td class="memItemRight"><b>BURST_SIZE</b
 </table>
 </div><div class="memdoc">
 
-<p>停止采集并摘掉 EXTI </p>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structunimux_1_1core_1_1_status.html" title="状态结构体">core::Status</a> 状态 </dd></dl>
+<p>停止采集并摘掉外部中断 </p>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok </dd></dl>
 
 </div>
 </div>

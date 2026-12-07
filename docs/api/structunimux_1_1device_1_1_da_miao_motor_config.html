@@ -142,13 +142,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::DaMiaoMotorConfig Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>单台达妙电机的配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="damiao__motor_8hpp_source.html">damiao_motor.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for unimux::device::DaMiaoMotorConfig:</div>
 <div class="dyncontent">
 <div class="center"><img src="structunimux_1_1device_1_1_da_miao_motor_config__coll__graph.png" border="0" usemap="#aunimux_1_1device_1_1_da_miao_motor_config_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1device_1_1_da_miao_motor_config_coll__map" id="aunimux_1_1device_1_1_da_miao_motor_config_coll__map">
-<area shape="rect" title=" " alt="" coords="19,101,213,141"/>
-<area shape="rect" href="structunimux_1_1device_1_1_da_miao_motor_type.html" title=" " alt="" coords="5,5,227,31"/>
+<area shape="rect" title="单台达妙电机的配置" alt="" coords="19,101,213,141"/>
+<area shape="rect" href="structunimux_1_1device_1_1_da_miao_motor_type.html" title="达妙电机型号参数" alt="" coords="5,5,227,31"/>
 <area shape="poly" title=" " alt="" coords="119,45,119,101,113,101,113,45"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -156,17 +161,24 @@ Collaboration diagram for unimux::device::DaMiaoMotorConfig:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a39722191241fff861a9763fc118a020a" id="r_a39722191241fff861a9763fc118a020a"><td class="memItemLeft"><a id="a39722191241fff861a9763fc118a020a" name="a39722191241fff861a9763fc118a020a"></a>
-<a class="el" href="structunimux_1_1device_1_1_da_miao_motor_type.html">DaMiaoMotorType</a>&#160;</td><td class="memItemRight"><b>type</b> {DM4310}</td></tr>
+<a class="el" href="structunimux_1_1device_1_1_da_miao_motor_type.html">DaMiaoMotorType</a>&#160;</td><td class="memItemRight"><b>type</b> {<a class="el" href="namespaceunimux_1_1device.html#a676b28ab016ca9d8a55e50dac86c0412">DM4310</a>}</td></tr>
+<tr class="memdesc:a39722191241fff861a9763fc118a020a"><td class="mdescLeft">&#160;</td><td class="mdescRight">型号参数 <br /></td></tr>
 <tr class="memitem:a91b7a5a8b894f75ee36d898c9008ac09" id="r_a91b7a5a8b894f75ee36d898c9008ac09"><td class="memItemLeft"><a id="a91b7a5a8b894f75ee36d898c9008ac09" name="a91b7a5a8b894f75ee36d898c9008ac09"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>device_id</b> {1U}</td></tr>
+<tr class="memdesc:a91b7a5a8b894f75ee36d898c9008ac09"><td class="mdescLeft">&#160;</td><td class="mdescRight">命令帧 ID <br /></td></tr>
 <tr class="memitem:a51d3bd27030d386fd4fac89d377646ea" id="r_a51d3bd27030d386fd4fac89d377646ea"><td class="memItemLeft"><a id="a51d3bd27030d386fd4fac89d377646ea" name="a51d3bd27030d386fd4fac89d377646ea"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>master_id</b> {0U}</td></tr>
+<tr class="memdesc:a51d3bd27030d386fd4fac89d377646ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">反馈帧 ID <br /></td></tr>
 <tr class="memitem:a2aae80c14347fa17eca854ebdade89cd" id="r_a2aae80c14347fa17eca854ebdade89cd"><td class="memItemLeft"><a id="a2aae80c14347fa17eca854ebdade89cd" name="a2aae80c14347fa17eca854ebdade89cd"></a>
 bool&#160;</td><td class="memItemRight"><b>is_inverted</b> {false}</td></tr>
+<tr class="memdesc:a2aae80c14347fa17eca854ebdade89cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否反向,影响位置与力矩的符号 <br /></td></tr>
 <tr class="memitem:adae57c6441e930d644050dd8ac7abede" id="r_adae57c6441e930d644050dd8ac7abede"><td class="memItemLeft"><a id="adae57c6441e930d644050dd8ac7abede" name="adae57c6441e930d644050dd8ac7abede"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>online_timeout</b> {std::chrono::milliseconds{100}}</td></tr>
+<tr class="memdesc:adae57c6441e930d644050dd8ac7abede"><td class="mdescLeft">&#160;</td><td class="mdescRight">超过此时长没有新反馈判为离线 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>单台达妙电机的配置 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="damiao__motor_8hpp_source.html">damiao_motor.hpp</a></li>
 </ul>
 </div><!-- contents -->

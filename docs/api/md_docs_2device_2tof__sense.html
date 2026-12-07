@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">tof_sense.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md517"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md481"></a></p>
 <p>北醒 TOFSense 系列激光测距,支持 UART 主动输出和 CAN 两种接口。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md518"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md482"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>TOFSenseConfig</div>
 <div class="line">{</div>
@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">bad_frame_count</span>  </td><td class="markdownTableBodyNone">校验失败或帧长不足的帧数  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md519"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md483"></a>
 2. 帧格式</h1>
 <p>UART 主动输出,16 字节:</p>
 <table class="markdownTable">
@@ -228,21 +228,26 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">4~5  </td><td class="markdownTableBodyNone">信号强度  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md520"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md484"></a>
 3. 使用</h1>
 <div class="fragment"><div class="line"><a class="code hl_class" href="classunimux_1_1device_1_1_t_o_f_sense.html">unimux::device::TOFSense</a> tof{can, {0x01U}};    <span class="comment">// CAN,ID 0x201</span></div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// CAN:由 CANRouter 把 0x201 的帧转进来,now 由持有者提供</span></div>
-<div class="line">tof.feed(frame, now);</div>
+<div class="line">tof.<a class="code hl_function" href="classunimux_1_1device_1_1_t_o_f_sense.html#aa02d4ad0f42e8270c757dd6931b64514">feed</a>(frame, now);</div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// UART:周期 poll</span></div>
-<div class="line">tof.poll(now);</div>
+<div class="line">tof.<a class="code hl_function" href="classunimux_1_1device_1_1_t_o_f_sense.html#ad565a5a76ea9c5616f006a5b92858550">poll</a>(now);</div>
 <div class="line"> </div>
-<div class="line"><span class="keywordflow">if</span> (tof.sample().is_valid)</div>
+<div class="line"><span class="keywordflow">if</span> (tof.<a class="code hl_function" href="classunimux_1_1device_1_1_t_o_f_sense.html#a7e9d1017daf7eceb7526564badd1174c">sample</a>().<a class="code hl_variable" href="structunimux_1_1device_1_1_t_o_f_sense_sample.html#a0401833624be1f9b4506c52479fc07d0">is_valid</a>)</div>
 <div class="line">{</div>
-<div class="line">    <span class="keyword">const</span> <span class="keywordtype">float</span> distance_m = tof.sample().distance_m;</div>
+<div class="line">    <span class="keyword">const</span> <span class="keywordtype">float</span> distance_m = tof.<a class="code hl_function" href="classunimux_1_1device_1_1_t_o_f_sense.html#a7e9d1017daf7eceb7526564badd1174c">sample</a>().<a class="code hl_variable" href="structunimux_1_1device_1_1_t_o_f_sense_sample.html#a91c2e2ed317f92ced325d9980ff1b6e6">distance_m</a>;</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassunimux_1_1device_1_1_t_o_f_sense_html"><div class="ttname"><a href="classunimux_1_1device_1_1_t_o_f_sense.html">unimux::device::TOFSense</a></div><div class="ttdef"><b>Definition</b> tof_sense.hpp:51</div></div>
+<div class="ttc" id="aclassunimux_1_1device_1_1_t_o_f_sense_html"><div class="ttname"><a href="classunimux_1_1device_1_1_t_o_f_sense.html">unimux::device::TOFSense</a></div><div class="ttdoc">北醒 TOFSense 激光测距</div><div class="ttdef"><b>Definition</b> tof_sense.hpp:61</div></div>
+<div class="ttc" id="aclassunimux_1_1device_1_1_t_o_f_sense_html_a7e9d1017daf7eceb7526564badd1174c"><div class="ttname"><a href="classunimux_1_1device_1_1_t_o_f_sense.html#a7e9d1017daf7eceb7526564badd1174c">unimux::device::TOFSense::sample</a></div><div class="ttdeci">TOFSenseSample sample() const noexcept</div><div class="ttdoc">读取最近一次测距结果</div><div class="ttdef"><b>Definition</b> tof_sense.hpp:102</div></div>
+<div class="ttc" id="aclassunimux_1_1device_1_1_t_o_f_sense_html_aa02d4ad0f42e8270c757dd6931b64514"><div class="ttname"><a href="classunimux_1_1device_1_1_t_o_f_sense.html#aa02d4ad0f42e8270c757dd6931b64514">unimux::device::TOFSense::feed</a></div><div class="ttdeci">bool feed(const pal::CANFrame &amp;frame, core::TimePoint now) noexcept</div><div class="ttdoc">解析由路由器分发的 CAN 帧</div></div>
+<div class="ttc" id="aclassunimux_1_1device_1_1_t_o_f_sense_html_ad565a5a76ea9c5616f006a5b92858550"><div class="ttname"><a href="classunimux_1_1device_1_1_t_o_f_sense.html#ad565a5a76ea9c5616f006a5b92858550">unimux::device::TOFSense::poll</a></div><div class="ttdeci">bool poll(core::TimePoint now) noexcept</div><div class="ttdoc">从串口环形缓冲解析一帧</div></div>
+<div class="ttc" id="astructunimux_1_1device_1_1_t_o_f_sense_sample_html_a0401833624be1f9b4506c52479fc07d0"><div class="ttname"><a href="structunimux_1_1device_1_1_t_o_f_sense_sample.html#a0401833624be1f9b4506c52479fc07d0">unimux::device::TOFSenseSample::is_valid</a></div><div class="ttdeci">bool is_valid</div><div class="ttdoc">status 为 0 且距离落在量程内</div><div class="ttdef"><b>Definition</b> tof_sense.hpp:52</div></div>
+<div class="ttc" id="astructunimux_1_1device_1_1_t_o_f_sense_sample_html_a91c2e2ed317f92ced325d9980ff1b6e6"><div class="ttname"><a href="structunimux_1_1device_1_1_t_o_f_sense_sample.html#a91c2e2ed317f92ced325d9980ff1b6e6">unimux::device::TOFSenseSample::distance_m</a></div><div class="ttdeci">float distance_m</div><div class="ttdoc">距离,单位米</div><div class="ttdef"><b>Definition</b> tof_sense.hpp:48</div></div>
 </div><!-- fragment --><p>注意:查询模式需要周期发帧,属于调度,设备层只做接收。 掉的帧数和时效由 <span class="tt">is_online</span> 与 <span class="tt">sample_version</span> 判断。 </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

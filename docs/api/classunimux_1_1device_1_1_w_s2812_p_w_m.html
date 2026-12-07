@@ -142,35 +142,246 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::WS2812PWM Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>WS2812 的 PWM 加 DMA 后端  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="ws2812_8hpp_source.html">ws2812.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a162a46414005a2c1540e01384f472875" id="r_a162a46414005a2c1540e01384f472875"><td class="memItemLeft"><a id="a162a46414005a2c1540e01384f472875" name="a162a46414005a2c1540e01384f472875"></a>
-&#160;</td><td class="memItemRight"><b>WS2812PWM</b> (<a class="el" href="classunimux_1_1pal_1_1_p_w_m_stream.html">pal::PWMStream</a> &amp;pwm, std::uint8_t led_count) noexcept</td></tr>
+<tr class="memitem:a162a46414005a2c1540e01384f472875" id="r_a162a46414005a2c1540e01384f472875"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a162a46414005a2c1540e01384f472875">WS2812PWM</a> (<a class="el" href="classunimux_1_1pal_1_1_p_w_m_stream.html">pal::PWMStream</a> &amp;pwm, std::uint8_t led_count) noexcept</td></tr>
+<tr class="memdesc:a162a46414005a2c1540e01384f472875"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定 PWM 流  <br /></td></tr>
 <tr class="memitem:af2c3f0a86001b7cac9f65c8ff0fd1c04" id="r_af2c3f0a86001b7cac9f65c8ff0fd1c04"><td class="memItemLeft"><a id="af2c3f0a86001b7cac9f65c8ff0fd1c04" name="af2c3f0a86001b7cac9f65c8ff0fd1c04"></a>
 &#160;</td><td class="memItemRight"><b>WS2812PWM</b> (const WS2812PWM &amp;)=delete</td></tr>
+<tr class="memdesc:af2c3f0a86001b7cac9f65c8ff0fd1c04"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有端口引用与占空比序列 <br /></td></tr>
 <tr class="memitem:a7838cb6227baead0436886eb17f58433" id="r_a7838cb6227baead0436886eb17f58433"><td class="memItemLeft"><a id="a7838cb6227baead0436886eb17f58433" name="a7838cb6227baead0436886eb17f58433"></a>
-WS2812PWM &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const WS2812PWM &amp;)=delete</td></tr>
-<tr class="memitem:a8605d4987b46da288b0d64ed387e7b5c" id="r_a8605d4987b46da288b0d64ed387e7b5c"><td class="memItemLeft"><a id="a8605d4987b46da288b0d64ed387e7b5c" name="a8605d4987b46da288b0d64ed387e7b5c"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>init</b> () noexcept</td></tr>
-<tr class="memitem:a0ac73c8ac177dd15502301b49340905d" id="r_a0ac73c8ac177dd15502301b49340905d"><td class="memItemLeft"><a id="a0ac73c8ac177dd15502301b49340905d" name="a0ac73c8ac177dd15502301b49340905d"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>show</b> (<a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout=<a class="el" href="namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec">core::ms</a>{5}) noexcept</td></tr>
-<tr class="memitem:a81301d909f3ea3369227c9d5fc996d0b" id="r_a81301d909f3ea3369227c9d5fc996d0b"><td class="memItemLeft"><a id="a81301d909f3ea3369227c9d5fc996d0b" name="a81301d909f3ea3369227c9d5fc996d0b"></a>
-void&#160;</td><td class="memItemRight"><b>set_pixel</b> (std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept</td></tr>
-<tr class="memitem:af76a70afd3586365c2aa00afccbbf8ca" id="r_af76a70afd3586365c2aa00afccbbf8ca"><td class="memItemLeft"><a id="af76a70afd3586365c2aa00afccbbf8ca" name="af76a70afd3586365c2aa00afccbbf8ca"></a>
-void&#160;</td><td class="memItemRight"><b>set_all</b> (std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept</td></tr>
+<a class="el" href="#a162a46414005a2c1540e01384f472875">WS2812PWM</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a162a46414005a2c1540e01384f472875">WS2812PWM</a> &amp;)=delete</td></tr>
+<tr class="memitem:a8605d4987b46da288b0d64ed387e7b5c" id="r_a8605d4987b46da288b0d64ed387e7b5c"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8605d4987b46da288b0d64ed387e7b5c">init</a> () noexcept</td></tr>
+<tr class="memdesc:a8605d4987b46da288b0d64ed387e7b5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">检查灯数并计算序列长度  <br /></td></tr>
+<tr class="memitem:a0ac73c8ac177dd15502301b49340905d" id="r_a0ac73c8ac177dd15502301b49340905d"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0ac73c8ac177dd15502301b49340905d">show</a> (<a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout=<a class="el" href="namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec">core::ms</a>{5}) noexcept</td></tr>
+<tr class="memdesc:a0ac73c8ac177dd15502301b49340905d"><td class="mdescLeft">&#160;</td><td class="mdescRight">编码并阻塞发送一帧  <br /></td></tr>
+<tr class="memitem:a81301d909f3ea3369227c9d5fc996d0b" id="r_a81301d909f3ea3369227c9d5fc996d0b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a81301d909f3ea3369227c9d5fc996d0b">set_pixel</a> (std::uint8_t index, std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept</td></tr>
+<tr class="memdesc:a81301d909f3ea3369227c9d5fc996d0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">设置单颗灯珠的颜色  <br /></td></tr>
+<tr class="memitem:af76a70afd3586365c2aa00afccbbf8ca" id="r_af76a70afd3586365c2aa00afccbbf8ca"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af76a70afd3586365c2aa00afccbbf8ca">set_all</a> (std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept</td></tr>
+<tr class="memdesc:af76a70afd3586365c2aa00afccbbf8ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">把所有灯珠设成同一颜色  <br /></td></tr>
 <tr class="memitem:a1ec8ab71895c12fb852794521087acb3" id="r_a1ec8ab71895c12fb852794521087acb3"><td class="memItemLeft"><a id="a1ec8ab71895c12fb852794521087acb3" name="a1ec8ab71895c12fb852794521087acb3"></a>
 void&#160;</td><td class="memItemRight"><b>clear</b> () noexcept</td></tr>
+<tr class="memdesc:a1ec8ab71895c12fb852794521087acb3"><td class="mdescLeft">&#160;</td><td class="mdescRight">把所有灯珠设为熄灭 <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:af79b2d983d6d75902db7df86c7bb7cf6" id="r_af79b2d983d6d75902db7df86c7bb7cf6"><td class="memItemLeft"><a id="af79b2d983d6d75902db7df86c7bb7cf6" name="af79b2d983d6d75902db7df86c7bb7cf6"></a>
-static constexpr std::uint8_t&#160;</td><td class="memItemRight"><b>LED_MAX</b> = WS2812Pattern::LED_MAX</td></tr>
+static constexpr std::uint8_t&#160;</td><td class="memItemRight"><b>LED_MAX</b> = <a class="el" href="classunimux_1_1device_1_1_w_s2812_pattern.html#a9222689696d851c02f2467d911161aa5">WS2812Pattern::LED_MAX</a></td></tr>
+<tr class="memdesc:af79b2d983d6d75902db7df86c7bb7cf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">灯珠数上限 <br /></td></tr>
 <tr class="memitem:ab5602d71f94a521a4cdc698b53598c9d" id="r_ab5602d71f94a521a4cdc698b53598c9d"><td class="memItemLeft"><a id="ab5602d71f94a521a4cdc698b53598c9d" name="ab5602d71f94a521a4cdc698b53598c9d"></a>
-static constexpr std::uint8_t&#160;</td><td class="memItemRight"><b>BITS_PER_LED</b> = WS2812Pattern::BITS_PER_LED</td></tr>
+static constexpr std::uint8_t&#160;</td><td class="memItemRight"><b>BITS_PER_LED</b> = <a class="el" href="classunimux_1_1device_1_1_w_s2812_pattern.html#ad333a943a960db6b7df99df6d5722ed4">WS2812Pattern::BITS_PER_LED</a></td></tr>
+<tr class="memdesc:ab5602d71f94a521a4cdc698b53598c9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">每颗灯珠的位数 <br /></td></tr>
 <tr class="memitem:a13114e89edad0b305ee7b2f86fe1b9ff" id="r_a13114e89edad0b305ee7b2f86fe1b9ff"><td class="memItemLeft"><a id="a13114e89edad0b305ee7b2f86fe1b9ff" name="a13114e89edad0b305ee7b2f86fe1b9ff"></a>
 static constexpr std::uint16_t&#160;</td><td class="memItemRight"><b>RESET_PULSES</b> = 80U</td></tr>
+<tr class="memdesc:a13114e89edad0b305ee7b2f86fe1b9ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">帧尾复位脉冲数 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>WS2812 的 PWM 加 DMA 后端 </p>
+<p>定时器须配置为 800 kHz,周期 1.25 微秒;0 码占空比取 30%,1 码取 60%; 每位对应一个 PWM 周期,帧尾补 80 个 0 码作为复位低电平。 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a162a46414005a2c1540e01384f472875" name="a162a46414005a2c1540e01384f472875"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a162a46414005a2c1540e01384f472875">&#9670;&#160;</a></span>WS2812PWM()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::WS2812PWM::WS2812PWM </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_p_w_m_stream.html">pal::PWMStream</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>pwm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>led_count</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定 PWM 流 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">pwm</td><td>PWM 流,生命周期须覆盖本对象 </td></tr>
+    <tr><td class="paramname">led_count</td><td>灯珠数 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a8605d4987b46da288b0d64ed387e7b5c" name="a8605d4987b46da288b0d64ed387e7b5c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8605d4987b46da288b0d64ed387e7b5c">&#9670;&#160;</a></span>init()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::WS2812PWM::init </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>检查灯数并计算序列长度 </p>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;灯数非法返回 InvalidArgument </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>定时器频率由板级决定,这里不探测。 </dd></dl>
+
+</div>
+</div>
+<a id="af76a70afd3586365c2aa00afccbbf8ca" name="af76a70afd3586365c2aa00afccbbf8ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af76a70afd3586365c2aa00afccbbf8ca">&#9670;&#160;</a></span>set_all()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::WS2812PWM::set_all </td>
+          <td>(</td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>r</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>g</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>把所有灯珠设成同一颜色 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">r</td><td>红色分量 </td></tr>
+    <tr><td class="paramname">g</td><td>绿色分量 </td></tr>
+    <tr><td class="paramname">b</td><td>蓝色分量 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a81301d909f3ea3369227c9d5fc996d0b" name="a81301d909f3ea3369227c9d5fc996d0b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a81301d909f3ea3369227c9d5fc996d0b">&#9670;&#160;</a></span>set_pixel()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::WS2812PWM::set_pixel </td>
+          <td>(</td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>index</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>r</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>g</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>设置单颗灯珠的颜色 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">index</td><td>灯珠下标 </td></tr>
+    <tr><td class="paramname">r</td><td>红色分量 </td></tr>
+    <tr><td class="paramname">g</td><td>绿色分量 </td></tr>
+    <tr><td class="paramname">b</td><td>蓝色分量 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a0ac73c8ac177dd15502301b49340905d" name="a0ac73c8ac177dd15502301b49340905d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ac73c8ac177dd15502301b49340905d">&#9670;&#160;</a></span>show()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::WS2812PWM::show </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a></td>          <td class="paramname"><span class="paramname"><em>timeout</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec">core::ms</a>{5}</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>编码并阻塞发送一帧 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">timeout</td><td>发送超时 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>init 未成功返回 NotInitialized;否则原样返回 PWM 发送状态 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>帧尾包含复位低电平。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/actuator/led/<a class="el" href="ws2812_8hpp_source.html">ws2812.hpp</a></li>
 </ul>

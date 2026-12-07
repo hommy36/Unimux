@@ -142,27 +142,42 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::DaMiaoMotorFeedback Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>达妙电机的反馈  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="damiao__motor_8hpp_source.html">damiao_motor.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a1f082ec55d106df645b5f5e0d0f5ba46" id="r_a1f082ec55d106df645b5f5e0d0f5ba46"><td class="memItemLeft"><a id="a1f082ec55d106df645b5f5e0d0f5ba46" name="a1f082ec55d106df645b5f5e0d0f5ba46"></a>
 float&#160;</td><td class="memItemRight"><b>position_rad</b> {}</td></tr>
+<tr class="memdesc:a1f082ec55d106df645b5f5e0d0f5ba46"><td class="mdescLeft">&#160;</td><td class="mdescRight">位置,单位弧度 <br /></td></tr>
 <tr class="memitem:ac11c1c2ac74a8ad7973716f8aea3f0e0" id="r_ac11c1c2ac74a8ad7973716f8aea3f0e0"><td class="memItemLeft"><a id="ac11c1c2ac74a8ad7973716f8aea3f0e0" name="ac11c1c2ac74a8ad7973716f8aea3f0e0"></a>
 float&#160;</td><td class="memItemRight"><b>velocity_radps</b> {}</td></tr>
+<tr class="memdesc:ac11c1c2ac74a8ad7973716f8aea3f0e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">速度,单位弧度每秒 <br /></td></tr>
 <tr class="memitem:adbfef51c9785e8b2a9223a7118cd1882" id="r_adbfef51c9785e8b2a9223a7118cd1882"><td class="memItemLeft"><a id="adbfef51c9785e8b2a9223a7118cd1882" name="adbfef51c9785e8b2a9223a7118cd1882"></a>
 float&#160;</td><td class="memItemRight"><b>torque_nm</b> {}</td></tr>
+<tr class="memdesc:adbfef51c9785e8b2a9223a7118cd1882"><td class="mdescLeft">&#160;</td><td class="mdescRight">力矩,单位牛米 <br /></td></tr>
 <tr class="memitem:aae0789cf24ea9b1a717c81f02ff6cdd3" id="r_aae0789cf24ea9b1a717c81f02ff6cdd3"><td class="memItemLeft"><a id="aae0789cf24ea9b1a717c81f02ff6cdd3" name="aae0789cf24ea9b1a717c81f02ff6cdd3"></a>
 float&#160;</td><td class="memItemRight"><b>mos_temperature_c</b> {}</td></tr>
+<tr class="memdesc:aae0789cf24ea9b1a717c81f02ff6cdd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">MOS 温度,单位摄氏度 <br /></td></tr>
 <tr class="memitem:ac36e2450bf622da941e7bd3cdc3e5850" id="r_ac36e2450bf622da941e7bd3cdc3e5850"><td class="memItemLeft"><a id="ac36e2450bf622da941e7bd3cdc3e5850" name="ac36e2450bf622da941e7bd3cdc3e5850"></a>
 float&#160;</td><td class="memItemRight"><b>rotor_temperature_c</b> {}</td></tr>
+<tr class="memdesc:ac36e2450bf622da941e7bd3cdc3e5850"><td class="mdescLeft">&#160;</td><td class="mdescRight">转子温度,单位摄氏度 <br /></td></tr>
 <tr class="memitem:a805ce4359c39a5011f2c259efb9b791a" id="r_a805ce4359c39a5011f2c259efb9b791a"><td class="memItemLeft"><a id="a805ce4359c39a5011f2c259efb9b791a" name="a805ce4359c39a5011f2c259efb9b791a"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>fault</b> {}</td></tr>
+<tr class="memdesc:a805ce4359c39a5011f2c259efb9b791a"><td class="mdescLeft">&#160;</td><td class="mdescRight">故障字,非 0 表示有故障 <br /></td></tr>
 <tr class="memitem:a89553793019b0b134a44d8036056ae8f" id="r_a89553793019b0b134a44d8036056ae8f"><td class="memItemLeft"><a id="a89553793019b0b134a44d8036056ae8f" name="a89553793019b0b134a44d8036056ae8f"></a>
 <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a>&#160;</td><td class="memItemRight"><b>timestamp</b> {}</td></tr>
+<tr class="memdesc:a89553793019b0b134a44d8036056ae8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">这一帧对应的采样时刻 <br /></td></tr>
 <tr class="memitem:aceda123ad4c36b18313a4f1b97cc3e43" id="r_aceda123ad4c36b18313a4f1b97cc3e43"><td class="memItemLeft"><a id="aceda123ad4c36b18313a4f1b97cc3e43" name="aceda123ad4c36b18313a4f1b97cc3e43"></a>
 bool&#160;</td><td class="memItemRight"><b>is_valid</b> {}</td></tr>
+<tr class="memdesc:aceda123ad4c36b18313a4f1b97cc3e43"><td class="mdescLeft">&#160;</td><td class="mdescRight">本帧是否有效 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>达妙电机的反馈 </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="damiao__motor_8hpp_source.html">damiao_motor.hpp</a></li>
 </ul>
 </div><!-- contents -->

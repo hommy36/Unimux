@@ -25,8 +25,8 @@
 var NAVTREE =
 [
   [ "unimux", "index.html", [
-    [ "依赖方向", "index.html#autotoc_md694", null ],
-    [ "模块索引", "index.html#autotoc_md695", null ],
+    [ "依赖方向", "index.html#autotoc_md658", null ],
+    [ "模块索引", "index.html#autotoc_md659", null ],
     [ "Algorithm 概览", "algorithm.html", "algorithm" ],
     [ "Core 概览", "core.html", "core" ],
     [ "Device 层结构", "device.html", "device" ],
@@ -51,7 +51,7 @@ var NAVTREE =
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
-        [ "Variables", "functions_vars.html", null ],
+        [ "Variables", "functions_vars.html", "functions_vars" ],
         [ "Typedefs", "functions_type.html", null ],
         [ "Related Symbols", "functions_rela.html", null ]
       ] ]
@@ -70,16 +70,18 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "accel__gate_8hpp_source.html",
-"classunimux_1_1device_1_1_w_s2812_s_p_i.html",
-"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_flash.html#a38aaf0946df3015216b6604cde241c9f",
-"classunimux_1_1system_1_1_health_service.html#a7c6988e9b0f7c9f75a2a29b9643f3e97",
-"conceptunimux_1_1algorithm_1_1_trajectory_like.html",
-"md_docs_2algorithm_2checksum.html#autotoc_md149",
-"md_docs_2core_2result.html#autotoc_md411",
-"md_docs_2pal_2uart.html#autotoc_md673",
-"structunimux_1_1algorithm_1_1_accel_gate.html",
-"structunimux_1_1module_1_1_actuator_command.html#a266d313e8dc150e926d82de6f0d01943",
-"structunimux_1_1system_1_1_task_health.html#aac7ef8a3de4e586203c499bced7ac513"
+"classunimux_1_1device_1_1_d_j_i_motor.html#a438e556d355216921ae72ad95fe08d50",
+"classunimux_1_1device_1_1_unitree_servo.html#a3779c1d32b644c941b3183cd5aa769c2",
+"classunimux_1_1pal_1_1_p_w_m_port.html#a0a8df5afac5781927012fa2c72173b1a",
+"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html",
+"classunimux_1_1system_1_1_sample_service.html#a898b6a111f5e31a5b0c540d2c9324960",
+"gpio_8hpp.html",
+"md_docs_2algorithm_2quaternion.html#autotoc_md237",
+"md_docs_2device_2xd__power__meter.html#autotoc_md505",
+"namespaceunimux_1_1core.html#af9078058f578ce61fb95f89c817cf21c",
+"structunimux_1_1algorithm_1_1_matrix.html",
+"structunimux_1_1device_1_1_motor_feedback.html#a4c091f8e1b68bcafcb455c99b6df0985",
+"structunimux_1_1pal_1_1_c_a_n_f_d_frame.html#a4d82df3483ba550cd33f4c680ddc3375"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

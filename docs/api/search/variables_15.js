@@ -1,4 +1,7 @@
 var searchData=
 [
-  ['watchdog_5ffault_0',['WATCHDOG_FAULT',['../classunimux_1_1system_1_1_runtime.html#a23985a1b9eddaba46365b374be7973ac',1,'unimux::system::Runtime']]]
+  ['warning_0',['warning',['../structunimux_1_1device_1_1_unitree_servo_feedback.html#a042be409d5ee007ae973cdb86cde59f5',1,'unimux::device::UnitreeServoFeedback']]],
+  ['watchdog_5ffault_1',['WATCHDOG_FAULT',['../classunimux_1_1system_1_1_runtime.html#a23985a1b9eddaba46365b374be7973ac',1,'unimux::system::Runtime']]],
+  ['wheel_2',['wheel',['../structunimux_1_1device_1_1_r_c_state.html#ad5b44f55a8b869e40d417f1584c8eaff',1,'unimux::device::RCState']]],
+  ['winding_5ftemperature_5fc_3',['winding_temperature_c',['../structunimux_1_1device_1_1_unitree_servo_feedback.html#acaaeba6493adb5496811a232fc8f0df0',1,'unimux::device::UnitreeServoFeedback']]]
 ];

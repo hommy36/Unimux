@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['hardware_0',['Hardware',['../namespaceunimux_1_1system.html#a823240b20161f77dbc895b996faf4a75a3c02a379965ab0dfcd77b1c484450433',1,'unimux::system']]]
+  ['gyro_0',['Gyro',['../namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4aaf613d2d84bfcc9538ab8da90946cadac',1,'unimux::device']]]
 ];

@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
   <div class="headertitle"><div class="title">ring_buffer.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md414"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md378"></a></p>
 <p>单生产者、单消费者环形缓冲,容量编译期固定,满时覆盖最旧数据。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md415"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md379"></a>
 1. 为什么覆盖最旧</h1>
 <p>实时控制里,过期的数据比缺失更危险。队列满时:</p>
 <ul>
@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <li>覆盖最旧:队列里始终是最近的 N 条记录,延迟有明确上界。</li>
 </ul>
 <p>所以 <span class="tt">push</span> 在满时丢弃最旧一条,写入新数据,并返回 <span class="tt">false</span> 表示发生了覆盖。调用方据此累计丢弃次数即可。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md416"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md380"></a>
 2. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>RingView</div>
 <div class="line">{</div>
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <li><span class="tt">is_empty()</span> / <span class="tt">is_full()</span> 与其他布尔谓词一样带 <span class="tt">is_</span> 前缀。</li>
 <li><span class="tt">back_position()</span> 返回最新元素的绝对序号。缓冲区为空时返回 <span class="tt">front_position()</span>,不会回绕成 <span class="tt">0xFFFFFFFF</span>。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md417"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md381"></a>
 3. 并发契约</h1>
 <p>只有两个角色:</p>
 <table class="markdownTable">
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <td class="markdownTableBodyNone">消费者  </td><td class="markdownTableBodyNone">任务  </td><td class="markdownTableBodyNone"><span class="tt">pop</span>、<span class="tt">size</span>、<span class="tt">clear</span>  </td></tr>
 </table>
 <p><b>多个生产者或多个消费者都不支持。</b> 需要时在更上层加锁。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md418"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md382"></a>
 <span class="tt">pop</span> 期间必须屏蔽生产者中断</h2>
 <p>满时 <span class="tt">push</span> 会推进读位置并覆盖最旧的槽位,而消费者正在拷贝的可能正是这个槽位。因此:</p>
 <div class="fragment"><div class="line"><span class="comment">// 任务侧</span></div>
@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <div class="line">queue_.pop(frame);</div>
 </div><!-- fragment --><p>本类不包含任何平台头,无法自己关中断,这一步由使用方负责。拷贝 <span class="tt">CANFrame</span> 这类小对象只需十几条指令,屏蔽时间可以忽略。</p>
 <p><span class="tt">push</span> 在中断里执行时不能被打断,这一点硬件已经保证。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md419"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md383"></a>
 <span class="tt">peek</span>、<span class="tt">consume_to</span> 与 <span class="tt">pop</span> 的关系</h2>
 <ul>
 <li><span class="tt">pop</span> 是“取一条并消费”,适合逐条处理的事件流。</li>
@@ -216,14 +216,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 </ul>
 <p><span class="tt">pop</span> 等价于 <span class="tt">peek</span> 一条再 <span class="tt">consume_to(front_position() + 1)</span>,实现上保留独立路径是为了减少一次函数调用。</p>
 <p><span class="tt">peek</span> 期间也必须屏蔽写入方中断,原因和 <span class="tt">pop</span> 相同。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md420"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md384"></a>
 消费绝对序号</h2>
 <p><span class="tt">peek</span> 返回的 <span class="tt">view.begin</span> 是首元素的绝对序号。消费时使用 <span class="tt">consume_to(view.begin + count)</span>,而不是传入数量:</p>
 <div class="fragment"><div class="line">peek 时 head = 100,view.begin = 100</div>
 <div class="line">期间写入方又写了很多,head 已经推进到 400</div>
 <div class="line">consume_to(110) → head 不倒退,最多推进到写位置</div>
 </div><!-- fragment --><p>如果用“消费 10 个”,实际消费的是 400 之后的 10 个新元素,和刚才看到的内容不对应。序号比较一律用有符号差值,不能用 <span class="tt">&gt;</span> 直接比较大小,否则 2^32 回绕后判断失效。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md421"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md385"></a>
 4. 内存序</h1>
 <div class="fragment"><div class="line"><span class="comment">// 生产</span></div>
 <div class="line">head_.store(head + 1, std::memory_order_release);   <span class="comment">// 覆盖最旧</span></div>
@@ -234,10 +234,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <div class="line">value = buffer_[slot_index(head)];</div>
 <div class="line">head_.store(head + 1, std::memory_order_release);</div>
 </div><!-- fragment --><p>先写数据、后发布索引,消费者先取索引、后读数据,配合 acquire/release 保证数据先于索引可见。Cortex-M 上 32 位原子量无锁,代价只是少量 <span class="tt">DMB</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md422"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md386"></a>
 5. 索引回绕</h1>
 <p><span class="tt">head_</span> 和 <span class="tt">tail_</span> 都是 32 位无符号数,差值运算按模 2^32 回绕。只要队列中未读数据不超过 <span class="tt">Capacity</span>(远小于 2^31),差值始终正确。1 kHz 中断下经过 2^32 次压入需要约 49 天才会绕回一次,行为依然正确。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md423"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md387"></a>
 6. 典型用法</h1>
 <div class="fragment"><div class="line">core::RingBuffer&lt;CANFrame, 32&gt; queue;</div>
 <div class="line"> </div>
@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2core_
 <div class="line">    <span class="keyword">const</span> pal::stm32::InterruptMask mask;</div>
 <div class="line">    received = queue.pop(frame);</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md424"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md388"></a>
 7. 验证清单</h1>
 <ul>
 <li>空队列 <span class="tt">pop</span> 返回 <span class="tt">false</span>,不修改出参。</li>

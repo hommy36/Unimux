@@ -142,27 +142,43 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structunimux_1
   <div class="headertitle"><div class="title">unimux::device::RoboStrideMotorConfig Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>灵足关节电机的配置  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="robostride__motor_8hpp_source.html">robostride_motor.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ad3c4e5d6e33b8de19927cefb7965fa8e" id="r_ad3c4e5d6e33b8de19927cefb7965fa8e"><td class="memItemLeft"><a id="ad3c4e5d6e33b8de19927cefb7965fa8e" name="ad3c4e5d6e33b8de19927cefb7965fa8e"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>device_id</b> {0x7FU}</td></tr>
+<tr class="memdesc:ad3c4e5d6e33b8de19927cefb7965fa8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">命令帧 ID <br /></td></tr>
 <tr class="memitem:acc206e0676d25c3253ffc455fa860596" id="r_acc206e0676d25c3253ffc455fa860596"><td class="memItemLeft"><a id="acc206e0676d25c3253ffc455fa860596" name="acc206e0676d25c3253ffc455fa860596"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>master_id</b> {0xFDU}</td></tr>
+<tr class="memdesc:acc206e0676d25c3253ffc455fa860596"><td class="mdescLeft">&#160;</td><td class="mdescRight">反馈帧 ID <br /></td></tr>
 <tr class="memitem:aaaaae7301c6bc5eb1a309be0a0420845" id="r_aaaaae7301c6bc5eb1a309be0a0420845"><td class="memItemLeft"><a id="aaaaae7301c6bc5eb1a309be0a0420845" name="aaaaae7301c6bc5eb1a309be0a0420845"></a>
 <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>online_timeout</b> {std::chrono::milliseconds{100}}</td></tr>
+<tr class="memdesc:aaaaae7301c6bc5eb1a309be0a0420845"><td class="mdescLeft">&#160;</td><td class="mdescRight">超过此时长没有新反馈判为离线 <br /></td></tr>
 <tr class="memitem:a312e0c79016be144f051959fe9507dde" id="r_a312e0c79016be144f051959fe9507dde"><td class="memItemLeft"><a id="a312e0c79016be144f051959fe9507dde" name="a312e0c79016be144f051959fe9507dde"></a>
 bool&#160;</td><td class="memItemRight"><b>is_inverted</b> {false}</td></tr>
+<tr class="memdesc:a312e0c79016be144f051959fe9507dde"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否反向,影响位置与力矩的符号 <br /></td></tr>
 <tr class="memitem:a12eaffecee7af04d215a9eb0a634138d" id="r_a12eaffecee7af04d215a9eb0a634138d"><td class="memItemLeft"><a id="a12eaffecee7af04d215a9eb0a634138d" name="a12eaffecee7af04d215a9eb0a634138d"></a>
 float&#160;</td><td class="memItemRight"><b>torque_max_nm</b> {6.0f}</td></tr>
+<tr class="memdesc:a12eaffecee7af04d215a9eb0a634138d"><td class="mdescLeft">&#160;</td><td class="mdescRight">力矩量程,单位牛米 <br /></td></tr>
 <tr class="memitem:a0c066efbc5c9811a00decaf5eff26930" id="r_a0c066efbc5c9811a00decaf5eff26930"><td class="memItemLeft"><a id="a0c066efbc5c9811a00decaf5eff26930" name="a0c066efbc5c9811a00decaf5eff26930"></a>
 float&#160;</td><td class="memItemRight"><b>velocity_max_radps</b> {50.0f}</td></tr>
+<tr class="memdesc:a0c066efbc5c9811a00decaf5eff26930"><td class="mdescLeft">&#160;</td><td class="mdescRight">速度量程,单位弧度每秒 <br /></td></tr>
 <tr class="memitem:a99a100eab01e644837d585c904e9b8f3" id="r_a99a100eab01e644837d585c904e9b8f3"><td class="memItemLeft"><a id="a99a100eab01e644837d585c904e9b8f3" name="a99a100eab01e644837d585c904e9b8f3"></a>
 float&#160;</td><td class="memItemRight"><b>kp_max</b> {500.0f}</td></tr>
+<tr class="memdesc:a99a100eab01e644837d585c904e9b8f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">位置增益量程 <br /></td></tr>
 <tr class="memitem:ae8d9e1f2451145640a9aa75f1ffb622d" id="r_ae8d9e1f2451145640a9aa75f1ffb622d"><td class="memItemLeft"><a id="ae8d9e1f2451145640a9aa75f1ffb622d" name="ae8d9e1f2451145640a9aa75f1ffb622d"></a>
 float&#160;</td><td class="memItemRight"><b>kd_max</b> {5.0f}</td></tr>
+<tr class="memdesc:ae8d9e1f2451145640a9aa75f1ffb622d"><td class="mdescLeft">&#160;</td><td class="mdescRight">速度增益量程 <br /></td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>灵足关节电机的配置 </p>
+<dl class="section note"><dt>Note</dt><dd>后四项是型号量程,决定编解码比例。手册值:EL05 为 6 Nm、50 rad/s、Kp 500、Kd 5; RS04 为 120 Nm、15 rad/s、Kp 5000、Kd 100。 </dd></dl>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="robostride__motor_8hpp_source.html">robostride_motor.hpp</a></li>
 </ul>
 </div><!-- contents -->

@@ -142,53 +142,549 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::RoboStrideMotor Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>灵足时代关节电机  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="robostride__motor_8hpp_source.html">robostride_motor.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ad3bb9f406a11e9a24daaa6306d8f6bfa" id="r_ad3bb9f406a11e9a24daaa6306d8f6bfa"><td class="memItemLeft"><a id="ad3bb9f406a11e9a24daaa6306d8f6bfa" name="ad3bb9f406a11e9a24daaa6306d8f6bfa"></a>
-&#160;</td><td class="memItemRight"><b>RoboStrideMotor</b> (<a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;can, const <a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_config.html">RoboStrideMotorConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memitem:ad3bb9f406a11e9a24daaa6306d8f6bfa" id="r_ad3bb9f406a11e9a24daaa6306d8f6bfa"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad3bb9f406a11e9a24daaa6306d8f6bfa">RoboStrideMotor</a> (<a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;can, const <a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_config.html">RoboStrideMotorConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:ad3bb9f406a11e9a24daaa6306d8f6bfa"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定 CAN 端口并配置  <br /></td></tr>
 <tr class="memitem:a0fa06a2839acdd80636f6f0c342dffde" id="r_a0fa06a2839acdd80636f6f0c342dffde"><td class="memItemLeft"><a id="a0fa06a2839acdd80636f6f0c342dffde" name="a0fa06a2839acdd80636f6f0c342dffde"></a>
 &#160;</td><td class="memItemRight"><b>RoboStrideMotor</b> (const RoboStrideMotor &amp;)=delete</td></tr>
+<tr class="memdesc:a0fa06a2839acdd80636f6f0c342dffde"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝也不可移动:内部持有端口引用与命令状态 <br /></td></tr>
 <tr class="memitem:a87c6fa8577a0564d39cfb3c66b6ace90" id="r_a87c6fa8577a0564d39cfb3c66b6ace90"><td class="memItemLeft"><a id="a87c6fa8577a0564d39cfb3c66b6ace90" name="a87c6fa8577a0564d39cfb3c66b6ace90"></a>
-RoboStrideMotor &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const RoboStrideMotor &amp;)=delete</td></tr>
+<a class="el" href="#ad3bb9f406a11e9a24daaa6306d8f6bfa">RoboStrideMotor</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#ad3bb9f406a11e9a24daaa6306d8f6bfa">RoboStrideMotor</a> &amp;)=delete</td></tr>
 <tr class="memitem:a65cb99f1b1e6515cabf9341a8d3aa9c1" id="r_a65cb99f1b1e6515cabf9341a8d3aa9c1"><td class="memItemLeft"><a id="a65cb99f1b1e6515cabf9341a8d3aa9c1" name="a65cb99f1b1e6515cabf9341a8d3aa9c1"></a>
 &#160;</td><td class="memItemRight"><b>RoboStrideMotor</b> (RoboStrideMotor &amp;&amp;)=delete</td></tr>
 <tr class="memitem:a42d3629270d9cc8ae4edb0f5ae71c9b9" id="r_a42d3629270d9cc8ae4edb0f5ae71c9b9"><td class="memItemLeft"><a id="a42d3629270d9cc8ae4edb0f5ae71c9b9" name="a42d3629270d9cc8ae4edb0f5ae71c9b9"></a>
-RoboStrideMotor &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (RoboStrideMotor &amp;&amp;)=delete</td></tr>
-<tr class="memitem:af9690c8841dd680f09c76d7c6e326689" id="r_af9690c8841dd680f09c76d7c6e326689"><td class="memItemLeft"><a id="af9690c8841dd680f09c76d7c6e326689" name="af9690c8841dd680f09c76d7c6e326689"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>enable</b> () noexcept</td></tr>
-<tr class="memitem:aa8532071e8559a37519437d90e711cca" id="r_aa8532071e8559a37519437d90e711cca"><td class="memItemLeft"><a id="aa8532071e8559a37519437d90e711cca" name="aa8532071e8559a37519437d90e711cca"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>disable</b> () noexcept</td></tr>
-<tr class="memitem:a35c4346d2101b220b6715bb535bac04e" id="r_a35c4346d2101b220b6715bb535bac04e"><td class="memItemLeft"><a id="a35c4346d2101b220b6715bb535bac04e" name="a35c4346d2101b220b6715bb535bac04e"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>clear_fault</b> () noexcept</td></tr>
-<tr class="memitem:ae9394a1039303352027fc069c335d40d" id="r_ae9394a1039303352027fc069c335d40d"><td class="memItemLeft"><a id="ae9394a1039303352027fc069c335d40d" name="ae9394a1039303352027fc069c335d40d"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>set_zero</b> () noexcept</td></tr>
-<tr class="memitem:a2bb885c1019981acc6dc91428d3b79a2" id="r_a2bb885c1019981acc6dc91428d3b79a2"><td class="memItemLeft"><a id="a2bb885c1019981acc6dc91428d3b79a2" name="a2bb885c1019981acc6dc91428d3b79a2"></a>
-void&#160;</td><td class="memItemRight"><b>set_mit</b> (<a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a> position, <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a> velocity, <a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque, float kp, float kd) noexcept</td></tr>
-<tr class="memitem:ae791cbbcb69f62ad37ded80cc73c2d2f" id="r_ae791cbbcb69f62ad37ded80cc73c2d2f"><td class="memItemLeft"><a id="ae791cbbcb69f62ad37ded80cc73c2d2f" name="ae791cbbcb69f62ad37ded80cc73c2d2f"></a>
-bool&#160;</td><td class="memItemRight"><b>set_torque</b> (<a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque) noexcept</td></tr>
-<tr class="memitem:ab28258c439f95683b7efae1f8a50f866" id="r_ab28258c439f95683b7efae1f8a50f866"><td class="memItemLeft"><a id="ab28258c439f95683b7efae1f8a50f866" name="ab28258c439f95683b7efae1f8a50f866"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>send</b> () noexcept</td></tr>
-<tr class="memitem:a28c7d11254aa7c248aa3314894ce3cc9" id="r_a28c7d11254aa7c248aa3314894ce3cc9"><td class="memItemLeft"><a id="a28c7d11254aa7c248aa3314894ce3cc9" name="a28c7d11254aa7c248aa3314894ce3cc9"></a>
-bool&#160;</td><td class="memItemRight"><b>feed</b> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
-<tr class="memitem:a92c587b80c969438320d6f6e72cc39db" id="r_a92c587b80c969438320d6f6e72cc39db"><td class="memItemLeft"><a id="a92c587b80c969438320d6f6e72cc39db" name="a92c587b80c969438320d6f6e72cc39db"></a>
-<a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_feedback.html">RoboStrideMotorFeedback</a>&#160;</td><td class="memItemRight"><b>feedback</b> () const noexcept</td></tr>
-<tr class="memitem:ac9b7e74c8a5e366ef403a8b2f8639f5e" id="r_ac9b7e74c8a5e366ef403a8b2f8639f5e"><td class="memItemLeft"><a id="ac9b7e74c8a5e366ef403a8b2f8639f5e" name="ac9b7e74c8a5e366ef403a8b2f8639f5e"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>feedback_version</b> () const noexcept</td></tr>
-<tr class="memitem:a7de7534ed3adbb40c3993bf528c3b887" id="r_a7de7534ed3adbb40c3993bf528c3b887"><td class="memItemLeft"><a id="a7de7534ed3adbb40c3993bf528c3b887" name="a7de7534ed3adbb40c3993bf528c3b887"></a>
-bool&#160;</td><td class="memItemRight"><b>is_online</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
-<tr class="memitem:a18f88fc6b868ab54a3a24a90ee4f6c24" id="r_a18f88fc6b868ab54a3a24a90ee4f6c24"><td class="memItemLeft"><a id="a18f88fc6b868ab54a3a24a90ee4f6c24" name="a18f88fc6b868ab54a3a24a90ee4f6c24"></a>
-bool&#160;</td><td class="memItemRight"><b>is_enabled</b> () const noexcept</td></tr>
-<tr class="memitem:aeda80fbe189525266caa101fde6a0615" id="r_aeda80fbe189525266caa101fde6a0615"><td class="memItemLeft"><a id="aeda80fbe189525266caa101fde6a0615" name="aeda80fbe189525266caa101fde6a0615"></a>
-std::uint8_t&#160;</td><td class="memItemRight"><b>device_id</b> () const noexcept</td></tr>
-<tr class="memitem:a9891bf94ab8df2115c14a1ddb60db85c" id="r_a9891bf94ab8df2115c14a1ddb60db85c"><td class="memItemLeft"><a id="a9891bf94ab8df2115c14a1ddb60db85c" name="a9891bf94ab8df2115c14a1ddb60db85c"></a>
-std::uint8_t&#160;</td><td class="memItemRight"><b>master_id</b> () const noexcept</td></tr>
+<a class="el" href="#ad3bb9f406a11e9a24daaa6306d8f6bfa">RoboStrideMotor</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (<a class="el" href="#ad3bb9f406a11e9a24daaa6306d8f6bfa">RoboStrideMotor</a> &amp;&amp;)=delete</td></tr>
+<tr class="memitem:af9690c8841dd680f09c76d7c6e326689" id="r_af9690c8841dd680f09c76d7c6e326689"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#af9690c8841dd680f09c76d7c6e326689">enable</a> () noexcept</td></tr>
+<tr class="memdesc:af9690c8841dd680f09c76d7c6e326689"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送使能命令  <br /></td></tr>
+<tr class="memitem:aa8532071e8559a37519437d90e711cca" id="r_aa8532071e8559a37519437d90e711cca"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa8532071e8559a37519437d90e711cca">disable</a> () noexcept</td></tr>
+<tr class="memdesc:aa8532071e8559a37519437d90e711cca"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送失能命令  <br /></td></tr>
+<tr class="memitem:a35c4346d2101b220b6715bb535bac04e" id="r_a35c4346d2101b220b6715bb535bac04e"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a35c4346d2101b220b6715bb535bac04e">clear_fault</a> () noexcept</td></tr>
+<tr class="memdesc:a35c4346d2101b220b6715bb535bac04e"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送清故障命令  <br /></td></tr>
+<tr class="memitem:ae9394a1039303352027fc069c335d40d" id="r_ae9394a1039303352027fc069c335d40d"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae9394a1039303352027fc069c335d40d">set_zero</a> () noexcept</td></tr>
+<tr class="memdesc:ae9394a1039303352027fc069c335d40d"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送置零命令,把当前位置记作零点  <br /></td></tr>
+<tr class="memitem:a2bb885c1019981acc6dc91428d3b79a2" id="r_a2bb885c1019981acc6dc91428d3b79a2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2bb885c1019981acc6dc91428d3b79a2">set_mit</a> (<a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a> position, <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a> velocity, <a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque, float kp, float kd) noexcept</td></tr>
+<tr class="memdesc:a2bb885c1019981acc6dc91428d3b79a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">缓存 MIT 目标  <br /></td></tr>
+<tr class="memitem:ae791cbbcb69f62ad37ded80cc73c2d2f" id="r_ae791cbbcb69f62ad37ded80cc73c2d2f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ae791cbbcb69f62ad37ded80cc73c2d2f">set_torque</a> (<a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque) noexcept</td></tr>
+<tr class="memdesc:ae791cbbcb69f62ad37ded80cc73c2d2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">只给力矩  <br /></td></tr>
+<tr class="memitem:ab28258c439f95683b7efae1f8a50f866" id="r_ab28258c439f95683b7efae1f8a50f866"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab28258c439f95683b7efae1f8a50f866">send</a> () noexcept</td></tr>
+<tr class="memdesc:ab28258c439f95683b7efae1f8a50f866"><td class="mdescLeft">&#160;</td><td class="mdescRight">打包并发送缓存的 MIT  <br /></td></tr>
+<tr class="memitem:a28c7d11254aa7c248aa3314894ce3cc9" id="r_a28c7d11254aa7c248aa3314894ce3cc9"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a28c7d11254aa7c248aa3314894ce3cc9">feed</a> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
+<tr class="memdesc:a28c7d11254aa7c248aa3314894ce3cc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">喂入一帧 CAN 数据  <br /></td></tr>
+<tr class="memitem:a92c587b80c969438320d6f6e72cc39db" id="r_a92c587b80c969438320d6f6e72cc39db"><td class="memItemLeft"><a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_feedback.html">RoboStrideMotorFeedback</a>&#160;</td><td class="memItemRight"><a class="el" href="#a92c587b80c969438320d6f6e72cc39db">feedback</a> () const noexcept</td></tr>
+<tr class="memdesc:a92c587b80c969438320d6f6e72cc39db"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取最近一帧反馈  <br /></td></tr>
+<tr class="memitem:ac9b7e74c8a5e366ef403a8b2f8639f5e" id="r_ac9b7e74c8a5e366ef403a8b2f8639f5e"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#ac9b7e74c8a5e366ef403a8b2f8639f5e">feedback_version</a> () const noexcept</td></tr>
+<tr class="memdesc:ac9b7e74c8a5e366ef403a8b2f8639f5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取反馈版本号  <br /></td></tr>
+<tr class="memitem:a7de7534ed3adbb40c3993bf528c3b887" id="r_a7de7534ed3adbb40c3993bf528c3b887"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a7de7534ed3adbb40c3993bf528c3b887">is_online</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
+<tr class="memdesc:a7de7534ed3adbb40c3993bf528c3b887"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断电机是否在线  <br /></td></tr>
+<tr class="memitem:a18f88fc6b868ab54a3a24a90ee4f6c24" id="r_a18f88fc6b868ab54a3a24a90ee4f6c24"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a18f88fc6b868ab54a3a24a90ee4f6c24">is_enabled</a> () const noexcept</td></tr>
+<tr class="memdesc:a18f88fc6b868ab54a3a24a90ee4f6c24"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取使能标志  <br /></td></tr>
+<tr class="memitem:aeda80fbe189525266caa101fde6a0615" id="r_aeda80fbe189525266caa101fde6a0615"><td class="memItemLeft">std::uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#aeda80fbe189525266caa101fde6a0615">device_id</a> () const noexcept</td></tr>
+<tr class="memdesc:aeda80fbe189525266caa101fde6a0615"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取命令帧 ID  <br /></td></tr>
+<tr class="memitem:a9891bf94ab8df2115c14a1ddb60db85c" id="r_a9891bf94ab8df2115c14a1ddb60db85c"><td class="memItemLeft">std::uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a9891bf94ab8df2115c14a1ddb60db85c">master_id</a> () const noexcept</td></tr>
+<tr class="memdesc:a9891bf94ab8df2115c14a1ddb60db85c"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取反馈帧 ID  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:accc02e3bacad8676779485e2e4123353" id="r_accc02e3bacad8676779485e2e4123353"><td class="memItemLeft"><a id="accc02e3bacad8676779485e2e4123353" name="accc02e3bacad8676779485e2e4123353"></a>
 static constexpr float&#160;</td><td class="memItemRight"><b>POSITION_MAX_RAD</b> = 12.57f</td></tr>
+<tr class="memdesc:accc02e3bacad8676779485e2e4123353"><td class="mdescLeft">&#160;</td><td class="mdescRight">位置编码满量程,即 4π,全系一致 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>灵足时代关节电机 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ad3bb9f406a11e9a24daaa6306d8f6bfa" name="ad3bb9f406a11e9a24daaa6306d8f6bfa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3bb9f406a11e9a24daaa6306d8f6bfa">&#9670;&#160;</a></span>RoboStrideMotor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::RoboStrideMotor::RoboStrideMotor </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>can</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_config.html">RoboStrideMotorConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定 CAN 端口并配置 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">can</td><td>CAN 端口,生命周期须覆盖本对象 </td></tr>
+    <tr><td class="paramname">config</td><td>配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a35c4346d2101b220b6715bb535bac04e" name="a35c4346d2101b220b6715bb535bac04e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a35c4346d2101b220b6715bb535bac04e">&#9670;&#160;</a></span>clear_fault()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::RoboStrideMotor::clear_fault </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>发送清故障命令 </p>
+<dl class="section return"><dt>Returns</dt><dd>CAN 发送状态 </dd></dl>
+
+</div>
+</div>
+<a id="aeda80fbe189525266caa101fde6a0615" name="aeda80fbe189525266caa101fde6a0615"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeda80fbe189525266caa101fde6a0615">&#9670;&#160;</a></span>device_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint8_t unimux::device::RoboStrideMotor::device_id </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取命令帧 ID </p>
+<dl class="section return"><dt>Returns</dt><dd>CAN ID </dd></dl>
+
+</div>
+</div>
+<a id="aa8532071e8559a37519437d90e711cca" name="aa8532071e8559a37519437d90e711cca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa8532071e8559a37519437d90e711cca">&#9670;&#160;</a></span>disable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::RoboStrideMotor::disable </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>发送失能命令 </p>
+<dl class="section return"><dt>Returns</dt><dd>CAN 发送状态 </dd></dl>
+
+</div>
+</div>
+<a id="af9690c8841dd680f09c76d7c6e326689" name="af9690c8841dd680f09c76d7c6e326689"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af9690c8841dd680f09c76d7c6e326689">&#9670;&#160;</a></span>enable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::RoboStrideMotor::enable </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>发送使能命令 </p>
+<dl class="section return"><dt>Returns</dt><dd>CAN 发送状态 </dd></dl>
+
+</div>
+</div>
+<a id="a28c7d11254aa7c248aa3314894ce3cc9" name="a28c7d11254aa7c248aa3314894ce3cc9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a28c7d11254aa7c248aa3314894ce3cc9">&#9670;&#160;</a></span>feed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::RoboStrideMotor::feed </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>frame</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>喂入一帧 CAN 数据 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">frame</td><td>收到的帧 </td></tr>
+    <tr><td class="paramname">now</td><td>收到帧的时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示反馈帧 ID 匹配并已解析 </dd></dl>
+
+</div>
+</div>
+<a id="a92c587b80c969438320d6f6e72cc39db" name="a92c587b80c969438320d6f6e72cc39db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92c587b80c969438320d6f6e72cc39db">&#9670;&#160;</a></span>feedback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_feedback.html">RoboStrideMotorFeedback</a> unimux::device::RoboStrideMotor::feedback </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取最近一帧反馈 </p>
+<dl class="section return"><dt>Returns</dt><dd>反馈结构 </dd></dl>
+
+</div>
+</div>
+<a id="ac9b7e74c8a5e366ef403a8b2f8639f5e" name="ac9b7e74c8a5e366ef403a8b2f8639f5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9b7e74c8a5e366ef403a8b2f8639f5e">&#9670;&#160;</a></span>feedback_version()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::RoboStrideMotor::feedback_version </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取反馈版本号 </p>
+<dl class="section return"><dt>Returns</dt><dd>每解析一帧新反馈加一 </dd></dl>
+
+</div>
+</div>
+<a id="a18f88fc6b868ab54a3a24a90ee4f6c24" name="a18f88fc6b868ab54a3a24a90ee4f6c24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18f88fc6b868ab54a3a24a90ee4f6c24">&#9670;&#160;</a></span>is_enabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::RoboStrideMotor::is_enabled </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取使能标志 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已使能 </dd></dl>
+
+</div>
+</div>
+<a id="a7de7534ed3adbb40c3993bf528c3b887" name="a7de7534ed3adbb40c3993bf528c3b887"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7de7534ed3adbb40c3993bf528c3b887">&#9670;&#160;</a></span>is_online()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::RoboStrideMotor::is_online </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断电机是否在线 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示拿到过反馈且未超过 online_timeout </dd></dl>
+
+</div>
+</div>
+<a id="a9891bf94ab8df2115c14a1ddb60db85c" name="a9891bf94ab8df2115c14a1ddb60db85c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9891bf94ab8df2115c14a1ddb60db85c">&#9670;&#160;</a></span>master_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint8_t unimux::device::RoboStrideMotor::master_id </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取反馈帧 ID </p>
+<dl class="section return"><dt>Returns</dt><dd>CAN ID </dd></dl>
+
+</div>
+</div>
+<a id="ab28258c439f95683b7efae1f8a50f866" name="ab28258c439f95683b7efae1f8a50f866"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab28258c439f95683b7efae1f8a50f866">&#9670;&#160;</a></span>send()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::RoboStrideMotor::send </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>打包并发送缓存的 MIT </p>
+<dl class="section return"><dt>Returns</dt><dd>CAN 发送状态 </dd></dl>
+
+</div>
+</div>
+<a id="a2bb885c1019981acc6dc91428d3b79a2" name="a2bb885c1019981acc6dc91428d3b79a2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2bb885c1019981acc6dc91428d3b79a2">&#9670;&#160;</a></span>set_mit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::RoboStrideMotor::set_mit </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a></td>          <td class="paramname"><span class="paramname"><em>position</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a></td>          <td class="paramname"><span class="paramname"><em>velocity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a></td>          <td class="paramname"><span class="paramname"><em>torque</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>kp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>kd</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>缓存 MIT 目标 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">position</td><td>目标位置 </td></tr>
+    <tr><td class="paramname">velocity</td><td>目标速度 </td></tr>
+    <tr><td class="paramname">torque</td><td>力矩前馈,编码后放在帧 ID 里 </td></tr>
+    <tr><td class="paramname">kp</td><td>位置增益 </td></tr>
+    <tr><td class="paramname">kd</td><td>速度增益 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>位置、速度、Kp、Kd 在数据区,力矩在 ID 的 bit23 到 bit8。 </dd>
+<dd>
+参数用强类型:这个接口允许被越过 Actuator 直接调用,位置与速度传反 是这里最容易犯的错,靠类型在编译期挡住。 </dd></dl>
+
+</div>
+</div>
+<a id="ae791cbbcb69f62ad37ded80cc73c2d2f" name="ae791cbbcb69f62ad37ded80cc73c2d2f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae791cbbcb69f62ad37ded80cc73c2d2f">&#9670;&#160;</a></span>set_torque()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::RoboStrideMotor::set_torque </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a></td>          <td class="paramname"><span class="paramname"><em>torque</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>只给力矩 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">torque</td><td>目标力矩 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>恒为 true </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>等价于 Kp 与 Kd 都为 0 的 MIT。 </dd></dl>
+
+</div>
+</div>
+<a id="ae9394a1039303352027fc069c335d40d" name="ae9394a1039303352027fc069c335d40d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae9394a1039303352027fc069c335d40d">&#9670;&#160;</a></span>set_zero()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::RoboStrideMotor::set_zero </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>发送置零命令,把当前位置记作零点 </p>
+<dl class="section return"><dt>Returns</dt><dd>CAN 发送状态 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="robostride__motor_8hpp_source.html">robostride_motor.hpp</a></li>
 </ul>

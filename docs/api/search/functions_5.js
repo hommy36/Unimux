@@ -2,12 +2,17 @@ var searchData=
 [
   ['fatal_5fhandler_5fslot_0',['fatal_handler_slot',['../assert_8hpp.html#a0c0333962b9667748679822b0fd2fe5c',1,'unimux::core::detail']]],
   ['faults_1',['faults',['../classunimux_1_1system_1_1_health_service.html#a0585d3c92b8facd174ec9e57f7417c90',1,'unimux::system::HealthService']]],
-  ['feed_2',['feed',['../classunimux_1_1device_1_1_x_d_power_meter.html#a5bdddb147bb7e5dc210e39c5ec6ddd65',1,'unimux::device::XDPowerMeter']]],
-  ['find_3',['find',['../classunimux_1_1system_1_1_param_store.html#ae98e2b85a67394df8689202ef84b8fb6',1,'unimux::system::ParamStore']]],
-  ['finish_4',['finish',['../classunimux_1_1system_1_1_watchdog_supervisor.html#a7c30f9ec2b7e46aa2c3846243cf293b2',1,'unimux::system::WatchdogSupervisor']]],
-  ['fire_5',['fire',['../classunimux_1_1core_1_1_event_hook.html#a4a6c17bde5d6bc399a1cfc81c78f4be6',1,'unimux::core::EventHook']]],
-  ['frame_5fcount_6',['frame_count',['../classunimux_1_1device_1_1_x_d_power_meter.html#aaa331471d063d4f67bd6f34cc511684d',1,'unimux::device::XDPowerMeter']]],
-  ['frequency_5fhz_7',['frequency_hz',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a6b2433a9b3111fb0bf836cf118b1cc64',1,'unimux::pal::stm32::STM32Clock']]],
-  ['from_5fms_8',['from_ms',['../namespaceunimux_1_1core.html#ae610921324586beb7623de258bb3c622',1,'unimux::core']]],
-  ['front_5fposition_9',['front_position',['../classunimux_1_1core_1_1_ring_buffer.html#a6678a6fb1430db7ab0d514026b103fc5',1,'unimux::core::RingBuffer']]]
+  ['fd_5fcount_2',['fd_count',['../classunimux_1_1device_1_1_c_a_n_router.html#a35ce1f0e18502b062706d79cede2b1e1',1,'unimux::device::CANRouter']]],
+  ['fd_5fdropped_3',['fd_dropped',['../classunimux_1_1device_1_1_c_a_n_router.html#af38c141c836cf38e4646f91d11f51eca',1,'unimux::device::CANRouter']]],
+  ['feed_4',['feed',['../classunimux_1_1device_1_1_da_miao_motor.html#a8631c47d8469322d77f5b7fc9373d76c',1,'unimux::device::DaMiaoMotor::feed()'],['../classunimux_1_1device_1_1_d_j_i_motor.html#aba5ec6e2c24da3410d7dd691856f6a0e',1,'unimux::device::DJIMotor::feed()'],['../classunimux_1_1device_1_1_robo_stride_motor.html#a28c7d11254aa7c248aa3314894ce3cc9',1,'unimux::device::RoboStrideMotor::feed()'],['../classunimux_1_1device_1_1_t_o_f_sense.html#aa02d4ad0f42e8270c757dd6931b64514',1,'unimux::device::TOFSense::feed()'],['../classunimux_1_1device_1_1_x_d_power_meter.html#a5bdddb147bb7e5dc210e39c5ec6ddd65',1,'unimux::device::XDPowerMeter::feed()']]],
+  ['feedback_5',['feedback',['../classunimux_1_1device_1_1_da_miao_motor.html#a4efee9ca3824647a7e0a4337414f7763',1,'unimux::device::DaMiaoMotor::feedback()'],['../classunimux_1_1device_1_1_d_j_i_motor.html#afe4c6d88453c4d2bc91936b31fe8c318',1,'unimux::device::DJIMotor::feedback()'],['../classunimux_1_1device_1_1_robo_stride_motor.html#a92c587b80c969438320d6f6e72cc39db',1,'unimux::device::RoboStrideMotor::feedback()'],['../classunimux_1_1device_1_1_unitree_servo.html#ae4deeba8205a7be7711469d7c634046d',1,'unimux::device::UnitreeServo::feedback()']]],
+  ['feedback_5fid_6',['feedback_id',['../classunimux_1_1device_1_1_d_j_i_motor.html#a70e8e8786b2a99a9b1544bf9dae52f74',1,'unimux::device::DJIMotor']]],
+  ['feedback_5fversion_7',['feedback_version',['../classunimux_1_1device_1_1_da_miao_motor.html#a9d88a6abcbfb992b6ca5399265c12caf',1,'unimux::device::DaMiaoMotor::feedback_version()'],['../classunimux_1_1device_1_1_d_j_i_motor.html#a3620770885549d18809c61a0192d5808',1,'unimux::device::DJIMotor::feedback_version()'],['../classunimux_1_1device_1_1_robo_stride_motor.html#ac9b7e74c8a5e366ef403a8b2f8639f5e',1,'unimux::device::RoboStrideMotor::feedback_version()'],['../classunimux_1_1device_1_1_unitree_servo.html#a3779c1d32b644c941b3183cd5aa769c2',1,'unimux::device::UnitreeServo::feedback_version()']]],
+  ['find_8',['find',['../classunimux_1_1system_1_1_param_store.html#ae98e2b85a67394df8689202ef84b8fb6',1,'unimux::system::ParamStore']]],
+  ['finish_9',['finish',['../classunimux_1_1system_1_1_watchdog_supervisor.html#a7c30f9ec2b7e46aa2c3846243cf293b2',1,'unimux::system::WatchdogSupervisor']]],
+  ['fire_10',['fire',['../classunimux_1_1core_1_1_event_hook.html#a4a6c17bde5d6bc399a1cfc81c78f4be6',1,'unimux::core::EventHook']]],
+  ['frame_5fcount_11',['frame_count',['../classunimux_1_1device_1_1_b_m_i088.html#a780234e7027dc6e87dcb3f7cce64730f',1,'unimux::device::BMI088::frame_count()'],['../classunimux_1_1device_1_1_i_c_m45686.html#a76e927d03b3f3ed70fe53f1fec8792ef',1,'unimux::device::ICM45686::frame_count()'],['../classunimux_1_1device_1_1_x_d_power_meter.html#aaa331471d063d4f67bd6f34cc511684d',1,'unimux::device::XDPowerMeter::frame_count()']]],
+  ['frequency_5fhz_12',['frequency_hz',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a6b2433a9b3111fb0bf836cf118b1cc64',1,'unimux::pal::stm32::STM32Clock']]],
+  ['from_5fms_13',['from_ms',['../namespaceunimux_1_1core.html#ae610921324586beb7623de258bb3c622',1,'unimux::core']]],
+  ['front_5fposition_14',['front_position',['../classunimux_1_1core_1_1_ring_buffer.html#a6678a6fb1430db7ab0d514026b103fc5',1,'unimux::core::RingBuffer']]]
 ];

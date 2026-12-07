@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">icm45686.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md471"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md435"></a></p>
 <p>TDK ICM45686 六轴 IMU 的阻塞驱动。加速度、角速度、温度在同一次 14 字节突发读取中取回。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md472"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md436"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>ICM45686Config</div>
 <div class="line">{</div>
@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li>低通固定为 ODR/4,低功耗平均固定为 1 次,不开放配置。</li>
 <li>加速度和陀螺仪都工作在低噪声模式。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md473"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md437"></a>
 2. 初始化做了什么</h1>
 <ol type="1">
 <li>片选配成推挽输出并拉高,等待 3 ms。</li>
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li>写 <span class="tt">PWR_MGMT0</span> 使能两轴,等待 70 ms 稳定。</li>
 </ol>
 <p>任一步失败立即返回对应状态(<span class="tt">InvalidArgument</span> / <span class="tt">PlatformError</span> / <span class="tt">Timeout</span>),不会带着半配置继续运行。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md474"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md438"></a>
 3. 换算</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -195,14 +195,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">温度  </td><td class="markdownTableBodyNone">°C  </td><td class="markdownTableBodyNone"><span class="tt">25 + raw / 128</span>  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md475"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md439"></a>
 4. CubeMX 前提</h1>
 <ol type="1">
 <li>SPI Mode 3(CPOL=1, CPHA=1),8 bit,MSB first,时钟不超过 10 MHz。</li>
 <li>片选 GPIO 输出,初始电平高。</li>
 <li>不要求连接 INT1/INT2。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md476"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md440"></a>
 5. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">读取事务失败  </td><td class="markdownTableBodyNone">返回 <span class="tt">PlatformError</span>,<span class="tt">error_count()</span> 加一  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md477"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md441"></a>
 6. 验证清单</h1>
 <ul>
 <li><span class="tt">init()</span> 返回 <span class="tt">Ok</span>,<span class="tt">WHO_AM_I</span> 读数为 <span class="tt">0xE9</span>。</li>
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li>拔掉 MISO 后 <span class="tt">read()</span> 返回 <span class="tt">PlatformError</span>,不返回旧数据。</li>
 <li>连续运行 10 分钟,<span class="tt">frame_count()</span> 持续增长且 <span class="tt">error_count()</span> 不变。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md478"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md442"></a>
 中断触发 DMA</h1>
 <p>默认的 <span class="tt">read()</span> 是阻塞轮询:调用时现场发起一次 14 字节突发。接上数据就绪线之后可以改成中断触发:</p>
 <div class="fragment"><div class="line">config.drdy = pins::imu_drdy;                 <span class="comment">// 配置里给 DRDY 引脚</span></div>

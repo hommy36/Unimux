@@ -142,47 +142,457 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::UnitreeServo Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>宇树数字舵机  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="unitree__servo_8hpp_source.html">unitree_servo.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ab3883bac2f1d5cbf0a3d6786f2910f6d" id="r_ab3883bac2f1d5cbf0a3d6786f2910f6d"><td class="memItemLeft"><a id="ab3883bac2f1d5cbf0a3d6786f2910f6d" name="ab3883bac2f1d5cbf0a3d6786f2910f6d"></a>
-&#160;</td><td class="memItemRight"><b>UnitreeServo</b> (<a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart, const <a class="el" href="structunimux_1_1device_1_1_unitree_servo_config.html">UnitreeServoConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memitem:ab3883bac2f1d5cbf0a3d6786f2910f6d" id="r_ab3883bac2f1d5cbf0a3d6786f2910f6d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab3883bac2f1d5cbf0a3d6786f2910f6d">UnitreeServo</a> (<a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;uart, const <a class="el" href="structunimux_1_1device_1_1_unitree_servo_config.html">UnitreeServoConfig</a> &amp;config) noexcept</td></tr>
+<tr class="memdesc:ab3883bac2f1d5cbf0a3d6786f2910f6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定串口端口并配置  <br /></td></tr>
 <tr class="memitem:ab53d8ac0165f9ba007c7879ddf388d75" id="r_ab53d8ac0165f9ba007c7879ddf388d75"><td class="memItemLeft"><a id="ab53d8ac0165f9ba007c7879ddf388d75" name="ab53d8ac0165f9ba007c7879ddf388d75"></a>
 &#160;</td><td class="memItemRight"><b>UnitreeServo</b> (const UnitreeServo &amp;)=delete</td></tr>
+<tr class="memdesc:ab53d8ac0165f9ba007c7879ddf388d75"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有端口引用与命令状态 <br /></td></tr>
 <tr class="memitem:a59cf7464ee839f306c3da75efa3f9061" id="r_a59cf7464ee839f306c3da75efa3f9061"><td class="memItemLeft"><a id="a59cf7464ee839f306c3da75efa3f9061" name="a59cf7464ee839f306c3da75efa3f9061"></a>
-UnitreeServo &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const UnitreeServo &amp;)=delete</td></tr>
-<tr class="memitem:a408823d5bc05112f55fa7bf79532bada" id="r_a408823d5bc05112f55fa7bf79532bada"><td class="memItemLeft"><a id="a408823d5bc05112f55fa7bf79532bada" name="a408823d5bc05112f55fa7bf79532bada"></a>
-void&#160;</td><td class="memItemRight"><b>set_mit</b> (<a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a> position, <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a> velocity, <a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque, float kp, float kd) noexcept</td></tr>
-<tr class="memitem:aef60f63600efc1de0edb39931cc7bb8c" id="r_aef60f63600efc1de0edb39931cc7bb8c"><td class="memItemLeft"><a id="aef60f63600efc1de0edb39931cc7bb8c" name="aef60f63600efc1de0edb39931cc7bb8c"></a>
-bool&#160;</td><td class="memItemRight"><b>set_torque</b> (<a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque) noexcept</td></tr>
-<tr class="memitem:a27a86ccf942a24c14593582adf3c45bf" id="r_a27a86ccf942a24c14593582adf3c45bf"><td class="memItemLeft"><a id="a27a86ccf942a24c14593582adf3c45bf" name="a27a86ccf942a24c14593582adf3c45bf"></a>
-bool&#160;</td><td class="memItemRight"><b>enable</b> () noexcept</td></tr>
-<tr class="memitem:a7f9069ac412bdca6aef9d2e65bd43a8c" id="r_a7f9069ac412bdca6aef9d2e65bd43a8c"><td class="memItemLeft"><a id="a7f9069ac412bdca6aef9d2e65bd43a8c" name="a7f9069ac412bdca6aef9d2e65bd43a8c"></a>
-bool&#160;</td><td class="memItemRight"><b>disable</b> () noexcept</td></tr>
-<tr class="memitem:a03b420757a0833ccdf1a22e9f6cdafdf" id="r_a03b420757a0833ccdf1a22e9f6cdafdf"><td class="memItemLeft"><a id="a03b420757a0833ccdf1a22e9f6cdafdf" name="a03b420757a0833ccdf1a22e9f6cdafdf"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>send</b> () noexcept</td></tr>
-<tr class="memitem:a13ced50b6ff3311303a8350bb6f20e43" id="r_a13ced50b6ff3311303a8350bb6f20e43"><td class="memItemLeft"><a id="a13ced50b6ff3311303a8350bb6f20e43" name="a13ced50b6ff3311303a8350bb6f20e43"></a>
-bool&#160;</td><td class="memItemRight"><b>poll</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
-<tr class="memitem:ae4deeba8205a7be7711469d7c634046d" id="r_ae4deeba8205a7be7711469d7c634046d"><td class="memItemLeft"><a id="ae4deeba8205a7be7711469d7c634046d" name="ae4deeba8205a7be7711469d7c634046d"></a>
-<a class="el" href="structunimux_1_1device_1_1_unitree_servo_feedback.html">UnitreeServoFeedback</a>&#160;</td><td class="memItemRight"><b>feedback</b> () const noexcept</td></tr>
-<tr class="memitem:a3779c1d32b644c941b3183cd5aa769c2" id="r_a3779c1d32b644c941b3183cd5aa769c2"><td class="memItemLeft"><a id="a3779c1d32b644c941b3183cd5aa769c2" name="a3779c1d32b644c941b3183cd5aa769c2"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>feedback_version</b> () const noexcept</td></tr>
-<tr class="memitem:a224f45acb2ce927efab080c896e58138" id="r_a224f45acb2ce927efab080c896e58138"><td class="memItemLeft"><a id="a224f45acb2ce927efab080c896e58138" name="a224f45acb2ce927efab080c896e58138"></a>
-bool&#160;</td><td class="memItemRight"><b>is_online</b> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
-<tr class="memitem:a43d675ed6504c01065b91b6957809bc6" id="r_a43d675ed6504c01065b91b6957809bc6"><td class="memItemLeft"><a id="a43d675ed6504c01065b91b6957809bc6" name="a43d675ed6504c01065b91b6957809bc6"></a>
-bool&#160;</td><td class="memItemRight"><b>is_enabled</b> () const noexcept</td></tr>
-<tr class="memitem:a4f60455d0a062f12a18256aba2125c0a" id="r_a4f60455d0a062f12a18256aba2125c0a"><td class="memItemLeft"><a id="a4f60455d0a062f12a18256aba2125c0a" name="a4f60455d0a062f12a18256aba2125c0a"></a>
-std::uint8_t&#160;</td><td class="memItemRight"><b>device_id</b> () const noexcept</td></tr>
+<a class="el" href="#ab3883bac2f1d5cbf0a3d6786f2910f6d">UnitreeServo</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#ab3883bac2f1d5cbf0a3d6786f2910f6d">UnitreeServo</a> &amp;)=delete</td></tr>
+<tr class="memitem:a408823d5bc05112f55fa7bf79532bada" id="r_a408823d5bc05112f55fa7bf79532bada"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a408823d5bc05112f55fa7bf79532bada">set_mit</a> (<a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a> position, <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a> velocity, <a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque, float kp, float kd) noexcept</td></tr>
+<tr class="memdesc:a408823d5bc05112f55fa7bf79532bada"><td class="mdescLeft">&#160;</td><td class="mdescRight">缓存转子端的 MIT 目标  <br /></td></tr>
+<tr class="memitem:aef60f63600efc1de0edb39931cc7bb8c" id="r_aef60f63600efc1de0edb39931cc7bb8c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aef60f63600efc1de0edb39931cc7bb8c">set_torque</a> (<a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a> torque) noexcept</td></tr>
+<tr class="memdesc:aef60f63600efc1de0edb39931cc7bb8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">只给力矩  <br /></td></tr>
+<tr class="memitem:a27a86ccf942a24c14593582adf3c45bf" id="r_a27a86ccf942a24c14593582adf3c45bf"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a27a86ccf942a24c14593582adf3c45bf">enable</a> () noexcept</td></tr>
+<tr class="memdesc:a27a86ccf942a24c14593582adf3c45bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">进入 FOC 闭环  <br /></td></tr>
+<tr class="memitem:a7f9069ac412bdca6aef9d2e65bd43a8c" id="r_a7f9069ac412bdca6aef9d2e65bd43a8c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a7f9069ac412bdca6aef9d2e65bd43a8c">disable</a> () noexcept</td></tr>
+<tr class="memdesc:a7f9069ac412bdca6aef9d2e65bd43a8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">锁死输出,但保持通信  <br /></td></tr>
+<tr class="memitem:a03b420757a0833ccdf1a22e9f6cdafdf" id="r_a03b420757a0833ccdf1a22e9f6cdafdf"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a03b420757a0833ccdf1a22e9f6cdafdf">send</a> () noexcept</td></tr>
+<tr class="memdesc:a03b420757a0833ccdf1a22e9f6cdafdf"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送命令帧  <br /></td></tr>
+<tr class="memitem:a13ced50b6ff3311303a8350bb6f20e43" id="r_a13ced50b6ff3311303a8350bb6f20e43"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a13ced50b6ff3311303a8350bb6f20e43">poll</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
+<tr class="memdesc:a13ced50b6ff3311303a8350bb6f20e43"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取并解析一帧应答  <br /></td></tr>
+<tr class="memitem:ae4deeba8205a7be7711469d7c634046d" id="r_ae4deeba8205a7be7711469d7c634046d"><td class="memItemLeft"><a class="el" href="structunimux_1_1device_1_1_unitree_servo_feedback.html">UnitreeServoFeedback</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae4deeba8205a7be7711469d7c634046d">feedback</a> () const noexcept</td></tr>
+<tr class="memdesc:ae4deeba8205a7be7711469d7c634046d"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取最近一帧反馈  <br /></td></tr>
+<tr class="memitem:a3779c1d32b644c941b3183cd5aa769c2" id="r_a3779c1d32b644c941b3183cd5aa769c2"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a3779c1d32b644c941b3183cd5aa769c2">feedback_version</a> () const noexcept</td></tr>
+<tr class="memdesc:a3779c1d32b644c941b3183cd5aa769c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取反馈版本号  <br /></td></tr>
+<tr class="memitem:a224f45acb2ce927efab080c896e58138" id="r_a224f45acb2ce927efab080c896e58138"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a224f45acb2ce927efab080c896e58138">is_online</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept</td></tr>
+<tr class="memdesc:a224f45acb2ce927efab080c896e58138"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断舵机是否在线  <br /></td></tr>
+<tr class="memitem:a43d675ed6504c01065b91b6957809bc6" id="r_a43d675ed6504c01065b91b6957809bc6"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a43d675ed6504c01065b91b6957809bc6">is_enabled</a> () const noexcept</td></tr>
+<tr class="memdesc:a43d675ed6504c01065b91b6957809bc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取使能标志  <br /></td></tr>
+<tr class="memitem:a4f60455d0a062f12a18256aba2125c0a" id="r_a4f60455d0a062f12a18256aba2125c0a"><td class="memItemLeft">std::uint8_t&#160;</td><td class="memItemRight"><a class="el" href="#a4f60455d0a062f12a18256aba2125c0a">device_id</a> () const noexcept</td></tr>
+<tr class="memdesc:a4f60455d0a062f12a18256aba2125c0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取器件号  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:ac9c64890cec64e2504fec6cae6e06fa5" id="r_ac9c64890cec64e2504fec6cae6e06fa5"><td class="memItemLeft"><a id="ac9c64890cec64e2504fec6cae6e06fa5" name="ac9c64890cec64e2504fec6cae6e06fa5"></a>
 static constexpr float&#160;</td><td class="memItemRight"><b>REDUCTION_RATIO</b> = 288.35f</td></tr>
+<tr class="memdesc:ac9c64890cec64e2504fec6cae6e06fa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">减速比,输出端量等于转子端量除以它 <br /></td></tr>
 <tr class="memitem:a4a6b7e7b0d25339266add46fcec5a4b9" id="r_a4a6b7e7b0d25339266add46fcec5a4b9"><td class="memItemLeft"><a id="a4a6b7e7b0d25339266add46fcec5a4b9" name="a4a6b7e7b0d25339266add46fcec5a4b9"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>COMMAND_SIZE</b> = 20U</td></tr>
+<tr class="memdesc:a4a6b7e7b0d25339266add46fcec5a4b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">命令帧字节数 <br /></td></tr>
 <tr class="memitem:a5826f2afeef81c697cc426fbcb191c75" id="r_a5826f2afeef81c697cc426fbcb191c75"><td class="memItemLeft"><a id="a5826f2afeef81c697cc426fbcb191c75" name="a5826f2afeef81c697cc426fbcb191c75"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>FEEDBACK_SIZE</b> = 26U</td></tr>
+<tr class="memdesc:a5826f2afeef81c697cc426fbcb191c75"><td class="mdescLeft">&#160;</td><td class="mdescRight">应答帧字节数 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>宇树数字舵机 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ab3883bac2f1d5cbf0a3d6786f2910f6d" name="ab3883bac2f1d5cbf0a3d6786f2910f6d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3883bac2f1d5cbf0a3d6786f2910f6d">&#9670;&#160;</a></span>UnitreeServo()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::UnitreeServo::UnitreeServo </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">pal::UARTPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>uart</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_unitree_servo_config.html">UnitreeServoConfig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定串口端口并配置 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uart</td><td>半双工串口端口,生命周期须覆盖本对象 </td></tr>
+    <tr><td class="paramname">config</td><td>配置 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a4f60455d0a062f12a18256aba2125c0a" name="a4f60455d0a062f12a18256aba2125c0a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f60455d0a062f12a18256aba2125c0a">&#9670;&#160;</a></span>device_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint8_t unimux::device::UnitreeServo::device_id </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取器件号 </p>
+<dl class="section return"><dt>Returns</dt><dd>0 到 14 </dd></dl>
+
+</div>
+</div>
+<a id="a7f9069ac412bdca6aef9d2e65bd43a8c" name="a7f9069ac412bdca6aef9d2e65bd43a8c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f9069ac412bdca6aef9d2e65bd43a8c">&#9670;&#160;</a></span>disable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::UnitreeServo::disable </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>锁死输出,但保持通信 </p>
+<dl class="section return"><dt>Returns</dt><dd>恒为 true </dd></dl>
+
+</div>
+</div>
+<a id="a27a86ccf942a24c14593582adf3c45bf" name="a27a86ccf942a24c14593582adf3c45bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a27a86ccf942a24c14593582adf3c45bf">&#9670;&#160;</a></span>enable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::UnitreeServo::enable </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>进入 FOC 闭环 </p>
+<dl class="section return"><dt>Returns</dt><dd>恒为 true </dd></dl>
+
+</div>
+</div>
+<a id="ae4deeba8205a7be7711469d7c634046d" name="ae4deeba8205a7be7711469d7c634046d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4deeba8205a7be7711469d7c634046d">&#9670;&#160;</a></span>feedback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1device_1_1_unitree_servo_feedback.html">UnitreeServoFeedback</a> unimux::device::UnitreeServo::feedback </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取最近一帧反馈 </p>
+<dl class="section return"><dt>Returns</dt><dd>反馈结构,量都是转子端 </dd></dl>
+
+</div>
+</div>
+<a id="a3779c1d32b644c941b3183cd5aa769c2" name="a3779c1d32b644c941b3183cd5aa769c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3779c1d32b644c941b3183cd5aa769c2">&#9670;&#160;</a></span>feedback_version()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::UnitreeServo::feedback_version </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取反馈版本号 </p>
+<dl class="section return"><dt>Returns</dt><dd>每解析一帧新应答加一 </dd></dl>
+
+</div>
+</div>
+<a id="a43d675ed6504c01065b91b6957809bc6" name="a43d675ed6504c01065b91b6957809bc6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43d675ed6504c01065b91b6957809bc6">&#9670;&#160;</a></span>is_enabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::UnitreeServo::is_enabled </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取使能标志 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已进入 FOC 闭环 </dd></dl>
+
+</div>
+</div>
+<a id="a224f45acb2ce927efab080c896e58138" name="a224f45acb2ce927efab080c896e58138"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a224f45acb2ce927efab080c896e58138">&#9670;&#160;</a></span>is_online()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::UnitreeServo::is_online </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断舵机是否在线 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示拿到过应答且未超过 online_timeout </dd></dl>
+
+</div>
+</div>
+<a id="a13ced50b6ff3311303a8350bb6f20e43" name="a13ced50b6ff3311303a8350bb6f20e43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a13ced50b6ff3311303a8350bb6f20e43">&#9670;&#160;</a></span>poll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::UnitreeServo::poll </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a></td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取并解析一帧应答 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示解析到一帧有效应答 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>CRC 校验失败会自动丢弃字节并重新同步。 </dd></dl>
+
+</div>
+</div>
+<a id="a03b420757a0833ccdf1a22e9f6cdafdf" name="a03b420757a0833ccdf1a22e9f6cdafdf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a03b420757a0833ccdf1a22e9f6cdafdf">&#9670;&#160;</a></span>send()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::UnitreeServo::send </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>发送命令帧 </p>
+<dl class="section return"><dt>Returns</dt><dd>两帧都尝试发出,返回第一个失败状态 </dd></dl>
+
+</div>
+</div>
+<a id="a408823d5bc05112f55fa7bf79532bada" name="a408823d5bc05112f55fa7bf79532bada"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a408823d5bc05112f55fa7bf79532bada">&#9670;&#160;</a></span>set_mit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::UnitreeServo::set_mit </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_rad.html">core::Rad</a></td>          <td class="paramname"><span class="paramname"><em>position</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a></td>          <td class="paramname"><span class="paramname"><em>velocity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a></td>          <td class="paramname"><span class="paramname"><em>torque</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>kp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>kd</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>缓存转子端的 MIT 目标 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">position</td><td>目标位置,转子累计角 </td></tr>
+    <tr><td class="paramname">velocity</td><td>目标速度 </td></tr>
+    <tr><td class="paramname">torque</td><td>力矩前馈 </td></tr>
+    <tr><td class="paramname">kp</td><td>刚度 </td></tr>
+    <tr><td class="paramname">kd</td><td>阻尼 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>参数顺序与 MIT 报文一致。 </dd>
+<dd>
+参数用强类型:这个接口允许被越过 Actuator 直接调用,位置与速度传反 是这里最容易犯的错,靠类型在编译期挡住。 </dd></dl>
+
+</div>
+</div>
+<a id="aef60f63600efc1de0edb39931cc7bb8c" name="aef60f63600efc1de0edb39931cc7bb8c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aef60f63600efc1de0edb39931cc7bb8c">&#9670;&#160;</a></span>set_torque()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::UnitreeServo::set_torque </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1core_1_1_nm.html">core::Nm</a></td>          <td class="paramname"><span class="paramname"><em>torque</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>只给力矩 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">torque</td><td>目标力矩 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>恒为 true </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>等价于 kp 与 kd 都为 0 的 MIT。舵机支持力矩直通。 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="unitree__servo_8hpp_source.html">unitree_servo.hpp</a></li>
 </ul>

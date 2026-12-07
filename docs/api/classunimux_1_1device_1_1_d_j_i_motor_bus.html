@@ -142,22 +142,156 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::DJIMotorBus Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>大疆电机总线  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="dji__motor_8hpp_source.html">dji_motor.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a02f96f0212f479a41296edb9305ecaf7" id="r_a02f96f0212f479a41296edb9305ecaf7"><td class="memItemLeft"><a id="a02f96f0212f479a41296edb9305ecaf7" name="a02f96f0212f479a41296edb9305ecaf7"></a>
-&#160;</td><td class="memItemRight"><b>DJIMotorBus</b> (<a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;can) noexcept</td></tr>
+<tr class="memitem:a02f96f0212f479a41296edb9305ecaf7" id="r_a02f96f0212f479a41296edb9305ecaf7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a02f96f0212f479a41296edb9305ecaf7">DJIMotorBus</a> (<a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;can) noexcept</td></tr>
+<tr class="memdesc:a02f96f0212f479a41296edb9305ecaf7"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定 CAN 端口  <br /></td></tr>
 <tr class="memitem:a0f76d155fc24376b618a33af9e273951" id="r_a0f76d155fc24376b618a33af9e273951"><td class="memItemLeft"><a id="a0f76d155fc24376b618a33af9e273951" name="a0f76d155fc24376b618a33af9e273951"></a>
 &#160;</td><td class="memItemRight"><b>DJIMotorBus</b> (const DJIMotorBus &amp;)=delete</td></tr>
+<tr class="memdesc:a0f76d155fc24376b618a33af9e273951"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有端口引用与电机登记 <br /></td></tr>
 <tr class="memitem:a0f1a69669e50ca8508aa14225a005aa5" id="r_a0f1a69669e50ca8508aa14225a005aa5"><td class="memItemLeft"><a id="a0f1a69669e50ca8508aa14225a005aa5" name="a0f1a69669e50ca8508aa14225a005aa5"></a>
-DJIMotorBus &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const DJIMotorBus &amp;)=delete</td></tr>
-<tr class="memitem:a0a96ddccba03edb95ce50271f8a13dd4" id="r_a0a96ddccba03edb95ce50271f8a13dd4"><td class="memItemLeft"><a id="a0a96ddccba03edb95ce50271f8a13dd4" name="a0a96ddccba03edb95ce50271f8a13dd4"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>add</b> (<a class="el" href="classunimux_1_1device_1_1_d_j_i_motor.html">DJIMotor</a> &amp;motor) noexcept</td></tr>
-<tr class="memitem:a5c672e0a917f144d2717404a8feafb71" id="r_a5c672e0a917f144d2717404a8feafb71"><td class="memItemLeft"><a id="a5c672e0a917f144d2717404a8feafb71" name="a5c672e0a917f144d2717404a8feafb71"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>send</b> () noexcept</td></tr>
-<tr class="memitem:a1e8f3d84aa472e67cfeca7cd2f6c87e5" id="r_a1e8f3d84aa472e67cfeca7cd2f6c87e5"><td class="memItemLeft"><a id="a1e8f3d84aa472e67cfeca7cd2f6c87e5" name="a1e8f3d84aa472e67cfeca7cd2f6c87e5"></a>
-std::size_t&#160;</td><td class="memItemRight"><b>count</b> () const noexcept</td></tr>
+<a class="el" href="#a02f96f0212f479a41296edb9305ecaf7">DJIMotorBus</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a02f96f0212f479a41296edb9305ecaf7">DJIMotorBus</a> &amp;)=delete</td></tr>
+<tr class="memitem:a0a96ddccba03edb95ce50271f8a13dd4" id="r_a0a96ddccba03edb95ce50271f8a13dd4"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0a96ddccba03edb95ce50271f8a13dd4">add</a> (<a class="el" href="classunimux_1_1device_1_1_d_j_i_motor.html">DJIMotor</a> &amp;motor) noexcept</td></tr>
+<tr class="memdesc:a0a96ddccba03edb95ce50271f8a13dd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">注册一台电机  <br /></td></tr>
+<tr class="memitem:a5c672e0a917f144d2717404a8feafb71" id="r_a5c672e0a917f144d2717404a8feafb71"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5c672e0a917f144d2717404a8feafb71">send</a> () noexcept</td></tr>
+<tr class="memdesc:a5c672e0a917f144d2717404a8feafb71"><td class="mdescLeft">&#160;</td><td class="mdescRight">按命令 ID 分组打包并发送  <br /></td></tr>
+<tr class="memitem:a1e8f3d84aa472e67cfeca7cd2f6c87e5" id="r_a1e8f3d84aa472e67cfeca7cd2f6c87e5"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a1e8f3d84aa472e67cfeca7cd2f6c87e5">count</a> () const noexcept</td></tr>
+<tr class="memdesc:a1e8f3d84aa472e67cfeca7cd2f6c87e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">已注册的电机数  <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>大疆电机总线 </p>
+<p>一个命令帧对应 4 台电机,按命令 ID 自动分组,最多 8 台。 </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a02f96f0212f479a41296edb9305ecaf7" name="a02f96f0212f479a41296edb9305ecaf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02f96f0212f479a41296edb9305ecaf7">&#9670;&#160;</a></span>DJIMotorBus()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::DJIMotorBus::DJIMotorBus </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">pal::CANPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>can</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定 CAN 端口 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">can</td><td>CAN 端口,生命周期须覆盖本对象 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a0a96ddccba03edb95ce50271f8a13dd4" name="a0a96ddccba03edb95ce50271f8a13dd4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a96ddccba03edb95ce50271f8a13dd4">&#9670;&#160;</a></span>add()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::DJIMotorBus::add </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1device_1_1_d_j_i_motor.html">DJIMotor</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>motor</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>注册一台电机 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">motor</td><td>电机对象,生命周期须覆盖本对象 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;ID 越界返回 InvalidArgument; 组内槽位冲突返回 Busy;超过 8 台返回 Overflow </dd></dl>
+
+</div>
+</div>
+<a id="a1e8f3d84aa472e67cfeca7cd2f6c87e5" name="a1e8f3d84aa472e67cfeca7cd2f6c87e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e8f3d84aa472e67cfeca7cd2f6c87e5">&#9670;&#160;</a></span>count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t unimux::device::DJIMotorBus::count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>已注册的电机数 </p>
+<dl class="section return"><dt>Returns</dt><dd>电机数 </dd></dl>
+
+</div>
+</div>
+<a id="a5c672e0a917f144d2717404a8feafb71" name="a5c672e0a917f144d2717404a8feafb71"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c672e0a917f144d2717404a8feafb71">&#9670;&#160;</a></span>send()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::DJIMotorBus::send </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>按命令 ID 分组打包并发送 </p>
+<dl class="section return"><dt>Returns</dt><dd>任一帧失败时返回第一个失败状态;其余帧仍会尝试发出 </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="dji__motor_8hpp_source.html">dji_motor.hpp</a></li>
 </ul>

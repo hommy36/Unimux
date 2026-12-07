@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['logsink_0',['LogSink',['../namespaceunimux_1_1core.html#a0d29e017d469cf0c2e8223d3d901fda5',1,'unimux::core']]]
+  ['i2ccompletion_0',['I2CCompletion',['../namespaceunimux_1_1pal.html#a8bdc5cca6578a468422e149871e55423',1,'unimux::pal']]],
+  ['icm45686drdycontrol_1',['ICM45686DrdyControl',['../namespaceunimux_1_1device.html#a0ba343ad2e4c91ef1b97abb0619c2365',1,'unimux::device']]]
 ];

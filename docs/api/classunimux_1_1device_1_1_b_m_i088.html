@@ -142,15 +142,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::device::BMI088 Class Reference<span class="mlabels"><span class="mlabel final">final</span></span></div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><a class="el" href="classunimux_1_1device_1_1_b_m_i088.html" title="BMI088 六轴 IMU.">BMI088</a> 六轴 IMU.  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="bmi088_8hpp_source.html">bmi088.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for unimux::device::BMI088:</div>
 <div class="dyncontent">
 <div class="center"><img src="classunimux_1_1device_1_1_b_m_i088__inherit__graph.png" border="0" usemap="#aunimux_1_1device_1_1_b_m_i088_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aunimux_1_1device_1_1_b_m_i088_inherit__map" id="aunimux_1_1device_1_1_b_m_i088_inherit__map">
-<area shape="rect" title=" " alt="" coords="135,93,295,119"/>
+<area shape="rect" title="BMI088 六轴 IMU." alt="" coords="135,93,295,119"/>
 <area shape="rect" href="classunimux_1_1device_1_1_motion_source.html" title="一体式 IMU:一次总线事务读出多个通道" alt="" coords="5,13,201,38"/>
 <area shape="poly" title=" " alt="" coords="133,44,200,91,197,95,130,48"/>
-<area shape="rect" href="classunimux_1_1device_1_1_motion_channel_source.html" title="按通道读的 IMU 源:分体式装配用" alt="" coords="226,5,429,45"/>
+<area shape="rect" href="classunimux_1_1device_1_1_motion_channel_source.html" title="按通道读的 IMU 源,分体式装配用" alt="" coords="226,5,429,45"/>
 <area shape="poly" title=" " alt="" coords="291,55,234,95,231,91,288,51"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -159,46 +164,49 @@ Collaboration diagram for unimux::device::BMI088:</div>
 <div class="dyncontent">
 <div class="center"><img src="classunimux_1_1device_1_1_b_m_i088__coll__graph.png" border="0" usemap="#aunimux_1_1device_1_1_b_m_i088_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1device_1_1_b_m_i088_coll__map" id="aunimux_1_1device_1_1_b_m_i088_coll__map">
-<area shape="rect" title=" " alt="" coords="135,93,295,119"/>
+<area shape="rect" title="BMI088 六轴 IMU." alt="" coords="135,93,295,119"/>
 <area shape="rect" href="classunimux_1_1device_1_1_motion_source.html" title="一体式 IMU:一次总线事务读出多个通道" alt="" coords="5,13,201,38"/>
 <area shape="poly" title=" " alt="" coords="133,44,200,91,197,95,130,48"/>
-<area shape="rect" href="classunimux_1_1device_1_1_motion_channel_source.html" title="按通道读的 IMU 源:分体式装配用" alt="" coords="226,5,429,45"/>
+<area shape="rect" href="classunimux_1_1device_1_1_motion_channel_source.html" title="按通道读的 IMU 源,分体式装配用" alt="" coords="226,5,429,45"/>
 <area shape="poly" title=" " alt="" coords="291,55,234,95,231,91,288,51"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:acb24e1f30c0d658af7012c7b1f9e97d1" id="r_acb24e1f30c0d658af7012c7b1f9e97d1"><td class="memItemLeft"><a id="acb24e1f30c0d658af7012c7b1f9e97d1" name="acb24e1f30c0d658af7012c7b1f9e97d1"></a>
-&#160;</td><td class="memItemRight"><b>BMI088</b> (<a class="el" href="classunimux_1_1pal_1_1_s_p_i_port.html">pal::SPIPort</a> &amp;spi, <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">pal::GPIO</a> &amp;gpio, <a class="el" href="classunimux_1_1pal_1_1_clock.html">pal::Clock</a> &amp;clock, const <a class="el" href="structunimux_1_1device_1_1_b_m_i088_config.html">BMI088Config</a> &amp;config, <a class="el" href="classunimux_1_1pal_1_1_e_x_t_i_port.html">pal::EXTIPort</a> *exti=nullptr, <a class="el" href="namespaceunimux_1_1device.html#aaac841775851775416dd3d59300bccbc">BMI088DrdyControl</a> accel_drdy_control={}, <a class="el" href="namespaceunimux_1_1device.html#aaac841775851775416dd3d59300bccbc">BMI088DrdyControl</a> gyro_drdy_control={}) noexcept</td></tr>
+<tr class="memitem:acb24e1f30c0d658af7012c7b1f9e97d1" id="r_acb24e1f30c0d658af7012c7b1f9e97d1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acb24e1f30c0d658af7012c7b1f9e97d1">BMI088</a> (<a class="el" href="classunimux_1_1pal_1_1_s_p_i_port.html">pal::SPIPort</a> &amp;spi, <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">pal::GPIO</a> &amp;gpio, <a class="el" href="classunimux_1_1pal_1_1_clock.html">pal::Clock</a> &amp;clock, const <a class="el" href="structunimux_1_1device_1_1_b_m_i088_config.html">BMI088Config</a> &amp;config, <a class="el" href="classunimux_1_1pal_1_1_e_x_t_i_port.html">pal::EXTIPort</a> *exti=nullptr, <a class="el" href="namespaceunimux_1_1device.html#aaac841775851775416dd3d59300bccbc">BMI088DrdyControl</a> accel_drdy_control={}, <a class="el" href="namespaceunimux_1_1device.html#aaac841775851775416dd3d59300bccbc">BMI088DrdyControl</a> gyro_drdy_control={}) noexcept</td></tr>
+<tr class="memdesc:acb24e1f30c0d658af7012c7b1f9e97d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定总线与配置  <br /></td></tr>
 <tr class="memitem:a7854c35155d1ce236dd50b0c40b51f28" id="r_a7854c35155d1ce236dd50b0c40b51f28"><td class="memItemLeft"><a id="a7854c35155d1ce236dd50b0c40b51f28" name="a7854c35155d1ce236dd50b0c40b51f28"></a>
 &#160;</td><td class="memItemRight"><b>BMI088</b> (const BMI088 &amp;)=delete</td></tr>
+<tr class="memdesc:a7854c35155d1ce236dd50b0c40b51f28"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有端口引用与中断链路状态 <br /></td></tr>
 <tr class="memitem:a9d002764798249d6a4dd2edddefc2629" id="r_a9d002764798249d6a4dd2edddefc2629"><td class="memItemLeft"><a id="a9d002764798249d6a4dd2edddefc2629" name="a9d002764798249d6a4dd2edddefc2629"></a>
-BMI088 &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const BMI088 &amp;)=delete</td></tr>
-<tr class="memitem:ab0bc38cfa3f21b9a7330fb6b2f9d22fe" id="r_ab0bc38cfa3f21b9a7330fb6b2f9d22fe"><td class="memItemLeft"><a id="ab0bc38cfa3f21b9a7330fb6b2f9d22fe" name="ab0bc38cfa3f21b9a7330fb6b2f9d22fe"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>init</b> () noexcept</td></tr>
+<a class="el" href="#acb24e1f30c0d658af7012c7b1f9e97d1">BMI088</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#acb24e1f30c0d658af7012c7b1f9e97d1">BMI088</a> &amp;)=delete</td></tr>
+<tr class="memitem:ab0bc38cfa3f21b9a7330fb6b2f9d22fe" id="r_ab0bc38cfa3f21b9a7330fb6b2f9d22fe"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab0bc38cfa3f21b9a7330fb6b2f9d22fe">init</a> () noexcept</td></tr>
+<tr class="memdesc:ab0bc38cfa3f21b9a7330fb6b2f9d22fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">完整初始化:软复位、校验 ID、配置量程与输出速率  <br /></td></tr>
 <tr class="memitem:a21ae64426f903563fa6b1ed18bc5312a" id="r_a21ae64426f903563fa6b1ed18bc5312a"><td class="memItemLeft"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; <a class="el" href="structunimux_1_1device_1_1_motion_sample.html">MotionSample</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a21ae64426f903563fa6b1ed18bc5312a">read</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept override</td></tr>
+<tr class="memdesc:a21ae64426f903563fa6b1ed18bc5312a"><td class="mdescLeft">&#160;</td><td class="mdescRight">阻塞读取一帧加速度与陀螺仪  <br /></td></tr>
 <tr class="memitem:a573d442c58308f0ea64db2fa7b93d98d" id="r_a573d442c58308f0ea64db2fa7b93d98d"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a573d442c58308f0ea64db2fa7b93d98d">is_online</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) const noexcept override</td></tr>
-<tr class="memitem:a2626db7a224bb2f2fec9cb6071a0cece" id="r_a2626db7a224bb2f2fec9cb6071a0cece"><td class="memItemLeft"><a id="a2626db7a224bb2f2fec9cb6071a0cece" name="a2626db7a224bb2f2fec9cb6071a0cece"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>start</b> () noexcept</td></tr>
-<tr class="memitem:a58ec78eef4f157f8adee65f763b6bae0" id="r_a58ec78eef4f157f8adee65f763b6bae0"><td class="memItemLeft"><a id="a58ec78eef4f157f8adee65f763b6bae0" name="a58ec78eef4f157f8adee65f763b6bae0"></a>
-<a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><b>stop</b> () noexcept</td></tr>
-<tr class="memitem:a2e2f6151d292eae8c834b361811d5e24" id="r_a2e2f6151d292eae8c834b361811d5e24"><td class="memItemLeft"><a id="a2e2f6151d292eae8c834b361811d5e24" name="a2e2f6151d292eae8c834b361811d5e24"></a>
-bool&#160;</td><td class="memItemRight"><b>is_async</b> () const noexcept</td></tr>
+<tr class="memdesc:a573d442c58308f0ea64db2fa7b93d98d"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断最近一帧是否在超时窗口内  <br /></td></tr>
+<tr class="memitem:a2626db7a224bb2f2fec9cb6071a0cece" id="r_a2626db7a224bb2f2fec9cb6071a0cece"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2626db7a224bb2f2fec9cb6071a0cece">start</a> () noexcept</td></tr>
+<tr class="memdesc:a2626db7a224bb2f2fec9cb6071a0cece"><td class="mdescLeft">&#160;</td><td class="mdescRight">使能两路数据就绪并挂外部中断  <br /></td></tr>
+<tr class="memitem:a58ec78eef4f157f8adee65f763b6bae0" id="r_a58ec78eef4f157f8adee65f763b6bae0"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a58ec78eef4f157f8adee65f763b6bae0">stop</a> () noexcept</td></tr>
+<tr class="memdesc:a58ec78eef4f157f8adee65f763b6bae0"><td class="mdescLeft">&#160;</td><td class="mdescRight">关两路数据就绪并摘掉外部中断  <br /></td></tr>
+<tr class="memitem:a2e2f6151d292eae8c834b361811d5e24" id="r_a2e2f6151d292eae8c834b361811d5e24"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2e2f6151d292eae8c834b361811d5e24">is_async</a> () const noexcept</td></tr>
+<tr class="memdesc:a2e2f6151d292eae8c834b361811d5e24"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否处于中断触发的异步模式  <br /></td></tr>
 <tr class="memitem:a1829a918d767e333a8e64c303ab9887c" id="r_a1829a918d767e333a8e64c303ab9887c"><td class="memItemLeft"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; <a class="el" href="structunimux_1_1device_1_1_timed_axis.html">TimedAxis</a>&lt; <a class="el" href="structunimux_1_1core_1_1_mps2.html">core::Mps2</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1829a918d767e333a8e64c303ab9887c">read_accel</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept override</td></tr>
-<tr class="memdesc:a1829a918d767e333a8e64c303ab9887c"><td class="mdescLeft">&#160;</td><td class="mdescRight">读加速度  <br /></td></tr>
+<tr class="memdesc:a1829a918d767e333a8e64c303ab9887c"><td class="mdescLeft">&#160;</td><td class="mdescRight">读加速度,带自己的时间戳  <br /></td></tr>
 <tr class="memitem:a7fce3133800f27ffa6008ba2e135fdf8" id="r_a7fce3133800f27ffa6008ba2e135fdf8"><td class="memItemLeft"><a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; <a class="el" href="structunimux_1_1device_1_1_timed_axis.html">TimedAxis</a>&lt; <a class="el" href="structunimux_1_1core_1_1_radps.html">core::Radps</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7fce3133800f27ffa6008ba2e135fdf8">read_gyro</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept override</td></tr>
-<tr class="memdesc:a7fce3133800f27ffa6008ba2e135fdf8"><td class="mdescLeft">&#160;</td><td class="mdescRight">读角速度  <br /></td></tr>
-<tr class="memitem:ae68a6017b2d1ded680f464cc4228be6e" id="r_ae68a6017b2d1ded680f464cc4228be6e"><td class="memItemLeft"><a id="ae68a6017b2d1ded680f464cc4228be6e" name="ae68a6017b2d1ded680f464cc4228be6e"></a>
-void&#160;</td><td class="memItemRight"><b>set_event_hook</b> (<a class="el" href="classunimux_1_1core_1_1_event_hook.html">core::EventHook</a> hook) noexcept</td></tr>
-<tr class="memitem:a55bf5888e6e8ef3a923f72df7d6acb56" id="r_a55bf5888e6e8ef3a923f72df7d6acb56"><td class="memItemLeft"><a id="a55bf5888e6e8ef3a923f72df7d6acb56" name="a55bf5888e6e8ef3a923f72df7d6acb56"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>dropped</b> () const noexcept</td></tr>
-<tr class="memitem:a216d498cd5a2b7d2c27174fbabf28f32" id="r_a216d498cd5a2b7d2c27174fbabf28f32"><td class="memItemLeft"><a id="a216d498cd5a2b7d2c27174fbabf28f32" name="a216d498cd5a2b7d2c27174fbabf28f32"></a>
-bool&#160;</td><td class="memItemRight"><b>is_initialized</b> () const noexcept</td></tr>
-<tr class="memitem:a780234e7027dc6e87dcb3f7cce64730f" id="r_a780234e7027dc6e87dcb3f7cce64730f"><td class="memItemLeft"><a id="a780234e7027dc6e87dcb3f7cce64730f" name="a780234e7027dc6e87dcb3f7cce64730f"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>frame_count</b> () const noexcept</td></tr>
-<tr class="memitem:a1a463c333f4e6c7de857c5ec5c89fa46" id="r_a1a463c333f4e6c7de857c5ec5c89fa46"><td class="memItemLeft"><a id="a1a463c333f4e6c7de857c5ec5c89fa46" name="a1a463c333f4e6c7de857c5ec5c89fa46"></a>
-std::uint32_t&#160;</td><td class="memItemRight"><b>error_count</b> () const noexcept</td></tr>
+<tr class="memdesc:a7fce3133800f27ffa6008ba2e135fdf8"><td class="mdescLeft">&#160;</td><td class="mdescRight">读角速度,带自己的时间戳  <br /></td></tr>
+<tr class="memitem:ae68a6017b2d1ded680f464cc4228be6e" id="r_ae68a6017b2d1ded680f464cc4228be6e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae68a6017b2d1ded680f464cc4228be6e">set_event_hook</a> (<a class="el" href="classunimux_1_1core_1_1_event_hook.html">core::EventHook</a> hook) noexcept</td></tr>
+<tr class="memdesc:ae68a6017b2d1ded680f464cc4228be6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定采集链路的事件唤醒钩子  <br /></td></tr>
+<tr class="memitem:a55bf5888e6e8ef3a923f72df7d6acb56" id="r_a55bf5888e6e8ef3a923f72df7d6acb56"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a55bf5888e6e8ef3a923f72df7d6acb56">dropped</a> () const noexcept</td></tr>
+<tr class="memdesc:a55bf5888e6e8ef3a923f72df7d6acb56"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计被覆盖的边沿次数  <br /></td></tr>
+<tr class="memitem:a216d498cd5a2b7d2c27174fbabf28f32" id="r_a216d498cd5a2b7d2c27174fbabf28f32"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a216d498cd5a2b7d2c27174fbabf28f32">is_initialized</a> () const noexcept</td></tr>
+<tr class="memdesc:a216d498cd5a2b7d2c27174fbabf28f32"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否已成功初始化  <br /></td></tr>
+<tr class="memitem:a780234e7027dc6e87dcb3f7cce64730f" id="r_a780234e7027dc6e87dcb3f7cce64730f"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a780234e7027dc6e87dcb3f7cce64730f">frame_count</a> () const noexcept</td></tr>
+<tr class="memdesc:a780234e7027dc6e87dcb3f7cce64730f"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计成功读取的帧数  <br /></td></tr>
+<tr class="memitem:a1a463c333f4e6c7de857c5ec5c89fa46" id="r_a1a463c333f4e6c7de857c5ec5c89fa46"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a1a463c333f4e6c7de857c5ec5c89fa46">error_count</a> () const noexcept</td></tr>
+<tr class="memdesc:a1a463c333f4e6c7de857c5ec5c89fa46"><td class="mdescLeft">&#160;</td><td class="mdescRight">累计 SPI 事务失败次数  <br /></td></tr>
 <tr class="inherit_header pub_methods_classunimux_1_1device_1_1_motion_channel_source"><td colspan="2">Public Member Functions inherited from <a class="el" href="classunimux_1_1device_1_1_motion_channel_source.html">unimux::device::MotionChannelSource</a></td></tr>
 <tr class="memitem:aed83eb786910d747d894e3bf72887e5f pub_methods_classunimux_1_1device_1_1_motion_channel_source" id="r_aed83eb786910d747d894e3bf72887e5f"><td class="memItemLeft">virtual <a class="el" href="classunimux_1_1core_1_1_result.html">core::Result</a>&lt; <a class="el" href="structunimux_1_1device_1_1_timed_axis.html">TimedAxis</a>&lt; <a class="el" href="structunimux_1_1core_1_1u_t.html">core::uT</a> &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1device_1_1_motion_channel_source.html#aed83eb786910d747d894e3bf72887e5f">read_mag</a> (<a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
 <tr class="memdesc:aed83eb786910d747d894e3bf72887e5f pub_methods_classunimux_1_1device_1_1_motion_channel_source"><td class="mdescLeft">&#160;</td><td class="mdescRight">读磁力计  <br /></td></tr>
@@ -207,10 +215,252 @@ std::uint32_t&#160;</td><td class="memItemRight"><b>error_count</b> () const noe
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:af58267b70bf3526e0b89eea64693225a" id="r_af58267b70bf3526e0b89eea64693225a"><td class="memItemLeft"><a id="af58267b70bf3526e0b89eea64693225a" name="af58267b70bf3526e0b89eea64693225a"></a>
 static constexpr std::uint32_t&#160;</td><td class="memItemRight"><b>TRANSFER_TIMEOUT_MS</b> = 5U</td></tr>
+<tr class="memdesc:af58267b70bf3526e0b89eea64693225a"><td class="mdescLeft">&#160;</td><td class="mdescRight">单次 SPI 事务的超时,单位毫秒 <br /></td></tr>
 <tr class="memitem:a75a4f4081cdb28f131e25f0f6714e003" id="r_a75a4f4081cdb28f131e25f0f6714e003"><td class="memItemLeft"><a id="a75a4f4081cdb28f131e25f0f6714e003" name="a75a4f4081cdb28f131e25f0f6714e003"></a>
 static constexpr std::uint32_t&#160;</td><td class="memItemRight"><b>TEMP_DIV</b> = 100U</td></tr>
+<tr class="memdesc:a75a4f4081cdb28f131e25f0f6714e003"><td class="mdescLeft">&#160;</td><td class="mdescRight">每多少帧附带一次温度读数 <br /></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p><a class="el" href="classunimux_1_1device_1_1_b_m_i088.html" title="BMI088 六轴 IMU.">BMI088</a> 六轴 IMU. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="acb24e1f30c0d658af7012c7b1f9e97d1" name="acb24e1f30c0d658af7012c7b1f9e97d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb24e1f30c0d658af7012c7b1f9e97d1">&#9670;&#160;</a></span>BMI088()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::device::BMI088::BMI088 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_s_p_i_port.html">pal::SPIPort</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>spi</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">pal::GPIO</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>gpio</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_clock.html">pal::Clock</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>clock</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structunimux_1_1device_1_1_b_m_i088_config.html">BMI088Config</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_e_x_t_i_port.html">pal::EXTIPort</a> *</td>          <td class="paramname"><span class="paramname"><em>exti</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1device.html#aaac841775851775416dd3d59300bccbc">BMI088DrdyControl</a></td>          <td class="paramname"><span class="paramname"><em>accel_drdy_control</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1device.html#aaac841775851775416dd3d59300bccbc">BMI088DrdyControl</a></td>          <td class="paramname"><span class="paramname"><em>gyro_drdy_control</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定总线与配置 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">spi</td><td>SPI 端口 </td></tr>
+    <tr><td class="paramname">gpio</td><td>提供片选电平的端口 </td></tr>
+    <tr><td class="paramname">clock</td><td>时钟端口 </td></tr>
+    <tr><td class="paramname">config</td><td>配置 </td></tr>
+    <tr><td class="paramname">exti</td><td>外部中断端口,异步采集需要;nullptr 表示不用中断 </td></tr>
+    <tr><td class="paramname">accel_drdy_control</td><td>加速度计数据就绪的使能回调,为空时写内建寄存器 </td></tr>
+    <tr><td class="paramname">gyro_drdy_control</td><td>陀螺仪数据就绪的使能回调,为空时写内建寄存器 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a55bf5888e6e8ef3a923f72df7d6acb56" name="a55bf5888e6e8ef3a923f72df7d6acb56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55bf5888e6e8ef3a923f72df7d6acb56">&#9670;&#160;</a></span>dropped()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::BMI088::dropped </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计被覆盖的边沿次数 </p>
+<dl class="section return"><dt>Returns</dt><dd>中断模式下因为总线在途而挂起、后又被新边沿覆盖的次数 </dd></dl>
+
+</div>
+</div>
+<a id="a1a463c333f4e6c7de857c5ec5c89fa46" name="a1a463c333f4e6c7de857c5ec5c89fa46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a463c333f4e6c7de857c5ec5c89fa46">&#9670;&#160;</a></span>error_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::BMI088::error_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计 SPI 事务失败次数 </p>
+<dl class="section return"><dt>Returns</dt><dd>次数 </dd></dl>
+
+</div>
+</div>
+<a id="a780234e7027dc6e87dcb3f7cce64730f" name="a780234e7027dc6e87dcb3f7cce64730f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a780234e7027dc6e87dcb3f7cce64730f">&#9670;&#160;</a></span>frame_count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint32_t unimux::device::BMI088::frame_count </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>累计成功读取的帧数 </p>
+<dl class="section return"><dt>Returns</dt><dd>帧数,用于判断采样是否在推进 </dd></dl>
+
+</div>
+</div>
+<a id="ab0bc38cfa3f21b9a7330fb6b2f9d22fe" name="ab0bc38cfa3f21b9a7330fb6b2f9d22fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0bc38cfa3f21b9a7330fb6b2f9d22fe">&#9670;&#160;</a></span>init()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::BMI088::init </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>完整初始化:软复位、校验 ID、配置量程与输出速率 </p>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;片选非法返回 InvalidArgument; 片选配置或总线事务失败返回对应状态 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>阻塞约 100 毫秒。 </dd></dl>
+
+</div>
+</div>
+<a id="a2e2f6151d292eae8c834b361811d5e24" name="a2e2f6151d292eae8c834b361811d5e24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e2f6151d292eae8c834b361811d5e24">&#9670;&#160;</a></span>is_async()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::BMI088::is_async </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>是否处于中断触发的异步模式 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已 start 且用中断采集 </dd></dl>
+
+</div>
+</div>
+<a id="a216d498cd5a2b7d2c27174fbabf28f32" name="a216d498cd5a2b7d2c27174fbabf28f32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a216d498cd5a2b7d2c27174fbabf28f32">&#9670;&#160;</a></span>is_initialized()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::device::BMI088::is_initialized </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>是否已成功初始化 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示 <a class="el" href="#ab0bc38cfa3f21b9a7330fb6b2f9d22fe" title="完整初始化:软复位、校验 ID、配置量程与输出速率">init()</a> 成功过 </dd></dl>
+
+</div>
+</div>
 <a id="a573d442c58308f0ea64db2fa7b93d98d" name="a573d442c58308f0ea64db2fa7b93d98d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a573d442c58308f0ea64db2fa7b93d98d">&#9670;&#160;</a></span>is_online()</h2>
 
@@ -234,7 +484,16 @@ static constexpr std::uint32_t&#160;</td><td class="memItemRight"><b>TEMP_DIV</b
 </table>
 </div><div class="memdoc">
 
-<p>Implements <a class="el" href="classunimux_1_1device_1_1_motion_source.html">unimux::device::MotionSource</a>.</p>
+<p>判断最近一帧是否在超时窗口内 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示在线 </dd></dl>
+
+<p>Implements <a class="el" href="classunimux_1_1device_1_1_motion_source.html#a99c1988f7cba50c19968b32b4faaf695">unimux::device::MotionSource</a>.</p>
 
 </div>
 </div>
@@ -261,7 +520,17 @@ static constexpr std::uint32_t&#160;</td><td class="memItemRight"><b>TEMP_DIV</b
 </table>
 </div><div class="memdoc">
 
-<p>Implements <a class="el" href="classunimux_1_1device_1_1_motion_source.html">unimux::device::MotionSource</a>.</p>
+<p>阻塞读取一帧加速度与陀螺仪 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>成功时带样本;未初始化返回 NotInitialized;总线事务失败返回 PlatformError </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>每 TEMP_DIV 帧附带一次温度读数。 </dd></dl>
+
+<p>Implements <a class="el" href="classunimux_1_1device_1_1_motion_source.html#a7af10afb1f29ee9d26022c5ac58242a7">unimux::device::MotionSource</a>.</p>
 
 </div>
 </div>
@@ -288,14 +557,15 @@ static constexpr std::uint32_t&#160;</td><td class="memItemRight"><b>TEMP_DIV</b
 </table>
 </div><div class="memdoc">
 
-<p>读加速度 </p>
+<p>读加速度,带自己的时间戳 </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">now</td><td>当前时刻(异步驱动可能忽略,用它自己记的采样时刻) </td></tr>
+    <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classunimux_1_1core_1_1_result.html" title="值与状态的组合容器">core::Result&lt;TimedAxis&lt;core::Mps2&gt;&gt;</a> 成功时带三轴与采样时刻 </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>成功时带三轴与采样时刻 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>异步模式下取最近一帧。 </dd></dl>
 
 <p>Reimplemented from <a class="el" href="classunimux_1_1device_1_1_motion_channel_source.html#a3ed6f369483cd4a45a5750d676bfaad8">unimux::device::MotionChannelSource</a>.</p>
 
@@ -324,16 +594,107 @@ static constexpr std::uint32_t&#160;</td><td class="memItemRight"><b>TEMP_DIV</b
 </table>
 </div><div class="memdoc">
 
-<p>读角速度 </p>
+<p>读角速度,带自己的时间戳 </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">now</td><td>当前时刻 </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classunimux_1_1core_1_1_result.html" title="值与状态的组合容器">core::Result&lt;TimedAxis&lt;core::Radps&gt;&gt;</a> 成功时带三轴与采样时刻 </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>成功时带三轴与采样时刻 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>异步模式下取最近一帧。 </dd></dl>
 
 <p>Reimplemented from <a class="el" href="classunimux_1_1device_1_1_motion_channel_source.html#ab8d0218f52aee29b9853c8741d6bc36b">unimux::device::MotionChannelSource</a>.</p>
+
+</div>
+</div>
+<a id="ae68a6017b2d1ded680f464cc4228be6e" name="ae68a6017b2d1ded680f464cc4228be6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae68a6017b2d1ded680f464cc4228be6e">&#9670;&#160;</a></span>set_event_hook()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::device::BMI088::set_event_hook </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1core_1_1_event_hook.html">core::EventHook</a></td>          <td class="paramname"><span class="paramname"><em>hook</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定采集链路的事件唤醒钩子 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">hook</td><td>钩子,空钩子表示不通知 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a2626db7a224bb2f2fec9cb6071a0cece" name="a2626db7a224bb2f2fec9cb6071a0cece"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2626db7a224bb2f2fec9cb6071a0cece">&#9670;&#160;</a></span>start()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::BMI088::start </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>使能两路数据就绪并挂外部中断 </p>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;配置里没给对应 drdy 或构造时没传 exti 时返回 Unsupported </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>只有配置齐全才可用。 </dd></dl>
+
+</div>
+</div>
+<a id="a58ec78eef4f157f8adee65f763b6bae0" name="a58ec78eef4f157f8adee65f763b6bae0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58ec78eef4f157f8adee65f763b6bae0">&#9670;&#160;</a></span>stop()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::device::BMI088::stop </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>关两路数据就绪并摘掉外部中断 </p>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok </dd></dl>
 
 </div>
 </div>

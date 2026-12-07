@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">bmi088.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md447"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md411"></a></p>
 <p>BMI088 六轴 IMU 的阻塞驱动。加速度计和陀螺仪是两个独立 SPI 从机,各占一个片选。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md448"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md412"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>BMI088Config</div>
 <div class="line">{</div>
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li><span class="tt">read()</span> 一次事务读加速度 6 字节、一次读陀螺仪 6 字节,每 100 帧附带一次温度。返回 <span class="tt">core::Result&lt;MotionSample&gt;</span>,成功时 <span class="tt">value()</span> 带出样本。</li>
 <li><span class="tt">is_online()</span> 判断 <span class="tt">now - 最近成功采样</span> 是否在超时窗口内。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md449"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md413"></a>
 2. 换算</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <td class="markdownTableBodyNone">温度  </td><td class="markdownTableBodyNone">°C  </td><td class="markdownTableBodyNone">11 位有符号数 <span class="tt">* 0.125 + 23</span>  </td></tr>
 </table>
 <p>量程和灵敏度一一对应,不要只改 <span class="tt">accel_range</span> 而不改灵敏度——驱动内已经按量程自动选择,调用方不需要传灵敏度。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md450"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md414"></a>
 3. 典型用法</h1>
 <div class="fragment"><div class="line">BMI088 imu{spi1, gpio, clock,</div>
 <div class="line">           BMI088Config{pins::imu_accel_cs, pins::imu_gyro_cs}};</div>
@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    BMI088 imu_{spi_, gpio_, clock_, imu_config_};</div>
 <div class="line">    AttitudeEstimator attitude_{imu_state_};</div>
 <div class="line">};</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md451"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md415"></a>
 4. CubeMX 前提</h1>
 <ol type="1">
 <li>SPI 工作在 Mode 3(CPOL=1, CPHA=1),8 bit,MSB first,时钟不超过 10 MHz。</li>
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li>加速度计的 INT1 暂时不接也行,当前只有阻塞轮询;接 DRDY 中断的异步版本后续再加。</li>
 <li>陀螺仪和加速度计必须共用同一路 SPI,片选分开。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md452"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md416"></a>
 5. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">温度读取失败  </td><td class="markdownTableBodyNone">保留上一次温度,本帧仍然有效  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md453"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md417"></a>
 6. 验证清单</h1>
 <ul>
 <li><span class="tt">init()</span> 返回 <span class="tt">Ok</span>,<span class="tt">is_initialized()</span> 为真。</li>
@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li>拔掉 MISO 后 <span class="tt">read()</span> 返回 <span class="tt">PlatformError</span> 而不是返回旧数据。</li>
 <li>温度在室温附近,手捂芯片后上升。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md454"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md418"></a>
 中断触发 DMA(双从机串行化)</h1>
 <p>加速度计和陀螺仪各有一颗芯片、各有一根 DRDY,但**共用一条 SPI**。发起异步事务时必须串行:一路在途时另一路挂起,完成回调里立刻补发。</p>
 <div class="fragment"><div class="line">config.accel_drdy = pins::accel_drdy;</div>
