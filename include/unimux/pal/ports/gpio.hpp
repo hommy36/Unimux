@@ -29,8 +29,9 @@ namespace unimux::pal
  */
 struct Pin
 {
-    std::uint16_t raw{0xFFFFU};    // 平台私有编码,上层不解释
+    std::uint16_t raw{0xFFFFU};    ///< 平台私有编码,上层不解释
 
+    /// 按原始编码比较两个引脚
     friend constexpr bool operator==(const Pin &, const Pin &) = default;
 
     /**
@@ -44,7 +45,7 @@ struct Pin
     }
 };
 
-// 无效引脚。取代原来「借 0xFFFF 当片选哨兵」的写法。
+/// 无效引脚,取代借 0xFFFF 当片选哨兵的旧写法
 inline constexpr Pin NO_PIN{0xFFFFU};
 
 /**
@@ -135,6 +136,12 @@ class CSPin
 public:
     constexpr CSPin() noexcept = default;
 
+    /**
+     * @brief 绑定端口、引脚与极性
+     * @param gpio 提供电平操作的 GPIO 端口
+     * @param pin 引脚编号
+     * @param active_low true 表示低电平为选中
+     */
     constexpr CSPin(GPIO &gpio, Pin pin, bool active_low = true) noexcept
         : gpio_{&gpio},
           pin_{pin},
@@ -164,11 +171,19 @@ public:
         }
     }
 
+    /**
+     * @brief 读取绑定的引脚
+     * @return 引脚编号
+     */
     [[nodiscard]] constexpr Pin pin() const noexcept
     {
         return pin_;
     }
 
+    /**
+     * @brief 判断绑定是否完整
+     * @return true 表示端口非空且引脚有效
+     */
     [[nodiscard]] constexpr bool is_valid() const noexcept
     {
         return gpio_ != nullptr && pin_.is_valid();

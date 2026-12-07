@@ -1,10 +1,14 @@
 var namespaceunimux_1_1pal =
 [
-    [ "platform", "namespaceunimux_1_1pal_1_1platform.html", null ],
+    [ "platform", "namespaceunimux_1_1pal_1_1platform.html", [
+      [ "Clock", "namespaceunimux_1_1pal_1_1platform.html#a565350050e90cd11383bc95128fc3071", null ],
+      [ "UARTMode", "namespaceunimux_1_1pal_1_1platform.html#aaab58469e679dde3ec9cc0256d0aef3c", null ],
+      [ "Watchdog", "namespaceunimux_1_1pal_1_1platform.html#ad4942e684b4bdc0aa8774c79a2e9c380", null ]
+    ] ],
     [ "stm32", "namespaceunimux_1_1pal_1_1stm32.html", "namespaceunimux_1_1pal_1_1stm32" ],
     [ "ADCPort", "classunimux_1_1pal_1_1_a_d_c_port.html", "classunimux_1_1pal_1_1_a_d_c_port" ],
-    [ "CANFDFrame", "structunimux_1_1pal_1_1_c_a_n_f_d_frame.html", null ],
-    [ "CANFrame", "structunimux_1_1pal_1_1_c_a_n_frame.html", null ],
+    [ "CANFDFrame", "structunimux_1_1pal_1_1_c_a_n_f_d_frame.html", "structunimux_1_1pal_1_1_c_a_n_f_d_frame" ],
+    [ "CANFrame", "structunimux_1_1pal_1_1_c_a_n_frame.html", "structunimux_1_1pal_1_1_c_a_n_frame" ],
     [ "CANId", "structunimux_1_1pal_1_1_c_a_n_id.html", "structunimux_1_1pal_1_1_c_a_n_id" ],
     [ "CANPort", "classunimux_1_1pal_1_1_c_a_n_port.html", "classunimux_1_1pal_1_1_c_a_n_port" ],
     [ "Clock", "classunimux_1_1pal_1_1_clock.html", "classunimux_1_1pal_1_1_clock" ],
@@ -14,13 +18,13 @@ var namespaceunimux_1_1pal =
     [ "FlashPort", "classunimux_1_1pal_1_1_flash_port.html", "classunimux_1_1pal_1_1_flash_port" ],
     [ "GPIO", "classunimux_1_1pal_1_1_g_p_i_o.html", "classunimux_1_1pal_1_1_g_p_i_o" ],
     [ "I2CPort", "classunimux_1_1pal_1_1_i2_c_port.html", "classunimux_1_1pal_1_1_i2_c_port" ],
-    [ "I2CRequest", "structunimux_1_1pal_1_1_i2_c_request.html", null ],
+    [ "I2CRequest", "structunimux_1_1pal_1_1_i2_c_request.html", "structunimux_1_1pal_1_1_i2_c_request" ],
     [ "Pin", "structunimux_1_1pal_1_1_pin.html", "structunimux_1_1pal_1_1_pin" ],
     [ "PWMPort", "classunimux_1_1pal_1_1_p_w_m_port.html", "classunimux_1_1pal_1_1_p_w_m_port" ],
     [ "PWMStream", "classunimux_1_1pal_1_1_p_w_m_stream.html", "classunimux_1_1pal_1_1_p_w_m_stream" ],
     [ "SPIPort", "classunimux_1_1pal_1_1_s_p_i_port.html", "classunimux_1_1pal_1_1_s_p_i_port" ],
-    [ "SPIRequest", "structunimux_1_1pal_1_1_s_p_i_request.html", null ],
-    [ "SPISegment", "structunimux_1_1pal_1_1_s_p_i_segment.html", null ],
+    [ "SPIRequest", "structunimux_1_1pal_1_1_s_p_i_request.html", "structunimux_1_1pal_1_1_s_p_i_request" ],
+    [ "SPISegment", "structunimux_1_1pal_1_1_s_p_i_segment.html", "structunimux_1_1pal_1_1_s_p_i_segment" ],
     [ "TimerPort", "classunimux_1_1pal_1_1_timer_port.html", "classunimux_1_1pal_1_1_timer_port" ],
     [ "UARTPort", "classunimux_1_1pal_1_1_u_a_r_t_port.html", "classunimux_1_1pal_1_1_u_a_r_t_port" ],
     [ "WatchdogPort", "classunimux_1_1pal_1_1_watchdog_port.html", "classunimux_1_1pal_1_1_watchdog_port" ],
@@ -31,5 +35,6 @@ var namespaceunimux_1_1pal =
     [ "PinOutputType", "namespaceunimux_1_1pal.html#a494535fbdc52238ec0f2522865b69dbb", null ],
     [ "PinPull", "namespaceunimux_1_1pal.html#a254c328b2a03b23810867a6bf03e6e69", null ],
     [ "PinSpeed", "namespaceunimux_1_1pal.html#ab4d7f423b0d38d1ef49548e4414ae1dc", null ],
-    [ "UARTMode", "namespaceunimux_1_1pal.html#a001d9e3f5bc3eef04647719134761a00", null ]
+    [ "UARTMode", "namespaceunimux_1_1pal.html#a001d9e3f5bc3eef04647719134761a00", null ],
+    [ "NO_PIN", "namespaceunimux_1_1pal.html#a457526d2b8f2788876936acd82ee1362", null ]
 ];

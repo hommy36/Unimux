@@ -14,6 +14,6 @@ var dir_d33ef2124e9cfbbad96c63ce8415f54d =
     [ "stm32_timer.hpp", "stm32__timer_8hpp.html", null ],
     [ "stm32_uart.hpp", "hal1_2stm32__uart_8hpp.html", "hal1_2stm32__uart_8hpp" ],
     [ "stm32_usb_cdc.hpp", "hal1_2stm32__usb__cdc_8hpp.html", "hal1_2stm32__usb__cdc_8hpp" ],
-    [ "stm32_usb_cdc_hook.h", "stm32__usb__cdc__hook_8h.html", null ],
+    [ "stm32_usb_cdc_hook.h", "stm32__usb__cdc__hook_8h.html", "stm32__usb__cdc__hook_8h" ],
     [ "stm32_watchdog.hpp", "hal1_2stm32__watchdog_8hpp.html", null ]
 ];

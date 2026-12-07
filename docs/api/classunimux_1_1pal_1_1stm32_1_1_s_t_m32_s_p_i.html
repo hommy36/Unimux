@@ -197,13 +197,16 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:aadfaaab34b1bbf564ebb7050058416c7" id="r_aadfaaab34b1bbf564ebb7050058416c7"><td class="memItemLeft"><a id="aadfaaab34b1bbf564ebb7050058416c7" name="aadfaaab34b1bbf564ebb7050058416c7"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_complete</b> (SPI_HandleTypeDef *handle) noexcept</td></tr>
+<tr class="memdesc:aadfaaab34b1bbf564ebb7050058416c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">传输完成,供 HAL 回调入口转接,按句柄找到实例并收尾 <br /></td></tr>
 <tr class="memitem:ae728d770b442bc5278a2a5c03b41475f" id="r_ae728d770b442bc5278a2a5c03b41475f"><td class="memItemLeft"><a id="ae728d770b442bc5278a2a5c03b41475f" name="ae728d770b442bc5278a2a5c03b41475f"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_error</b> (SPI_HandleTypeDef *handle) noexcept</td></tr>
+<tr class="memdesc:ae728d770b442bc5278a2a5c03b41475f"><td class="mdescLeft">&#160;</td><td class="mdescRight">总线错误,供 HAL 回调入口转接 <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a6ce6413999d6ec88973d2bf005329df9" id="r_a6ce6413999d6ec88973d2bf005329df9"><td class="memItemLeft"><a id="a6ce6413999d6ec88973d2bf005329df9" name="a6ce6413999d6ec88973d2bf005329df9"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>DMA_STAGE_SIZE</b> = 256U</td></tr>
+<tr class="memdesc:a6ce6413999d6ec88973d2bf005329df9"><td class="mdescLeft">&#160;</td><td class="mdescRight">DMA 分块上限,超过就拆成多块独立传输 <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -339,7 +342,7 @@ Protected Member Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">request</td><td>传输请求。 </td></tr>
-    <tr><td class="paramname">done</td><td>传输完成回调。 </td></tr>
+    <tr><td class="paramname">callback</td><td>传输完成回调。 </td></tr>
   </table>
   </dd>
 </dl>

@@ -46,7 +46,7 @@ var searchData=
   ['clamp_43',['clamp',['../md_docs_2algorithm_2math.html#autotoc_md231',1,'']]],
   ['clear_44',['clear',['../classunimux_1_1core_1_1_event_flag.html#a5e04585099af4d2a93c36830835a0edd',1,'unimux::core::EventFlag::clear()'],['../classunimux_1_1core_1_1_ring_buffer.html#aa729be931e5eef67f518bed71708525a',1,'unimux::core::RingBuffer::clear()'],['../classunimux_1_1system_1_1_command_queue.html#a82bb02c5f6d2842459a5d078e6931e46',1,'unimux::system::CommandQueue::clear()'],['../classunimux_1_1system_1_1_sample_queue.html#a1697ae7037fa22a9e7d9e3ad2b00160b',1,'unimux::system::SampleQueue::clear()'],['../classunimux_1_1system_1_1_signal.html#a32e857ab5c96be88c88f4984a8c442c2',1,'unimux::system::Signal::clear()']]],
   ['clear_5flatched_45',['clear_latched',['../classunimux_1_1system_1_1_health_service.html#ac6fc2a1b0f01868025ab494ce79bda92',1,'unimux::system::HealthService']]],
-  ['clock_46',['Clock',['../classunimux_1_1pal_1_1_clock.html',1,'unimux::pal']]],
+  ['clock_46',['Clock',['../classunimux_1_1pal_1_1_clock.html',1,'unimux::pal::Clock'],['../namespaceunimux_1_1pal_1_1platform.html#a565350050e90cd11383bc95128fc3071',1,'unimux::pal::platform::Clock']]],
   ['clock_20端口_47',['Clock 端口',['../md_docs_2pal_2clock.html',1,'pal']]],
   ['clock_2ehpp_48',['clock.hpp',['../clock_8hpp.html',1,'']]],
   ['cmake_20接入_49',['CMake 接入',['../md_docs_2pal_2hal2.html#autotoc_md638',1,'']]],
@@ -68,6 +68,7 @@ var searchData=
   ['crc_65',['CRC',['../md_docs_2algorithm_2checksum.html#autotoc_md168',1,'']]],
   ['criticalsection_66',['CriticalSection',['../classunimux_1_1system_1_1_critical_section.html',1,'unimux::system::CriticalSection'],['../classunimux_1_1system_1_1_critical_section.html#af330285d400c2890aaec5fe5c4373ac3',1,'unimux::system::CriticalSection::CriticalSection() noexcept'],['../classunimux_1_1system_1_1_critical_section.html#ac073b34be9f8ca3f92a0ca5225857034',1,'unimux::system::CriticalSection::CriticalSection(const CriticalSection &amp;)=delete']]],
   ['cross_67',['dot / cross',['../md_docs_2algorithm_2vec3.html#autotoc_md331',1,'']]],
-  ['cspin_68',['CSPin',['../classunimux_1_1pal_1_1_c_s_pin.html',1,'unimux::pal']]],
-  ['cubemx_20前提_69',['CubeMX 前提',['../md_docs_2pal_2adc.html#autotoc_md573',1,'3. CubeMX 前提'],['../md_docs_2pal_2i2c.html#autotoc_md647',1,'3. CubeMX 前提'],['../md_docs_2pal_2pwm.html#autotoc_md659',1,'3. CubeMX 前提'],['../md_docs_2pal_2uart.html#autotoc_md685',1,'3. CubeMX 前提'],['../md_docs_2device_2bmi088.html#autotoc_md463',1,'4. CubeMX 前提'],['../md_docs_2device_2icm45686.html#autotoc_md487',1,'4. CubeMX 前提'],['../md_docs_2device_2rc.html#autotoc_md511',1,'4. CubeMX 前提'],['../md_docs_2device_2unitree__servo.html#autotoc_md538',1,'5. CubeMX 前提']]]
+  ['cs_68',['cs',['../structunimux_1_1pal_1_1_s_p_i_request.html#a03ccd4c93e9fe5a58e06d02419eb68a7',1,'unimux::pal::SPIRequest']]],
+  ['cspin_69',['CSPin',['../classunimux_1_1pal_1_1_c_s_pin.html',1,'unimux::pal::CSPin'],['../classunimux_1_1pal_1_1_c_s_pin.html#ab3320050a812b17972c96ea945f3fbf8',1,'unimux::pal::CSPin::CSPin()']]],
+  ['cubemx_20前提_70',['CubeMX 前提',['../md_docs_2pal_2adc.html#autotoc_md573',1,'3. CubeMX 前提'],['../md_docs_2pal_2i2c.html#autotoc_md647',1,'3. CubeMX 前提'],['../md_docs_2pal_2pwm.html#autotoc_md659',1,'3. CubeMX 前提'],['../md_docs_2pal_2uart.html#autotoc_md685',1,'3. CubeMX 前提'],['../md_docs_2device_2bmi088.html#autotoc_md463',1,'4. CubeMX 前提'],['../md_docs_2device_2icm45686.html#autotoc_md487',1,'4. CubeMX 前提'],['../md_docs_2device_2rc.html#autotoc_md511',1,'4. CubeMX 前提'],['../md_docs_2device_2unitree__servo.html#autotoc_md538',1,'5. CubeMX 前提']]]
 ];

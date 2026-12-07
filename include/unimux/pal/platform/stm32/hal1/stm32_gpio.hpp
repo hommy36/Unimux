@@ -37,6 +37,7 @@ public:
      * @brief 设置引脚为输出模式
      * @param pin 引脚
      * @param type 输出类型
+     * @param initial_high 初始电平,在切换到输出模式前写入,避免配置瞬间产生毛刺
      * @param speed 输出速度
      * @return core::Status 状态,引脚非法返回 InvalidArgument
      */

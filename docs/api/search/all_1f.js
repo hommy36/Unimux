@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['value_0',['value',['../structunimux_1_1system_1_1_snapshot_1_1_reading.html#a42d8fffae8124224671019a1c8d68b6f',1,'unimux::system::Snapshot::Reading::value'],['../structunimux_1_1system_1_1_param.html#aef7741d229a58015ed2c9287ce036a4f',1,'unimux::system::Param::value'],['../classunimux_1_1core_1_1_result.html#ad4ca6ce3e268c49a4aa4af9a1fafbd59',1,'unimux::core::Result::value() const noexcept'],['../classunimux_1_1core_1_1_result.html#a9ae508ee4ed151ab2f790a72e687c76d',1,'unimux::core::Result::value() noexcept']]],
+  ['value_0',['value',['../structunimux_1_1pal_1_1_c_a_n_id.html#ad92fda93430892c9f6a543346ba5eb94',1,'unimux::pal::CANId::value'],['../structunimux_1_1system_1_1_snapshot_1_1_reading.html#a42d8fffae8124224671019a1c8d68b6f',1,'unimux::system::Snapshot::Reading::value'],['../structunimux_1_1system_1_1_param.html#aef7741d229a58015ed2c9287ce036a4f',1,'unimux::system::Param::value'],['../classunimux_1_1core_1_1_result.html#ad4ca6ce3e268c49a4aa4af9a1fafbd59',1,'unimux::core::Result::value() const noexcept'],['../classunimux_1_1core_1_1_result.html#a9ae508ee4ed151ab2f790a72e687c76d',1,'unimux::core::Result::value() noexcept']]],
   ['value_5for_1',['value_or',['../classunimux_1_1core_1_1_result.html#aff2de66f7253a43afe8ff741281188d5',1,'unimux::core::Result']]],
   ['vec3_2',['Vec3',['../structunimux_1_1algorithm_1_1_vec3.html',1,'unimux::algorithm']]],
   ['vec3_20hpp_3',['vec3.hpp',['../md_docs_2algorithm_2vec3.html',1,'algorithm']]],

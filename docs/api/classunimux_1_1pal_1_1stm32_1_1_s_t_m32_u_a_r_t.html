@@ -153,7 +153,7 @@ Inheritance diagram for unimux::pal::stm32::STM32UART:</div>
 <div class="center"><img src="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t__inherit__graph.png" border="0" usemap="#aunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t_inherit__map" id="aunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t_inherit__map">
 <area shape="rect" title="STM32 HAL1 串口后端。" alt="" coords="16,79,149,119"/>
-<area shape="rect" href="classunimux_1_1pal_1_1_u_a_r_t_port.html" title=" " alt="" coords="5,5,160,31"/>
+<area shape="rect" href="classunimux_1_1pal_1_1_u_a_r_t_port.html" title="字节流串口端口" alt="" coords="5,5,160,31"/>
 <area shape="poly" title=" " alt="" coords="85,44,85,79,80,79,80,44"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -163,7 +163,7 @@ Collaboration diagram for unimux::pal::stm32::STM32UART:</div>
 <div class="center"><img src="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t__coll__graph.png" border="0" usemap="#aunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t_coll__map" id="aunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t_coll__map">
 <area shape="rect" title="STM32 HAL1 串口后端。" alt="" coords="16,79,149,119"/>
-<area shape="rect" href="classunimux_1_1pal_1_1_u_a_r_t_port.html" title=" " alt="" coords="5,5,160,31"/>
+<area shape="rect" href="classunimux_1_1pal_1_1_u_a_r_t_port.html" title="字节流串口端口" alt="" coords="5,5,160,31"/>
 <area shape="poly" title=" " alt="" coords="85,44,85,79,80,79,80,44"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -211,23 +211,31 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a14620cf31022ff28336ca16b0882b250" id="r_a14620cf31022ff28336ca16b0882b250"><td class="memItemLeft"><a id="a14620cf31022ff28336ca16b0882b250" name="a14620cf31022ff28336ca16b0882b250"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_rx</b> (UART_HandleTypeDef *handle) noexcept</td></tr>
+<tr class="memdesc:a14620cf31022ff28336ca16b0882b250"><td class="mdescLeft">&#160;</td><td class="mdescRight">接收完成,供 HAL 回调入口转接 <br /></td></tr>
 <tr class="memitem:a3bdd4bb077a844a73ab4f3125cab9be4" id="r_a3bdd4bb077a844a73ab4f3125cab9be4"><td class="memItemLeft"><a id="a3bdd4bb077a844a73ab4f3125cab9be4" name="a3bdd4bb077a844a73ab4f3125cab9be4"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_rx_event</b> (UART_HandleTypeDef *handle, std::uint16_t size) noexcept</td></tr>
+<tr class="memdesc:a3bdd4bb077a844a73ab4f3125cab9be4"><td class="mdescLeft">&#160;</td><td class="mdescRight">空闲线检测,交付已收到的字节并重挂 DMA <br /></td></tr>
 <tr class="memitem:a1fe1ddb38532d9e9dad6d24749ad9f10" id="r_a1fe1ddb38532d9e9dad6d24749ad9f10"><td class="memItemLeft"><a id="a1fe1ddb38532d9e9dad6d24749ad9f10" name="a1fe1ddb38532d9e9dad6d24749ad9f10"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_tx</b> (UART_HandleTypeDef *handle) noexcept</td></tr>
+<tr class="memdesc:a1fe1ddb38532d9e9dad6d24749ad9f10"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送完成,出队并启动下一帧 <br /></td></tr>
 <tr class="memitem:a8bce80cf72492f9e6336c4dfee7a7f8e" id="r_a8bce80cf72492f9e6336c4dfee7a7f8e"><td class="memItemLeft"><a id="a8bce80cf72492f9e6336c4dfee7a7f8e" name="a8bce80cf72492f9e6336c4dfee7a7f8e"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_error</b> (UART_HandleTypeDef *handle) noexcept</td></tr>
+<tr class="memdesc:a8bce80cf72492f9e6336c4dfee7a7f8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">总线错误,供 HAL 回调入口转接,按句柄找到实例并收尾 <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:abc51495d922d4996735f0c16ce7b6bee" id="r_abc51495d922d4996735f0c16ce7b6bee"><td class="memItemLeft"><a id="abc51495d922d4996735f0c16ce7b6bee" name="abc51495d922d4996735f0c16ce7b6bee"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>RX_CAPACITY</b> = 256U</td></tr>
+<tr class="memdesc:abc51495d922d4996735f0c16ce7b6bee"><td class="mdescLeft">&#160;</td><td class="mdescRight">接收环形缓冲容量 <br /></td></tr>
 <tr class="memitem:aeee640389f430047c98e1ff5551ced48" id="r_aeee640389f430047c98e1ff5551ced48"><td class="memItemLeft"><a id="aeee640389f430047c98e1ff5551ced48" name="aeee640389f430047c98e1ff5551ced48"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>DMA_RX_SIZE</b> = 128U</td></tr>
+<tr class="memdesc:aeee640389f430047c98e1ff5551ced48"><td class="mdescLeft">&#160;</td><td class="mdescRight">单次 DMA 接收的长度 <br /></td></tr>
 <tr class="memitem:a7e0f39facff91468980ea95a70f3c60d" id="r_a7e0f39facff91468980ea95a70f3c60d"><td class="memItemLeft"><a id="a7e0f39facff91468980ea95a70f3c60d" name="a7e0f39facff91468980ea95a70f3c60d"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>TX_SLOTS</b> = 3U</td></tr>
+<tr class="memdesc:a7e0f39facff91468980ea95a70f3c60d"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送队列槽位数 <br /></td></tr>
 <tr class="memitem:a122f61163300144011d7002b037cf29d" id="r_a122f61163300144011d7002b037cf29d"><td class="memItemLeft"><a id="a122f61163300144011d7002b037cf29d" name="a122f61163300144011d7002b037cf29d"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>TX_SLOT_SIZE</b> = 128U</td></tr>
+<tr class="memdesc:a122f61163300144011d7002b037cf29d"><td class="mdescLeft">&#160;</td><td class="mdescRight">每个发送槽的字节数 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>STM32 HAL1 串口后端。 </p>

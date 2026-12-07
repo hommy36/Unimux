@@ -200,6 +200,7 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a6cb72c394c868e137dea32802f12309e" id="r_a6cb72c394c868e137dea32802f12309e"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(port,  upper)</td></tr>
+<tr class="memdesc:a6cb72c394c868e137dea32802f12309e"><td class="mdescLeft">&#160;</td><td class="mdescRight">为指定端口批量声明 Pin 常量  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -236,6 +237,7 @@ Functions</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:a955e35fe6edd6f8a70118b1d696829fa" id="r_a955e35fe6edd6f8a70118b1d696829fa"><td class="memItemLeft"><a id="a955e35fe6edd6f8a70118b1d696829fa" name="a955e35fe6edd6f8a70118b1d696829fa"></a>
 constexpr <a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a>&#160;</td><td class="memItemRight"><b>unimux::pal::stm32::MAX_PIN</b> = <a class="el" href="namespaceunimux_1_1pal_1_1stm32.html#a7764ee1f98c9e7766795609cca118f10">make_pin</a>(Port::K, 15)</td></tr>
+<tr class="memdesc:a955e35fe6edd6f8a70118b1d696829fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">合法编码的上界,超过说明 ID 里有越界的高位 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供 STM32 引脚编码/解码的约定。 </p>
@@ -280,6 +282,15 @@ constexpr <a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a>&#160;</t
 <div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> Pin upper##15 {<a class="code hl_function" href="namespaceunimux_1_1pal_1_1stm32.html#a7764ee1f98c9e7766795609cca118f10">make_pin</a>(Port::port, 15)};</div>
 <div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html_a7764ee1f98c9e7766795609cca118f10"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html#a7764ee1f98c9e7766795609cca118f10">unimux::pal::stm32::make_pin</a></div><div class="ttdeci">constexpr Pin make_pin(Port port, std::uint8_t number) noexcept</div><div class="ttdoc">创建 STM32 引脚编码</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:49</div></div>
 </div><!-- fragment -->
+<p>为指定端口批量声明 Pin 常量 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">port</td><td>Port 枚举里的端口名 </td></tr>
+    <tr><td class="paramname">upper</td><td>常量前缀,与 CubeMX 的命名一致 </td></tr>
+  </table>
+  </dd>
+</dl>
+
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>

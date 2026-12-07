@@ -1,9 +1,19 @@
 var classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c =
 [
+    [ "STM32USBCDC", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a64b60d2bb196d028689eef02beb75f45", null ],
+    [ "activate", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2c25953270cea74e22b72ba201ab4189", null ],
     [ "consume", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2d40c773c8002008b61ea53c58621f66", null ],
     [ "consume", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a2d40c773c8002008b61ea53c58621f66", null ],
+    [ "deactivate", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a68a7ecc10affae176d9337ca9d9f1fd1", null ],
+    [ "dispatch_control_line_state", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a4cbc07a6c8be7e77cf31784b8bf98de5", null ],
+    [ "dispatch_receive", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a97217c4381b0fcde0c197b951a13d7b4", null ],
+    [ "dispatch_transmit_cplt", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ad186807ec50ab481ff03a3c15152104a", null ],
+    [ "on_control_line_state", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a1792dd448ac2c3b27633375bc85e49c0", null ],
+    [ "on_receive", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#abcecb7a643f47315b17ce52ea8fcfb4d", null ],
+    [ "on_transmit_cplt", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#aacba927e11a43055c525c1bcbbbffd79", null ],
     [ "peek", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a8d4a3c1746cde929441c025962fb15e5", null ],
     [ "peek", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a8d4a3c1746cde929441c025962fb15e5", null ],
+    [ "poll", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#aa56548899a4665e8a7ba298319687c40", null ],
     [ "read", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a92d3fb21d713d1a753b204e835547738", null ],
     [ "read", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a92d3fb21d713d1a753b204e835547738", null ],
     [ "read_available", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ae4bfb792d72c093920b8e4e635f0f4be", null ],
@@ -13,5 +23,9 @@ var classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c =
     [ "write", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ac662c281feaf14a2ffd9753f6db3ab9e", null ],
     [ "write", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ac662c281feaf14a2ffd9753f6db3ab9e", null ],
     [ "write_blocking", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#acf24f515bfe296e4695e1d894f176782", null ],
-    [ "write_blocking", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#acf24f515bfe296e4695e1d894f176782", null ]
+    [ "write_blocking", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#acf24f515bfe296e4695e1d894f176782", null ],
+    [ "PACKET_SIZE", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#afc96fddd43aeeeb35ada2dbe35c673a8", null ],
+    [ "RX_CAPACITY", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ad0f4ccfbc21c763ee77dd2c7701470c5", null ],
+    [ "TX_SLOT_SIZE", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a18ae591d28953e995a286d25d5d723b7", null ],
+    [ "TX_SLOTS", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ad8d9597857901cf31b049a1002f952db", null ]
 ];

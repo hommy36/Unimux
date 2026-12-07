@@ -162,8 +162,10 @@ Collaboration diagram for unimux::pal::SPIRequest:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a03ccd4c93e9fe5a58e06d02419eb68a7" id="r_a03ccd4c93e9fe5a58e06d02419eb68a7"><td class="memItemLeft"><a id="a03ccd4c93e9fe5a58e06d02419eb68a7" name="a03ccd4c93e9fe5a58e06d02419eb68a7"></a>
 const <a class="el" href="classunimux_1_1pal_1_1_c_s_pin.html">CSPin</a> *&#160;</td><td class="memItemRight"><b>cs</b> {nullptr}</td></tr>
+<tr class="memdesc:a03ccd4c93e9fe5a58e06d02419eb68a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">片选对象,nullptr 表示本次事务不控制片选,由调用方自己拉电平 <br /></td></tr>
 <tr class="memitem:a04af2ccd7cac4efff9156f75f9a1b882" id="r_a04af2ccd7cac4efff9156f75f9a1b882"><td class="memItemLeft"><a id="a04af2ccd7cac4efff9156f75f9a1b882" name="a04af2ccd7cac4efff9156f75f9a1b882"></a>
 std::span&lt; const <a class="el" href="structunimux_1_1pal_1_1_s_p_i_segment.html">SPISegment</a> &gt;&#160;</td><td class="memItemRight"><b>segments</b></td></tr>
+<tr class="memdesc:a04af2ccd7cac4efff9156f75f9a1b882"><td class="mdescLeft">&#160;</td><td class="mdescRight">传输段,按顺序在同一片选窗口内执行 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>SPI 传输请求 </p>

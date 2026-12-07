@@ -142,6 +142,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::pal::stm32::InterruptMask Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>短暂关闭全部中断的 RAII 守卫  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="stm32__interrupt_8hpp_source.html">stm32_interrupt.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -150,7 +155,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af033d7c06ecb06ee7e7236d82c0a683c" id="r_af033d7c06ecb06ee7e7236d82c0a683c"><td class="memItemLeft"><a id="af033d7c06ecb06ee7e7236d82c0a683c" name="af033d7c06ecb06ee7e7236d82c0a683c"></a>
 InterruptMask &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const InterruptMask &amp;)=delete</td></tr>
 </table>
-<hr/>The documentation for this class was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>短暂关闭全部中断的 RAII 守卫 </p>
+<p>用于保护与中断共享的索引或总线状态。构造时保存 PRIMASK 并关中断, 析构时恢复。SPI 与 I2C 的提交路径从抢占总线一直持有到 DMA 启动, 窗口内最多几百字节的拷贝。 </p><dl class="section note"><dt>Note</dt><dd>窗口内不得等待、不得阻塞:只允许寄存器写入、有界的内存拷贝与缓存维护。 </dd>
+<dd>
+嵌套安全:内层再取一个掩码只会保存并恢复同一个 PRIMASK。 </dd></dl>
+</div><hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/pal/platform/stm32/<a class="el" href="stm32__interrupt_8hpp_source.html">stm32_interrupt.hpp</a></li>
 </ul>
 </div><!-- contents -->

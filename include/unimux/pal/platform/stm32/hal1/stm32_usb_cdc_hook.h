@@ -32,8 +32,25 @@ extern "C" {
  *                            UnimuxUSBCDC_ControlLineState(&hUsbDeviceFS,
  *                                (wLength >= 2U && (Buf[0] & 0x01U) != 0U) ? 1U : 0U);
  */
+/**
+ * @brief 收到一帧 USB 数据,由 CDC_Receive_FS 转发
+ * @param handle USB 设备句柄
+ * @param data 接收缓冲区
+ * @param size 字节数
+ */
 void UnimuxUSBCDC_Receive(USBD_HandleTypeDef *handle, const uint8_t *data, uint32_t size);
+
+/**
+ * @brief 发送完成,由 CDC_TransmitCplt_FS 转发
+ * @param handle USB 设备句柄
+ */
 void UnimuxUSBCDC_TransmitCplt(USBD_HandleTypeDef *handle);
+
+/**
+ * @brief 主机改变控制线状态,由 CDC_Control_FS 在 SET_CONTROL_LINE_STATE 时转发
+ * @param handle USB 设备句柄
+ * @param dtr 非 0 表示主机已打开端口
+ */
 void UnimuxUSBCDC_ControlLineState(USBD_HandleTypeDef *handle, uint8_t dtr);
 
 #ifdef __cplusplus

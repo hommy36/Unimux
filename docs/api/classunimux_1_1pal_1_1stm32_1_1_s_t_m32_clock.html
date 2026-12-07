@@ -153,7 +153,7 @@ Inheritance diagram for unimux::pal::stm32::STM32Clock:</div>
 <div class="center"><img src="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock__inherit__graph.png" border="0" usemap="#aunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock_inherit__map" id="aunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock_inherit__map">
 <area shape="rect" title="基于 DWT CYCCNT 的单调时钟。" alt="" coords="5,79,139,119"/>
-<area shape="rect" href="classunimux_1_1pal_1_1_clock.html" title=" " alt="" coords="7,5,137,31"/>
+<area shape="rect" href="classunimux_1_1pal_1_1_clock.html" title="单调时钟端口:提供上电后的时间与短延时" alt="" coords="7,5,137,31"/>
 <area shape="poly" title=" " alt="" coords="75,44,75,79,69,79,69,44"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -163,7 +163,7 @@ Collaboration diagram for unimux::pal::stm32::STM32Clock:</div>
 <div class="center"><img src="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock__coll__graph.png" border="0" usemap="#aunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock_coll__map" id="aunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock_coll__map">
 <area shape="rect" title="基于 DWT CYCCNT 的单调时钟。" alt="" coords="5,79,139,119"/>
-<area shape="rect" href="classunimux_1_1pal_1_1_clock.html" title=" " alt="" coords="7,5,137,31"/>
+<area shape="rect" href="classunimux_1_1pal_1_1_clock.html" title="单调时钟端口:提供上电后的时间与短延时" alt="" coords="7,5,137,31"/>
 <area shape="poly" title=" " alt="" coords="75,44,75,79,69,79,69,44"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -226,7 +226,7 @@ STM32Clock &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const STM3
   </dd>
 </dl>
 
-<p>Implements <a class="el" href="classunimux_1_1pal_1_1_clock.html">unimux::pal::Clock</a>.</p>
+<p>Implements <a class="el" href="classunimux_1_1pal_1_1_clock.html#a1e8a143b09660af74c00e50f4f696d66">unimux::pal::Clock</a>.</p>
 
 </div>
 </div>
@@ -282,7 +282,7 @@ STM32Clock &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const STM3
 </div><div class="memdoc">
 
 <p>初始化时钟,频率取 SystemCoreClock。 </p>
-<dl class="section note"><dt>Note</dt><dd>时钟使能属于框架职责(CubeMX 不管 DWT),所以这一步进端口契约, 板级装配通过 <a class="el" href="classunimux_1_1pal_1_1_clock.html">pal::Clock</a> 就能完成。 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>时钟使能属于框架职责(CubeMX 不管 DWT),所以这一步进端口契约, 板级装配通过 <a class="el" href="classunimux_1_1pal_1_1_clock.html" title="单调时钟端口:提供上电后的时间与短延时">pal::Clock</a> 就能完成。 </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="structunimux_1_1core_1_1_status.html" title="状态结构体">core::Status</a> Ok 表示可用;InvalidArgument 表示频率为 0; Unsupported 表示内核没有 CYCCNT 或无法使能。 </dd></dl>
 
 <p>Reimplemented from <a class="el" href="classunimux_1_1pal_1_1_clock.html#adbc5364b02272eb245685cbad7296c4a">unimux::pal::Clock</a>.</p>
@@ -380,7 +380,7 @@ STM32Clock &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const STM3
 <p>获取当前时间戳。 </p>
 <dl class="section return"><dt>Returns</dt><dd>当前时间戳 </dd></dl>
 
-<p>Implements <a class="el" href="classunimux_1_1pal_1_1_clock.html">unimux::pal::Clock</a>.</p>
+<p>Implements <a class="el" href="classunimux_1_1pal_1_1_clock.html#a13e4d1379ba98486891cf259e966abeb">unimux::pal::Clock</a>.</p>
 
 </div>
 </div>

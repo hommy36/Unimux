@@ -150,25 +150,127 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ab3320050a812b17972c96ea945f3fbf8" id="r_ab3320050a812b17972c96ea945f3fbf8"><td class="memItemLeft"><a id="ab3320050a812b17972c96ea945f3fbf8" name="ab3320050a812b17972c96ea945f3fbf8"></a>
-constexpr&#160;</td><td class="memItemRight"><b>CSPin</b> (<a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">GPIO</a> &amp;gpio, <a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a> pin, bool active_low=true) noexcept</td></tr>
+<tr class="memitem:ab3320050a812b17972c96ea945f3fbf8" id="r_ab3320050a812b17972c96ea945f3fbf8"><td class="memItemLeft">constexpr&#160;</td><td class="memItemRight"><a class="el" href="#ab3320050a812b17972c96ea945f3fbf8">CSPin</a> (<a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">GPIO</a> &amp;gpio, <a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a> pin, bool active_low=true) noexcept</td></tr>
+<tr class="memdesc:ab3320050a812b17972c96ea945f3fbf8"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定端口、引脚与极性  <br /></td></tr>
 <tr class="memitem:ae4db4955228db7709ff204757bcbeef7" id="r_ae4db4955228db7709ff204757bcbeef7"><td class="memItemLeft"><a id="ae4db4955228db7709ff204757bcbeef7" name="ae4db4955228db7709ff204757bcbeef7"></a>
 void&#160;</td><td class="memItemRight"><b>select</b> () const noexcept</td></tr>
 <tr class="memdesc:ae4db4955228db7709ff204757bcbeef7"><td class="mdescLeft">&#160;</td><td class="mdescRight">选中片选,拉到有效电平 <br /></td></tr>
 <tr class="memitem:aecaaf6c05b80dc6a00155d884d7138e4" id="r_aecaaf6c05b80dc6a00155d884d7138e4"><td class="memItemLeft"><a id="aecaaf6c05b80dc6a00155d884d7138e4" name="aecaaf6c05b80dc6a00155d884d7138e4"></a>
 void&#160;</td><td class="memItemRight"><b>deselect</b> () const noexcept</td></tr>
 <tr class="memdesc:aecaaf6c05b80dc6a00155d884d7138e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">取消选中,拉到无效电平 <br /></td></tr>
-<tr class="memitem:ad6e77adffeae7c293d7916e7732edbc2" id="r_ad6e77adffeae7c293d7916e7732edbc2"><td class="memItemLeft"><a id="ad6e77adffeae7c293d7916e7732edbc2" name="ad6e77adffeae7c293d7916e7732edbc2"></a>
-constexpr <a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a>&#160;</td><td class="memItemRight"><b>pin</b> () const noexcept</td></tr>
-<tr class="memitem:a64dac2f343075bebbbf43f81cf0ff872" id="r_a64dac2f343075bebbbf43f81cf0ff872"><td class="memItemLeft"><a id="a64dac2f343075bebbbf43f81cf0ff872" name="a64dac2f343075bebbbf43f81cf0ff872"></a>
-constexpr bool&#160;</td><td class="memItemRight"><b>is_valid</b> () const noexcept</td></tr>
+<tr class="memitem:ad6e77adffeae7c293d7916e7732edbc2" id="r_ad6e77adffeae7c293d7916e7732edbc2"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad6e77adffeae7c293d7916e7732edbc2">pin</a> () const noexcept</td></tr>
+<tr class="memdesc:ad6e77adffeae7c293d7916e7732edbc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">读取绑定的引脚  <br /></td></tr>
+<tr class="memitem:a64dac2f343075bebbbf43f81cf0ff872" id="r_a64dac2f343075bebbbf43f81cf0ff872"><td class="memItemLeft">constexpr bool&#160;</td><td class="memItemRight"><a class="el" href="#a64dac2f343075bebbbf43f81cf0ff872">is_valid</a> () const noexcept</td></tr>
+<tr class="memdesc:a64dac2f343075bebbbf43f81cf0ff872"><td class="mdescLeft">&#160;</td><td class="mdescRight">判断绑定是否完整  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>片选:把「哪条 <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html" title="GPIO 端口接口">GPIO</a> 端口 + 哪个引脚 + 极性」绑成一个能直接用的对象 </p>
 <dl class="section note"><dt>Note</dt><dd><a class="el" href="structunimux_1_1pal_1_1_s_p_i_request.html" title="SPI 传输请求">SPIRequest</a> 用它的指针表示「本次事务由后端控制片选」,传 nullptr 表示不控制。 任务侧和异步完成回调共用同一个对象,不需要各自再记一遍极性。 </dd>
 <dd>
 生命周期由板级装配保证:必须活过所有引用它的 SPI 事务。 </dd></dl>
-</div><hr/>The documentation for this class was generated from the following file:<ul>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ab3320050a812b17972c96ea945f3fbf8" name="ab3320050a812b17972c96ea945f3fbf8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3320050a812b17972c96ea945f3fbf8">&#9670;&#160;</a></span>CSPin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unimux::pal::CSPin::CSPin </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html">GPIO</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>gpio</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a></td>          <td class="paramname"><span class="paramname"><em>pin</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>active_low</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>绑定端口、引脚与极性 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">gpio</td><td>提供电平操作的 <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html" title="GPIO 端口接口">GPIO</a> 端口 </td></tr>
+    <tr><td class="paramname">pin</td><td>引脚编号 </td></tr>
+    <tr><td class="paramname">active_low</td><td>true 表示低电平为选中 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a64dac2f343075bebbbf43f81cf0ff872" name="a64dac2f343075bebbbf43f81cf0ff872"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64dac2f343075bebbbf43f81cf0ff872">&#9670;&#160;</a></span>is_valid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::pal::CSPin::is_valid </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>判断绑定是否完整 </p>
+<dl class="section return"><dt>Returns</dt><dd>true 表示端口非空且引脚有效 </dd></dl>
+
+</div>
+</div>
+<a id="ad6e77adffeae7c293d7916e7732edbc2" name="ad6e77adffeae7c293d7916e7732edbc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6e77adffeae7c293d7916e7732edbc2">&#9670;&#160;</a></span>pin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a> unimux::pal::CSPin::pin </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>读取绑定的引脚 </p>
+<dl class="section return"><dt>Returns</dt><dd>引脚编号 </dd></dl>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/unimux/pal/ports/<a class="el" href="gpio_8hpp_source.html">gpio.hpp</a></li>
 </ul>
 </div><!-- contents -->

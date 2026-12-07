@@ -142,15 +142,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
   <div class="headertitle"><div class="title">unimux::pal::UARTPort Class Reference<span class="mlabels"><span class="mlabel abstract">abstract</span></span></div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>字节流串口端口  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="uart_8hpp_source.html">uart.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for unimux::pal::UARTPort:</div>
 <div class="dyncontent">
 <div class="center"><img src="classunimux_1_1pal_1_1_u_a_r_t_port__inherit__graph.png" border="0" usemap="#aunimux_1_1pal_1_1_u_a_r_t_port_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aunimux_1_1pal_1_1_u_a_r_t_port_inherit__map" id="aunimux_1_1pal_1_1_u_a_r_t_port_inherit__map">
-<area shape="rect" title=" " alt="" coords="152,5,307,31"/>
+<area shape="rect" title="字节流串口端口" alt="" coords="152,5,307,31"/>
 <area shape="rect" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html" title="STM32 HAL1 串口后端。" alt="" coords="5,79,139,119"/>
 <area shape="poly" title=" " alt="" coords="195,39,111,81,109,76,193,34"/>
-<area shape="rect" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html" title=" " alt="" coords="163,79,296,119"/>
+<area shape="rect" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html" title="USB CDC 虚拟串口" alt="" coords="163,79,296,119"/>
 <area shape="poly" title=" " alt="" coords="224,44,224,78,219,79,218,44"/>
 <area shape="poly" title=" " alt="" coords="240,44,240,79,234,78,235,44"/>
 </map>
@@ -181,7 +186,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af315d6910dfdaa62cc3c23dbc462c2d1" id="r_af315d6910dfdaa62cc3c23dbc462c2d1"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#af315d6910dfdaa62cc3c23dbc462c2d1">set_event_hook</a> (<a class="el" href="classunimux_1_1core_1_1_event_hook.html">core::EventHook</a> hook) noexcept</td></tr>
 <tr class="memdesc:af315d6910dfdaa62cc3c23dbc462c2d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定事件钩子:接收缓冲有新字节、发送完成或出错时触发  <br /></td></tr>
 </table>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>字节流串口端口 </p>
+<p>发送受理后由中断或 DMA 异步搬走,接收由中断填入环形缓冲,读取不阻塞。 收发的搬运方式由 <a class="el" href="namespaceunimux_1_1pal.html#a001d9e3f5bc3eef04647719134761a00" title="串口工作方式。">UARTMode</a> 选择,两个后端都使用 direct DMA 加 IDLE 重挂。 </p><dl class="section note"><dt>Note</dt><dd>字节流没有帧边界:帧同步由调用方按偏移自己算。 </dd></dl>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a4e5629aef59b535f42eda5dc04a919cd" name="a4e5629aef59b535f42eda5dc04a919cd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4e5629aef59b535f42eda5dc04a919cd">&#9670;&#160;</a></span>consume()</h2>
 

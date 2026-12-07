@@ -1,10 +1,23 @@
 var searchData=
 [
-  ['delay_0',['delay',['../namespaceunimux_1_1system.html#ac2d1b18c8ca308502dd51c80d6f5d70a',1,'unimux::system']]],
-  ['delay_5fus_1',['delay_us',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#ac2106accc3538227e78e755e843168fc',1,'unimux::pal::stm32::STM32Clock']]],
-  ['deselect_2',['deselect',['../classunimux_1_1pal_1_1_c_s_pin.html#aecaaf6c05b80dc6a00155d884d7138e4',1,'unimux::pal::CSPin']]],
-  ['detach_3',['detach',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i.html#a1f3a34135863de34f98600d51ef25ca9',1,'unimux::pal::stm32::STM32EXTI::detach()'],['../classunimux_1_1pal_1_1_e_x_t_i_port.html#a5ea70a5e31a81936e7c9459a73259a6d',1,'unimux::pal::EXTIPort::detach()']]],
-  ['dispatch_5fexti_4',['dispatch_exti',['../namespaceunimux_1_1pal_1_1stm32.html#a660f821078e49733e17ac0e55b380620',1,'unimux::pal::stm32']]],
-  ['dropped_5',['dropped',['../classunimux_1_1pal_1_1_c_a_n_port.html#ad7184f35e4d6e7ced9929bab67222307',1,'unimux::pal::CANPort::dropped()'],['../classunimux_1_1system_1_1_sample_queue.html#abd8bea6e54cb653f672e0d69f9a3b289',1,'unimux::system::SampleQueue::dropped()']]],
-  ['duty_5fratio_6',['duty_ratio',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_p_w_m.html#a929f6ee80c633ad1aefcd08ed263abf8',1,'unimux::pal::stm32::STM32PWM::duty_ratio()'],['../classunimux_1_1pal_1_1_p_w_m_port.html#a6378beff7f836f0610925cf6a3d4d406',1,'unimux::pal::PWMPort::duty_ratio()']]]
+  ['deactivate_0',['deactivate',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a68a7ecc10affae176d9337ca9d9f1fd1',1,'unimux::pal::stm32::STM32USBCDC']]],
+  ['delay_1',['delay',['../namespaceunimux_1_1system.html#ac2d1b18c8ca308502dd51c80d6f5d70a',1,'unimux::system']]],
+  ['delay_5fus_2',['delay_us',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#ac2106accc3538227e78e755e843168fc',1,'unimux::pal::stm32::STM32Clock::delay_us()'],['../classunimux_1_1pal_1_1_clock.html#a1e8a143b09660af74c00e50f4f696d66',1,'unimux::pal::Clock::delay_us()']]],
+  ['deselect_3',['deselect',['../classunimux_1_1pal_1_1_c_s_pin.html#aecaaf6c05b80dc6a00155d884d7138e4',1,'unimux::pal::CSPin']]],
+  ['detach_4',['detach',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_e_x_t_i.html#a1f3a34135863de34f98600d51ef25ca9',1,'unimux::pal::stm32::STM32EXTI::detach()'],['../classunimux_1_1pal_1_1_e_x_t_i_port.html#a5ea70a5e31a81936e7c9459a73259a6d',1,'unimux::pal::EXTIPort::detach()']]],
+  ['dispatch_5fabort_5',['dispatch_abort',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#aa5e276f681fb9d982d36e6e35cca5d53',1,'unimux::pal::stm32::STM32I2C']]],
+  ['dispatch_5fcomplete_6',['dispatch_complete',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#aadfaaab34b1bbf564ebb7050058416c7',1,'unimux::pal::stm32::STM32SPI']]],
+  ['dispatch_5fcontrol_5fline_5fstate_7',['dispatch_control_line_state',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a4cbc07a6c8be7e77cf31784b8bf98de5',1,'unimux::pal::stm32::STM32USBCDC']]],
+  ['dispatch_5ferror_8',['dispatch_error',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#ae5ec2931e12e4bd8baa42183f1d63926',1,'unimux::pal::stm32::STM32I2C::dispatch_error()'],['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#ae728d770b442bc5278a2a5c03b41475f',1,'unimux::pal::stm32::STM32SPI::dispatch_error()'],['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a8bce80cf72492f9e6336c4dfee7a7f8e',1,'unimux::pal::stm32::STM32UART::dispatch_error()']]],
+  ['dispatch_5fexti_9',['dispatch_exti',['../namespaceunimux_1_1pal_1_1stm32.html#a660f821078e49733e17ac0e55b380620',1,'unimux::pal::stm32']]],
+  ['dispatch_5fmem_5frx_5fcomplete_10',['dispatch_mem_rx_complete',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a8e3dc4893afd8eef91a93cd93eb7b931',1,'unimux::pal::stm32::STM32I2C']]],
+  ['dispatch_5freceive_11',['dispatch_receive',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a97217c4381b0fcde0c197b951a13d7b4',1,'unimux::pal::stm32::STM32USBCDC']]],
+  ['dispatch_5frx_12',['dispatch_rx',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a14620cf31022ff28336ca16b0882b250',1,'unimux::pal::stm32::STM32UART']]],
+  ['dispatch_5frx_5fcomplete_13',['dispatch_rx_complete',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#add2e6924e0a8645f68131df6f1c72105',1,'unimux::pal::stm32::STM32I2C']]],
+  ['dispatch_5frx_5fevent_14',['dispatch_rx_event',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a3bdd4bb077a844a73ab4f3125cab9be4',1,'unimux::pal::stm32::STM32UART']]],
+  ['dispatch_5ftransmit_5fcplt_15',['dispatch_transmit_cplt',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ad186807ec50ab481ff03a3c15152104a',1,'unimux::pal::stm32::STM32USBCDC']]],
+  ['dispatch_5ftx_16',['dispatch_tx',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a1fe1ddb38532d9e9dad6d24749ad9f10',1,'unimux::pal::stm32::STM32UART']]],
+  ['dispatch_5ftx_5fcomplete_17',['dispatch_tx_complete',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#ae9a07e6394cbfab0e92fd60f27492074',1,'unimux::pal::stm32::STM32I2C']]],
+  ['dropped_18',['dropped',['../classunimux_1_1pal_1_1_c_a_n_port.html#ad7184f35e4d6e7ced9929bab67222307',1,'unimux::pal::CANPort::dropped()'],['../classunimux_1_1system_1_1_sample_queue.html#abd8bea6e54cb653f672e0d69f9a3b289',1,'unimux::system::SampleQueue::dropped()']]],
+  ['duty_5fratio_19',['duty_ratio',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_p_w_m.html#a929f6ee80c633ad1aefcd08ed263abf8',1,'unimux::pal::stm32::STM32PWM::duty_ratio()'],['../classunimux_1_1pal_1_1_p_w_m_port.html#a6378beff7f836f0610925cf6a3d4d406',1,'unimux::pal::PWMPort::duty_ratio()']]]
 ];

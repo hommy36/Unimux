@@ -162,17 +162,22 @@ Collaboration diagram for unimux::pal::CANFDFrame:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a13598f9d0de016e6d195025c6f31b5c2" id="r_a13598f9d0de016e6d195025c6f31b5c2"><td class="memItemLeft"><a id="a13598f9d0de016e6d195025c6f31b5c2" name="a13598f9d0de016e6d195025c6f31b5c2"></a>
 <a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">CANId</a>&#160;</td><td class="memItemRight"><b>id</b> {}</td></tr>
+<tr class="memdesc:a13598f9d0de016e6d195025c6f31b5c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">帧标识 <br /></td></tr>
 <tr class="memitem:acc40aa7ae11e752bcac8fbd5afa4521b" id="r_acc40aa7ae11e752bcac8fbd5afa4521b"><td class="memItemLeft"><a id="acc40aa7ae11e752bcac8fbd5afa4521b" name="acc40aa7ae11e752bcac8fbd5afa4521b"></a>
-std::uint8_t&#160;</td><td class="memItemRight"><b>data</b> [MAX_DATA] {}</td></tr>
+std::uint8_t&#160;</td><td class="memItemRight"><b>data</b> [<a class="el" href="#ad7a226b2047615630051601c310125c7">MAX_DATA</a>] {}</td></tr>
+<tr class="memdesc:acc40aa7ae11e752bcac8fbd5afa4521b"><td class="mdescLeft">&#160;</td><td class="mdescRight">数据段,只前 size 字节有效 <br /></td></tr>
 <tr class="memitem:a4d82df3483ba550cd33f4c680ddc3375" id="r_a4d82df3483ba550cd33f4c680ddc3375"><td class="memItemLeft"><a id="a4d82df3483ba550cd33f4c680ddc3375" name="a4d82df3483ba550cd33f4c680ddc3375"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>size</b> {0}</td></tr>
+<tr class="memdesc:a4d82df3483ba550cd33f4c680ddc3375"><td class="mdescLeft">&#160;</td><td class="mdescRight">有效数据长度,0 到 64 <br /></td></tr>
 <tr class="memitem:a1b6efe6044ed1fd52846d616d5f37cb6" id="r_a1b6efe6044ed1fd52846d616d5f37cb6"><td class="memItemLeft"><a id="a1b6efe6044ed1fd52846d616d5f37cb6" name="a1b6efe6044ed1fd52846d616d5f37cb6"></a>
 bool&#160;</td><td class="memItemRight"><b>brs</b> {false}</td></tr>
+<tr class="memdesc:a1b6efe6044ed1fd52846d616d5f37cb6"><td class="mdescLeft">&#160;</td><td class="mdescRight">数据段是否变速,即 CAN FD 的 BRS 位 <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:ad7a226b2047615630051601c310125c7" id="r_ad7a226b2047615630051601c310125c7"><td class="memItemLeft"><a id="ad7a226b2047615630051601c310125c7" name="ad7a226b2047615630051601c310125c7"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>MAX_DATA</b> = 64U</td></tr>
+<tr class="memdesc:ad7a226b2047615630051601c310125c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">单帧数据上限 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>CAN FD 帧，数据长度 0~64. </p>

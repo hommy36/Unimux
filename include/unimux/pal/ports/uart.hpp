@@ -34,7 +34,12 @@ enum class UARTMode : std::uint8_t
     DMA                // DMA 收发
 };
 
-// 字节流串口:发送受理后由 IT/DMA 异步搬走,接收由中断填入环形缓冲,读取不阻塞。
+/**
+ * @brief 字节流串口端口
+ * @details 发送受理后由中断或 DMA 异步搬走,接收由中断填入环形缓冲,读取不阻塞。
+ *          收发的搬运方式由 UARTMode 选择,两个后端都使用 direct DMA 加 IDLE 重挂。
+ * @note 字节流没有帧边界:帧同步由调用方按偏移自己算。
+ */
 class UARTPort
 {
 public:

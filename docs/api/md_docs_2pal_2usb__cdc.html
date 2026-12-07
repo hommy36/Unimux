@@ -204,14 +204,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 ST USB Device（HAL1）</h2>
 <p>CubeMX 负责初始化 USB 设备，应用在板级装配中创建驱动并保持 USB 句柄在整个外设运行期内有效。<span class="tt">usbd_cdc_if.c</span> 的 USER CODE 段需要挂三个钩子：</p>
 <div class="fragment"><div class="line"><span class="comment">/* CDC_Receive_FS */</span></div>
-<div class="line">UnimuxUSBCDC_Receive(&amp;hUsbDeviceFS, Buf, *Len);</div>
+<div class="line"><a class="code hl_function" href="stm32__usb__cdc__hook_8h.html#ac0bb6c740fd54f6ba70f38c5b18fbbd8">UnimuxUSBCDC_Receive</a>(&amp;hUsbDeviceFS, Buf, *Len);</div>
 <div class="line"> </div>
 <div class="line"><span class="comment">/* CDC_TransmitCplt_FS */</span></div>
-<div class="line">UnimuxUSBCDC_TransmitCplt(&amp;hUsbDeviceFS);</div>
+<div class="line"><a class="code hl_function" href="stm32__usb__cdc__hook_8h.html#abcc5bceda652e84a0aade116f5f35ced">UnimuxUSBCDC_TransmitCplt</a>(&amp;hUsbDeviceFS);</div>
 <div class="line"> </div>
 <div class="line"><span class="comment">/* CDC_Control_FS, SET_CONTROL_LINE_STATE */</span></div>
-<div class="line">UnimuxUSBCDC_ControlLineState(&amp;hUsbDeviceFS,</div>
+<div class="line"><a class="code hl_function" href="stm32__usb__cdc__hook_8h.html#a85ba16b23a15f67fd3434c83b01e9aa0">UnimuxUSBCDC_ControlLineState</a>(&amp;hUsbDeviceFS,</div>
 <div class="line">    (wLength &gt;= 2U &amp;&amp; (Buf[0] &amp; 0x01U) != 0U) ? 1U : 0U);</div>
+<div class="ttc" id="astm32__usb__cdc__hook_8h_html_a85ba16b23a15f67fd3434c83b01e9aa0"><div class="ttname"><a href="stm32__usb__cdc__hook_8h.html#a85ba16b23a15f67fd3434c83b01e9aa0">UnimuxUSBCDC_ControlLineState</a></div><div class="ttdeci">void UnimuxUSBCDC_ControlLineState(USBD_HandleTypeDef *handle, uint8_t dtr)</div><div class="ttdoc">主机改变控制线状态,由 CDC_Control_FS 在 SET_CONTROL_LINE_STATE 时转发</div></div>
+<div class="ttc" id="astm32__usb__cdc__hook_8h_html_abcc5bceda652e84a0aade116f5f35ced"><div class="ttname"><a href="stm32__usb__cdc__hook_8h.html#abcc5bceda652e84a0aade116f5f35ced">UnimuxUSBCDC_TransmitCplt</a></div><div class="ttdeci">void UnimuxUSBCDC_TransmitCplt(USBD_HandleTypeDef *handle)</div><div class="ttdoc">发送完成,由 CDC_TransmitCplt_FS 转发</div></div>
+<div class="ttc" id="astm32__usb__cdc__hook_8h_html_ac0bb6c740fd54f6ba70f38c5b18fbbd8"><div class="ttname"><a href="stm32__usb__cdc__hook_8h.html#ac0bb6c740fd54f6ba70f38c5b18fbbd8">UnimuxUSBCDC_Receive</a></div><div class="ttdeci">void UnimuxUSBCDC_Receive(USBD_HandleTypeDef *handle, const uint8_t *data, uint32_t size)</div><div class="ttdoc">收到一帧 USB 数据,由 CDC_Receive_FS 转发</div></div>
 </div><!-- fragment --><p>第二个钩子驱动发送队列出队，第三个钩子把主机的 DTR 交给驱动；缺任何一个都会表现为“只能发一帧”或“发不出去”。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md698"></a>
 USBX（HAL2）</h2>

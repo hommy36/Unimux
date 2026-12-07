@@ -196,60 +196,62 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('stm32__pin__co
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>std::uint8_t<span class="keyword">&gt;</span>(pin.raw &amp; 0x0FU);</div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>}</div>
 </div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="comment">// 合法编码的上界，超过说明 ID 里有越界的高位</span></div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="keyword">inline</span> <span class="keyword">constexpr</span> <a class="code hl_struct" href="structunimux_1_1pal_1_1_pin.html">Pin</a> MAX_PIN = <a class="code hl_function" href="namespaceunimux_1_1pal_1_1stm32.html#a7764ee1f98c9e7766795609cca118f10">make_pin</a>(Port::K, 15);</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="comment">// 引脚常量，命名与 CubeMX 一致</span></div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="preprocessor">#define UNIMUX_STM32_PORT_PINS(port, upper)                    \</span></div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="preprocessor">    inline constexpr Pin upper##0 {make_pin(Port::port, 0)};   \</span></div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="preprocessor">    inline constexpr Pin upper##1 {make_pin(Port::port, 1)};   \</span></div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="preprocessor">    inline constexpr Pin upper##2 {make_pin(Port::port, 2)};   \</span></div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="preprocessor">    inline constexpr Pin upper##3 {make_pin(Port::port, 3)};   \</span></div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="preprocessor">    inline constexpr Pin upper##4 {make_pin(Port::port, 4)};   \</span></div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="preprocessor">    inline constexpr Pin upper##5 {make_pin(Port::port, 5)};   \</span></div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">    inline constexpr Pin upper##6 {make_pin(Port::port, 6)};   \</span></div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="preprocessor">    inline constexpr Pin upper##7 {make_pin(Port::port, 7)};   \</span></div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="preprocessor">    inline constexpr Pin upper##8 {make_pin(Port::port, 8)};   \</span></div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="preprocessor">    inline constexpr Pin upper##9 {make_pin(Port::port, 9)};   \</span></div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="preprocessor">    inline constexpr Pin upper##10 {make_pin(Port::port, 10)}; \</span></div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="preprocessor">    inline constexpr Pin upper##11 {make_pin(Port::port, 11)}; \</span></div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="preprocessor">    inline constexpr Pin upper##12 {make_pin(Port::port, 12)}; \</span></div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="preprocessor">    inline constexpr Pin upper##13 {make_pin(Port::port, 13)}; \</span></div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span><span class="preprocessor">    inline constexpr Pin upper##14 {make_pin(Port::port, 14)}; \</span></div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="preprocessor">    inline constexpr Pin upper##15 {make_pin(Port::port, 15)};</span></div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span> </div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>UNIMUX_STM32_PORT_PINS(A, PA)</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>UNIMUX_STM32_PORT_PINS(B, PB)</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>UNIMUX_STM32_PORT_PINS(C, PC)</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>UNIMUX_STM32_PORT_PINS(D, PD)</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>UNIMUX_STM32_PORT_PINS(E, PE)</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>UNIMUX_STM32_PORT_PINS(F, PF)</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>UNIMUX_STM32_PORT_PINS(G, PG)</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>UNIMUX_STM32_PORT_PINS(H, PH)</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>UNIMUX_STM32_PORT_PINS(I, PI)</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>UNIMUX_STM32_PORT_PINS(J, PJ)</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>UNIMUX_STM32_PORT_PINS(K, PK)</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span> </div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="preprocessor">#undef UNIMUX_STM32_PORT_PINS</span></div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>}    <span class="comment">// namespace unimux::pal::stm32</span></div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="keyword">namespace </span>unimux::pal::stm32::detail</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>{</div>
-<div class="foldopen" id="foldopen00118" data-start="{" data-end="}">
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno"><a class="line" href="stm32__pin__codec_8hpp.html#a4ecad968187f81dfb0e07a6798856d00">  118</a></span><span class="keyword">constexpr</span> std::uint16_t <a class="code hl_function" href="stm32__pin__codec_8hpp.html#a4ecad968187f81dfb0e07a6798856d00">to_pin_mask</a>(<a class="code hl_struct" href="structunimux_1_1pal_1_1_pin.html">Pin</a> pin) <span class="keyword">noexcept</span></div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>{</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>std::uint16_t<span class="keyword">&gt;</span>(1U &lt;&lt; <a class="code hl_function" href="namespaceunimux_1_1pal_1_1stm32.html#a5ddf79e0acad77dd6d66fcac31cd5f78">pin_number</a>(pin));</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>}</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span></div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno"><a class="line" href="namespaceunimux_1_1pal_1_1stm32.html#a955e35fe6edd6f8a70118b1d696829fa">   75</a></span><span class="keyword">inline</span> <span class="keyword">constexpr</span> <a class="code hl_struct" href="structunimux_1_1pal_1_1_pin.html">Pin</a> <a class="code hl_variable" href="namespaceunimux_1_1pal_1_1stm32.html#a955e35fe6edd6f8a70118b1d696829fa">MAX_PIN</a> = <a class="code hl_function" href="namespaceunimux_1_1pal_1_1stm32.html#a7764ee1f98c9e7766795609cca118f10">make_pin</a>(Port::K, 15);</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span></div>
+<div class="foldopen" id="foldopen00082" data-start="" data-end="">
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno"><a class="line" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">   82</a></span><span class="preprocessor">#define UNIMUX_STM32_PORT_PINS(port, upper)                    \</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="preprocessor">    inline constexpr Pin upper##0 {make_pin(Port::port, 0)};   \</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="preprocessor">    inline constexpr Pin upper##1 {make_pin(Port::port, 1)};   \</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">    inline constexpr Pin upper##2 {make_pin(Port::port, 2)};   \</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="preprocessor">    inline constexpr Pin upper##3 {make_pin(Port::port, 3)};   \</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="preprocessor">    inline constexpr Pin upper##4 {make_pin(Port::port, 4)};   \</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="preprocessor">    inline constexpr Pin upper##5 {make_pin(Port::port, 5)};   \</span></div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="preprocessor">    inline constexpr Pin upper##6 {make_pin(Port::port, 6)};   \</span></div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="preprocessor">    inline constexpr Pin upper##7 {make_pin(Port::port, 7)};   \</span></div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="preprocessor">    inline constexpr Pin upper##8 {make_pin(Port::port, 8)};   \</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="preprocessor">    inline constexpr Pin upper##9 {make_pin(Port::port, 9)};   \</span></div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span><span class="preprocessor">    inline constexpr Pin upper##10 {make_pin(Port::port, 10)}; \</span></div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="preprocessor">    inline constexpr Pin upper##11 {make_pin(Port::port, 11)}; \</span></div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="preprocessor">    inline constexpr Pin upper##12 {make_pin(Port::port, 12)}; \</span></div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><span class="preprocessor">    inline constexpr Pin upper##13 {make_pin(Port::port, 13)}; \</span></div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="preprocessor">    inline constexpr Pin upper##14 {make_pin(Port::port, 14)}; \</span></div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="preprocessor">    inline constexpr Pin upper##15 {make_pin(Port::port, 15)};</span></div>
 </div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>}    <span class="comment">// namespace unimux::pal::stm32::detail</span></div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(A, PA)</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(B, PB)</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(C, PC)</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(D, PD)</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(E, PE)</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(F, PF)</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(G, PG)</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(H, PH)</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(I, PI)</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(J, PJ)</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span><a class="code hl_define" href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a>(K, PK)</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span> </div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="preprocessor">#undef UNIMUX_STM32_PORT_PINS</span></div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>}    <span class="comment">// namespace unimux::pal::stm32</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span> </div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="keyword">namespace </span>unimux::pal::stm32::detail</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>{</div>
+<div class="foldopen" id="foldopen00122" data-start="{" data-end="}">
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno"><a class="line" href="stm32__pin__codec_8hpp.html#a4ecad968187f81dfb0e07a6798856d00">  122</a></span><span class="keyword">constexpr</span> std::uint16_t <a class="code hl_function" href="stm32__pin__codec_8hpp.html#a4ecad968187f81dfb0e07a6798856d00">to_pin_mask</a>(<a class="code hl_struct" href="structunimux_1_1pal_1_1_pin.html">Pin</a> pin) <span class="keyword">noexcept</span></div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>{</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>std::uint16_t<span class="keyword">&gt;</span>(1U &lt;&lt; <a class="code hl_function" href="namespaceunimux_1_1pal_1_1stm32.html#a5ddf79e0acad77dd6d66fcac31cd5f78">pin_number</a>(pin));</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>}</div>
+</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>}    <span class="comment">// namespace unimux::pal::stm32::detail</span></div>
 <div class="ttc" id="agpio_8hpp_html"><div class="ttname"><a href="gpio_8hpp.html">gpio.hpp</a></div><div class="ttdoc">提供公共 GPIO 端口接口。</div></div>
 <div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html">unimux::pal::stm32</a></div><div class="ttdoc">STM32 平台的端口实现。</div><div class="ttdef"><b>Definition</b> stm32_exti.hpp:22</div></div>
 <div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html_a1cf5a9453d2d7bc8d15dc28dbd720c49"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html#a1cf5a9453d2d7bc8d15dc28dbd720c49">unimux::pal::stm32::Port</a></div><div class="ttdeci">Port</div><div class="ttdoc">STM32 端口枚举</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:29</div></div>
 <div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html_a5ddf79e0acad77dd6d66fcac31cd5f78"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html#a5ddf79e0acad77dd6d66fcac31cd5f78">unimux::pal::stm32::pin_number</a></div><div class="ttdeci">constexpr std::uint8_t pin_number(Pin pin) noexcept</div><div class="ttdoc">从 Pin 编码中提取引脚号</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:69</div></div>
 <div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html_a7764ee1f98c9e7766795609cca118f10"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html#a7764ee1f98c9e7766795609cca118f10">unimux::pal::stm32::make_pin</a></div><div class="ttdeci">constexpr Pin make_pin(Port port, std::uint8_t number) noexcept</div><div class="ttdoc">创建 STM32 引脚编码</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:49</div></div>
 <div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html_a8b960031138618dea1e2b4c3ed520195"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html#a8b960031138618dea1e2b4c3ed520195">unimux::pal::stm32::pin_port</a></div><div class="ttdeci">constexpr Port pin_port(Pin pin) noexcept</div><div class="ttdoc">从 Pin 编码中提取端口</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:59</div></div>
-<div class="ttc" id="astm32__pin__codec_8hpp_html_a4ecad968187f81dfb0e07a6798856d00"><div class="ttname"><a href="stm32__pin__codec_8hpp.html#a4ecad968187f81dfb0e07a6798856d00">unimux::pal::stm32::detail::to_pin_mask</a></div><div class="ttdeci">constexpr std::uint16_t to_pin_mask(Pin pin) noexcept</div><div class="ttdoc">将 Pin 编码转换为对应的引脚位掩码</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:118</div></div>
+<div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html_a955e35fe6edd6f8a70118b1d696829fa"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html#a955e35fe6edd6f8a70118b1d696829fa">unimux::pal::stm32::MAX_PIN</a></div><div class="ttdeci">constexpr Pin MAX_PIN</div><div class="ttdoc">合法编码的上界,超过说明 ID 里有越界的高位</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:75</div></div>
+<div class="ttc" id="astm32__pin__codec_8hpp_html_a4ecad968187f81dfb0e07a6798856d00"><div class="ttname"><a href="stm32__pin__codec_8hpp.html#a4ecad968187f81dfb0e07a6798856d00">unimux::pal::stm32::detail::to_pin_mask</a></div><div class="ttdeci">constexpr std::uint16_t to_pin_mask(Pin pin) noexcept</div><div class="ttdoc">将 Pin 编码转换为对应的引脚位掩码</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:122</div></div>
+<div class="ttc" id="astm32__pin__codec_8hpp_html_a6cb72c394c868e137dea32802f12309e"><div class="ttname"><a href="stm32__pin__codec_8hpp.html#a6cb72c394c868e137dea32802f12309e">UNIMUX_STM32_PORT_PINS</a></div><div class="ttdeci">#define UNIMUX_STM32_PORT_PINS(port, upper)</div><div class="ttdoc">为指定端口批量声明 Pin 常量</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:82</div></div>
 <div class="ttc" id="astructunimux_1_1pal_1_1_pin_html"><div class="ttname"><a href="structunimux_1_1pal_1_1_pin.html">unimux::pal::Pin</a></div><div class="ttdoc">不透明引脚标识</div><div class="ttdef"><b>Definition</b> gpio.hpp:31</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

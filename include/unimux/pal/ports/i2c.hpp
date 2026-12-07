@@ -28,11 +28,11 @@ namespace unimux::pal
  */
 struct I2CRequest
 {
-    std::uint8_t address{0U};           // 右对齐 7 位地址
-    const std::uint8_t *tx{nullptr};    // 发送数据
-    std::size_t tx_size{0U};            // 发送数据长度
-    std::uint8_t *rx{nullptr};          // 接收数据
-    std::size_t rx_size{0U};            // 接收数据长度
+    std::uint8_t address{0U};           ///< 右对齐 7 位地址
+    const std::uint8_t *tx{nullptr};    ///< 发送数据,为空表示只接收
+    std::size_t tx_size{0U};            ///< 发送数据长度
+    std::uint8_t *rx{nullptr};          ///< 接收数据,为空表示只发送
+    std::size_t rx_size{0U};            ///< 接收数据长度
 };
 
 /**

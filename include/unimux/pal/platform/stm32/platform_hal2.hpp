@@ -50,8 +50,8 @@
 // STM32 HAL2 后端:与 Hal1 同名同命名空间,模块没启用就不提供对应别名。
 namespace unimux::pal::platform
 {
-using Clock = stm32::STM32Clock;
-using UARTMode = pal::UARTMode;
+using Clock = stm32::STM32Clock;      ///< 单调时钟
+using UARTMode = pal::UARTMode;      ///< 串口搬运方式
 
 #if USE_HAL_ADC_MODULE
 using ADC = stm32::STM32ADC;
@@ -86,5 +86,5 @@ using UART = stm32::STM32UART;
 using USBCDC = stm32::STM32USBCDC;
 #endif
 // 看门狗直接写 IWDG 寄存器(LL 层),不依赖 HAL 的 IWDG 模块开关
-using Watchdog = stm32::STM32IWDG;
+using Watchdog = stm32::STM32IWDG;    ///< 独立看门狗
 }    // namespace unimux::pal::platform

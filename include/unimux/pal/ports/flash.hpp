@@ -30,8 +30,8 @@ namespace unimux::pal
  */
 struct EraseUnit
 {
-    std::size_t start{0};    // 单元起始偏移(相对 region 起点)
-    std::size_t size{0};     // 单元大小
+    std::size_t start{0};    ///< 单元起始偏移,相对 region 起点
+    std::size_t size{0};     ///< 单元大小,0 表示没命中
 
     /**
      * @brief 检查查询是否命中

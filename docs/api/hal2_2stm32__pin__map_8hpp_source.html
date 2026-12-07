@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hal2_2stm32__p
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="comment">// HAL2 的 GPIO 句柄是端口基地址枚举,与经典 HAL 的 GPIO_TypeDef* 不是同一类型。</span></div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">inline</span> hal_gpio_t to_hal2_port(Pin pin) <span class="keyword">noexcept</span></div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>{</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordflow">if</span> (pin.raw &gt; MAX_PIN.raw)</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordflow">if</span> (pin.raw &gt; <a class="code hl_variable" href="namespaceunimux_1_1pal_1_1stm32.html#a955e35fe6edd6f8a70118b1d696829fa">MAX_PIN</a>.<a class="code hl_variable" href="structunimux_1_1pal_1_1_pin.html#a5bef375f4a06bfa7f39316847b400d7a">raw</a>)</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    {</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>hal_gpio_t<span class="keyword">&gt;</span>(0);</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    }</div>
@@ -220,7 +220,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hal2_2stm32__p
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="ahal2_2stm32__hal_8hpp_html"><div class="ttname"><a href="hal2_2stm32__hal_8hpp.html">stm32_hal.hpp</a></div><div class="ttdoc">提供 CubeMX2 HAL2 组件的统一入口。</div></div>
 <div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html_a8b960031138618dea1e2b4c3ed520195"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html#a8b960031138618dea1e2b4c3ed520195">unimux::pal::stm32::pin_port</a></div><div class="ttdeci">constexpr Port pin_port(Pin pin) noexcept</div><div class="ttdoc">从 Pin 编码中提取端口</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:59</div></div>
+<div class="ttc" id="anamespaceunimux_1_1pal_1_1stm32_html_a955e35fe6edd6f8a70118b1d696829fa"><div class="ttname"><a href="namespaceunimux_1_1pal_1_1stm32.html#a955e35fe6edd6f8a70118b1d696829fa">unimux::pal::stm32::MAX_PIN</a></div><div class="ttdeci">constexpr Pin MAX_PIN</div><div class="ttdoc">合法编码的上界,超过说明 ID 里有越界的高位</div><div class="ttdef"><b>Definition</b> stm32_pin_codec.hpp:75</div></div>
 <div class="ttc" id="astm32__pin__codec_8hpp_html"><div class="ttname"><a href="stm32__pin__codec_8hpp.html">stm32_pin_codec.hpp</a></div><div class="ttdoc">提供 STM32 引脚编码/解码的约定。</div></div>
+<div class="ttc" id="astructunimux_1_1pal_1_1_pin_html_a5bef375f4a06bfa7f39316847b400d7a"><div class="ttname"><a href="structunimux_1_1pal_1_1_pin.html#a5bef375f4a06bfa7f39316847b400d7a">unimux::pal::Pin::raw</a></div><div class="ttdeci">std::uint16_t raw</div><div class="ttdoc">平台私有编码,上层不解释</div><div class="ttdef"><b>Definition</b> gpio.hpp:32</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

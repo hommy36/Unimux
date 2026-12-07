@@ -162,10 +162,13 @@ Collaboration diagram for unimux::pal::CANFrame:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ad46f5fc2740f56fd8a2309948014988d" id="r_ad46f5fc2740f56fd8a2309948014988d"><td class="memItemLeft"><a id="ad46f5fc2740f56fd8a2309948014988d" name="ad46f5fc2740f56fd8a2309948014988d"></a>
 <a class="el" href="structunimux_1_1pal_1_1_c_a_n_id.html">CANId</a>&#160;</td><td class="memItemRight"><b>id</b> {}</td></tr>
+<tr class="memdesc:ad46f5fc2740f56fd8a2309948014988d"><td class="mdescLeft">&#160;</td><td class="mdescRight">帧标识 <br /></td></tr>
 <tr class="memitem:a09c058a9869a33faa0fab08139e79f54" id="r_a09c058a9869a33faa0fab08139e79f54"><td class="memItemLeft"><a id="a09c058a9869a33faa0fab08139e79f54" name="a09c058a9869a33faa0fab08139e79f54"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>data</b> [8] {}</td></tr>
+<tr class="memdesc:a09c058a9869a33faa0fab08139e79f54"><td class="mdescLeft">&#160;</td><td class="mdescRight">数据段,只前 size 字节有效 <br /></td></tr>
 <tr class="memitem:ad4da947d21ed6f82d792898d67e6bcbd" id="r_ad4da947d21ed6f82d792898d67e6bcbd"><td class="memItemLeft"><a id="ad4da947d21ed6f82d792898d67e6bcbd" name="ad4da947d21ed6f82d792898d67e6bcbd"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>size</b> {0}</td></tr>
+<tr class="memdesc:ad4da947d21ed6f82d792898d67e6bcbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">有效数据长度,0 到 8 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>经典 CAN 帧，数据长度 0~8 </p>

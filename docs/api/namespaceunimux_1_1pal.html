@@ -166,6 +166,7 @@ Classes</h2></td></tr>
 <tr class="memitem:CANPort" id="r_CANPort"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1pal_1_1_c_a_n_port.html">CANPort</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">公用 CAN 端口接口  <a href="classunimux_1_1pal_1_1_c_a_n_port.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Clock" id="r_Clock"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1pal_1_1_clock.html">Clock</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">单调时钟端口:提供上电后的时间与短延时  <a href="classunimux_1_1pal_1_1_clock.html#details">More...</a><br /></td></tr>
 <tr class="memitem:CSPin" id="r_CSPin"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1pal_1_1_c_s_pin.html">CSPin</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">片选:把「哪条 <a class="el" href="classunimux_1_1pal_1_1_g_p_i_o.html" title="GPIO 端口接口">GPIO</a> 端口 + 哪个引脚 + 极性」绑成一个能直接用的对象  <a href="classunimux_1_1pal_1_1_c_s_pin.html#details">More...</a><br /></td></tr>
 <tr class="memitem:EraseUnit" id="r_EraseUnit"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1pal_1_1_erase_unit.html">EraseUnit</a></td></tr>
@@ -195,6 +196,7 @@ Classes</h2></td></tr>
 <tr class="memitem:TimerPort" id="r_TimerPort"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1pal_1_1_timer_port.html">TimerPort</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">硬件定时器周期中断端口  <a href="classunimux_1_1pal_1_1_timer_port.html#details">More...</a><br /></td></tr>
 <tr class="memitem:UARTPort" id="r_UARTPort"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1pal_1_1_u_a_r_t_port.html">UARTPort</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">字节流串口端口  <a href="classunimux_1_1pal_1_1_u_a_r_t_port.html#details">More...</a><br /></td></tr>
 <tr class="memitem:WatchdogPort" id="r_WatchdogPort"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1pal_1_1_watchdog_port.html">WatchdogPort</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">看门狗端口  <a href="classunimux_1_1pal_1_1_watchdog_port.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
@@ -242,6 +244,7 @@ Enumerations</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:a457526d2b8f2788876936acd82ee1362" id="r_a457526d2b8f2788876936acd82ee1362"><td class="memItemLeft"><a id="a457526d2b8f2788876936acd82ee1362" name="a457526d2b8f2788876936acd82ee1362"></a>
 constexpr <a class="el" href="structunimux_1_1pal_1_1_pin.html">Pin</a>&#160;</td><td class="memItemRight"><b>NO_PIN</b> {0xFFFFU}</td></tr>
+<tr class="memdesc:a457526d2b8f2788876936acd82ee1362"><td class="mdescLeft">&#160;</td><td class="mdescRight">无效引脚,取代借 0xFFFF 当片选哨兵的旧写法 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>平台抽象层:上层只依赖端口契约,不接触任何 HAL 类型。 </p>

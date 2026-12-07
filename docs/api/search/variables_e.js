@@ -1,8 +1,9 @@
 var searchData=
 [
-  ['period_0',['period',['../structunimux_1_1system_1_1_task_health.html#a3a94bd3a798520ce121f45ec5ba0b2a7',1,'unimux::system::TaskHealth::period'],['../structunimux_1_1system_1_1_runtime_task_config.html#a8952ffa8709fd59b77743ad5801a1de5',1,'unimux::system::RuntimeTaskConfig::period'],['../structunimux_1_1system_1_1_sample_channel_config.html#a7676b0eacd8694b7c36c6ce97f2ff985',1,'unimux::system::SampleChannelConfig::period']]],
-  ['pi_1',['PI',['../namespaceunimux_1_1core.html#a28ae8ea82b1da35043179df18f81c798',1,'unimux::core::PI'],['../namespaceunimux_1_1algorithm.html#a28ae8ea82b1da35043179df18f81c798',1,'unimux::algorithm::PI']]],
-  ['position_2',['position',['../structunimux_1_1module_1_1_actuator_target.html#ad8404f620a889cd74fafe8c89899c101',1,'unimux::module::ActuatorTarget::position'],['../structunimux_1_1module_1_1_actuator_command.html#a266d313e8dc150e926d82de6f0d01943',1,'unimux::module::ActuatorCommand::position']]],
-  ['position_5fgains_3',['position_gains',['../structunimux_1_1module_1_1_actuator_params.html#ac66dccba24523a97279443c427b89429',1,'unimux::module::ActuatorParams']]],
-  ['priority_4',['priority',['../structunimux_1_1system_1_1_runtime_task_config.html#a82d62451d1c7d7b1fc76d2f5f1d28744',1,'unimux::system::RuntimeTaskConfig']]]
+  ['packet_5fsize_0',['PACKET_SIZE',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#afc96fddd43aeeeb35ada2dbe35c673a8',1,'unimux::pal::stm32::STM32USBCDC']]],
+  ['period_1',['period',['../structunimux_1_1system_1_1_task_health.html#a3a94bd3a798520ce121f45ec5ba0b2a7',1,'unimux::system::TaskHealth::period'],['../structunimux_1_1system_1_1_runtime_task_config.html#a8952ffa8709fd59b77743ad5801a1de5',1,'unimux::system::RuntimeTaskConfig::period'],['../structunimux_1_1system_1_1_sample_channel_config.html#a7676b0eacd8694b7c36c6ce97f2ff985',1,'unimux::system::SampleChannelConfig::period']]],
+  ['pi_2',['PI',['../namespaceunimux_1_1core.html#a28ae8ea82b1da35043179df18f81c798',1,'unimux::core::PI'],['../namespaceunimux_1_1algorithm.html#a28ae8ea82b1da35043179df18f81c798',1,'unimux::algorithm::PI']]],
+  ['position_3',['position',['../structunimux_1_1module_1_1_actuator_target.html#ad8404f620a889cd74fafe8c89899c101',1,'unimux::module::ActuatorTarget::position'],['../structunimux_1_1module_1_1_actuator_command.html#a266d313e8dc150e926d82de6f0d01943',1,'unimux::module::ActuatorCommand::position']]],
+  ['position_5fgains_4',['position_gains',['../structunimux_1_1module_1_1_actuator_params.html#ac66dccba24523a97279443c427b89429',1,'unimux::module::ActuatorParams']]],
+  ['priority_5',['priority',['../structunimux_1_1system_1_1_runtime_task_config.html#a82d62451d1c7d7b1fc76d2f5f1d28744',1,'unimux::system::RuntimeTaskConfig']]]
 ];

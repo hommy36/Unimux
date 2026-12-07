@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['value_0',['value',['../structunimux_1_1system_1_1_snapshot_1_1_reading.html#a42d8fffae8124224671019a1c8d68b6f',1,'unimux::system::Snapshot::Reading::value'],['../structunimux_1_1system_1_1_param.html#aef7741d229a58015ed2c9287ce036a4f',1,'unimux::system::Param::value']]],
+  ['value_0',['value',['../structunimux_1_1pal_1_1_c_a_n_id.html#ad92fda93430892c9f6a543346ba5eb94',1,'unimux::pal::CANId::value'],['../structunimux_1_1system_1_1_snapshot_1_1_reading.html#a42d8fffae8124224671019a1c8d68b6f',1,'unimux::system::Snapshot::Reading::value'],['../structunimux_1_1system_1_1_param.html#aef7741d229a58015ed2c9287ce036a4f',1,'unimux::system::Param::value']]],
   ['velocity_1',['velocity',['../structunimux_1_1module_1_1_actuator_target.html#a0521cc53a5269ad6ab1a1ad0df525262',1,'unimux::module::ActuatorTarget::velocity'],['../structunimux_1_1module_1_1_actuator_command.html#a9fe31bf22312ffe2909658cbc02f608e',1,'unimux::module::ActuatorCommand::velocity']]],
   ['velocity_5fgains_2',['velocity_gains',['../structunimux_1_1module_1_1_actuator_params.html#a856d7890f04913e94e4e8aa1517d2718',1,'unimux::module::ActuatorParams']]],
   ['velocity_5flimit_3',['velocity_limit',['../structunimux_1_1module_1_1_actuator_params.html#af3fb96a1d0986156c09cbb71ff39f263',1,'unimux::module::ActuatorParams']]],

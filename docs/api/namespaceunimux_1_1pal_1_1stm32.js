@@ -17,5 +17,6 @@ var namespaceunimux_1_1pal_1_1stm32 =
     [ "is_blocking_forbidden_context", "namespaceunimux_1_1pal_1_1stm32.html#a3aee415f77f9351fe756304a8bd9fb41", null ],
     [ "make_pin", "namespaceunimux_1_1pal_1_1stm32.html#a7764ee1f98c9e7766795609cca118f10", null ],
     [ "pin_number", "namespaceunimux_1_1pal_1_1stm32.html#a5ddf79e0acad77dd6d66fcac31cd5f78", null ],
-    [ "pin_port", "namespaceunimux_1_1pal_1_1stm32.html#a8b960031138618dea1e2b4c3ed520195", null ]
+    [ "pin_port", "namespaceunimux_1_1pal_1_1stm32.html#a8b960031138618dea1e2b4c3ed520195", null ],
+    [ "MAX_PIN", "namespaceunimux_1_1pal_1_1stm32.html#a955e35fe6edd6f8a70118b1d696829fa", null ]
 ];

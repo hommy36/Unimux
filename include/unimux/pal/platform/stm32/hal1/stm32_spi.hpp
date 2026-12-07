@@ -29,8 +29,7 @@ namespace unimux::pal::stm32
 class STM32SPI final : public SPIPort
 {
 public:
-    // DMA 缓冲区大小
-    static constexpr std::size_t DMA_STAGE_SIZE = 256U;
+    static constexpr std::size_t DMA_STAGE_SIZE = 256U;    ///< DMA 分块上限,超过就拆成多块独立传输
 
     /**
      * @brief 构造函数。
@@ -49,7 +48,7 @@ public:
     /**
      * @brief 异步传输。
      * @param request 传输请求。
-     * @param done 传输完成回调。
+     * @param callback 传输完成回调。
      * @return core::Status 状态。
      */
     core::Status submit(const SPIRequest &request, SPICompletion callback) noexcept override;
@@ -66,8 +65,9 @@ public:
      */
     [[nodiscard]] bool is_busy() const noexcept override;
 
-    // 供 HAL 回调入口使用,按句柄找到实例并收尾。
+    /// 传输完成,供 HAL 回调入口转接,按句柄找到实例并收尾
     static void dispatch_complete(SPI_HandleTypeDef *handle) noexcept;
+    /// 总线错误,供 HAL 回调入口转接
     static void dispatch_error(SPI_HandleTypeDef *handle) noexcept;
 
 protected:

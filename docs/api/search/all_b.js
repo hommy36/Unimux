@@ -15,11 +15,12 @@ var searchData=
   ['bmi088config_12',['BMI088Config',['../structunimux_1_1device_1_1_b_m_i088_config.html',1,'unimux::device']]],
   ['bmi088drdycontrol_13',['BMI088DrdyControl',['../namespaceunimux_1_1device.html#aaac841775851775416dd3d59300bccbc',1,'unimux::device']]],
   ['bool_20in_5fisr_14',['2.2 fire(bool in_isr)',['../md_docs_2core_2event__hook.html#autotoc_md394',1,'']]],
-  ['buffer_5fbytes_15',['BUFFER_BYTES',['../classunimux_1_1system_1_1_param_store.html#adbcda1299b64076c6e1554357a0afaba',1,'unimux::system::ParamStore']]],
-  ['busy_16',['Busy',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0ad8a942ef2b04672adfafef0ad817a407',1,'unimux::core']]],
-  ['butterworthhighpass_17',['ButterworthHighPass',['../structunimux_1_1algorithm_1_1_butterworth_high_pass.html',1,'unimux::algorithm::ButterworthHighPass'],['../md_docs_2algorithm_2high__pass.html#autotoc_md194',1,'ButterworthHighPass']]],
-  ['butterworthlowpass_18',['ButterworthLowPass',['../structunimux_1_1algorithm_1_1_butterworth_low_pass.html',1,'unimux::algorithm::ButterworthLowPass'],['../md_docs_2algorithm_2low__pass.html#autotoc_md211',1,'ButterworthLowPass']]],
-  ['bytes_20hpp_19',['bytes.hpp',['../md_docs_2core_2bytes.html',1,'core']]],
-  ['bytes_2ehpp_20',['bytes.hpp',['../bytes_8hpp.html',1,'']]],
-  ['byteview_21',['ByteView',['../namespaceunimux_1_1core.html#a2d654b2c80a6edb7654ce59e0a4b6dd9',1,'unimux::core']]]
+  ['brs_15',['brs',['../structunimux_1_1pal_1_1_c_a_n_f_d_frame.html#a1b6efe6044ed1fd52846d616d5f37cb6',1,'unimux::pal::CANFDFrame']]],
+  ['buffer_5fbytes_16',['BUFFER_BYTES',['../classunimux_1_1system_1_1_param_store.html#adbcda1299b64076c6e1554357a0afaba',1,'unimux::system::ParamStore']]],
+  ['busy_17',['Busy',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0ad8a942ef2b04672adfafef0ad817a407',1,'unimux::core']]],
+  ['butterworthhighpass_18',['ButterworthHighPass',['../structunimux_1_1algorithm_1_1_butterworth_high_pass.html',1,'unimux::algorithm::ButterworthHighPass'],['../md_docs_2algorithm_2high__pass.html#autotoc_md194',1,'ButterworthHighPass']]],
+  ['butterworthlowpass_19',['ButterworthLowPass',['../structunimux_1_1algorithm_1_1_butterworth_low_pass.html',1,'unimux::algorithm::ButterworthLowPass'],['../md_docs_2algorithm_2low__pass.html#autotoc_md211',1,'ButterworthLowPass']]],
+  ['bytes_20hpp_20',['bytes.hpp',['../md_docs_2core_2bytes.html',1,'core']]],
+  ['bytes_2ehpp_21',['bytes.hpp',['../bytes_8hpp.html',1,'']]],
+  ['byteview_22',['ByteView',['../namespaceunimux_1_1core.html#a2d654b2c80a6edb7654ce59e0a4b6dd9',1,'unimux::core']]]
 ];

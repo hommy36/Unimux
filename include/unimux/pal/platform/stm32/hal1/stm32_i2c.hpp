@@ -31,7 +31,7 @@ namespace unimux::pal::stm32
 class STM32I2C final : public I2CPort
 {
 public:
-    static constexpr std::size_t DMA_STAGE_SIZE = 128U;
+    static constexpr std::size_t DMA_STAGE_SIZE = 128U;    ///< DMA 分块上限,超过就拆成多块独立传输
 
     /**
      * @brief 构造函数
@@ -92,7 +92,7 @@ public:
     /**
      * @brief 主机提交请求
      * @param request 请求
-     * @param done 完成回调
+     * @param callback 完成回调
      * @return core::Status 状态
      */
     core::Status submit(const I2CRequest &request, I2CCompletion callback) noexcept override;
@@ -110,11 +110,15 @@ public:
      */
     [[nodiscard]] bool is_busy() const noexcept override;
 
-    // 供 HAL 回调入口使用,按句柄找到实例并收尾。
+    /// 发送完成,供 HAL 回调入口转接
     static void dispatch_tx_complete(I2C_HandleTypeDef *handle) noexcept;
+    /// 接收完成,供 HAL 回调入口转接
     static void dispatch_rx_complete(I2C_HandleTypeDef *handle) noexcept;
+    /// 寄存器读的接收完成,供 HAL 回调入口转接
     static void dispatch_mem_rx_complete(I2C_HandleTypeDef *handle) noexcept;
+    /// 总线错误,供 HAL 回调入口转接,按句柄找到实例并收尾
     static void dispatch_error(I2C_HandleTypeDef *handle) noexcept;
+    /// 传输中止,供 HAL 回调入口转接
     static void dispatch_abort(I2C_HandleTypeDef *handle) noexcept;
 
 private:

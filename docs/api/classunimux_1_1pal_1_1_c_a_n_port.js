@@ -1,5 +1,6 @@
 var classunimux_1_1pal_1_1_c_a_n_port =
 [
+    [ "FDRXCallback", "classunimux_1_1pal_1_1_c_a_n_port.html#a3c36bc36fc2de874ff370e5c8462ceec", null ],
     [ "RXCallback", "classunimux_1_1pal_1_1_c_a_n_port.html#a87c53d3cda1c62de91aa2ecb1f567f6e", null ],
     [ "dropped", "classunimux_1_1pal_1_1_c_a_n_port.html#ad7184f35e4d6e7ced9929bab67222307", null ],
     [ "error_events", "classunimux_1_1pal_1_1_c_a_n_port.html#aff72f87ffec08de3365b4115d79facc1", null ],

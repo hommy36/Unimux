@@ -5,5 +5,9 @@ var searchData=
   ['timestamp_2',['timestamp',['../structunimux_1_1module_1_1_attitude_state.html#a45847a16f2314b419994767fbebd09bb',1,'unimux::module::AttitudeState']]],
   ['torque_3',['torque',['../structunimux_1_1module_1_1_actuator_target.html#a4bc80a9f1613af1d1b139d37f04d233d',1,'unimux::module::ActuatorTarget::torque'],['../structunimux_1_1module_1_1_actuator_command.html#a90a68b377b15a9ae28253bf1013003f2',1,'unimux::module::ActuatorCommand::torque']]],
   ['torque_5flimit_4',['torque_limit',['../structunimux_1_1module_1_1_actuator_params.html#ab194b6483cf64f9accf1c6dcd50fc279',1,'unimux::module::ActuatorParams']]],
-  ['triggers_5',['triggers',['../structunimux_1_1system_1_1_health_state.html#ac767a7763c0c470c2da2a75884a20b4f',1,'unimux::system::HealthState']]]
+  ['triggers_5',['triggers',['../structunimux_1_1system_1_1_health_state.html#ac767a7763c0c470c2da2a75884a20b4f',1,'unimux::system::HealthState']]],
+  ['tx_6',['tx',['../structunimux_1_1pal_1_1_i2_c_request.html#a031675b81b32941081075b29789dd262',1,'unimux::pal::I2CRequest::tx'],['../structunimux_1_1pal_1_1_s_p_i_segment.html#a89c966dce797d3c40db42ccb861aa260',1,'unimux::pal::SPISegment::tx']]],
+  ['tx_5fsize_7',['tx_size',['../structunimux_1_1pal_1_1_i2_c_request.html#a58cda6706885f2959efc4ce767267c43',1,'unimux::pal::I2CRequest::tx_size'],['../structunimux_1_1pal_1_1_s_p_i_segment.html#ac1cd4ea4d195030a4a271780c6ce352e',1,'unimux::pal::SPISegment::tx_size']]],
+  ['tx_5fslot_5fsize_8',['TX_SLOT_SIZE',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a122f61163300144011d7002b037cf29d',1,'unimux::pal::stm32::STM32UART::TX_SLOT_SIZE'],['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#a18ae591d28953e995a286d25d5d723b7',1,'unimux::pal::stm32::STM32USBCDC::TX_SLOT_SIZE']]],
+  ['tx_5fslots_9',['TX_SLOTS',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a7e0f39facff91468980ea95a70f3c60d',1,'unimux::pal::stm32::STM32UART::TX_SLOTS'],['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_s_b_c_d_c.html#ad8d9597857901cf31b049a1002f952db',1,'unimux::pal::stm32::STM32USBCDC::TX_SLOTS']]]
 ];

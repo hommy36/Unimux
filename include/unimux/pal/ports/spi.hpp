@@ -34,10 +34,10 @@ namespace unimux::pal
  */
 struct SPISegment
 {
-    const std::uint8_t *tx{nullptr};    // 发送缓冲区，为空表示只接收
-    std::size_t tx_size{0};             // 发送字节数
-    std::uint8_t *rx{nullptr};          // 接收缓冲区，为空表示只发送
-    std::size_t rx_size{0};             // 接收字节数
+    const std::uint8_t *tx{nullptr};    ///< 发送缓冲区,为空表示只接收
+    std::size_t tx_size{0};             ///< 发送字节数
+    std::uint8_t *rx{nullptr};          ///< 接收缓冲区,为空表示只发送
+    std::size_t rx_size{0};             ///< 接收字节数
 };
 
 /**
@@ -46,9 +46,8 @@ struct SPISegment
  */
 struct SPIRequest
 {
-    // 片选对象。nullptr 表示本次事务不控制片选,由调用方自己拉电平。
-    const CSPin *cs{nullptr};
-    std::span<const SPISegment> segments;    // 传输段
+    const CSPin *cs{nullptr};                ///< 片选对象,nullptr 表示本次事务不控制片选,由调用方自己拉电平
+    std::span<const SPISegment> segments;    ///< 传输段,按顺序在同一片选窗口内执行
 };
 
 /**

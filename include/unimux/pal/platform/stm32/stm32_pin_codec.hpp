@@ -71,10 +71,14 @@ constexpr std::uint8_t pin_number(Pin pin) noexcept
     return static_cast<std::uint8_t>(pin.raw & 0x0FU);
 }
 
-// 合法编码的上界，超过说明 ID 里有越界的高位
+/// 合法编码的上界,超过说明 ID 里有越界的高位
 inline constexpr Pin MAX_PIN = make_pin(Port::K, 15);
 
-// 引脚常量，命名与 CubeMX 一致
+/**
+ * @brief 为指定端口批量声明 Pin 常量
+ * @param port Port 枚举里的端口名
+ * @param upper 常量前缀,与 CubeMX 的命名一致
+ */
 #define UNIMUX_STM32_PORT_PINS(port, upper)                    \
     inline constexpr Pin upper##0 {make_pin(Port::port, 0)};   \
     inline constexpr Pin upper##1 {make_pin(Port::port, 1)};   \

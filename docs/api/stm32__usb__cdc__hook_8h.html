@@ -164,17 +164,109 @@ Include dependency graph for stm32_usb_cdc_hook.h:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ac0bb6c740fd54f6ba70f38c5b18fbbd8" id="r_ac0bb6c740fd54f6ba70f38c5b18fbbd8"><td class="memItemLeft"><a id="ac0bb6c740fd54f6ba70f38c5b18fbbd8" name="ac0bb6c740fd54f6ba70f38c5b18fbbd8"></a>
-void&#160;</td><td class="memItemRight"><b>UnimuxUSBCDC_Receive</b> (USBD_HandleTypeDef *handle, const uint8_t *data, uint32_t size)</td></tr>
-<tr class="memitem:abcc5bceda652e84a0aade116f5f35ced" id="r_abcc5bceda652e84a0aade116f5f35ced"><td class="memItemLeft"><a id="abcc5bceda652e84a0aade116f5f35ced" name="abcc5bceda652e84a0aade116f5f35ced"></a>
-void&#160;</td><td class="memItemRight"><b>UnimuxUSBCDC_TransmitCplt</b> (USBD_HandleTypeDef *handle)</td></tr>
-<tr class="memitem:a85ba16b23a15f67fd3434c83b01e9aa0" id="r_a85ba16b23a15f67fd3434c83b01e9aa0"><td class="memItemLeft"><a id="a85ba16b23a15f67fd3434c83b01e9aa0" name="a85ba16b23a15f67fd3434c83b01e9aa0"></a>
-void&#160;</td><td class="memItemRight"><b>UnimuxUSBCDC_ControlLineState</b> (USBD_HandleTypeDef *handle, uint8_t dtr)</td></tr>
+<tr class="memitem:ac0bb6c740fd54f6ba70f38c5b18fbbd8" id="r_ac0bb6c740fd54f6ba70f38c5b18fbbd8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac0bb6c740fd54f6ba70f38c5b18fbbd8">UnimuxUSBCDC_Receive</a> (USBD_HandleTypeDef *handle, const uint8_t *data, uint32_t size)</td></tr>
+<tr class="memdesc:ac0bb6c740fd54f6ba70f38c5b18fbbd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">收到一帧 USB 数据,由 CDC_Receive_FS 转发  <br /></td></tr>
+<tr class="memitem:abcc5bceda652e84a0aade116f5f35ced" id="r_abcc5bceda652e84a0aade116f5f35ced"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abcc5bceda652e84a0aade116f5f35ced">UnimuxUSBCDC_TransmitCplt</a> (USBD_HandleTypeDef *handle)</td></tr>
+<tr class="memdesc:abcc5bceda652e84a0aade116f5f35ced"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送完成,由 CDC_TransmitCplt_FS 转发  <br /></td></tr>
+<tr class="memitem:a85ba16b23a15f67fd3434c83b01e9aa0" id="r_a85ba16b23a15f67fd3434c83b01e9aa0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a85ba16b23a15f67fd3434c83b01e9aa0">UnimuxUSBCDC_ControlLineState</a> (USBD_HandleTypeDef *handle, uint8_t dtr)</td></tr>
+<tr class="memdesc:a85ba16b23a15f67fd3434c83b01e9aa0"><td class="mdescLeft">&#160;</td><td class="mdescRight">主机改变控制线状态,由 CDC_Control_FS 在 SET_CONTROL_LINE_STATE 时转发  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供 STM32 HAL1 USB CDC 的板级钩子声明。 </p>
 <dl class="section date"><dt>Date</dt><dd>2026-12-04 </dd></dl>
-</div></div><!-- contents -->
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a85ba16b23a15f67fd3434c83b01e9aa0" name="a85ba16b23a15f67fd3434c83b01e9aa0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85ba16b23a15f67fd3434c83b01e9aa0">&#9670;&#160;</a></span>UnimuxUSBCDC_ControlLineState()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void UnimuxUSBCDC_ControlLineState </td>
+          <td>(</td>
+          <td class="paramtype">USBD_HandleTypeDef *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>dtr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>主机改变控制线状态,由 CDC_Control_FS 在 SET_CONTROL_LINE_STATE 时转发 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">handle</td><td>USB 设备句柄 </td></tr>
+    <tr><td class="paramname">dtr</td><td>非 0 表示主机已打开端口 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ac0bb6c740fd54f6ba70f38c5b18fbbd8" name="ac0bb6c740fd54f6ba70f38c5b18fbbd8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac0bb6c740fd54f6ba70f38c5b18fbbd8">&#9670;&#160;</a></span>UnimuxUSBCDC_Receive()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void UnimuxUSBCDC_Receive </td>
+          <td>(</td>
+          <td class="paramtype">USBD_HandleTypeDef *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint8_t *</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>收到一帧 USB 数据,由 CDC_Receive_FS 转发 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">handle</td><td>USB 设备句柄 </td></tr>
+    <tr><td class="paramname">data</td><td>接收缓冲区 </td></tr>
+    <tr><td class="paramname">size</td><td>字节数 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="abcc5bceda652e84a0aade116f5f35ced" name="abcc5bceda652e84a0aade116f5f35ced"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abcc5bceda652e84a0aade116f5f35ced">&#9670;&#160;</a></span>UnimuxUSBCDC_TransmitCplt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void UnimuxUSBCDC_TransmitCplt </td>
+          <td>(</td>
+          <td class="paramtype">USBD_HandleTypeDef *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>发送完成,由 CDC_TransmitCplt_FS 转发 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">handle</td><td>USB 设备句柄 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>

@@ -37,11 +37,11 @@ namespace unimux::pal
  */
 struct CANId
 {
-    static constexpr std::uint32_t standard_max = 0x7FF;         // 标准帧最大 11 位
-    static constexpr std::uint32_t extended_max = 0x1FFFFFFF;    // 扩展帧最大 29 位
+    static constexpr std::uint32_t standard_max = 0x7FF;         ///< 标准帧 id 上限,11 位
+    static constexpr std::uint32_t extended_max = 0x1FFFFFFF;    ///< 扩展帧 id 上限,29 位
 
-    std::uint32_t value{0};     // CAN id 值
-    bool is_extended{false};    // 是否为扩展帧
+    std::uint32_t value{0};     ///< id 数值,是否有效由 is_valid() 按帧类型判断
+    bool is_extended{false};    ///< 是否为扩展帧
 
     /**
      * @brief 检查帧id是否为有效值
@@ -66,9 +66,9 @@ struct CANId
  */
 struct CANFrame
 {
-    CANId id{};                // CAN id 值
-    std::uint8_t data[8]{};    // 数据段
-    std::uint8_t size{0};      // 数据长度
+    CANId id{};                ///< 帧标识
+    std::uint8_t data[8]{};    ///< 数据段,只前 size 字节有效
+    std::uint8_t size{0};      ///< 有效数据长度,0 到 8
 };
 
 /**
@@ -76,12 +76,12 @@ struct CANFrame
  */
 struct CANFDFrame
 {
-    static constexpr std::size_t MAX_DATA = 64U;    // 单帧数据上限
+    static constexpr std::size_t MAX_DATA = 64U;    ///< 单帧数据上限
 
-    CANId id{};                       // CAN id 值
-    std::uint8_t data[MAX_DATA]{};    // 数据段
-    std::uint8_t size{0};             // 数据长度
-    bool brs{false};                  // 数据段是否变速
+    CANId id{};                       ///< 帧标识
+    std::uint8_t data[MAX_DATA]{};    ///< 数据段,只前 size 字节有效
+    std::uint8_t size{0};             ///< 有效数据长度,0 到 64
+    bool brs{false};                  ///< 数据段是否变速,即 CAN FD 的 BRS 位
 };
 
 /**
@@ -123,6 +123,7 @@ public:
      *       队列满时帧照旧丢弃并计入 dropped(),但回调仍然 fire——帧按引用传入,不丢数据。
      */
     using RXCallback = core::Callback<void(bool in_isr, const CANFrame &) noexcept>;
+    /// 经典帧接收回调签名,语义见上方 RXCallback 的说明
     using FDRXCallback = core::Callback<void(bool in_isr, const CANFDFrame &) noexcept>;
 
     /**
@@ -160,9 +161,8 @@ public:
 
     /**
      * @brief 发送 CAN FD 帧，等待邮箱为空直到超过规定时间
-     * @note 默认不支持 FD 帧，如果后端支持要自行覆写该函数
-     * @param frame 要发送的 CAN FD 帧
-     * @param timeout 超时时间
+     * @note 默认不支持 FD 帧，如果后端支持要自行覆写该函数。
+     *       两个形参未命名,含义与经典帧版本一致:第一个是要发送的 FD 帧,第二个是超时时间。
      * @return core::Status 发送状态
      */
     [[nodiscard]] virtual core::Status send(const CANFDFrame &, core::Duration) noexcept

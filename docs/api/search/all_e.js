@@ -20,8 +20,9 @@ var searchData=
   ['eventflag_17',['EventFlag',['../md_docs_2core_2event__hook.html#autotoc_md397',1,'3. EventFlag'],['../classunimux_1_1core_1_1_event_flag.html',1,'unimux::core::EventFlag']]],
   ['eventhook_18',['EventHook',['../md_docs_2core_2event__hook.html#autotoc_md392',1,'2. EventHook'],['../md_docs_2system_2runtime.html#autotoc_md725',1,'3.1 绑成 EventHook'],['../classunimux_1_1core_1_1_event_hook.html',1,'unimux::core::EventHook'],['../classunimux_1_1core_1_1_event_hook.html#a535dfedfddfedf9e9cc47f1071c12e89',1,'unimux::core::EventHook::EventHook()']]],
   ['expire_19',['expire',['../classunimux_1_1module_1_1_attitude.html#a41a7b9aaa3af62e854f695f903e496a9',1,'unimux::module::Attitude']]],
-  ['exti_20线共享规则_20',['3. EXTI 线共享规则',['../md_docs_2pal_2exti.html#autotoc_md611',1,'']]],
-  ['exti_2ehpp_21',['exti.hpp',['../exti_8hpp.html',1,'']]],
-  ['exticallback_22',['EXTICallback',['../namespaceunimux_1_1pal.html#a02ada49cf87c49a70f52a370e7d799e7',1,'unimux::pal']]],
-  ['extiport_23',['EXTIPort',['../classunimux_1_1pal_1_1_e_x_t_i_port.html',1,'unimux::pal']]]
+  ['extended_5fmax_20',['extended_max',['../structunimux_1_1pal_1_1_c_a_n_id.html#ae490a25da3cb646d9b8f6f4592b3d193',1,'unimux::pal::CANId']]],
+  ['exti_20线共享规则_21',['3. EXTI 线共享规则',['../md_docs_2pal_2exti.html#autotoc_md611',1,'']]],
+  ['exti_2ehpp_22',['exti.hpp',['../exti_8hpp.html',1,'']]],
+  ['exticallback_23',['EXTICallback',['../namespaceunimux_1_1pal.html#a02ada49cf87c49a70f52a370e7d799e7',1,'unimux::pal']]],
+  ['extiport_24',['EXTIPort',['../classunimux_1_1pal_1_1_e_x_t_i_port.html',1,'unimux::pal']]]
 ];

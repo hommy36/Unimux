@@ -71,8 +71,8 @@
  */
 namespace unimux::pal::platform
 {
-using Clock = stm32::STM32Clock;
-using UARTMode = pal::UARTMode;
+using Clock = stm32::STM32Clock;      ///< 单调时钟
+using UARTMode = pal::UARTMode;      ///< 串口搬运方式
 
 #if defined(HAL_ADC_MODULE_ENABLED)
 using ADC = stm32::STM32ADC;
@@ -109,7 +109,7 @@ using UART = stm32::STM32UART;
 using USBCDC = stm32::STM32USBCDC;
 #endif
 #if defined(HAL_IWDG_MODULE_ENABLED)
-using Watchdog = stm32::STM32IWDG;
+using Watchdog = stm32::STM32IWDG;    ///< 独立看门狗
 #endif
 #if defined(HAL_TIM_MODULE_ENABLED)
 // Timer 是「周期中断」端口,和 PWM 共用 TIM 外设但语义不同:一个要更新中断,一个要输出波形。

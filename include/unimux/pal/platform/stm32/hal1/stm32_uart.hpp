@@ -29,14 +29,13 @@ namespace unimux::pal::stm32
 class STM32UART final : public UARTPort
 {
 public:
-    static constexpr std::size_t RX_CAPACITY = 256U;
+    static constexpr std::size_t RX_CAPACITY = 256U;      ///< 接收环形缓冲容量
 
-    static constexpr std::size_t DMA_RX_SIZE = 128U;
+    static constexpr std::size_t DMA_RX_SIZE = 128U;      ///< 单次 DMA 接收的长度
 
-    // 发送队列槽位数
-    static constexpr std::size_t TX_SLOTS = 3U;
+    static constexpr std::size_t TX_SLOTS = 3U;           ///< 发送队列槽位数
 
-    static constexpr std::size_t TX_SLOT_SIZE = 128U;
+    static constexpr std::size_t TX_SLOT_SIZE = 128U;     ///< 每个发送槽的字节数
 
     /**
      * @brief 构造函数。
@@ -157,10 +156,13 @@ public:
      */
     void set_event_hook(core::EventHook hook) noexcept override;
 
-    // 供 HAL 回调入口使用,按句柄找到实例并收尾。
+    /// 接收完成,供 HAL 回调入口转接
     static void dispatch_rx(UART_HandleTypeDef *handle) noexcept;
+    /// 空闲线检测,交付已收到的字节并重挂 DMA
     static void dispatch_rx_event(UART_HandleTypeDef *handle, std::uint16_t size) noexcept;
+    /// 发送完成,出队并启动下一帧
     static void dispatch_tx(UART_HandleTypeDef *handle) noexcept;
+    /// 总线错误,供 HAL 回调入口转接,按句柄找到实例并收尾
     static void dispatch_error(UART_HandleTypeDef *handle) noexcept;
 
 private:

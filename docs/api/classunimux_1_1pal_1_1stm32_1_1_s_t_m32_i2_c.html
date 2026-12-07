@@ -198,19 +198,25 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ae9a07e6394cbfab0e92fd60f27492074" id="r_ae9a07e6394cbfab0e92fd60f27492074"><td class="memItemLeft"><a id="ae9a07e6394cbfab0e92fd60f27492074" name="ae9a07e6394cbfab0e92fd60f27492074"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_tx_complete</b> (I2C_HandleTypeDef *handle) noexcept</td></tr>
+<tr class="memdesc:ae9a07e6394cbfab0e92fd60f27492074"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送完成,供 HAL 回调入口转接 <br /></td></tr>
 <tr class="memitem:add2e6924e0a8645f68131df6f1c72105" id="r_add2e6924e0a8645f68131df6f1c72105"><td class="memItemLeft"><a id="add2e6924e0a8645f68131df6f1c72105" name="add2e6924e0a8645f68131df6f1c72105"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_rx_complete</b> (I2C_HandleTypeDef *handle) noexcept</td></tr>
+<tr class="memdesc:add2e6924e0a8645f68131df6f1c72105"><td class="mdescLeft">&#160;</td><td class="mdescRight">接收完成,供 HAL 回调入口转接 <br /></td></tr>
 <tr class="memitem:a8e3dc4893afd8eef91a93cd93eb7b931" id="r_a8e3dc4893afd8eef91a93cd93eb7b931"><td class="memItemLeft"><a id="a8e3dc4893afd8eef91a93cd93eb7b931" name="a8e3dc4893afd8eef91a93cd93eb7b931"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_mem_rx_complete</b> (I2C_HandleTypeDef *handle) noexcept</td></tr>
+<tr class="memdesc:a8e3dc4893afd8eef91a93cd93eb7b931"><td class="mdescLeft">&#160;</td><td class="mdescRight">寄存器读的接收完成,供 HAL 回调入口转接 <br /></td></tr>
 <tr class="memitem:ae5ec2931e12e4bd8baa42183f1d63926" id="r_ae5ec2931e12e4bd8baa42183f1d63926"><td class="memItemLeft"><a id="ae5ec2931e12e4bd8baa42183f1d63926" name="ae5ec2931e12e4bd8baa42183f1d63926"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_error</b> (I2C_HandleTypeDef *handle) noexcept</td></tr>
+<tr class="memdesc:ae5ec2931e12e4bd8baa42183f1d63926"><td class="mdescLeft">&#160;</td><td class="mdescRight">总线错误,供 HAL 回调入口转接,按句柄找到实例并收尾 <br /></td></tr>
 <tr class="memitem:aa5e276f681fb9d982d36e6e35cca5d53" id="r_aa5e276f681fb9d982d36e6e35cca5d53"><td class="memItemLeft"><a id="aa5e276f681fb9d982d36e6e35cca5d53" name="aa5e276f681fb9d982d36e6e35cca5d53"></a>
 static void&#160;</td><td class="memItemRight"><b>dispatch_abort</b> (I2C_HandleTypeDef *handle) noexcept</td></tr>
+<tr class="memdesc:aa5e276f681fb9d982d36e6e35cca5d53"><td class="mdescLeft">&#160;</td><td class="mdescRight">传输中止,供 HAL 回调入口转接 <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a457989772c21392409c6b5c0d044001f" id="r_a457989772c21392409c6b5c0d044001f"><td class="memItemLeft"><a id="a457989772c21392409c6b5c0d044001f" name="a457989772c21392409c6b5c0d044001f"></a>
 static constexpr std::size_t&#160;</td><td class="memItemRight"><b>DMA_STAGE_SIZE</b> = 128U</td></tr>
+<tr class="memdesc:a457989772c21392409c6b5c0d044001f"><td class="mdescLeft">&#160;</td><td class="mdescRight">DMA 分块上限,超过就拆成多块独立传输 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>7 位地址 I2C 主机 STM32 HAL1 实现:阻塞接口走 HAL 轮询,异步接口走 DMA。 </p>
@@ -427,7 +433,7 @@ static constexpr std::size_t&#160;</td><td class="memItemRight"><b>DMA_STAGE_SIZ
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">request</td><td>请求 </td></tr>
-    <tr><td class="paramname">done</td><td>完成回调 </td></tr>
+    <tr><td class="paramname">callback</td><td>完成回调 </td></tr>
   </table>
   </dd>
 </dl>

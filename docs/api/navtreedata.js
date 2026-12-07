@@ -60,6 +60,7 @@ var NAVTREE =
       [ "File List", "files.html", "files_dup" ],
       [ "File Members", "globals.html", [
         [ "All", "globals.html", null ],
+        [ "Functions", "globals_func.html", null ],
         [ "Macros", "globals_defs.html", null ]
       ] ]
     ] ]
@@ -70,14 +71,14 @@ var NAVTREEINDEX =
 [
 "accel__gate_8hpp_source.html",
 "classunimux_1_1module_1_1_attitude.html#a04e8abda87378c70dc9e565ddb8ffdb4",
-"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i_w_d_g.html#a5000d0bced72d6d9b31b758d588488e4",
-"classunimux_1_1system_1_1_runtime.html#aed222fa24fcd4faa035d4cc4d9b2f323",
-"functions_n.html",
-"md_docs_2algorithm_2online.html#autotoc_md271",
-"md_docs_2device_2unitree__servo.html#autotoc_md539",
-"namespaceunimux_1_1core.html#aadb8158f52d768aabb966ed3c7e58f1e",
-"structunimux_1_1core_1_1_status.html",
-"structunimux_1_1system_1_1_sample_health.html#a13c6ce0f014205d8bf46cfec65fb2398"
+"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_i2_c.html#a4d18a574413bba978aba24794d3beee0",
+"classunimux_1_1system_1_1_mutex.html#aa0a9a42ca57dd1a280c7bca099c6fd9c",
+"dir_9d8ce47b2fae173340d99a34c4a19c6d.html",
+"md_docs_2algorithm_2kalman.html#autotoc_md196",
+"md_docs_2core_2units.html#autotoc_md458",
+"md_docs_2system_2runtime.html#autotoc_md724",
+"structunimux_1_1algorithm_1_1_kalman_filter.html",
+"structunimux_1_1pal_1_1_c_a_n_f_d_frame.html#ad7a226b2047615630051601c310125c7"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

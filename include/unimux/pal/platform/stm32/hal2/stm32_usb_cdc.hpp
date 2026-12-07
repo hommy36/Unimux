@@ -24,23 +24,28 @@
 
 namespace unimux::pal::stm32
 {
-// USBX Device Standalone。作为 UARTPort 的一个后端,收发和物理串口同一套接口。
-// 驱动是轮询式的:activate/deactivate/poll 和所有收发调用必须在同一个 USB 服务上下文里执行。
+/**
+ * @brief USBX Device 独立模式下的 USB CDC 虚拟串口
+ * @details 作为 UARTPort 的一个后端,收发和物理串口同一套接口。
+ * @note 驱动是轮询式的:activate、deactivate、poll 与所有收发调用必须在同一个 USB 服务上下文里执行。
+ */
 class STM32USBCDC final : public UARTPort
 {
 public:
-    static constexpr std::size_t TX_SLOTS = 3U;
-    static constexpr std::size_t TX_SLOT_SIZE = 256U;
-    static constexpr std::size_t PACKET_SIZE = 64U;
-    static constexpr std::size_t RX_CAPACITY = 512U;
+    static constexpr std::size_t TX_SLOTS = 3U;           ///< 发送队列槽位数
+    static constexpr std::size_t TX_SLOT_SIZE = 256U;     ///< 每个发送槽的字节数
+    static constexpr std::size_t PACKET_SIZE = 64U;       ///< 全速 Bulk 包长
+    static constexpr std::size_t RX_CAPACITY = 512U;      ///< 接收环形缓冲容量
 
     STM32USBCDC() = default;
     STM32USBCDC(const STM32USBCDC &) = delete;
     STM32USBCDC &operator=(const STM32USBCDC &) = delete;
 
+    /// USB 服务上下文里调用,接管已激活的 CDC 实例
     void activate(UX_SLAVE_CLASS_CDC_ACM &instance) noexcept;
+    /// USB 服务上下文里调用,交还实例并停止收发
     void deactivate(const UX_SLAVE_CLASS_CDC_ACM &instance) noexcept;
-    // 推进在途发送、补零长包并取出新收到的数据，需要周期调用。
+    /// 推进在途发送、补零长包并取出新收到的数据,需要周期调用
     void poll() noexcept;
 
     core::Status write(const std::uint8_t *data, std::size_t size) noexcept override;

@@ -372,6 +372,13 @@ html.dark-mode {
 	background-color: transparent;
 }
 
+/* doxygen 自带的页签(Main Page / Namespaces / Concepts / Classes / Files)与侧栏树重复,
+   放在顶栏里会占掉约 460px,窄于一行就横向溢出。这里只留同一菜单里的搜索框,
+   其余入口仍可从侧栏树(>=768px)与汉堡菜单(<768px)进入。 */
+#main-nav #main-menu > li:not(#searchBoxPos2) {
+	display: none !important;
+}
+
 #searchBoxPos2 {
 	display: flex;
 	align-items: center;
@@ -675,6 +682,13 @@ html.dark-mode .dotgraph img {
 /* ------------------------------------------------------------------ */
 /* 9. 响应式与打印                                                     */
 /* ------------------------------------------------------------------ */
+/* 项目副标题在放不下一行时收起;顶栏本身允许换行,任何宽度都不会横向溢出。 */
+@media (max-width: 1199px) {
+	#projectbrief {
+		display: none;
+	}
+}
+
 @media (max-width: 767px) {
 	#top {
 		flex-wrap: wrap;
@@ -713,17 +727,23 @@ html.dark-mode .dotgraph img {
 	}
 
 	/* doxygen 的 constrainPanelWidths 在窄屏把侧栏压到约 80px(保证正文不小于 280px),
-	   树标签要么被截断,要么换行后和展开箭头挤成竖排,两种都不可读。窄屏直接隐藏侧栏与
-	   分隔条:六个模块仍可从顶栏横向 chips 进入,其余入口走 doxygen 自带的汉堡菜单。
-	   用 !important 是因为 navtree.js 会把 margin-left/width 写成内联样式。 */
-	#side-nav,
+	   树标签要么被截断,要么换行后和展开箭头挤成竖排,两种都不可读。窄屏把侧栏移出视口:
+	   六个模块仍可从顶栏横向 chips 进入,其余入口走 doxygen 自带的汉堡菜单。
+	   注意不能用 display:none —— navtree.js 的 resizeWidth() 会把 sidenav.offsetWidth - 6
+	   写进 width cookie,隐藏后 offsetWidth 变 0,回到宽屏侧栏就永久塌成 6px。
+	   margin-left 用 !important,是因为 navtree.js 会把它写成内联样式。 */
+	#side-nav {
+		position: absolute;
+		left: -9999px;
+		top: 0;
+	}
+
 	#splitbar {
-		display: none !important;
+		display: none;
 	}
 
 	#doc-content {
 		margin-left: 0 !important;
-		width: auto !important;
 	}
 }
 

@@ -2,6 +2,10 @@ var classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t =
 [
     [ "STM32UART", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#ab3d540aac4f1f3af446ac4e25778d893", null ],
     [ "consume", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a674179e25cf428241848555def258abb", null ],
+    [ "dispatch_error", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a8bce80cf72492f9e6336c4dfee7a7f8e", null ],
+    [ "dispatch_rx", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a14620cf31022ff28336ca16b0882b250", null ],
+    [ "dispatch_rx_event", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a3bdd4bb077a844a73ab4f3125cab9be4", null ],
+    [ "dispatch_tx", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a1fe1ddb38532d9e9dad6d24749ad9f10", null ],
     [ "is_running", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a9665ddc05b59217b1258f0c398cafaa8", null ],
     [ "peek", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a33c2c67e09b5e66d927357772c5a8400", null ],
     [ "read", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a7371d8459945d6546ec017b8d50ae64e", null ],
@@ -15,5 +19,9 @@ var classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t =
     [ "tx_drop_count", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#aeb5f808e08fea55298710cf95ddcc089", null ],
     [ "tx_pending", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#abf2103883bac118c656d31d9779d8c6d", null ],
     [ "write", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a1d03ab8c37b6454da0aaa74cfe15c995", null ],
-    [ "write_blocking", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a85bde3e782c95863bceb6a24e5f29012", null ]
+    [ "write_blocking", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a85bde3e782c95863bceb6a24e5f29012", null ],
+    [ "DMA_RX_SIZE", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#aeee640389f430047c98e1ff5551ced48", null ],
+    [ "RX_CAPACITY", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#abc51495d922d4996735f0c16ce7b6bee", null ],
+    [ "TX_SLOT_SIZE", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a122f61163300144011d7002b037cf29d", null ],
+    [ "TX_SLOTS", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_u_a_r_t.html#a7e0f39facff91468980ea95a70f3c60d", null ]
 ];
