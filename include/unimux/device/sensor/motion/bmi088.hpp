@@ -256,6 +256,7 @@ private:
         None,     ///< 总线空闲
         Accel,    ///< 加速度计事务在途
         Gyro,     ///< 陀螺仪事务在途
+        Temp,     ///< 加速度计温度事务在途
     };
 
     /**
@@ -337,6 +338,8 @@ private:
     std::array<std::uint8_t, 8> accel_rx_{};    ///< 加速度计事务的接收缓冲
     std::array<std::uint8_t, 7> gyro_tx_{};     ///< 陀螺仪事务的发送缓冲,命令加 6 数据
     std::array<std::uint8_t, 7> gyro_rx_{};     ///< 陀螺仪事务的接收缓冲
+    std::array<std::uint8_t, 4> temp_tx_{};     ///< 温度事务的发送缓冲,命令加 1 字节填充加 2 数据
+    std::array<std::uint8_t, 4> temp_rx_{};     ///< 温度事务的接收缓冲
 
     core::LatestValue<ChannelSlot> accel_latest_{};    ///< 加速度计最近一帧
     core::LatestValue<ChannelSlot> gyro_latest_{};     ///< 陀螺仪最近一帧
@@ -348,6 +351,8 @@ private:
     std::uint32_t gyro_read_version_{0U};     ///< 陀螺仪读取版本
     std::atomic<bool> accel_wanted_{false};    ///< 加速度计是否有挂起的请求
     std::atomic<bool> gyro_wanted_{false};     ///< 陀螺仪是否有挂起的请求
+    std::atomic<bool> temp_wanted_{false};     ///< 温度是否有挂起的请求
+    std::uint32_t temp_divider_{0U};           ///< 距上次读温度已经过了多少个加速度帧
     std::atomic<InFlight> in_flight_{InFlight::None};    ///< 当前在途通道
     std::atomic<bool> started_{false};                   ///< 异步采集是否已启动
     std::atomic<std::uint32_t> dropped_count_{0U};       ///< 被覆盖的边沿计数

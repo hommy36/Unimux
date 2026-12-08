@@ -135,6 +135,8 @@ BMI088::BMI088(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
     // 突发读请求:加速度计要 1 个填充字节,陀螺仪不要
     accel_tx_[0] = static_cast<std::uint8_t>(REG_ACC_DATA | READ_BIT);
     gyro_tx_[0] = static_cast<std::uint8_t>(REG_GYRO_DATA | READ_BIT);
+    // 温度在加速度计那颗裸片上,同样要 1 个填充字节
+    temp_tx_[0] = static_cast<std::uint8_t>(REG_ACC_TEMP | READ_BIT);
 }
 
 core::Status BMI088::init() noexcept
@@ -396,17 +398,30 @@ bool BMI088::init_accel() noexcept
         return false;
     }
 
-    if (!write_accel_reg(REG_ACC_PWR_CTRL, ACC_PWR_CTRL_ON) ||
-        !write_accel_reg(REG_ACC_PWR_CONF, 0x00U))
+    // 手册第 3 章:d 步写 ACC_PWR_CTRL 之后必须等 450 微秒再做别的寄存器访问。
+    // 这两条写原来背靠背,间隔只有一次 2 字节事务(约 3 微秒),ACC_PWR_CONF 会被丢掉;
+    // 而它在复位后的默认值是 0x03(suspend),丢掉就意味着加速度计永远不出数据、
+    // 也不拉 DRDY —— 表现就是加速度三轴恒为 0,而陀螺一切正常。
+    if (!write_accel_reg(REG_ACC_PWR_CTRL, ACC_PWR_CTRL_ON))
     {
         return false;
     }
     clock_.delay(core::us{POWER_UP_US});
 
+    if (!write_accel_reg(REG_ACC_PWR_CONF, 0x00U))
+    {
+        return false;
+    }
+    clock_.delay(core::us{REGISTER_WAIT_US});
+
     const std::uint8_t config = static_cast<std::uint8_t>(
         ACC_CONF_MUST_SET | ACC_CONF_NORMAL | static_cast<std::uint8_t>(config_.accel_odr));
-    return write_accel_reg(REG_ACC_CONF, config) &&
-           write_accel_reg(REG_ACC_RANGE, static_cast<std::uint8_t>(config_.accel_range));
+    if (!write_accel_reg(REG_ACC_CONF, config))
+    {
+        return false;
+    }
+    clock_.delay(core::us{REGISTER_WAIT_US});
+    return write_accel_reg(REG_ACC_RANGE, static_cast<std::uint8_t>(config_.accel_range));
 }
 
 bool BMI088::init_gyro() noexcept
@@ -453,6 +468,13 @@ bool BMI088::submit_locked(InFlight which) noexcept
                                   accel_rx_.size()};
         cs = &accel_cs_;
     }
+    else if (which == InFlight::Temp)
+    {
+        // 温度挂在加速度计那颗裸片上,片选共用
+        segment = pal::SPISegment{temp_tx_.data(), temp_tx_.size(), temp_rx_.data(),
+                                  temp_rx_.size()};
+        cs = &accel_cs_;
+    }
     else
     {
         segment = pal::SPISegment{gyro_tx_.data(), gyro_tx_.size(), gyro_rx_.data(),
@@ -483,6 +505,11 @@ void BMI088::service() noexcept
     else if (gyro_wanted_.exchange(false, std::memory_order_acq_rel))
     {
         target = InFlight::Gyro;
+    }
+    else if (temp_wanted_.exchange(false, std::memory_order_acq_rel))
+    {
+        // 温度变化慢,排在两路数据后面,只在总线空闲时插一帧
+        target = InFlight::Temp;
     }
     if (target == InFlight::None)
     {
@@ -622,6 +649,9 @@ core::Status BMI088::start() noexcept
     }
 
     in_flight_.store(InFlight::None, std::memory_order_release);
+    // 温度不立即取:等满 TEMP_DIV 个加速度帧再插一帧,
+    // 避免 start() 之后凭空多出一次总线事务,打断两路 DRDY 的节奏。
+    temp_divider_ = 0U;
     started_.store(true, std::memory_order_release);
     return core::Ok;
 }
@@ -691,6 +721,24 @@ void BMI088::on_complete(bool in_isr, core::Status status) noexcept
             slot.stamp = accel_stamp_;
             accel_latest_.publish(slot);
             frame_count_.fetch_add(1U);
+            // 温度按加速度帧分频,不额外占节拍
+            if (++temp_divider_ >= TEMP_DIV)
+            {
+                temp_divider_ = 0U;
+                temp_wanted_.store(true, std::memory_order_release);
+            }
+        }
+        else if (which == InFlight::Temp)
+        {
+            // 与阻塞路径同一套解码:11 位有符号数,首尾字节都要参与
+            std::int16_t raw = static_cast<std::int16_t>(
+                (static_cast<std::uint16_t>(temp_rx_[2]) << 3U) |
+                (static_cast<std::uint16_t>(temp_rx_[3]) >> 5U));
+            if (raw > 1023)
+            {
+                raw = static_cast<std::int16_t>(raw - 2048);
+            }
+            last_temperature_c_ = static_cast<float>(raw) * TEMP_FACTOR + TEMP_OFFSET;
         }
         else if (which == InFlight::Gyro)
         {
