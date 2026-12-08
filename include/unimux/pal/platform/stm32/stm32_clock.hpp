@@ -24,7 +24,7 @@ namespace unimux::pal::stm32
 /**
  * @brief 基于 DWT CYCCNT 的单调时钟。
  * @note 时间原点为计数器开始计数的时刻;init() 不清零 CYCCNT,避免破坏运行时间统计。
- * @note now() 和 delay_us() 都会短暂关中断完成回绕扩展,不要在超高频循环里调用。
+ * @note now() 和 delay() 都会短暂关中断完成回绕扩展,不要在超高频循环里调用。
  * @note 每个内核只创建一个实例;DWT 是内核级外设,多个实例会各自维护回绕状态。
  */
 class STM32Clock final : public Clock
@@ -76,10 +76,10 @@ public:
     core::TimePoint now() noexcept override;
 
     /**
-     * @brief 延时指定微秒数。
-     * @param microseconds 微秒数
+     * @brief 忙等指定时长,不让出 CPU。
+     * @param duration 等待时长,单位由类型携带(微秒);非正值直接返回
      */
-    void delay_us(std::uint32_t microseconds) noexcept override;
+    void delay(core::Duration duration) noexcept override;
 
 private:
     /**

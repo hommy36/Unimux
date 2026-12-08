@@ -44,7 +44,7 @@ void test_delay()
     const std::uint64_t first = host::block_count() + 1U;
     std::thread worker([&done]
                        {
-        delay(milliseconds{10});
+        os_delay(milliseconds{10});
         done.store(true);
     });
 

@@ -70,7 +70,7 @@ public:
      * @param address 右对齐 7 位地址
      * @param data 数据指针
      * @param size 数据长度
-     * @param timeout 超时时间,单位毫秒
+     * @param timeout 超时时间,单位微秒
      * @return core::Status 状态
      */
     virtual core::Status write(std::uint8_t address, const std::uint8_t *data,
@@ -81,7 +81,7 @@ public:
      * @param address 右对齐 7 位地址
      * @param data 数据指针
      * @param size 数据长度
-     * @param timeout 超时时间,单位毫秒
+     * @param timeout 超时时间,单位微秒
      * @return core::Status 状态
      */
     virtual core::Status read(std::uint8_t address, std::uint8_t *data,
@@ -94,7 +94,7 @@ public:
      * @param tx_size 发送数据长度
      * @param rx 接收数据指针
      * @param rx_size 接收数据长度
-     * @param timeout 超时时间,单位毫秒
+     * @param timeout 超时时间,单位微秒
      * @return core::Status 状态
      */
     virtual core::Status write_read(std::uint8_t address, const std::uint8_t *tx,

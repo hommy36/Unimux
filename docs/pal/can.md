@@ -211,7 +211,7 @@ if (!can.start().is_ok())
 }
 
 CANFrame frame{{0x201, false}, {0}, 8};
-const auto status = can.send(frame, std::chrono::milliseconds{1});
+const auto status = can.send(frame, core::ms{1});
 
 for (;;)
 {

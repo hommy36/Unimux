@@ -38,7 +38,7 @@ enum class RCProtocol : std::uint8_t
 struct RCConfig
 {
     RCProtocol protocol{RCProtocol::DBUS};                            ///< 协议类型
-    core::Duration online_timeout{std::chrono::milliseconds{100}};    ///< 超过此时长没有新帧判为离线
+    core::Duration online_timeout{core::ms{100}};    ///< 超过此时长没有新帧判为离线
 };
 
 /**

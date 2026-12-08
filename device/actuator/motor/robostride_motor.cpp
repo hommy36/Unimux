@@ -145,7 +145,7 @@ core::Status RoboStrideMotor::send() noexcept
     frame.data[5] = static_cast<std::uint8_t>(kp & 0xFFU);
     frame.data[6] = static_cast<std::uint8_t>(kd >> 8U);
     frame.data[7] = static_cast<std::uint8_t>(kd & 0xFFU);
-    return can_.send(frame, std::chrono::milliseconds{1});
+    return can_.send(frame, core::ms{1});
 }
 
 bool RoboStrideMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
@@ -235,6 +235,6 @@ core::Status RoboStrideMotor::send_special(std::uint8_t type, const std::uint8_t
             frame.data[index] = data[index];
         }
     }
-    return can_.send(frame, std::chrono::milliseconds{1});
+    return can_.send(frame, core::ms{1});
 }
 }    // namespace unimux::device

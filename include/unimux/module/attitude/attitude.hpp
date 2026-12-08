@@ -31,7 +31,6 @@
 #include "unimux/core/time.hpp"
 
 #include <array>
-#include <chrono>
 
 namespace unimux::module
 {
@@ -47,7 +46,7 @@ struct AttitudeParams
     float mag_rate_hz{0.0f};         ///< 磁力计采样率,0 表示没有磁力计,只跑 6D
 
     algorithm::VQFParams vqf{};                                       ///< VQF 参数,默认 tauAcc 为 3 s
-    core::Duration online_timeout{std::chrono::milliseconds{20}};    ///< 多久没有新陀螺判为失效
+    core::Duration online_timeout{core::ms{20}};    ///< 多久没有新陀螺判为失效
 };
 
 /**

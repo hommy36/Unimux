@@ -312,7 +312,7 @@ core::TimePoint now() noexcept
     return now_locked();
 }
 
-void delay(core::Duration duration) noexcept
+void os_delay(core::Duration duration) noexcept
 {
     std::unique_lock lock(g_mutex);
     const core::TimePoint deadline = now_locked() + duration;

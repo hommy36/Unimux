@@ -98,7 +98,7 @@ core::TimePoint now() noexcept
     return core::TimePoint{from_ticks64(total_ticks())};
 }
 
-void delay(core::Duration duration) noexcept
+void os_delay(core::Duration duration) noexcept
 {
     vTaskDelay(to_ticks(duration));
 }

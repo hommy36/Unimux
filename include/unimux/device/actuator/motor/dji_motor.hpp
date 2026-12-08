@@ -59,7 +59,7 @@ struct DJIMotorConfig
     DJIMotorType type{M3508};                                     ///< 型号参数
     std::uint8_t device_id{1U};                                   ///< 器件号,1 到型号上限,决定反馈 ID 与命令槽位
     bool is_inverted{false};                                      ///< 是否反向,影响位置与电流的符号
-    core::Duration online_timeout{std::chrono::milliseconds{100}};    ///< 超过此时长没有新反馈判为离线
+    core::Duration online_timeout{core::ms{100}};    ///< 超过此时长没有新反馈判为离线
 };
 
 /**

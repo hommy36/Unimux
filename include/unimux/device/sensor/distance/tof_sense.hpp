@@ -22,7 +22,6 @@
 #include "unimux/core/time.hpp"
 #include "unimux/pal/ports/can.hpp"
 #include "unimux/pal/ports/uart.hpp"
-#include <chrono>
 #include <cstdint>
 
 namespace unimux::device
@@ -36,7 +35,7 @@ struct TOFSenseConfig
     std::uint32_t can_base_id{0x200U};    ///< CAN 帧 ID 基址,实际 ID 为它加模块 ID
     float min_distance_m{0.02f};          ///< 量程下限,单位米
     float max_distance_m{8.0f};           ///< 量程上限,单位米
-    core::Duration online_timeout{std::chrono::milliseconds{150}};    ///< 超过此时长没有新帧判为离线
+    core::Duration online_timeout{core::ms{150}};    ///< 超过此时长没有新帧判为离线
 };
 
 /**

@@ -325,7 +325,7 @@ core::Status DJIMotorBus::send() noexcept
         frame.size = 8U;
         std::memcpy(frame.data, groups[index].data, sizeof(frame.data));
 
-        const core::Status status = can_.send(frame, std::chrono::milliseconds{1});
+        const core::Status status = can_.send(frame, core::ms{1});
         if (!status.is_ok() && first_error.is_ok())
         {
             first_error = status;

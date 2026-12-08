@@ -117,9 +117,9 @@ core::Status MCP25625::init() noexcept
                                 pal::PinSpeed::VeryHigh));
     UNIMUX_TRY(gpio_.set_output(config_.rst, pal::PinOutputType::PushPull, false,
                                 pal::PinSpeed::VeryHigh));
-    clock_.delay_us(1'000U);
+    clock_.delay(core::us{1'000U});
     gpio_.write(config_.rst, true);
-    clock_.delay_us(10'000U);
+    clock_.delay(core::us{10'000U});
 
     const std::uint8_t reset_command = CMD_RESET;
     std::uint8_t response = 0U;
@@ -127,7 +127,7 @@ core::Status MCP25625::init() noexcept
     {
         return {StatusCode::PlatformError, Source::Device, STEP_INIT_RESET};
     }
-    clock_.delay_us(10'000U);
+    clock_.delay(core::us{10'000U});
 
     if (!set_mode(MCP25625Mode::Config))
     {
@@ -207,7 +207,7 @@ core::Status MCP25625::send(const pal::CANFrame &frame, core::Duration timeout) 
             return {timeout == core::Duration::zero() ? StatusCode::Busy : StatusCode::Timeout,
                     Source::Device};
         }
-        clock_.delay_us(SEND_POLL_US);
+        clock_.delay(core::us{SEND_POLL_US});
     }
 
     std::uint8_t buffer[TX_BUFFER_SIZE] = {CMD_WRITE, REG_TXB0SIDH};
@@ -408,7 +408,7 @@ bool MCP25625::set_mode(MCP25625Mode mode) noexcept
         {
             return true;
         }
-        clock_.delay_us(1'000U);
+        clock_.delay(core::us{1'000U});
     }
     return false;
 }

@@ -107,7 +107,7 @@ core::Status DaMiaoMotor::send(core::TimePoint now) noexcept
     {
         return {core::StatusCode::InvalidArgument, core::Source::Device};
     }
-    return can_.send(frame, std::chrono::milliseconds{1});
+    return can_.send(frame, core::ms{1});
 }
 
 bool DaMiaoMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
@@ -194,7 +194,7 @@ core::Status DaMiaoMotor::send_special(std::uint8_t command) noexcept
         frame.data[index] = 0xFFU;
     }
     frame.data[7] = command;
-    return can_.send(frame, std::chrono::milliseconds{1});
+    return can_.send(frame, core::ms{1});
 }
 
 bool DaMiaoMotor::pack_mit(pal::CANFrame &frame) const noexcept

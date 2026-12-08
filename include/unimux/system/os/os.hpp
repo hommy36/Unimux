@@ -16,7 +16,7 @@
  *          后端实现只在自己的 .cpp 里接触 OS。
  * @note 所有后端必须一致遵守下列语义约定:
  *       超时与周期用 core::Duration 表示微秒,换算成 tick 一律向上取整;
- *       now() 返回 core::TimePoint,delay() 接受 core::Duration,与 Pal 和 System 共用同一时间基;
+ *       now() 返回 core::TimePoint,os_delay() 接受 core::Duration,与 Pal 和 System 共用同一时间基;
  *       now() 必须单调不回绕,后端只有 32 位计数时自行扩展成 64 位,1 kHz 下原始计数
  *       49.7 天回绕,扩展要求调用间隔小于一个回绕周期;
  *       tick 换算是后端私事;任务栈以字节计;优先级数值越大越紧急;
@@ -57,7 +57,7 @@ using TaskFunction = core::Callback<>;    ///< 任务入口:无参数,以 void �
  * @brief 阻塞等待一段时间
  * @param duration 等待时长,为 0 时只让出 CPU
  */
-void delay(core::Duration duration) noexcept;
+void os_delay(core::Duration duration) noexcept;
 
 /**
  * @brief 后端允许的最大任务优先级

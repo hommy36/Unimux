@@ -104,7 +104,7 @@ struct BMI088Config
     BMI088GyroRange gyro_range{BMI088GyroRange::Range2000};                ///< 陀螺仪量程
     BMI088AccelODR accel_odr{BMI088AccelODR::Hz800};                       ///< 加速度计输出数据率
     BMI088GyroBandwidth gyro_bandwidth{BMI088GyroBandwidth::BW532};        ///< 陀螺仪带宽
-    core::Duration online_timeout{std::chrono::milliseconds{20}};          ///< 超过此时长没有新样本判为离线
+    core::Duration online_timeout{core::ms{20}};          ///< 超过此时长没有新样本判为离线
 };
 
 /**

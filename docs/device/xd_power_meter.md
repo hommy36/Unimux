@@ -8,7 +8,7 @@
 struct XDPowerMeterConfig
 {
     std::uint32_t rx_id{0x212U};
-    core::Duration online_timeout{std::chrono::milliseconds{100}};
+    core::Duration online_timeout{core::ms{100}};
 };
 
 class XDPowerMeter
@@ -37,7 +37,7 @@ public:
 ## 用法
 
 ```cpp
-XDPowerMeter power{XDPowerMeterConfig{0x212U, std::chrono::milliseconds{100}}};
+XDPowerMeter power{XDPowerMeterConfig{0x212U, core::ms{100}}};
 router.add(pal::CANId{0x212U, false}, {&on_power_frame, &power});
 
 const PowerMeterState state = power.state();

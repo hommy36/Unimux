@@ -52,7 +52,7 @@ struct DaMiaoMotorConfig
     std::uint8_t device_id{1U};                                       ///< 命令帧 ID
     std::uint8_t master_id{0U};                                       ///< 反馈帧 ID
     bool is_inverted{false};                                          ///< 是否反向,影响位置与力矩的符号
-    core::Duration online_timeout{std::chrono::milliseconds{100}};    ///< 超过此时长没有新反馈判为离线
+    core::Duration online_timeout{core::ms{100}};    ///< 超过此时长没有新反馈判为离线
 };
 
 /**
@@ -80,7 +80,7 @@ public:
     static constexpr float MIT_KP_MAX = 500.0f;    ///< MIT 位置增益上限
     static constexpr float MIT_KD_MAX = 5.0f;      ///< MIT 速度增益上限
     /// 离线时补发使能的间隔
-    static constexpr core::Duration ENABLE_RETRY_INTERVAL{std::chrono::milliseconds{100}};
+    static constexpr core::Duration ENABLE_RETRY_INTERVAL{core::ms{100}};
 
     /**
      * @brief 绑定 CAN 端口并配置

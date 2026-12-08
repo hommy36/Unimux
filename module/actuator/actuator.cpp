@@ -17,6 +17,7 @@ last update: 2026-12-06
 #include "unimux/algorithm/math/math.hpp"
 #include "unimux/core/assert.hpp"
 
+#include <chrono>
 #include <cmath>
 
 namespace unimux::module

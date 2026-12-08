@@ -11,7 +11,7 @@ struct TOFSenseConfig
     std::uint32_t can_base_id{0x200U};
     float min_distance_m{0.02f};
     float max_distance_m{8.0f};
-    core::Duration online_timeout{std::chrono::milliseconds{150}};
+    core::Duration online_timeout{core::ms{150}};
 };
 
 struct TOFSenseSample

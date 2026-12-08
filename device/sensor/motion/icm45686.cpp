@@ -122,7 +122,7 @@ core::Status ICM45686::init() noexcept
     // 片选初始为高,切换到输出模式的瞬间即保持未选中。
     UNIMUX_TRY(gpio_.set_output(config_.cs, pal::PinOutputType::PushPull, true,
                                 pal::PinSpeed::VeryHigh));
-    clock_.delay_us(STARTUP_US);
+    clock_.delay(core::us{STARTUP_US});
 
     std::uint8_t who_am_i = 0U;
     if (!read_regs(REG_WHO_AM_I, &who_am_i, 1U) || who_am_i != WHO_AM_I_VALUE)
@@ -134,7 +134,7 @@ core::Status ICM45686::init() noexcept
     {
         return {StatusCode::PlatformError, Source::Device, STEP_RESET};
     }
-    clock_.delay_us(RESET_US);
+    clock_.delay(core::us{RESET_US});
 
     bool is_reset_done = false;
     for (std::uint32_t attempt = 0U; attempt < RESET_POLL_COUNT; ++attempt)
@@ -149,7 +149,7 @@ core::Status ICM45686::init() noexcept
             is_reset_done = true;
             break;
         }
-        clock_.delay_us(RESET_POLL_US);
+        clock_.delay(core::us{RESET_POLL_US});
     }
     if (!is_reset_done)
     {
@@ -181,7 +181,7 @@ core::Status ICM45686::init() noexcept
     {
         return {StatusCode::PlatformError, Source::Device, STEP_POWER};
     }
-    clock_.delay_us(POWER_UP_US);
+    clock_.delay(core::us{POWER_UP_US});
 
     frame_count_.store(0U);
     error_count_.store(0U);
@@ -481,14 +481,14 @@ bool ICM45686::write_indirect(std::uint16_t address, std::uint8_t mask, std::uin
     {
         return false;
     }
-    clock_.delay_us(INDIRECT_US);
+    clock_.delay(core::us{INDIRECT_US});
 
     std::uint8_t current = 0U;
     if (!read_regs(REG_IREG_DATA, &current, 1U))
     {
         return false;
     }
-    clock_.delay_us(INDIRECT_US);
+    clock_.delay(core::us{INDIRECT_US});
 
     const std::uint8_t packet[3] = {addr[0], addr[1],
                                     static_cast<std::uint8_t>((current & static_cast<std::uint8_t>(~mask)) |
@@ -497,13 +497,13 @@ bool ICM45686::write_indirect(std::uint16_t address, std::uint8_t mask, std::uin
     {
         return false;
     }
-    clock_.delay_us(INDIRECT_US);
+    clock_.delay(core::us{INDIRECT_US});
 
     if (!write_regs(REG_IREG_ADDR, addr, sizeof(addr)))
     {
         return false;
     }
-    clock_.delay_us(INDIRECT_US);
+    clock_.delay(core::us{INDIRECT_US});
 
     if (!read_regs(REG_IREG_DATA, &current, 1U))
     {

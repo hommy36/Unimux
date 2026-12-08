@@ -60,10 +60,10 @@ public:
     virtual core::TimePoint now() noexcept = 0;
 
     /**
-     * @brief 忙等指定微秒数,不让出 CPU
-     * @param microseconds 等待时长,单位微秒
+     * @brief 忙等指定时长,不让出 CPU
+     * @param duration 等待时长,单位由类型携带(微秒);非正值直接返回
      * @note 仅在启动和任务上下文调用;中断里只用于很短的硬件延时。
      */
-    virtual void delay_us(std::uint32_t microseconds) noexcept = 0;
+    virtual void delay(core::Duration duration) noexcept = 0;
 };
 }    // namespace unimux::pal

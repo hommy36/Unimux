@@ -220,9 +220,9 @@ public:
     {
         return current;
     }
-    void delay_us(std::uint32_t us) noexcept override
+    void delay(core::Duration duration) noexcept override
     {
-        current += core::Duration{us};
+        current += duration;
     }
     core::TimePoint current{};
 };

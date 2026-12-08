@@ -24,10 +24,11 @@ UNIMUX_OS_SEM_STORAGE / UNIMUX_OS_MUTEX_STORAGE / UNIMUX_OS_TASK_STORAGE
 
 ```cpp
 core::TimePoint now() noexcept;
-void delay(core::Duration duration) noexcept;
+void os_delay(core::Duration duration) noexcept;
 ```
 
-- `now()` 返回 `core::TimePoint`,`delay()` 接受 `core::Duration`(微秒);超时、周期与时间戳共用同一个时间基。
+- `now()` 返回 `core::TimePoint`,`os_delay()` 接受 `core::Duration`(微秒);超时、周期与时间戳共用同一个时间基。
+- `os_delay()` 与 pal 的 `Clock::delay()` 同名但语义相反:后者忙等不让出 CPU,前者阻塞并让出 CPU,带 `os_` 前缀是为了在调用点一眼区分。
 - tick 换算已收进后端,不再出现在公共头;一律向上取整,既避免 `1 ms` 在 100 Hz tick 下被算成 0,也保证超时不会提前到期。
 - 当前工程 tick 1 kHz,但接口不假设这个值;亚毫秒超时只有在更高的 tick 率下才分辨得出来。
 
@@ -109,7 +110,7 @@ for (;;)
 }
 ```
 
-- 内部使用 `vTaskDelayUntil`,周期误差不累积;不要用 `delay(core::ms{1})` 代替。
+- 内部使用 `vTaskDelayUntil`,周期误差不累积;不要用 `os_delay(core::ms{1})` 代替。
 - 首次 `wait()` 建立基准;`set_period()` 会清掉基准,下一轮重新对齐。
 - 任务超时不会自动补偿,恢复后按原节拍继续;掉帧情况交给 `TaskMonitor` 统计。
 

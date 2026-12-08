@@ -56,7 +56,7 @@ struct UnitreeServoConfig
 {
     UnitreeServoType type{J288};                                     ///< 型号参数
     std::uint8_t device_id{0U};                                       ///< 器件号 0 到 14,15 为广播
-    core::Duration online_timeout{std::chrono::milliseconds{100}};    ///< 超过此时长没有应答判为离线
+    core::Duration online_timeout{core::ms{100}};    ///< 超过此时长没有应答判为离线
     bool is_inverted{false};                                          ///< 是否反向,影响位置与力矩的符号
 };
 

@@ -95,7 +95,7 @@ struct ICM45686Config
     ICM45686GyroRange gyro_range{ICM45686GyroRange::Range2000};        ///< 陀螺仪量程
     ICM45686ODR accel_odr{ICM45686ODR::Hz800};                         ///< 加速度计输出数据率
     ICM45686ODR gyro_odr{ICM45686ODR::Hz800};                          ///< 陀螺仪输出数据率
-    core::Duration online_timeout{std::chrono::milliseconds{20}};      ///< 超过此时长没有新样本判为离线
+    core::Duration online_timeout{core::ms{20}};      ///< 超过此时长没有新样本判为离线
 };
 
 /**

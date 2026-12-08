@@ -29,6 +29,16 @@ using TimePoint = SteadyClock::time_point;   // 8 字节
 
 不同时钟域应当使用不同的 clock 标签。板间时间戳、RTC 各给一个，跨域相减会编译失败，不需要运行时检查。
 
+## 短别名
+
+```cpp
+using sec = std::chrono::seconds;            // 秒
+using ms = std::chrono::milliseconds;        // 毫秒
+using us = std::chrono::microseconds;        // 微秒，与 core::Duration 是同一个类型
+```
+
+字段与接口参数一律是 `core::Duration`（微秒），字面量用短别名写：`core::ms{20}` 会隐式转成 20000 微秒，因为毫秒到微秒是无损换算。反方向不成立，微秒到毫秒要显式换算（`core::to_ms()` 向上取整）。
+
 ## is_stale
 
 ```cpp
@@ -42,7 +52,7 @@ constexpr bool is_stale(TimePoint stamp, TimePoint now, Duration max_age);
 - 是否曾收到有效样本由样本的存在性或有效位表示
 
 ```cpp
-if (is_stale(sample.stamp, now, std::chrono::milliseconds{20})) {
+if (is_stale(sample.stamp, now, core::ms{20})) {
     // 20 ms 没有更新
 }
 ```
@@ -70,7 +80,7 @@ struct MotionSample {
 
 ```cpp
 const TimePoint t0{};
-const TimePoint t1 = t0 + std::chrono::milliseconds{5};
+const TimePoint t1 = t0 + core::ms{5};
 ```
 
 ## 常见错误

@@ -38,7 +38,6 @@
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
 
-#include <chrono>
 #include <cstdint>
 
 namespace unimux::module
@@ -75,7 +74,7 @@ struct ActuatorParams
     ActuatorGains position_gains{};            ///< 位置环增益
     core::Nm torque_limit{10.0f};              ///< 速度环输出限幅,也是力矩模式的手动限幅
     core::Radps velocity_limit{30.0f};         ///< 位置环输出限幅
-    core::Duration online_timeout{std::chrono::milliseconds{100}};    ///< 超过此时长没有新反馈判为离线
+    core::Duration online_timeout{core::ms{100}};    ///< 超过此时长没有新反馈判为离线
 };
 
 /**

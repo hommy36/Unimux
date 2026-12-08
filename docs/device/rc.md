@@ -10,7 +10,7 @@ enum class RCProtocol : std::uint8_t { DBUS, SBUS };
 struct RCConfig
 {
     RCProtocol protocol{RCProtocol::DBUS};
-    core::Duration online_timeout{std::chrono::milliseconds{100}};
+    core::Duration online_timeout{core::ms{100}};
 };
 
 class RC
@@ -55,7 +55,7 @@ public:
 ## 3. 典型用法
 
 ```cpp
-RC rc{uart_remote, RCConfig{RCProtocol::DBUS, std::chrono::milliseconds{100}}};
+RC rc{uart_remote, RCConfig{RCProtocol::DBUS, core::ms{100}}};
 rc.poll(clock.now());
 
 const RCState remote = rc.state();

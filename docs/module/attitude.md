@@ -13,7 +13,7 @@ struct AttitudeParams
     float accel_rate_hz{1000.0f};
     float mag_rate_hz{0.0f};      // 0 = 没有磁力计,只跑 6D
     algorithm::VQFParams vqf{};
-    core::Duration online_timeout{std::chrono::milliseconds{20}};
+    core::Duration online_timeout{core::ms{20}};
 };
 
 struct AttitudeState

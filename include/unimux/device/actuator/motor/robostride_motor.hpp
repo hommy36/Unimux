@@ -55,7 +55,7 @@ struct RoboStrideMotorConfig
     RoboStrideMotorType type{EL05};                                   ///< 型号参数
     std::uint8_t device_id{0x7FU};                                    ///< 命令帧 ID
     std::uint8_t master_id{0xFDU};                                    ///< 反馈帧 ID
-    core::Duration online_timeout{std::chrono::milliseconds{100}};    ///< 超过此时长没有新反馈判为离线
+    core::Duration online_timeout{core::ms{100}};    ///< 超过此时长没有新反馈判为离线
     bool is_inverted{false};                                          ///< 是否反向,影响位置与力矩的符号
 };
 

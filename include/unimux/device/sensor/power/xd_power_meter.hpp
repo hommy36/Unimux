@@ -40,7 +40,7 @@ struct PowerMeterState
 struct XDPowerMeterConfig
 {
     std::uint32_t rx_id{0x212U};                                   ///< 接收帧的 CAN ID
-    core::Duration online_timeout{std::chrono::milliseconds{100}};    ///< 超过此时长没有新帧判为离线
+    core::Duration online_timeout{core::ms{100}};    ///< 超过此时长没有新帧判为离线
 };
 
 /**

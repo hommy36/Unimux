@@ -25,6 +25,7 @@ namespace
 {
 constexpr std::uint64_t MICROSECONDS_PER_SECOND = 1'000'000ULL;
 constexpr std::uint64_t MAX_DELAY_CHUNK_CYCLES = 0x7FFFFFFFULL;
+constexpr std::uint64_t MAX_DELAY_MICROSECONDS = 0xFFFFFFFFULL;    ///< uint32 微秒上限,约 71.6 分钟
 }    // namespace
 
 bool STM32Clock::instance_created_{false};
@@ -128,9 +129,9 @@ core::TimePoint STM32Clock::now() noexcept
     return core::TimePoint{core::Duration{static_cast<core::Duration::rep>(microseconds)}};
 }
 
-void STM32Clock::delay_us(std::uint32_t microseconds) noexcept
+void STM32Clock::delay(core::Duration duration) noexcept
 {
-    if (microseconds == 0U)
+    if (duration <= core::Duration::zero())
     {
         return;
     }
@@ -141,9 +142,14 @@ void STM32Clock::delay_us(std::uint32_t microseconds) noexcept
         return;
     }
 
+    // core::Duration 是 int64 微秒,直接乘 frequency_hz_ 会溢出 uint64;
+    // 钳到 uint32 微秒上限,与改签名前能表达的范围一致。
+    const std::uint64_t requested_us = static_cast<std::uint64_t>(duration.count());
+    const std::uint64_t microseconds =
+        requested_us > MAX_DELAY_MICROSECONDS ? MAX_DELAY_MICROSECONDS : requested_us;
+
     std::uint64_t remaining_cycles =
-        (static_cast<std::uint64_t>(microseconds) * frequency_hz_ + 999'999ULL) /
-        MICROSECONDS_PER_SECOND;
+        (microseconds * frequency_hz_ + 999'999ULL) / MICROSECONDS_PER_SECOND;
     // 先把调用前可能发生的一次回绕计入,再分段等待。
     (void)sample_total_cycles();
     // 单段不超过 2^31 个周期,保证每段最多跨一次 CYCCNT 回绕。

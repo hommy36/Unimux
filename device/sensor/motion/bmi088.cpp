@@ -374,7 +374,7 @@ bool BMI088::init_accel() noexcept
     {
         return false;
     }
-    clock_.delay_us(ACCEL_RESET_US);
+    clock_.delay(core::us{ACCEL_RESET_US});
 
     std::uint8_t chip_id = 0U;
     if (!read_accel_regs(REG_ACC_CHIP_ID, &chip_id, 1U) || chip_id != ACC_CHIP_ID_VALUE)
@@ -387,7 +387,7 @@ bool BMI088::init_accel() noexcept
     {
         return false;
     }
-    clock_.delay_us(POWER_UP_US);
+    clock_.delay(core::us{POWER_UP_US});
 
     const std::uint8_t config = static_cast<std::uint8_t>(
         ACC_CONF_MUST_SET | ACC_CONF_NORMAL | static_cast<std::uint8_t>(config_.accel_odr));
@@ -401,7 +401,7 @@ bool BMI088::init_gyro() noexcept
     {
         return false;
     }
-    clock_.delay_us(GYRO_RESET_US);
+    clock_.delay(core::us{GYRO_RESET_US});
 
     std::uint8_t chip_id = 0U;
     if (!read_gyro_regs(REG_GYRO_CHIP_ID, &chip_id, 1U) || chip_id != GYRO_CHIP_ID_VALUE)

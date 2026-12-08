@@ -39,6 +39,7 @@ using TimePoint = SteadyClock::time_point;   ///< 时间点，微秒
 // 短别名:core::ms{5} 等价于 std::chrono::milliseconds{5}
 using sec = std::chrono::seconds;            ///< 秒，短别名
 using ms = std::chrono::milliseconds;        ///< 毫秒，短别名
+using us = std::chrono::microseconds;        ///< 微秒，短别名，与 core::Duration 是同一个类型
 
 /**
  * @brief 检查时间戳是否过期

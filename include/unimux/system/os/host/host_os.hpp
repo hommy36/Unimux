@@ -13,7 +13,7 @@
  * @brief 主机 OS 后端的测试控制面:可注入时钟与阻塞观测。
  * @date 2026-12-06
  * @details os.hpp 的主机实现把时间与等待全部挂在这一层:时钟可注入,
- *          PeriodicTimer、Signal、Mutex、delay 都按注入的时钟到期。
+ *          PeriodicTimer、Signal、Mutex、os_delay 都按注入的时钟到期。
  *          这样测试既不依赖真实时间,也不需要 sleep 之类的外部等待。
  */
 

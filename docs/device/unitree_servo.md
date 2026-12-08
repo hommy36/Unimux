@@ -24,7 +24,7 @@ struct UnitreeServoConfig
 {
     UnitreeServoType type{J288};     // 型号参数
     std::uint8_t device_id{0U};       // 0~14,15 广播
-    core::Duration online_timeout{std::chrono::milliseconds{100}};
+    core::Duration online_timeout{core::ms{100}};
     bool is_inverted{false};
 };
 
