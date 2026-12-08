@@ -13,7 +13,8 @@ last update: 2026-12-06
 ================================================================================
  */
 #include "unimux/device/actuator/motor/robostride_motor.hpp"
-#include "unimux/device/detail/codec.hpp"
+#include "unimux/core/codec.hpp"
+#include "unimux/device/detail/quantize.hpp"
 
 #include <cstddef>
 
@@ -169,19 +170,19 @@ bool RoboStrideMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noex
     const float direction = config_.is_inverted ? -1.0f : 1.0f;
 
     RoboStrideMotorFeedback sample{};
-    sample.position_rad = detail::uint_to_float(detail::decode_u16_be(&frame.data[0]),
+    sample.position_rad = detail::uint_to_float(core::decode_u16_be(&frame.data[0]),
                                                -POSITION_MAX_RAD, POSITION_MAX_RAD,
                                                QUANT_BITS) *
                           direction;
-    sample.velocity_radps = detail::uint_to_float(detail::decode_u16_be(&frame.data[2]),
+    sample.velocity_radps = detail::uint_to_float(core::decode_u16_be(&frame.data[2]),
                                                  -config_.type.velocity_max_radps,
                                                  config_.type.velocity_max_radps, QUANT_BITS) *
                             direction;
-    sample.torque_nm = detail::uint_to_float(detail::decode_u16_be(&frame.data[4]),
+    sample.torque_nm = detail::uint_to_float(core::decode_u16_be(&frame.data[4]),
                                             -config_.type.torque_max_nm,
                                             config_.type.torque_max_nm, QUANT_BITS) *
                        direction;
-    sample.temperature_c = static_cast<float>(detail::decode_u16_be(&frame.data[6])) * 0.1f;
+    sample.temperature_c = static_cast<float>(core::decode_u16_be(&frame.data[6])) * 0.1f;
     sample.fault = static_cast<std::uint8_t>((id >> 16U) & 0x3FU);
     sample.mode = static_cast<std::uint8_t>((id >> 22U) & 0x03U);
     sample.timestamp = now;

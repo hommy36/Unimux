@@ -14,7 +14,7 @@ last update: 2026-12-06
  */
 #include "unimux/device/actuator/motor/unitree_servo.hpp"
 #include "unimux/core/units.hpp"
-#include "unimux/device/detail/codec.hpp"
+#include "unimux/core/codec.hpp"
 
 #include <cstddef>
 
@@ -69,19 +69,6 @@ std::int32_t to_int32(float value) noexcept
     return static_cast<std::int32_t>(value);
 }
 
-void put_u16(std::uint8_t *data, std::uint16_t value) noexcept
-{
-    data[0] = static_cast<std::uint8_t>(value & 0xFFU);
-    data[1] = static_cast<std::uint8_t>(value >> 8U);
-}
-
-void put_u32(std::uint8_t *data, std::uint32_t value) noexcept
-{
-    data[0] = static_cast<std::uint8_t>(value & 0xFFU);
-    data[1] = static_cast<std::uint8_t>((value >> 8U) & 0xFFU);
-    data[2] = static_cast<std::uint8_t>((value >> 16U) & 0xFFU);
-    data[3] = static_cast<std::uint8_t>((value >> 24U) & 0xFFU);
-}
 
 }    // namespace
 
@@ -134,20 +121,20 @@ core::Status UnitreeServo::write_command(std::uint8_t status) noexcept
                                           (static_cast<std::uint8_t>(status & 0x07U) << 4U) |
                                           0x80U);    // 使能 1 s 超时保护
 
-    put_u16(&buffer[4], static_cast<std::uint16_t>(to_int16(
+    core::encode_u16_le(&buffer[4], static_cast<std::uint16_t>(to_int16(
                             target_torque_nm_ * direction * config_.type.torque_raw_per_nm)));
-    put_u16(&buffer[6],
+    core::encode_u16_le(&buffer[6],
             static_cast<std::uint16_t>(to_int16(target_velocity_radps_ * direction *
                                                 config_.type.speed_raw_per_radps)));
-    put_u32(&buffer[8],
+    core::encode_u32_le(&buffer[8],
             static_cast<std::uint32_t>(to_int32(target_position_rad_ * direction *
                                                 config_.type.position_raw_per_rad)));
-    put_u16(&buffer[12],
+    core::encode_u16_le(&buffer[12],
             static_cast<std::uint16_t>(to_int16(target_kp_ * config_.type.kp_raw_per_unit)));
-    put_u16(&buffer[14],
+    core::encode_u16_le(&buffer[14],
             static_cast<std::uint16_t>(to_int16(target_kd_ * config_.type.kd_raw_per_unit)));
 
-    put_u32(&buffer[16], crc32_core(buffer, 16U));
+    core::encode_u32_le(&buffer[16], crc32_core(buffer, 16U));
     // 单总线半双工:必须确认这一帧发完才能转向接收
     return uart_.write_blocking(buffer, sizeof(buffer), core::ms{1});
 }
@@ -185,7 +172,7 @@ bool UnitreeServo::poll(core::TimePoint now) noexcept
         }
 
         const std::uint8_t *frame = &buffer[offset];
-        const std::uint32_t expected = detail::decode_u32_le(&frame[22]);
+        const std::uint32_t expected = core::decode_u32_le(&frame[22]);
         if (crc32_core(&frame[2], 20U) != expected)
         {
             continue;
@@ -199,15 +186,15 @@ bool UnitreeServo::poll(core::TimePoint now) noexcept
         sample.case_temperature_c = static_cast<std::int8_t>(frame[3]);
         sample.winding_temperature_c = frame[4];
         sample.voltage_v = static_cast<float>(frame[5]) * 0.5f;
-        sample.torque_nm = static_cast<float>(static_cast<std::int16_t>(detail::decode_u16_le(&frame[6]))) /
+        sample.torque_nm = static_cast<float>(static_cast<std::int16_t>(core::decode_u16_le(&frame[6]))) /
                            config_.type.torque_raw_per_nm * direction;
         sample.velocity_radps =
-            static_cast<float>(static_cast<std::int16_t>(detail::decode_u16_le(&frame[8]))) /
+            static_cast<float>(static_cast<std::int16_t>(core::decode_u16_le(&frame[8]))) /
             config_.type.speed_raw_per_radps * direction;
-        sample.position_rad = static_cast<float>(static_cast<std::int32_t>(detail::decode_u32_le(&frame[10]))) /
+        sample.position_rad = static_cast<float>(static_cast<std::int32_t>(core::decode_u32_le(&frame[10]))) /
                               config_.type.position_raw_per_rad * direction;
-        sample.fault = detail::decode_u32_le(&frame[14]);
-        const std::uint16_t output = detail::decode_u16_le(&frame[18]);
+        sample.fault = core::decode_u32_le(&frame[14]);
+        const std::uint16_t output = core::decode_u16_le(&frame[18]);
         sample.output_encoder = static_cast<std::uint16_t>(output & 0x1FFFU);
         sample.warning = static_cast<std::uint8_t>((output >> 13U) & 0x07U);
         sample.timestamp = now;

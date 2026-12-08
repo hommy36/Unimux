@@ -14,7 +14,7 @@ last update: 2026-12-06
  */
 #include "unimux/device/sensor/motion/icm45686.hpp"
 #include "unimux/core/units.hpp"
-#include "unimux/device/detail/codec.hpp"
+#include "unimux/core/codec.hpp"
 
 namespace unimux::device
 {
@@ -198,11 +198,11 @@ MotionSample ICM45686::to_sample(const std::array<std::uint8_t, BURST_SIZE> &raw
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         sample.accel[axis] =
-            core::Mps2{static_cast<float>(detail::decode_i16_le(&raw[axis * 2U])) * accel_sensitivity_};
+            core::Mps2{static_cast<float>(core::decode_i16_le(&raw[axis * 2U])) * accel_sensitivity_};
         sample.gyro[axis] =
-            core::Radps{static_cast<float>(detail::decode_i16_le(&raw[6U + axis * 2U])) * gyro_sensitivity_};
+            core::Radps{static_cast<float>(core::decode_i16_le(&raw[6U + axis * 2U])) * gyro_sensitivity_};
     }
-    sample.temperature = core::Cel{TEMP_OFFSET_C + static_cast<float>(detail::decode_i16_le(&raw[12U])) / TEMP_LSB_PER_C};
+    sample.temperature = core::Cel{TEMP_OFFSET_C + static_cast<float>(core::decode_i16_le(&raw[12U])) / TEMP_LSB_PER_C};
     sample.timestamp = stamp;
     sample.fresh = MotionChannels::Accel | MotionChannels::Gyro;
     sample.is_valid = true;

@@ -15,7 +15,7 @@ last update: 2026-12-06
 #include "unimux/device/sensor/distance/tof_sense.hpp"
 #include "unimux/algorithm/checksum/checksum.hpp"
 #include "unimux/core/assert.hpp"
-#include "unimux/device/detail/codec.hpp"
+#include "unimux/core/codec.hpp"
 
 #include <cmath>
 #include <cstddef>
@@ -98,9 +98,9 @@ bool TOFSense::poll(core::TimePoint now) noexcept
             continue;
         }
 
-        publish(detail::decode_i32_le(&buffer[offset + UART_INDEX_DISTANCE]),
+        publish(core::decode_i32_le(&buffer[offset + UART_INDEX_DISTANCE]),
                 buffer[offset + UART_INDEX_STATUS],
-                detail::decode_u16_le(&buffer[offset + UART_INDEX_SIGNAL]), now);
+                core::decode_u16_le(&buffer[offset + UART_INDEX_SIGNAL]), now);
         uart_->consume(offset + UART_FRAME_SIZE);
         return true;
     }
@@ -138,9 +138,9 @@ bool TOFSense::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
         return false;
     }
 
-    return publish(static_cast<std::int32_t>(detail::decode_u24_le(&frame.data[0])),
+    return publish(static_cast<std::int32_t>(core::decode_u24_le(&frame.data[0])),
                    frame.data[CAN_INDEX_STATUS],
-                   detail::decode_u16_le(&frame.data[CAN_INDEX_SIGNAL]), now);
+                   core::decode_u16_le(&frame.data[CAN_INDEX_SIGNAL]), now);
 }
 
 bool TOFSense::is_online(core::TimePoint now) const noexcept

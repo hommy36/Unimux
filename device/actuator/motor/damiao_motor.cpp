@@ -13,7 +13,7 @@ last update: 2026-12-06
 ================================================================================
  */
 #include "unimux/device/actuator/motor/damiao_motor.hpp"
-#include "unimux/device/detail/codec.hpp"
+#include "unimux/device/detail/quantize.hpp"
 
 #include <cstddef>
 

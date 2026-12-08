@@ -13,7 +13,7 @@ last update: 2026-12-06
 ================================================================================
  */
 #include "unimux/device/sensor/motion/bmi088.hpp"
-#include "unimux/device/detail/codec.hpp"
+#include "unimux/core/codec.hpp"
 
 namespace unimux::device
 {
@@ -202,7 +202,7 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
             for (std::size_t axis = 0U; axis < 3U; ++axis)
             {
                 sample.accel[axis] = core::Mps2{
-                    static_cast<float>(detail::decode_i16_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
+                    static_cast<float>(core::decode_i16_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
             }
             sample.timestamp = slot.stamp;
             sample.fresh = sample.fresh | MotionChannels::Accel;
@@ -214,7 +214,7 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
             for (std::size_t axis = 0U; axis < 3U; ++axis)
             {
                 sample.gyro[axis] = core::Radps{
-                    static_cast<float>(detail::decode_i16_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
+                    static_cast<float>(core::decode_i16_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
             }
             sample.timestamp = slot.stamp > sample.timestamp ? slot.stamp : sample.timestamp;
             sample.fresh = sample.fresh | MotionChannels::Gyro;
@@ -266,9 +266,9 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         sample.accel[axis] =
-            core::Mps2{static_cast<float>(detail::decode_i16_le(&accel_raw[axis * 2U])) * accel_sensitivity_};
+            core::Mps2{static_cast<float>(core::decode_i16_le(&accel_raw[axis * 2U])) * accel_sensitivity_};
         sample.gyro[axis] =
-            core::Radps{static_cast<float>(detail::decode_i16_le(&gyro_raw[axis * 2U])) * gyro_sensitivity_};
+            core::Radps{static_cast<float>(core::decode_i16_le(&gyro_raw[axis * 2U])) * gyro_sensitivity_};
     }
     sample.temperature = core::Cel{last_temperature_c_};
     sample.timestamp = now;
@@ -711,7 +711,7 @@ core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noex
         for (std::size_t axis = 0U; axis < 3U; ++axis)
         {
             reading.value[axis] = core::Mps2{
-                static_cast<float>(detail::decode_i16_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
+                static_cast<float>(core::decode_i16_le(&slot.raw[axis * 2U])) * accel_sensitivity_};
         }
         reading.timestamp = slot.stamp;
         return reading;
@@ -728,7 +728,7 @@ core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noex
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         reading.value[axis] =
-            core::Mps2{static_cast<float>(detail::decode_i16_le(&raw[axis * 2U])) * accel_sensitivity_};
+            core::Mps2{static_cast<float>(core::decode_i16_le(&raw[axis * 2U])) * accel_sensitivity_};
     }
     reading.timestamp = last_sample_;
     return reading;
@@ -753,7 +753,7 @@ core::Result<TimedAxis<core::Radps>> BMI088::read_gyro(core::TimePoint now) noex
         for (std::size_t axis = 0U; axis < 3U; ++axis)
         {
             reading.value[axis] = core::Radps{
-                static_cast<float>(detail::decode_i16_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
+                static_cast<float>(core::decode_i16_le(&slot.raw[axis * 2U])) * gyro_sensitivity_};
         }
         reading.timestamp = slot.stamp;
         return reading;
@@ -769,7 +769,7 @@ core::Result<TimedAxis<core::Radps>> BMI088::read_gyro(core::TimePoint now) noex
     for (std::size_t axis = 0U; axis < 3U; ++axis)
     {
         reading.value[axis] =
-            core::Radps{static_cast<float>(detail::decode_i16_le(&raw[axis * 2U])) * gyro_sensitivity_};
+            core::Radps{static_cast<float>(core::decode_i16_le(&raw[axis * 2U])) * gyro_sensitivity_};
     }
     reading.timestamp = last_sample_;
     return reading;
