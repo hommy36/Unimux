@@ -166,6 +166,14 @@ public:
     [[nodiscard]] bool is_online(core::TimePoint now) const noexcept override;
 
     /**
+     * @brief 最近一次读到的芯片温度
+     * @return 温度;从未读到过时为 0
+     * @note 温度不属于 MotionSample 的通道,采集器不合并它,要直接问驱动。
+     *       阻塞读法每 TEMP_DIV 帧更新一次;DRDY 异步模式下由温度事务按同样分频更新。
+     */
+    [[nodiscard]] core::Cel temperature() const noexcept;
+
+    /**
      * @brief 使能两路数据就绪并挂外部中断
      * @return 成功返回 Ok;配置里没给对应 drdy 或构造时没传 exti 时返回 Unsupported
      * @note 只有配置齐全才可用。

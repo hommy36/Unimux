@@ -298,6 +298,11 @@ bool BMI088::is_initialized() const noexcept
     return is_initialized_;
 }
 
+core::Cel BMI088::temperature() const noexcept
+{
+    return core::Cel{last_temperature_c_};
+}
+
 std::uint32_t BMI088::frame_count() const noexcept
 {
     return frame_count_.load(std::memory_order_relaxed);
