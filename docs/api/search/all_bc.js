@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['返回状态_0',['返回状态',['../md_docs_2pal_2usb__cdc.html#autotoc_md578',1,'']]]
+  ['谁在用它_0',['谁在用它',['../core.html#autotoc_md300',1,'']]]
 ];

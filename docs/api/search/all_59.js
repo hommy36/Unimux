@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['外部中断端口_0',['外部中断端口',['../md_docs_2pal_2exti.html',1,'pal']]]
+  ['增益与动态_0',['增益与动态',['../md_docs_2algorithm_2mahony.html#autotoc_md103',1,'']]]
 ];

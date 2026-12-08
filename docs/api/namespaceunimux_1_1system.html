@@ -194,8 +194,10 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">二值信号,用于异步完成回调唤醒任务  <a href="classunimux_1_1system_1_1_signal.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Snapshot" id="r_Snapshot"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1system_1_1_snapshot.html">Snapshot</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">单值快照  <a href="classunimux_1_1system_1_1_snapshot.html#details">More...</a><br /></td></tr>
+<tr class="memitem:StaticTask" id="r_StaticTask"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1system_1_1_static_task.html">StaticTask</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">静态分配任务  <a href="classunimux_1_1system_1_1_static_task.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Task" id="r_Task"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1system_1_1_task.html">Task</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">静态分配任务  <a href="classunimux_1_1system_1_1_task.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">动态任务:栈与控制块由后端从堆里分配  <a href="classunimux_1_1system_1_1_task.html#details">More...</a><br /></td></tr>
 <tr class="memitem:TaskHealth" id="r_TaskHealth"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1system_1_1_task_health.html">TaskHealth</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">单个任务最近的执行情况  <a href="structunimux_1_1system_1_1_task_health.html#details">More...</a><br /></td></tr>
 <tr class="memitem:TaskMonitor" id="r_TaskMonitor"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1system_1_1_task_monitor.html">TaskMonitor</a></td></tr>
@@ -220,8 +222,8 @@ Enumerations</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a4e8fb690512c2c0a97de9e2d8e200daa" id="r_a4e8fb690512c2c0a97de9e2d8e200daa"><td class="memItemLeft"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4e8fb690512c2c0a97de9e2d8e200daa">now</a> () noexcept</td></tr>
 <tr class="memdesc:a4e8fb690512c2c0a97de9e2d8e200daa"><td class="mdescLeft">&#160;</td><td class="mdescRight">当前时间  <br /></td></tr>
-<tr class="memitem:ac2d1b18c8ca308502dd51c80d6f5d70a" id="r_ac2d1b18c8ca308502dd51c80d6f5d70a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac2d1b18c8ca308502dd51c80d6f5d70a">delay</a> (<a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> duration) noexcept</td></tr>
-<tr class="memdesc:ac2d1b18c8ca308502dd51c80d6f5d70a"><td class="mdescLeft">&#160;</td><td class="mdescRight">阻塞等待一段时间  <br /></td></tr>
+<tr class="memitem:a3d9ff55cff3139d18b6d618f605b5325" id="r_a3d9ff55cff3139d18b6d618f605b5325"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3d9ff55cff3139d18b6d618f605b5325">os_delay</a> (<a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> duration) noexcept</td></tr>
+<tr class="memdesc:a3d9ff55cff3139d18b6d618f605b5325"><td class="mdescLeft">&#160;</td><td class="mdescRight">阻塞等待一段时间  <br /></td></tr>
 <tr class="memitem:a8fe68ffd8d86e731f1081d394e202bd3" id="r_a8fe68ffd8d86e731f1081d394e202bd3"><td class="memItemLeft">std::uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a8fe68ffd8d86e731f1081d394e202bd3">max_task_priority</a> () noexcept</td></tr>
 <tr class="memdesc:a8fe68ffd8d86e731f1081d394e202bd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">后端允许的最大任务优先级  <br /></td></tr>
 </table>
@@ -260,39 +262,6 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="ac2d1b18c8ca308502dd51c80d6f5d70a" name="ac2d1b18c8ca308502dd51c80d6f5d70a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac2d1b18c8ca308502dd51c80d6f5d70a">&#9670;&#160;</a></span>delay()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void unimux::system::delay </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a></td>          <td class="paramname"><span class="paramname"><em>duration</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>阻塞等待一段时间 </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">duration</td><td>等待时长,为 0 时只让出 CPU </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
 <a id="a8fe68ffd8d86e731f1081d394e202bd3" name="a8fe68ffd8d86e731f1081d394e202bd3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8fe68ffd8d86e731f1081d394e202bd3">&#9670;&#160;</a></span>max_task_priority()</h2>
 
@@ -347,6 +316,39 @@ Functions</h2></td></tr>
 
 <p>当前时间 </p>
 <dl class="section return"><dt>Returns</dt><dd>单调递增的时间点,与 Pal 共用同一时间基 </dd></dl>
+
+</div>
+</div>
+<a id="a3d9ff55cff3139d18b6d618f605b5325" name="a3d9ff55cff3139d18b6d618f605b5325"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d9ff55cff3139d18b6d618f605b5325">&#9670;&#160;</a></span>os_delay()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::system::os_delay </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a></td>          <td class="paramname"><span class="paramname"><em>duration</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>阻塞等待一段时间 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">duration</td><td>等待时长,为 0 时只让出 CPU </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

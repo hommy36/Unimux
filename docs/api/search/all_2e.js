@@ -11,7 +11,7 @@ var searchData=
   ['为什么覆盖最旧_8',['1. 为什么覆盖最旧',['../md_docs_2core_2ring__buffer.html#autotoc_md310',1,'']]],
   ['为什么这样设计_9',['为什么这样设计',['../md_docs_2core_2result.html#autotoc_md305',1,'']]],
   ['为什么需要上下文_10',['为什么需要上下文',['../md_docs_2core_2callback.html#autotoc_md257',1,'']]],
-  ['为什么需要它_11',['为什么需要它',['../md_docs_2device_2motion__collector.html#autotoc_md383',1,'']]],
-  ['为什么默认_20vqf_12',['2. 为什么默认 VQF',['../md_docs_2module_2attitude.html#autotoc_md449',1,'']]],
-  ['为什么_20id_20用_20canid_13',['为什么 ID 用 CANId',['../md_docs_2pal_2can.html#autotoc_md463',1,'']]]
+  ['为什么需要它_11',['为什么需要它',['../md_docs_2device_2motion__collector.html#autotoc_md385',1,'']]],
+  ['为什么默认_20vqf_12',['2. 为什么默认 VQF',['../md_docs_2module_2attitude.html#autotoc_md452',1,'']]],
+  ['为什么_20id_20用_20canid_13',['为什么 ID 用 CANId',['../md_docs_2pal_2can.html#autotoc_md466',1,'']]]
 ];

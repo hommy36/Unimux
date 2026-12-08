@@ -27,13 +27,14 @@ var searchData=
   ['operator_3d_3d_24',['operator==',['../structunimux_1_1core_1_1_status.html#af8b328fe10693c99d1b98378f3467b19',1,'unimux::core::Status::operator==()'],['../structunimux_1_1pal_1_1_c_a_n_id.html#a39f3a31a06a26ad0e77ba9e011e749e5',1,'unimux::pal::CANId::operator==()'],['../structunimux_1_1pal_1_1_pin.html#a5d575db98f584ac15366d55f4cd4c79b',1,'unimux::pal::Pin::operator==()']]],
   ['operator_7c_25',['operator|',['../namespaceunimux_1_1device.html#ab13809c7813b8185bd22b39d4d4e93c1',1,'unimux::device']]],
   ['operator_7e_26',['operator~',['../namespaceunimux_1_1device.html#a5e00f398eb2c30bda9e5b9e35ad50d1b',1,'unimux::device']]],
-  ['os_20的公共接口_27',['0. 跨 OS 的公共接口',['../md_docs_2system_2runtime.html#autotoc_md604',1,'']]],
+  ['os_20的公共接口_27',['0. 跨 OS 的公共接口',['../md_docs_2system_2runtime.html#autotoc_md617',1,'']]],
   ['os_2ehpp_28',['os.hpp',['../os_8hpp.html',1,'']]],
-  ['oscillator_5fhz_29',['oscillator_hz',['../structunimux_1_1device_1_1_m_c_p25625_config.html#a25dab407840b37b224cff55eff6db800',1,'unimux::device::MCP25625Config']]],
-  ['outofrange_30',['OutOfRange',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0a365b2699d38b61ef4b4c8a1066c8468f',1,'unimux::core']]],
-  ['output_5fencoder_31',['output_encoder',['../structunimux_1_1device_1_1_unitree_servo_feedback.html#aa27817353497a6fc2c43f0d66af5161f',1,'unimux::device::UnitreeServoFeedback']]],
-  ['overflow_32',['Overflow',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0a129e8109f319870e328cc7a1d5b5cae3',1,'unimux::core']]],
-  ['overrun_5fratio_5fden_33',['OVERRUN_RATIO_DEN',['../classunimux_1_1system_1_1_task_monitor.html#ad7f4cd90cc050abd491e4f7e85077ea9',1,'unimux::system::TaskMonitor']]],
-  ['overrun_5fratio_5fnum_34',['OVERRUN_RATIO_NUM',['../classunimux_1_1system_1_1_task_monitor.html#a7dd5354775ebf1563a6309d514c6e769',1,'unimux::system::TaskMonitor']]],
-  ['overruns_35',['overruns',['../structunimux_1_1system_1_1_task_health.html#a4540917ed6090e529c12ebb65335ab0f',1,'unimux::system::TaskHealth']]]
+  ['os_5fdelay_29',['os_delay',['../namespaceunimux_1_1system.html#a3d9ff55cff3139d18b6d618f605b5325',1,'unimux::system']]],
+  ['oscillator_5fhz_30',['oscillator_hz',['../structunimux_1_1device_1_1_m_c_p25625_config.html#a25dab407840b37b224cff55eff6db800',1,'unimux::device::MCP25625Config']]],
+  ['outofrange_31',['OutOfRange',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0a365b2699d38b61ef4b4c8a1066c8468f',1,'unimux::core']]],
+  ['output_5fencoder_32',['output_encoder',['../structunimux_1_1device_1_1_unitree_servo_feedback.html#aa27817353497a6fc2c43f0d66af5161f',1,'unimux::device::UnitreeServoFeedback']]],
+  ['overflow_33',['Overflow',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0a129e8109f319870e328cc7a1d5b5cae3',1,'unimux::core']]],
+  ['overrun_5fratio_5fden_34',['OVERRUN_RATIO_DEN',['../classunimux_1_1system_1_1_task_monitor.html#ad7f4cd90cc050abd491e4f7e85077ea9',1,'unimux::system::TaskMonitor']]],
+  ['overrun_5fratio_5fnum_35',['OVERRUN_RATIO_NUM',['../classunimux_1_1system_1_1_task_monitor.html#a7dd5354775ebf1563a6309d514c6e769',1,'unimux::system::TaskMonitor']]],
+  ['overruns_36',['overruns',['../structunimux_1_1system_1_1_task_health.html#a4540917ed6090e529c12ebb65335ab0f',1,'unimux::system::TaskHealth']]]
 ];

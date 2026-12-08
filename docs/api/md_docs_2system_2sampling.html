@@ -145,9 +145,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
   <div class="headertitle"><div class="title">采样调度 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md616"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md629"></a></p>
 <p><span class="tt">SampleService</span> 管理多路设备的轮询采样：按各自周期触发，记录每路最后一次有效样本。 它不认识设备类型，也不知道数据去向：读什么由回调决定，读到的数据由回调写进 <span class="tt">SampleQueue</span> 或 <span class="tt">Snapshot</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md617"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md630"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>SampleChannelConfig</div>
 <div class="line">{</div>
@@ -196,10 +196,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">health(i)</span>  </td><td class="markdownTableBodyNone">只读的累计统计，越界返回 <span class="tt">nullptr</span>  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md618"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md631"></a>
 2. 节拍</h1>
 <p>每路按绝对节拍推进：<span class="tt">last_call += (elapsed / period) * period</span>。 任务抖动或某一拍被跳过时，不会补发多次采样，也不会累积漂移。 <span class="tt">step</span> 的调用间隔必须不大于最小采样周期，否则实际频率会被任务周期限制。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md619"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md632"></a>
 3. 回调</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> sample_imu(<span class="keywordtype">void</span> *context, core::TimePoint now)</div>
 <div class="line">{</div>
@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>返回 <span class="tt">false</span> 表示这一拍没有有效样本，例如设备没出新帧；不单独计错误，超时由 <span class="tt">is_online</span> 反映</li>
 <li>回调里只做读取和发布，不做恢复、不做业务判断</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md620"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md633"></a>
 4. 装配</h1>
 <div class="fragment"><div class="line">system::SampleService sampler;</div>
 <div class="line"> </div>
@@ -255,7 +255,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>恢复流程不在本服务内，后续由 Module/Health 依据 <span class="tt">health()</span> 编排</li>
 <li>健康查询默认与 <span class="tt">step</span> 同任务；跨任务读取时由项目用 <span class="tt">Snapshot</span> 发布</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md621"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md634"></a>
 5. 验证</h1>
 <p>主机测试覆盖：<span class="tt">start</span> 前不采样、1 ms/10 ms 两路节拍、回调失败不刷新在线、 超时离线、越界下标、表满拒绝和 <span class="tt">reset</span>。 </p>
 </div></div><!-- contents -->

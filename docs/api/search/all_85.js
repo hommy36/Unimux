@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['板级装配_0',['板级装配',['../md_docs_2pal_2hal2.html#autotoc_md522',1,'']]]
+  ['曲线的区别_0',['与梯形、S 曲线的区别',['../md_docs_2algorithm_2quintic.html#autotoc_md183',1,'']]]
 ];

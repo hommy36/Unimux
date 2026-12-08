@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['流式输出_0',['流式输出',['../md_docs_2pal_2pwm.html#autotoc_md541',1,'']]]
+  ['模块索引_0',['模块索引',['../index.html#autotoc_md603',1,'']]],
+  ['模板_1',['模板',['../md_docs_2algorithm_2checksum.html#autotoc_md53',1,'模板'],['../md_docs_2algorithm_2kalman.html#autotoc_md79',1,'模板']]]
 ];

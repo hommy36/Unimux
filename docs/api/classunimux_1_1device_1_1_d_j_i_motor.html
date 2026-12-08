@@ -157,13 +157,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a04d26cc1f0344f2b30af0dd8376ba1ab"><td class="mdescLeft">&#160;</td><td class="mdescRight">用配置构造  <br /></td></tr>
 <tr class="memitem:a32e4b5d7e41aad5cbb69b7936ecdef9f" id="r_a32e4b5d7e41aad5cbb69b7936ecdef9f"><td class="memItemLeft"><a id="a32e4b5d7e41aad5cbb69b7936ecdef9f" name="a32e4b5d7e41aad5cbb69b7936ecdef9f"></a>
 &#160;</td><td class="memItemRight"><b>DJIMotor</b> (const DJIMotor &amp;)=delete</td></tr>
-<tr class="memdesc:a32e4b5d7e41aad5cbb69b7936ecdef9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝也不可移动:内部按 ID 与总线登记 <br /></td></tr>
+<tr class="memdesc:a32e4b5d7e41aad5cbb69b7936ecdef9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部按 ID 与总线登记 <br /></td></tr>
 <tr class="memitem:a57b3619618da2f55f5711eb845b768b1" id="r_a57b3619618da2f55f5711eb845b768b1"><td class="memItemLeft"><a id="a57b3619618da2f55f5711eb845b768b1" name="a57b3619618da2f55f5711eb845b768b1"></a>
 <a class="el" href="#a04d26cc1f0344f2b30af0dd8376ba1ab">DJIMotor</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a04d26cc1f0344f2b30af0dd8376ba1ab">DJIMotor</a> &amp;)=delete</td></tr>
-<tr class="memitem:a7b1ba329c84db5936a2d9c5b65c3e990" id="r_a7b1ba329c84db5936a2d9c5b65c3e990"><td class="memItemLeft"><a id="a7b1ba329c84db5936a2d9c5b65c3e990" name="a7b1ba329c84db5936a2d9c5b65c3e990"></a>
-&#160;</td><td class="memItemRight"><b>DJIMotor</b> (DJIMotor &amp;&amp;)=delete</td></tr>
-<tr class="memitem:a1cd46d6573d1babb8d3a53bdb7d652c4" id="r_a1cd46d6573d1babb8d3a53bdb7d652c4"><td class="memItemLeft"><a id="a1cd46d6573d1babb8d3a53bdb7d652c4" name="a1cd46d6573d1babb8d3a53bdb7d652c4"></a>
-<a class="el" href="#a04d26cc1f0344f2b30af0dd8376ba1ab">DJIMotor</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (<a class="el" href="#a04d26cc1f0344f2b30af0dd8376ba1ab">DJIMotor</a> &amp;&amp;)=delete</td></tr>
 <tr class="memitem:aba5ec6e2c24da3410d7dd691856f6a0e" id="r_aba5ec6e2c24da3410d7dd691856f6a0e"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aba5ec6e2c24da3410d7dd691856f6a0e">feed</a> (const <a class="el" href="structunimux_1_1pal_1_1_c_a_n_frame.html">pal::CANFrame</a> &amp;frame, <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a> now) noexcept</td></tr>
 <tr class="memdesc:aba5ec6e2c24da3410d7dd691856f6a0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">喂入一帧 CAN 数据  <br /></td></tr>
 <tr class="memitem:ab9f051da82ba40e3d9f5cea1b9b69994" id="r_ab9f051da82ba40e3d9f5cea1b9b69994"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab9f051da82ba40e3d9f5cea1b9b69994">enable</a> () noexcept</td></tr>
@@ -317,7 +313,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>读取器件号 </p>
-<dl class="section return"><dt>Returns</dt><dd>1 到 8 </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>配置里的器件号;超出型号上限时电机视为未配置 </dd></dl>
 
 </div>
 </div>

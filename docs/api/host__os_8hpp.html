@@ -199,6 +199,8 @@ void&#160;</td><td class="memItemRight"><b>unimux::system::host::use_real_clock<
 <tr class="memdesc:ac269413a6527d68e7ff5b64fc9ec1ea4"><td class="mdescLeft">&#160;</td><td class="mdescRight">等到所有已启动任务都阻塞在等待里或已结束  <br /></td></tr>
 <tr class="memitem:a43465f70c15b6366661c224423705d90" id="r_a43465f70c15b6366661c224423705d90"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceunimux_1_1system_1_1host.html#a43465f70c15b6366661c224423705d90">unimux::system::host::running_tasks</a> () noexcept</td></tr>
 <tr class="memdesc:a43465f70c15b6366661c224423705d90"><td class="mdescLeft">&#160;</td><td class="mdescRight">已启动且尚未结束的任务数  <br /></td></tr>
+<tr class="memitem:a54cfa3fe4918877efe8c72dc78ccdc4f" id="r_a54cfa3fe4918877efe8c72dc78ccdc4f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespaceunimux_1_1system_1_1host.html#a54cfa3fe4918877efe8c72dc78ccdc4f">unimux::system::host::fail_next_task_create</a> (bool enable) noexcept</td></tr>
+<tr class="memdesc:a54cfa3fe4918877efe8c72dc78ccdc4f"><td class="mdescLeft">&#160;</td><td class="mdescRight">让下一次动态任务创建失败  <br /></td></tr>
 <tr class="memitem:a1727fefee59a519967b93d86cb5aeb17" id="r_a1727fefee59a519967b93d86cb5aeb17"><td class="memItemLeft"><a id="a1727fefee59a519967b93d86cb5aeb17" name="a1727fefee59a519967b93d86cb5aeb17"></a>
 void&#160;</td><td class="memItemRight"><b>unimux::system::host::join_all</b> () noexcept</td></tr>
 <tr class="memdesc:a1727fefee59a519967b93d86cb5aeb17"><td class="mdescLeft">&#160;</td><td class="mdescRight">等所有已启动任务结束并清空登记表;任务入口必须能自行退出 <br /></td></tr>
@@ -206,7 +208,7 @@ void&#160;</td><td class="memItemRight"><b>unimux::system::host::join_all</b> ()
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>主机 OS 后端的测试控制面:可注入时钟与阻塞观测。 </p>
 <dl class="section date"><dt>Date</dt><dd>2026-12-06</dd></dl>
-<p><a class="el" href="os_8hpp.html" title="操作系统适配层的公共接口:时间、临界区、信号、互斥量、任务与周期等待。">os.hpp</a> 的主机实现把时间与等待全部挂在这一层:时钟可注入, PeriodicTimer、Signal、Mutex、delay 都按注入的时钟到期。 这样测试既不依赖真实时间,也不需要 sleep 之类的外部等待。 </p>
+<p><a class="el" href="os_8hpp.html" title="操作系统适配层的公共接口:时间、临界区、信号、互斥量、任务与周期等待。">os.hpp</a> 的主机实现把时间与等待全部挂在这一层:时钟可注入, PeriodicTimer、Signal、Mutex、os_delay 都按注入的时钟到期。 这样测试既不依赖真实时间,也不需要 sleep 之类的外部等待。 </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

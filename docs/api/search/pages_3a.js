@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['六轴与九轴_0',['六轴与九轴',['../md_docs_2algorithm_2mahony.html#autotoc_md104',1,'']]]
+  ['公式_0',['公式',['../md_docs_2algorithm_2kalman.html#autotoc_md81',1,'公式'],['../md_docs_2algorithm_2mahony.html#autotoc_md101',1,'公式']]]
 ];

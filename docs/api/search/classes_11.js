@@ -14,8 +14,9 @@ var searchData=
   ['robostridemotor_11',['RoboStrideMotor',['../classunimux_1_1device_1_1_robo_stride_motor.html',1,'unimux::device']]],
   ['robostridemotorconfig_12',['RoboStrideMotorConfig',['../structunimux_1_1device_1_1_robo_stride_motor_config.html',1,'unimux::device']]],
   ['robostridemotorfeedback_13',['RoboStrideMotorFeedback',['../structunimux_1_1device_1_1_robo_stride_motor_feedback.html',1,'unimux::device']]],
-  ['rpm_14',['Rpm',['../structunimux_1_1core_1_1_rpm.html',1,'unimux::core']]],
-  ['runtime_15',['Runtime',['../classunimux_1_1system_1_1_runtime.html',1,'unimux::system']]],
-  ['runtimeconfig_16',['RuntimeConfig',['../structunimux_1_1system_1_1_runtime_config.html',1,'unimux::system']]],
-  ['runtimetaskconfig_17',['RuntimeTaskConfig',['../structunimux_1_1system_1_1_runtime_task_config.html',1,'unimux::system']]]
+  ['robostridemotortype_14',['RoboStrideMotorType',['../structunimux_1_1device_1_1_robo_stride_motor_type.html',1,'unimux::device']]],
+  ['rpm_15',['Rpm',['../structunimux_1_1core_1_1_rpm.html',1,'unimux::core']]],
+  ['runtime_16',['Runtime',['../classunimux_1_1system_1_1_runtime.html',1,'unimux::system']]],
+  ['runtimeconfig_17',['RuntimeConfig',['../structunimux_1_1system_1_1_runtime_config.html',1,'unimux::system']]],
+  ['runtimetaskconfig_18',['RuntimeTaskConfig',['../structunimux_1_1system_1_1_runtime_task_config.html',1,'unimux::system']]]
 ];

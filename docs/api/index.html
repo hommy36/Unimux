@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
   </div>
   <div class="ux-card">
     <h3 class="ux-card-title">Device</h3>
-    <p class="ux-card-desc">芯片驱动与协议：依赖 Core 与 Pal/Ports，不出现平台宏、不 include HAL 头。</p>
+    <p class="ux-card-desc">芯片驱动与协议：依赖 Core、Algorithm 与 Pal/Ports，不出现平台宏、不 include HAL 头。</p>
     <a class="ux-card-link" href="device.html">Device 层结构 →</a>
   </div>
   <div class="ux-card">
@@ -190,16 +190,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
   </div>
 </div>
 </p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md589"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md602"></a>
 依赖方向</h1>
 <ul>
 <li>Core 不依赖任何层，是所有层的地基。</li>
 <li>Algorithm、Pal/Ports、System 只依赖 Core。</li>
-<li>Device 依赖 Core 与 Pal/Ports，不认识具体平台实现。</li>
+<li>Device 依赖 Core、Algorithm 与 Pal/Ports，不认识具体平台实现。</li>
 <li>Module 依赖 Algorithm 与 Device，组合出可直接装配的功能。</li>
 <li>Pal/Platform 是 Ports 契约的 STM32 实现，允许使用 CMSIS/HAL。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md590"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md603"></a>
 模块索引</h1>
 <p><a class="el" href="algorithm.html" title="Algorithm 概览">Algorithm 概览</a></p>
 <p><a class="el" href="core.html" title="Core 概览">Core 概览</a></p>

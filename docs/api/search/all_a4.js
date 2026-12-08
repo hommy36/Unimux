@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['约束与坑_0',['约束与坑',['../md_docs_2core_2result.html#autotoc_md307',1,'约束与坑'],['../md_docs_2pal_2timer.html#autotoc_md560',1,'约束与坑']]],
-  ['约束_1',['约束',['../pal.html#autotoc_md547',1,'约束'],['../md_docs_2pal_2flash.html#autotoc_md506',1,'3. 约束']]]
+  ['类型约束_0',['类型约束',['../md_docs_2core_2latest__value.html#autotoc_md292',1,'']]],
+  ['类型_1',['类型',['../md_docs_2core_2units.html#autotoc_md337',1,'']]]
 ];

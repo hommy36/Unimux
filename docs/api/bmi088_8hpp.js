@@ -20,14 +20,14 @@ var bmi088_8hpp =
       [ "unimux::device::BMI088AccelRange::Range24G", "namespaceunimux_1_1device.html#a419b2342f8eb6c90d265891de8c09f11ae2d17e30eb7e7e8a5d2cf826ba89278e", null ]
     ] ],
     [ "unimux::device::BMI088GyroBandwidth", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55a", [
-      [ "unimux::device::BMI088GyroBandwidth::BW532", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa74681a637c3b145ebd58d7b67d05286a", null ],
-      [ "unimux::device::BMI088GyroBandwidth::BW230", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaad159452d9dd3c400d273b1012e32ca7", null ],
-      [ "unimux::device::BMI088GyroBandwidth::BW116", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa1c9922a5c2924979f509090c77408d32", null ],
-      [ "unimux::device::BMI088GyroBandwidth::BW47", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa0b0add1d016dc5d27bcf7bba6892f8f6", null ],
-      [ "unimux::device::BMI088GyroBandwidth::BW23", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa43a0229753743b646fec19f74c1a32e1", null ],
-      [ "unimux::device::BMI088GyroBandwidth::BW12", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaced89f5b90017b8f78f2ad2a9794c5e4", null ],
-      [ "unimux::device::BMI088GyroBandwidth::BW64", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aad6e78b188f8f712191cd32388e49a5ac", null ],
-      [ "unimux::device::BMI088GyroBandwidth::BW32", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaaf8f1653cc89706593ec1847d1fca48c", null ]
+      [ "unimux::device::BMI088GyroBandwidth::BW532_ODR2000Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aadcd3394cd82f62b59f51b419de0b1e42", null ],
+      [ "unimux::device::BMI088GyroBandwidth::BW230_ODR2000Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa31606bd1bc169ab9ec0757120c54e110", null ],
+      [ "unimux::device::BMI088GyroBandwidth::BW116_ODR1000Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaee6c816f99bdb0a80728dcc7a5d8938a", null ],
+      [ "unimux::device::BMI088GyroBandwidth::BW47_ODR400Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aae20c330e80809c5d4c5208e93a0a3d90", null ],
+      [ "unimux::device::BMI088GyroBandwidth::BW23_ODR200Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa8a0ea1a5787d9a11ccd33f20c00b80e7", null ],
+      [ "unimux::device::BMI088GyroBandwidth::BW12_ODR100Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa9b942f4172336fd4a5ee5b2448f69795", null ],
+      [ "unimux::device::BMI088GyroBandwidth::BW64_ODR200Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaee1fe565c3e6c8b8dbb0d0b9c0d732ba", null ],
+      [ "unimux::device::BMI088GyroBandwidth::BW32_ODR100Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa7c2bae26e5cabcaf86e9d215ea3945bf", null ]
     ] ],
     [ "unimux::device::BMI088GyroRange", "namespaceunimux_1_1device.html#a26dc904451e505db0226447024cf9682", [
       [ "unimux::device::BMI088GyroRange::Range2000", "namespaceunimux_1_1device.html#a26dc904451e505db0226447024cf9682aa51bd93a8c711cd34bcb698a105895cd", null ],

@@ -1,6 +1,6 @@
 var classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock =
 [
-    [ "delay_us", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#ac2106accc3538227e78e755e843168fc", null ],
+    [ "delay", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a08bcba758409eb40eaf41cfc4804750c", null ],
     [ "frequency_hz", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a6b2433a9b3111fb0bf836cf118b1cc64", null ],
     [ "init", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a8221bc2321b0c71e5d4c746a3ac41d0e", null ],
     [ "init", "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#ad703b530e80e4002cc3c61fbae09d5ca", null ],

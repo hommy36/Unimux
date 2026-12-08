@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['配置语义_0',['4. 配置语义',['../md_docs_2pal_2gpio.html#autotoc_md515',1,'']]],
-  ['配置_1',['5. NVIC 配置',['../md_docs_2pal_2exti.html#autotoc_md496',1,'']]]
+  ['边界_0',['边界',['../md_docs_2algorithm_2online.html#autotoc_md155',1,'边界'],['../md_docs_2core_2bytes.html#autotoc_md253',1,'边界'],['../md_docs_2core_2status.html#autotoc_md326',1,'边界'],['../md_docs_2system_2health.html#autotoc_md609',1,'4. 边界']]]
 ];

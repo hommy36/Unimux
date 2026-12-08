@@ -145,16 +145,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
   <div class="headertitle"><div class="title">Clock 端口 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md478"></a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md479"></a>
+<div class="textblock"><p><a class="anchor" id="autotoc_md481"></a></p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md482"></a>
 1. 职责</h1>
 <p>提供两件事：</p>
 <ul>
 <li><span class="tt">now()</span>：单调递增的微秒时间戳，用于测量间隔、打时间戳、判断超时。</li>
-<li><span class="tt">delay_us()</span>：忙等指定的微秒数，用于传感器上电时序、片选建立时间等短延时。</li>
+<li><span class="tt">delay()</span>：忙等指定的时长（<span class="tt">core::Duration</span>，微秒），用于传感器上电时序、片选建立时间等短延时。</li>
 </ul>
 <p>不负责：定时任务、周期调度、FreeRTOS tick、日历时间、功耗管理。这些属于 System 层或 RTOS。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md480"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md483"></a>
 2. 契约</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -164,10 +164,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">now()</span>  </td><td class="markdownTableBodyNone">微秒  </td><td class="markdownTableBodyNone">任务、中断  </td><td class="markdownTableBodyNone">未初始化时断言失败，不返回  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">delay_us(us)</span>  </td><td class="markdownTableBodyNone">微秒  </td><td class="markdownTableBodyNone">启动、任务；中断仅限极短延时  </td><td class="markdownTableBodyNone">未初始化时断言失败，不返回  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">delay(duration)</span>  </td><td class="markdownTableBodyNone">由类型携带（微秒）  </td><td class="markdownTableBodyNone">启动、任务；中断仅限极短延时  </td><td class="markdownTableBodyNone">非正值直接返回；未初始化时断言失败，不返回  </td></tr>
 </table>
 <p><span class="tt">now()</span> 只保证**差分**有意义，不保证绝对值对应芯片上电时刻。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md481"></a>
+<p><span class="tt">delay()</span> 的单位由 <span class="tt">core::Duration</span> 携带（微秒）；<span class="tt">core::ms{...}</span>、<span class="tt">core::sec{...}</span> 会无损隐式转换成微秒，可以直接传，不必自己换算。</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md484"></a>
 2.1 init</h2>
 <div class="fragment"><div class="line">[[nodiscard]] <span class="keyword">virtual</span> core::Status init() noexcept;</div>
 </div><!-- fragment --><ul>
@@ -176,7 +177,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li><span class="tt">init()</span> 应在系统时钟配置完成之后调用。</li>
 <li><span class="tt">STM32Clock</span> 另有带频率的重载 <span class="tt">init(std::uint32_t core_clock_hz)</span>，它**不参与端口契约**，只给需要显式频率的场合用（见 §6）。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md482"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md485"></a>
 3. 时间模型</h1>
 <p>STM32 实现使用内核的 DWT 周期计数器 <span class="tt">CYCCNT</span>，它按核心频率递增，32 位，回绕后从 0 重新开始。</p>
 <div class="fragment"><div class="line">total_cycles = (wrap_count &lt;&lt; 32) | CYCCNT</div>
@@ -186,29 +187,29 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <div class="line">remainder  = total_cycles % f</div>
 <div class="line">microseconds = seconds * 1e6 + remainder * 1e6 / f</div>
 </div><!-- fragment --><p>余数项最大为 <span class="tt">f * 1e6</span>，550 MHz 时约 <span class="tt">5.5e14</span>，远小于 <span class="tt">2^63</span>。</p>
-<p>回绕检测在 <span class="tt">now()</span> / <span class="tt">delay_us()</span> 内完成：本次 <span class="tt">CYCCNT</span> 小于上次记录值时，说明计数器已回绕，高 32 位加一。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md483"></a>
+<p>回绕检测在 <span class="tt">now()</span> / <span class="tt">delay()</span> 内完成：本次 <span class="tt">CYCCNT</span> 小于上次记录值时，说明计数器已回绕，高 32 位加一。</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md486"></a>
 4. 调用频率要求</h1>
 <p>32 位计数器在 550 MHz 下约 **7.81 秒**回绕一次：</p>
 <div class="fragment"><div class="line">2^32 / 550e6 ≈ 7.81 s</div>
-</div><!-- fragment --><p><span class="tt">now()</span> 或 <span class="tt">delay_us()</span> 必须**在一个回绕周期内至少调用一次**。超过这个间隔，实现无法判断中间回绕过几次，时间会倒退。</p>
+</div><!-- fragment --><p><span class="tt">now()</span> 或 <span class="tt">delay()</span> 必须**在一个回绕周期内至少调用一次**。超过这个间隔，实现无法判断中间回绕过几次，时间会倒退。</p>
 <p>规避办法：</p>
 <ul>
 <li>System 层的心跳任务、任务监控本来就会周期调用，正常运行时不会触发。</li>
-<li><span class="tt">delay_us()</span> 在开始和每个等待段结束时都会更新回绕状态，长时间忙等不会让下一次 <span class="tt">now()</span> 漏计。</li>
+<li><span class="tt">delay()</span> 在开始和每个等待段结束时都会更新回绕状态，长时间忙等不会让下一次 <span class="tt">now()</span> 漏计。</li>
 <li>长时间调试暂停、低功耗停机后，重新调用 <span class="tt">init()</span> 复位高 32 位并重新锚定。</li>
 </ul>
 <p>中断里调用同样计入频率要求，不要只在启动时读一次。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md484"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md487"></a>
 5. 并发与临界区</h1>
-<p>回绕扩展是“读 <span class="tt">CYCCNT</span>、比较、写回状态”三步，中断打断会造成漏计。因此 <span class="tt">now()</span> 每次调用、<span class="tt">delay_us()</span> 在开始和每个等待段结束时都会短暂关中断（PRIMASK 保存与恢复，约十几条指令）。</p>
+<p>回绕扩展是“读 <span class="tt">CYCCNT</span>、比较、写回状态”三步，中断打断会造成漏计。因此 <span class="tt">now()</span> 每次调用、<span class="tt">delay()</span> 在开始和每个等待段结束时都会短暂关中断（PRIMASK 保存与恢复，约十几条指令）。</p>
 <p>代价与边界：</p>
 <ul>
 <li>1 kHz 控制周期完全无压力。</li>
 <li>不要在几十 kHz 以上的紧循环里反复调用 <span class="tt">now()</span>；需要高频计时时直接读 <span class="tt">CYCCNT</span> 做差值。</li>
 <li>在中断里调用是安全的，PRIMASK 会恢复到调用前的状态，不会破坏嵌套。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md485"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md488"></a>
 6. 初始化</h1>
 <div class="fragment"><div class="line"><a class="code hl_class" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html">unimux::pal::stm32::STM32Clock</a> clock;</div>
 <div class="line"><span class="keyword">const</span> core::Status status = clock.<a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a8221bc2321b0c71e5d4c746a3ac41d0e">init</a>();                     <span class="comment">// 使用 SystemCoreClock(端口契约)</span></div>
@@ -223,25 +224,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>每个内核只创建一个 <span class="tt">STM32Clock</span> 实例；DWT 是内核级外设，构造函数用断言拦截第二个实例，析构时释放该约束。</li>
 <li>频率为 0（<span class="tt">SystemCoreClock</span> 未配置）时返回 <span class="tt">InvalidArgument</span>；内核没有周期计数器（<span class="tt">DWT_CTRL_NOCYCCNT</span>）或使能失败时返回 <span class="tt">Unsupported</span>。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md486"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md489"></a>
 7. 精度</h1>
 <ul>
 <li>分辨率是 1 个核心周期，550 MHz 时约 1.82 ns。</li>
 <li>输出截断到微秒，单次读数有不到 1 us 的向下误差；差分两次读数误差不超过 1 us。</li>
-<li><span class="tt">delay_us()</span> 按周期向上取整，实际延时不少于请求值，误差约一个周期加上循环开销。</li>
+<li><span class="tt">delay()</span> 按周期向上取整，实际延时不少于请求值，误差约一个周期加上循环开销；请求超过 uint32 微秒上限（约 71.6 分钟）时钳位到上限，不会溢出。</li>
 <li>调试器暂停内核时 <span class="tt">CYCCNT</span> 是否继续计数取决于 DBGMCU 配置；依赖时间的协议在高频断点调试时可能出现超时。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md487"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md490"></a>
 8. 与旧实现的关系</h1>
 <p>旧 <span class="tt">DWT_BSP</span> 的 <span class="tt">DWT_Get_Delta_s(&amp;last_cycles)</span> 由调用方保存上次周期数，只处理一次回绕，且两次采样必须短于 7.8 秒。新 <span class="tt">Clock</span> 把扩展状态封装在对象内部，对外只给 64 位时间戳，调用方不再关心回绕。</p>
 <p>旧 <span class="tt">TICK_BSP</span> 基于 HAL tick，提供毫秒级 <span class="tt">TICK_Is_Due</span>、<span class="tt">TICK_Delay_ms</span>。新分层中：</p>
 <ul>
 <li>周期判断应由 System 层的调度器完成，不再放在 pal。</li>
 <li>毫秒级忙等属于 RTOS API，不属于 pal。</li>
-<li>微秒级忙等由 <span class="tt">delay_us()</span> 覆盖。</li>
+<li>微秒级忙等由 <span class="tt">delay()</span> 覆盖。</li>
 </ul>
 <p>两者在旧 <span class="tt">thm</span> target 中继续存在，新代码只依赖 <span class="tt">Clock</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md488"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md491"></a>
 9. 用法</h1>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &quot;<a class="code" href="clock_8hpp.html">unimux/pal/ports/clock.hpp</a>&quot;</span></div>
 <div class="line"> </div>
@@ -268,11 +269,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <div class="ttc" id="aclassunimux_1_1pal_1_1_clock_html"><div class="ttname"><a href="classunimux_1_1pal_1_1_clock.html">unimux::pal::Clock</a></div><div class="ttdoc">单调时钟端口:提供上电后的时间与短延时</div><div class="ttdef"><b>Definition</b> clock.hpp:30</div></div>
 <div class="ttc" id="aclock_8hpp_html"><div class="ttname"><a href="clock_8hpp.html">clock.hpp</a></div><div class="ttdoc">提供公共单调时钟端口接口。</div></div>
 </div><!-- fragment --><p>初始化顺序：</p>
-<div class="fragment"><div class="line">clock.<a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a8221bc2321b0c71e5d4c746a3ac41d0e">init</a>();              <span class="comment">// 系统时钟配置完成之后</span></div>
-<div class="line">sensor.reset();            <span class="comment">// 器件复位</span></div>
-<div class="line">clock.<a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#ac2106accc3538227e78e755e843168fc">delay_us</a>(1000);      <span class="comment">// 等待上电稳定</span></div>
-<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock_html_ac2106accc3538227e78e755e843168fc"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#ac2106accc3538227e78e755e843168fc">unimux::pal::stm32::STM32Clock::delay_us</a></div><div class="ttdeci">void delay_us(std::uint32_t microseconds) noexcept override</div><div class="ttdoc">延时指定微秒数。</div></div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md489"></a>
+<div class="fragment"><div class="line">clock.<a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a8221bc2321b0c71e5d4c746a3ac41d0e">init</a>();                  <span class="comment">// 系统时钟配置完成之后</span></div>
+<div class="line">sensor.reset();                <span class="comment">// 器件复位</span></div>
+<div class="line">clock.<a class="code hl_function" href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a08bcba758409eb40eaf41cfc4804750c">delay</a>(core::us{1&#39;000});  <span class="comment">// 等待上电稳定</span></div>
+<div class="ttc" id="aclassunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock_html_a08bcba758409eb40eaf41cfc4804750c"><div class="ttname"><a href="classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a08bcba758409eb40eaf41cfc4804750c">unimux::pal::stm32::STM32Clock::delay</a></div><div class="ttdeci">void delay(core::Duration duration) noexcept override</div><div class="ttdoc">忙等指定时长,不让出 CPU。</div></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md492"></a>
 10. 系列适配</h1>
 <p><span class="tt">pal/platform/stm32/stm32_clock.cpp</span> 不直接包含 <span class="tt">stm32h7xx.h</span>，而是包含 <span class="tt"><a class="el" href="stm32__series_8hpp.html" title="提供 STM32 系列选择与 DMA 段宏。">include/unimux/pal/platform/stm32/stm32_series.hpp</a></span>，由它按宏选择 CMSIS 设备头：</p>
 <div class="fragment"><div class="line">UNIMUX_STM32_H7 -&gt; stm32h7xx.h</div>
@@ -298,7 +299,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li>Cortex-M33（H5/U5）还要确认 TrustZone 是否把 DWT 限制在安全域，必要时放开访问权限。</li>
 <li>非 ST 厂商不放这里，另建 <span class="tt">Pal/&lt;vendor&gt;/</span>，实现同一套 Ports。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md490"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md493"></a>
 11. 验证清单</h1>
 <ul class="check">
 <li class="unchecked"><span class="tt">init()</span> 在时钟配置后调用，<span class="tt">is_ready()</span> 为真。</li>
@@ -307,7 +308,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li class="unchecked"><span class="tt">now()</span> 连续调用严格不减，差值在允许误差内。</li>
 </ul>
 <ul class="check">
-<li class="unchecked">用示波器或 GPIO 翻转验证 <span class="tt">delay_us(1000)</span> 误差小于 5。</li>
+<li class="unchecked">用示波器或 GPIO 翻转验证 <span class="tt">delay(core::us{1'000})</span> 误差小于 5。</li>
 </ul>
 <ul class="check">
 <li class="unchecked">跨过一次 7.81 秒回绕，时间仍连续（可用低频调用 + 人工等待验证）。</li>

@@ -168,13 +168,17 @@ void&#160;</td><td class="memItemRight"><b>use_real_clock</b> () noexcept</td></
 <tr class="memdesc:ac269413a6527d68e7ff5b64fc9ec1ea4"><td class="mdescLeft">&#160;</td><td class="mdescRight">等到所有已启动任务都阻塞在等待里或已结束  <br /></td></tr>
 <tr class="memitem:a43465f70c15b6366661c224423705d90" id="r_a43465f70c15b6366661c224423705d90"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a43465f70c15b6366661c224423705d90">running_tasks</a> () noexcept</td></tr>
 <tr class="memdesc:a43465f70c15b6366661c224423705d90"><td class="mdescLeft">&#160;</td><td class="mdescRight">已启动且尚未结束的任务数  <br /></td></tr>
+<tr class="memitem:a54cfa3fe4918877efe8c72dc78ccdc4f" id="r_a54cfa3fe4918877efe8c72dc78ccdc4f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a54cfa3fe4918877efe8c72dc78ccdc4f">fail_next_task_create</a> (bool enable) noexcept</td></tr>
+<tr class="memdesc:a54cfa3fe4918877efe8c72dc78ccdc4f"><td class="mdescLeft">&#160;</td><td class="mdescRight">让下一次动态任务创建失败  <br /></td></tr>
 <tr class="memitem:a1727fefee59a519967b93d86cb5aeb17" id="r_a1727fefee59a519967b93d86cb5aeb17"><td class="memItemLeft"><a id="a1727fefee59a519967b93d86cb5aeb17" name="a1727fefee59a519967b93d86cb5aeb17"></a>
 void&#160;</td><td class="memItemRight"><b>join_all</b> () noexcept</td></tr>
 <tr class="memdesc:a1727fefee59a519967b93d86cb5aeb17"><td class="mdescLeft">&#160;</td><td class="mdescRight">等所有已启动任务结束并清空登记表;任务入口必须能自行退出 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>主机侧的 OS 后端测试控制面。 </p>
-<dl class="section note"><dt>Note</dt><dd>任务跑在 std::thread 上:<a class="el" href="os_8hpp.html" title="操作系统适配层的公共接口:时间、临界区、信号、互斥量、任务与周期等待。">os.hpp</a> 的 <a class="el" href="classunimux_1_1system_1_1_task.html" title="静态分配任务">Task</a> 入口是 void(),没有让出点, 单进程里跑多个任务只能靠线程。线程在 start() 时分离,存活性由本层跟踪, 测试结束前调用 <a class="el" href="#a1727fefee59a519967b93d86cb5aeb17" title="等所有已启动任务结束并清空登记表;任务入口必须能自行退出">join_all()</a>。 </dd>
+<dl class="section note"><dt>Note</dt><dd>任务跑在 std::thread 上:<a class="el" href="os_8hpp.html" title="操作系统适配层的公共接口:时间、临界区、信号、互斥量、任务与周期等待。">os.hpp</a> 的 <a class="el" href="classunimux_1_1system_1_1_static_task.html" title="静态分配任务">StaticTask</a> 入口是 void(),没有让出点, 单进程里跑多个任务只能靠线程。线程在 start() 时分离,存活性由本层跟踪, 测试结束前调用 <a class="el" href="#a1727fefee59a519967b93d86cb5aeb17" title="等所有已启动任务结束并清空登记表;任务入口必须能自行退出">join_all()</a>。 </dd>
+<dd>
+契约外的动态 <a class="el" href="classunimux_1_1system_1_1_task.html" title="动态任务:栈与控制块由后端从堆里分配">Task</a> 不进本层的登记表:<a class="el" href="#a43465f70c15b6366661c224423705d90" title="已启动且尚未结束的任务数">running_tasks()</a> 与 <a class="el" href="#a1727fefee59a519967b93d86cb5aeb17" title="等所有已启动任务结束并清空登记表;任务入口必须能自行退出">join_all()</a> 都不覆盖它, 要等它退出请用 <a class="el" href="classunimux_1_1system_1_1_task.html#ac57008ab5e50b8827d30923f0f984a94" title="等入口返回">Task::join()</a>。 </dd>
 <dd>
 <a class="el" href="#a71661449081b8e039dc1cd418bc3fea0" title="累计进入等待的次数">block_count()</a> 与 <a class="el" href="#a744477ebabc64209205b6abe182f9e24" title="等到阻塞次数达到给定值">wait_for_blocked()</a> 让测试不依赖真实时间:先记下标记, 再等到下一次阻塞发生,然后才断言。 </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
@@ -237,6 +241,40 @@ void&#160;</td><td class="memItemRight"><b>join_all</b> () noexcept</td></tr>
 
 <p>累计进入等待的次数 </p>
 <dl class="section return"><dt>Returns</dt><dd>次数,单调递增 </dd></dl>
+
+</div>
+</div>
+<a id="a54cfa3fe4918877efe8c72dc78ccdc4f" name="a54cfa3fe4918877efe8c72dc78ccdc4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54cfa3fe4918877efe8c72dc78ccdc4f">&#9670;&#160;</a></span>fail_next_task_create()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void unimux::system::host::fail_next_task_create </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enable</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>让下一次动态任务创建失败 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">enable</td><td>true 表示下一次 <a class="el" href="task_8hpp.html#a6d440ad3390efa5e98fbc520dca5bb6e" title="创建动态任务">task_backend::create()</a> 返回 PlatformError </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>只影响契约外的动态 <a class="el" href="classunimux_1_1system_1_1_task.html" title="动态任务:栈与控制块由后端从堆里分配">Task</a>,不影响 StaticTask。 主机后端真实的线程创建失败会直接终止进程,没有可注入的失败路径。 </dd></dl>
 
 </div>
 </div>

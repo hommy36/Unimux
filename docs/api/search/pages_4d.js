@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['后端支持_0',['后端支持',['../md_docs_2pal_2timer.html#autotoc_md561',1,'']]],
-  ['后端_1',['后端',['../md_docs_2device_2ws2812.html#autotoc_md431',1,'PWM + DMA 后端'],['../md_docs_2device_2ws2812.html#autotoc_md430',1,'SPI 后端']]],
-  ['后续模块_2',['后续模块',['../algorithm.html#autotoc_md187',1,'']]]
+  ['合并规则_0',['合并规则',['../md_docs_2device_2motion__collector.html#autotoc_md388',1,'']]]
 ];

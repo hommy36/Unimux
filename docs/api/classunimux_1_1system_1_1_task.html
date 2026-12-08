@@ -146,31 +146,43 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classunimux_1_
 </div><!--header-->
 <div class="contents">
 
-<p>静态分配任务  
+<p>动态任务:栈与控制块由后端从堆里分配  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="os_8hpp_source.html">os.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="task_8hpp_source.html">task.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a42b5f04a86cd070b7055a8d7d6812a60" id="r_a42b5f04a86cd070b7055a8d7d6812a60"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a42b5f04a86cd070b7055a8d7d6812a60">Task</a> (const char *name, <a class="el" href="namespaceunimux_1_1system.html#a6918810aa6c42747f3024d949be6f6b0">TaskFunction</a> function, void *stack, std::uint32_t stack_bytes, std::uint32_t priority) noexcept</td></tr>
-<tr class="memdesc:a42b5f04a86cd070b7055a8d7d6812a60"><td class="mdescLeft">&#160;</td><td class="mdescRight">构造任务,此时尚未启动  <br /></td></tr>
 <tr class="memitem:a7cdf1c13c6222863d7d93f8fb1596a6d" id="r_a7cdf1c13c6222863d7d93f8fb1596a6d"><td class="memItemLeft"><a id="a7cdf1c13c6222863d7d93f8fb1596a6d" name="a7cdf1c13c6222863d7d93f8fb1596a6d"></a>
 &#160;</td><td class="memItemRight"><b>Task</b> (const Task &amp;)=delete</td></tr>
-<tr class="memdesc:a7cdf1c13c6222863d7d93f8fb1596a6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:任务身份与后端句柄绑定 <br /></td></tr>
 <tr class="memitem:a11f328f691a8dc11abb50f164b16631b" id="r_a11f328f691a8dc11abb50f164b16631b"><td class="memItemLeft"><a id="a11f328f691a8dc11abb50f164b16631b" name="a11f328f691a8dc11abb50f164b16631b"></a>
-<a class="el" href="#a42b5f04a86cd070b7055a8d7d6812a60">Task</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a42b5f04a86cd070b7055a8d7d6812a60">Task</a> &amp;)=delete</td></tr>
-<tr class="memitem:acef483c073c9e69ec572dfcdb154c6f7" id="r_acef483c073c9e69ec572dfcdb154c6f7"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#acef483c073c9e69ec572dfcdb154c6f7">start</a> () noexcept</td></tr>
-<tr class="memdesc:acef483c073c9e69ec572dfcdb154c6f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">启动任务  <br /></td></tr>
-<tr class="memitem:a74b3e0481739f7bcabd41db4aee37ce0" id="r_a74b3e0481739f7bcabd41db4aee37ce0"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a74b3e0481739f7bcabd41db4aee37ce0">is_started</a> () const noexcept</td></tr>
-<tr class="memdesc:a74b3e0481739f7bcabd41db4aee37ce0"><td class="mdescLeft">&#160;</td><td class="mdescRight">任务是否已启动  <br /></td></tr>
+Task &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const Task &amp;)=delete</td></tr>
+<tr class="memitem:a35ef91db5a30b8db697ead0b45ad86a3" id="r_a35ef91db5a30b8db697ead0b45ad86a3"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a35ef91db5a30b8db697ead0b45ad86a3">start</a> (const char *name, <a class="el" href="namespaceunimux_1_1system.html#a6918810aa6c42747f3024d949be6f6b0">TaskFunction</a> function, std::uint32_t stack_bytes, std::uint32_t priority) noexcept</td></tr>
+<tr class="memdesc:a35ef91db5a30b8db697ead0b45ad86a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">启动任务  <br /></td></tr>
+<tr class="memitem:a3081224b72b9ea47ee591bcc4a7aa6bf" id="r_a3081224b72b9ea47ee591bcc4a7aa6bf"><td class="memItemLeft"><a id="a3081224b72b9ea47ee591bcc4a7aa6bf" name="a3081224b72b9ea47ee591bcc4a7aa6bf"></a>
+void&#160;</td><td class="memItemRight"><b>request_stop</b> () noexcept</td></tr>
+<tr class="memdesc:a3081224b72b9ea47ee591bcc4a7aa6bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">请求入口退出:置标志并唤醒 <a class="el" href="#a0d2166113a0ce1806e9b383c8c66bf42" title="等到请求停止或超时">wait_stop()</a>;入口自己决定何时返回 <br /></td></tr>
+<tr class="memitem:af30ecfdffe8f3725ad5b6c3d7471016a" id="r_af30ecfdffe8f3725ad5b6c3d7471016a"><td class="memItemLeft"><a id="af30ecfdffe8f3725ad5b6c3d7471016a" name="af30ecfdffe8f3725ad5b6c3d7471016a"></a>
+bool&#160;</td><td class="memItemRight"><b>stop_requested</b> () const noexcept</td></tr>
+<tr class="memdesc:af30ecfdffe8f3725ad5b6c3d7471016a"><td class="mdescLeft">&#160;</td><td class="mdescRight">是否请求过停止 <br /></td></tr>
+<tr class="memitem:a0d2166113a0ce1806e9b383c8c66bf42" id="r_a0d2166113a0ce1806e9b383c8c66bf42"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a0d2166113a0ce1806e9b383c8c66bf42">wait_stop</a> (<a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout) noexcept</td></tr>
+<tr class="memdesc:a0d2166113a0ce1806e9b383c8c66bf42"><td class="mdescLeft">&#160;</td><td class="mdescRight">等到请求停止或超时  <br /></td></tr>
+<tr class="memitem:ac57008ab5e50b8827d30923f0f984a94" id="r_ac57008ab5e50b8827d30923f0f984a94"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac57008ab5e50b8827d30923f0f984a94">join</a> (<a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> timeout) noexcept</td></tr>
+<tr class="memdesc:ac57008ab5e50b8827d30923f0f984a94"><td class="mdescLeft">&#160;</td><td class="mdescRight">等入口返回  <br /></td></tr>
+<tr class="memitem:a1f3872f7776c9339bc9be81fc8ee4656" id="r_a1f3872f7776c9339bc9be81fc8ee4656"><td class="memItemLeft"><a id="a1f3872f7776c9339bc9be81fc8ee4656" name="a1f3872f7776c9339bc9be81fc8ee4656"></a>
+bool&#160;</td><td class="memItemRight"><b>is_running</b> () const noexcept</td></tr>
+<tr class="memdesc:a1f3872f7776c9339bc9be81fc8ee4656"><td class="mdescLeft">&#160;</td><td class="mdescRight">入口是否还在跑 <br /></td></tr>
+<tr class="memitem:ab853760beb77692a9c6d16406a536536" id="r_ab853760beb77692a9c6d16406a536536"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab853760beb77692a9c6d16406a536536">trampoline</a> () noexcept</td></tr>
+<tr class="memdesc:ab853760beb77692a9c6d16406a536536"><td class="mdescLeft">&#160;</td><td class="mdescRight">后端专用:跑入口,返回后置完成标志并唤醒 <a class="el" href="#ac57008ab5e50b8827d30923f0f984a94" title="等入口返回">join()</a>  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>静态分配任务 </p>
-<dl class="section note"><dt>Note</dt><dd>栈和控制块的生命周期必须覆盖任务本身。 </dd></dl>
-</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a42b5f04a86cd070b7055a8d7d6812a60" name="a42b5f04a86cd070b7055a8d7d6812a60"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a42b5f04a86cd070b7055a8d7d6812a60">&#9670;&#160;</a></span>Task()</h2>
+<div class="textblock"><p>动态任务:栈与控制块由后端从堆里分配 </p>
+<dl class="section note"><dt>Note</dt><dd>生命周期:<a class="el" href="#a35ef91db5a30b8db697ead0b45ad86a3" title="启动任务">start()</a> 之后必须 <a class="el" href="#ac57008ab5e50b8827d30923f0f984a94" title="等入口返回">join()</a> 成功才能析构或重新 <a class="el" href="#a35ef91db5a30b8db697ead0b45ad86a3" title="启动任务">start()</a>。 入口仍在跑时析构会触发断言,但入口刚返回、后端还没收尾时断言拦不住, 所以析构前必须 <a class="el" href="#ac57008ab5e50b8827d30923f0f984a94" title="等入口返回">join()</a>。 </dd>
+<dd>
+入口仍是 <a class="el" href="namespaceunimux_1_1system.html#a6918810aa6c42747f3024d949be6f6b0" title="任务入口:无参数,以 void 形式返回">TaskFunction(core::Callback&lt;&gt;)</a>:零堆,捕获上限 2 * sizeof(void *)。 </dd></dl>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ac57008ab5e50b8827d30923f0f984a94" name="ac57008ab5e50b8827d30923f0f984a94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac57008ab5e50b8827d30923f0f984a94">&#9670;&#160;</a></span>join()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -179,7 +191,44 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">unimux::system::Task::Task </td>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::system::Task::join </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a></td>          <td class="paramname"><span class="paramname"><em>timeout</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>等入口返回 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">timeout</td><td>等待时长 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>未启动过返回 InvalidArgument;等到了入口返回 Ok;超时返回 Timeout </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>由对象持有者调用:入口自身要退出请用 <a class="el" href="#a0d2166113a0ce1806e9b383c8c66bf42" title="等到请求停止或超时">wait_stop()</a>,不能在自己的入口里 <a class="el" href="#ac57008ab5e50b8827d30923f0f984a94" title="等入口返回">join()</a> 自己。 </dd>
+<dd>
+Ok 保证后端已经不再触碰本对象,此时才可以析构或重新 <a class="el" href="#a35ef91db5a30b8db697ead0b45ad86a3" title="启动任务">start()</a>。 </dd></dl>
+
+</div>
+</div>
+<a id="a35ef91db5a30b8db697ead0b45ad86a3" name="a35ef91db5a30b8db697ead0b45ad86a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a35ef91db5a30b8db697ead0b45ad86a3">&#9670;&#160;</a></span>start()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::system::Task::start </td>
           <td>(</td>
           <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
         </tr>
@@ -187,11 +236,6 @@ Public Member Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="namespaceunimux_1_1system.html#a6918810aa6c42747f3024d949be6f6b0">TaskFunction</a></td>          <td class="paramname"><span class="paramname"><em>function</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>stack</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -206,29 +250,27 @@ Public Member Functions</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>构造任务,此时尚未启动 </p>
+<p>启动任务 </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">name</td><td>任务名,生命周期需覆盖任务 </td></tr>
     <tr><td class="paramname">function</td><td>任务入口 </td></tr>
-    <tr><td class="paramname">stack</td><td>栈区起始地址 </td></tr>
-    <tr><td class="paramname">stack_bytes</td><td>栈字节数 </td></tr>
-    <tr><td class="paramname">priority</td><td>优先级,数值越大越紧急 </td></tr>
+    <tr><td class="paramname">stack_bytes</td><td>栈字节数,必须大于 0 </td></tr>
+    <tr><td class="paramname">priority</td><td>优先级,数值越大越紧急,不得超过 <a class="el" href="namespaceunimux_1_1system.html#a8fe68ffd8d86e731f1081d394e202bd3" title="后端允许的最大任务优先级">max_task_priority()</a> </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd>优先级上限由 <a class="el" href="namespaceunimux_1_1system.html#a8fe68ffd8d86e731f1081d394e202bd3" title="后端允许的最大任务优先级">max_task_priority()</a> 给出。超出时后端钳位兜底, 调用方应先按上限校验,不要依赖钳位。 </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>入口仍在跑返回 Busy;名字、入口或栈长非法返回 InvalidArgument; 优先级越界返回 OutOfRange;后端分配失败返回 PlatformError </dd></dl>
 
 </div>
 </div>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a74b3e0481739f7bcabd41db4aee37ce0" name="a74b3e0481739f7bcabd41db4aee37ce0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a74b3e0481739f7bcabd41db4aee37ce0">&#9670;&#160;</a></span>is_started()</h2>
+<a id="ab853760beb77692a9c6d16406a536536" name="ab853760beb77692a9c6d16406a536536"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab853760beb77692a9c6d16406a536536">&#9670;&#160;</a></span>trampoline()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -237,35 +279,7 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">bool unimux::system::Task::is_started </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>任务是否已启动 </p>
-<dl class="section return"><dt>Returns</dt><dd>true 表示 <a class="el" href="#acef483c073c9e69ec572dfcdb154c6f7" title="启动任务">start()</a> 成功过 </dd></dl>
-
-</div>
-</div>
-<a id="acef483c073c9e69ec572dfcdb154c6f7" name="acef483c073c9e69ec572dfcdb154c6f7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acef483c073c9e69ec572dfcdb154c6f7">&#9670;&#160;</a></span>start()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a> unimux::system::Task::start </td>
+          <td class="memname">void unimux::system::Task::trampoline </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -273,18 +287,53 @@ Public Member Functions</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>启动任务 </p>
-<dl class="section return"><dt>Returns</dt><dd>已启动返回 Busy;入口、栈或栈长非法返回 InvalidArgument; 后端建任务失败返回 PlatformError </dd></dl>
+<p>后端专用:跑入口,返回后置完成标志并唤醒 <a class="el" href="#ac57008ab5e50b8827d30923f0f984a94" title="等入口返回">join()</a> </p>
+<dl class="section note"><dt>Note</dt><dd>后端在它返回之后删除任务自身,此后不得再触碰本对象。 </dd></dl>
+
+</div>
+</div>
+<a id="a0d2166113a0ce1806e9b383c8c66bf42" name="a0d2166113a0ce1806e9b383c8c66bf42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d2166113a0ce1806e9b383c8c66bf42">&#9670;&#160;</a></span>wait_stop()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool unimux::system::Task::wait_stop </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a></td>          <td class="paramname"><span class="paramname"><em>timeout</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>等到请求停止或超时 </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">timeout</td><td>等待时长 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true 表示已请求停止;false 表示超时 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>入口用它代替自己轮询,任务上下文里要能拿到本对象。 </dd></dl>
 
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>include/unimux/system/os/<a class="el" href="os_8hpp_source.html">os.hpp</a></li>
+<li>include/unimux/system/os/<a class="el" href="task_8hpp_source.html">task.hpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

@@ -14,6 +14,5 @@ var classunimux_1_1device_1_1_unitree_servo =
     [ "set_mit", "classunimux_1_1device_1_1_unitree_servo.html#a408823d5bc05112f55fa7bf79532bada", null ],
     [ "set_torque", "classunimux_1_1device_1_1_unitree_servo.html#aef60f63600efc1de0edb39931cc7bb8c", null ],
     [ "COMMAND_SIZE", "classunimux_1_1device_1_1_unitree_servo.html#a4a6b7e7b0d25339266add46fcec5a4b9", null ],
-    [ "FEEDBACK_SIZE", "classunimux_1_1device_1_1_unitree_servo.html#a5826f2afeef81c697cc426fbcb191c75", null ],
-    [ "REDUCTION_RATIO", "classunimux_1_1device_1_1_unitree_servo.html#ac9c64890cec64e2504fec6cae6e06fa5", null ]
+    [ "FEEDBACK_SIZE", "classunimux_1_1device_1_1_unitree_servo.html#a5826f2afeef81c697cc426fbcb191c75", null ]
 ];

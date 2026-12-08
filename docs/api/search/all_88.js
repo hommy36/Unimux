@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['核心流程_0',['核心流程',['../md_docs_2algorithm_2vqf.html#autotoc_md226',1,'']]]
+  ['板级装配_0',['板级装配',['../md_docs_2pal_2hal2.html#autotoc_md534',1,'']]]
 ];

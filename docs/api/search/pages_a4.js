@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['绑定成员函数_0',['绑定成员函数',['../md_docs_2core_2callback.html#autotoc_md266',1,'']]],
-  ['绑定时机_1',['绑定时机',['../md_docs_2pal_2can.html#autotoc_md469',1,'绑定时机'],['../md_docs_2core_2event__hook.html#autotoc_md279',1,'2.4 绑定时机']]],
-  ['绑成_20eventhook_2',['3.1 绑成 EventHook',['../md_docs_2system_2runtime.html#autotoc_md608',1,'']]]
+  ['系列适配_0',['10. 系列适配',['../md_docs_2pal_2clock.html#autotoc_md492',1,'']]],
+  ['系数_1',['系数',['../md_docs_2algorithm_2band__pass.html#autotoc_md31',1,'系数'],['../md_docs_2algorithm_2high__pass.html#autotoc_md73',1,'系数'],['../md_docs_2algorithm_2low__pass.html#autotoc_md90',1,'系数'],['../md_docs_2algorithm_2notch.html#autotoc_md143',1,'系数'],['../md_docs_2algorithm_2quintic.html#autotoc_md180',1,'系数']]]
 ];

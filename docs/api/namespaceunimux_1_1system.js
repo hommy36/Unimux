@@ -3,6 +3,7 @@ var namespaceunimux_1_1system =
     [ "host", "namespaceunimux_1_1system_1_1host.html", [
       [ "advance", "namespaceunimux_1_1system_1_1host.html#a4334f0c6c63b36ad233ab6a68623ca4e", null ],
       [ "block_count", "namespaceunimux_1_1system_1_1host.html#a71661449081b8e039dc1cd418bc3fea0", null ],
+      [ "fail_next_task_create", "namespaceunimux_1_1system_1_1host.html#a54cfa3fe4918877efe8c72dc78ccdc4f", null ],
       [ "join_all", "namespaceunimux_1_1system_1_1host.html#a1727fefee59a519967b93d86cb5aeb17", null ],
       [ "now", "namespaceunimux_1_1system_1_1host.html#a407a1971798415a452eff82b8c8a6f5d", null ],
       [ "running_tasks", "namespaceunimux_1_1system_1_1host.html#a43465f70c15b6366661c224423705d90", null ],
@@ -30,6 +31,7 @@ var namespaceunimux_1_1system =
     [ "SampleService", "classunimux_1_1system_1_1_sample_service.html", "classunimux_1_1system_1_1_sample_service" ],
     [ "Signal", "classunimux_1_1system_1_1_signal.html", "classunimux_1_1system_1_1_signal" ],
     [ "Snapshot", "classunimux_1_1system_1_1_snapshot.html", "classunimux_1_1system_1_1_snapshot" ],
+    [ "StaticTask", "classunimux_1_1system_1_1_static_task.html", "classunimux_1_1system_1_1_static_task" ],
     [ "Task", "classunimux_1_1system_1_1_task.html", "classunimux_1_1system_1_1_task" ],
     [ "TaskHealth", "structunimux_1_1system_1_1_task_health.html", "structunimux_1_1system_1_1_task_health" ],
     [ "TaskMonitor", "classunimux_1_1system_1_1_task_monitor.html", "classunimux_1_1system_1_1_task_monitor" ],
@@ -39,7 +41,7 @@ var namespaceunimux_1_1system =
       [ "Periodic", "namespaceunimux_1_1system.html#a823240b20161f77dbc895b996faf4a75acdcc32a064503184053bd2018d1c0e7e", null ],
       [ "Hardware", "namespaceunimux_1_1system.html#a823240b20161f77dbc895b996faf4a75a3c02a379965ab0dfcd77b1c484450433", null ]
     ] ],
-    [ "delay", "namespaceunimux_1_1system.html#ac2d1b18c8ca308502dd51c80d6f5d70a", null ],
     [ "max_task_priority", "namespaceunimux_1_1system.html#a8fe68ffd8d86e731f1081d394e202bd3", null ],
-    [ "now", "namespaceunimux_1_1system.html#a4e8fb690512c2c0a97de9e2d8e200daa", null ]
+    [ "now", "namespaceunimux_1_1system.html#a4e8fb690512c2c0a97de9e2d8e200daa", null ],
+    [ "os_delay", "namespaceunimux_1_1system.html#a3d9ff55cff3139d18b6d618f605b5325", null ]
 ];

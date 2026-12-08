@@ -210,6 +210,8 @@ Include dependency graph for robostride_motor.hpp:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:unimux_3A_3Adevice_3A_3ARoboStrideMotorType" id="r_unimux_3A_3Adevice_3A_3ARoboStrideMotorType"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_type.html">unimux::device::RoboStrideMotorType</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">灵足关节电机型号参数  <a href="structunimux_1_1device_1_1_robo_stride_motor_type.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Adevice_3A_3ARoboStrideMotorConfig" id="r_unimux_3A_3Adevice_3A_3ARoboStrideMotorConfig"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_config.html">unimux::device::RoboStrideMotorConfig</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">灵足关节电机的配置  <a href="structunimux_1_1device_1_1_robo_stride_motor_config.html#details">More...</a><br /></td></tr>
 <tr class="memitem:unimux_3A_3Adevice_3A_3ARoboStrideMotorFeedback" id="r_unimux_3A_3Adevice_3A_3ARoboStrideMotorFeedback"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_feedback.html">unimux::device::RoboStrideMotorFeedback</a></td></tr>
@@ -221,6 +223,18 @@ Classes</h2></td></tr>
 Namespaces</h2></td></tr>
 <tr class="memitem:unimux_3A_3Adevice" id="r_unimux_3A_3Adevice"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceunimux_1_1device.html">unimux::device</a></td></tr>
 <tr class="memdesc:namespaceunimux_1_1device"><td class="mdescLeft">&#160;</td><td class="mdescRight">芯片驱动与协议:把寄存器与报文转成各层可用的数据。 <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a4aeb18ed5bf196018c3d4f01e074106c" id="r_a4aeb18ed5bf196018c3d4f01e074106c"><td class="memItemLeft"><a id="a4aeb18ed5bf196018c3d4f01e074106c" name="a4aeb18ed5bf196018c3d4f01e074106c"></a>
+constexpr <a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_type.html">RoboStrideMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::EL05</b> {6.0f, 50.0f, 500.0f, 5.0f}</td></tr>
+<tr class="memdesc:a4aeb18ed5bf196018c3d4f01e074106c"><td class="mdescLeft">&#160;</td><td class="mdescRight">EL05:手册给 ±6 Nm、±50 rad/s、Kp 0~500、Kd 0~5. <br /></td></tr>
+<tr class="memitem:a910d3dbad17d2df0a9229df544354a70" id="r_a910d3dbad17d2df0a9229df544354a70"><td class="memItemLeft"><a id="a910d3dbad17d2df0a9229df544354a70" name="a910d3dbad17d2df0a9229df544354a70"></a>
+constexpr <a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_type.html">RoboStrideMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::RS00</b> {14.0f, 33.0f, 500.0f, 5.0f}</td></tr>
+<tr class="memdesc:a910d3dbad17d2df0a9229df544354a70"><td class="mdescLeft">&#160;</td><td class="mdescRight">RS00:手册给 ±14 Nm、±33 rad/s、Kp 0~500、Kd 0~5. <br /></td></tr>
+<tr class="memitem:a3a710d0ec0e0fde88d5e799f5a3a780b" id="r_a3a710d0ec0e0fde88d5e799f5a3a780b"><td class="memItemLeft"><a id="a3a710d0ec0e0fde88d5e799f5a3a780b" name="a3a710d0ec0e0fde88d5e799f5a3a780b"></a>
+constexpr <a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_type.html">RoboStrideMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::RS00CANFD</b> {14.0f, 33.0f, 500.0f, 5.0f}</td></tr>
+<tr class="memdesc:a3a710d0ec0e0fde88d5e799f5a3a780b"><td class="mdescLeft">&#160;</td><td class="mdescRight">RS00CANFD:量程与 RS00 相同,但走 CANFD 5 Mbps;本驱动只发 CAN 2.0 帧,用它之前要先加 CANFD 支持 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供灵足时代关节电机的私有 CAN 协议实现。 </p>

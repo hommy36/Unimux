@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['解析_0',['解析',['../md_docs_2device_2xd__power__meter.html#autotoc_md436',1,'']]]
+  ['能力边界_0',['能力边界',['../md_docs_2algorithm_2s__curve.html#autotoc_md193',1,'能力边界'],['../md_docs_2algorithm_2trapezoidal.html#autotoc_md203',1,'能力边界']]],
+  ['能发现什么_1',['能发现什么',['../md_docs_2algorithm_2checksum.html#autotoc_md49',1,'']]]
 ];

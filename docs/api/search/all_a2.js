@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['索引回绕_0',['5. 索引回绕',['../md_docs_2core_2ring__buffer.html#autotoc_md317',1,'']]]
+  ['等级_0',['等级',['../md_docs_2core_2log.html#autotoc_md295',1,'']]]
 ];

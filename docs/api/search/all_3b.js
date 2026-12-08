@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['公式_0',['公式',['../md_docs_2algorithm_2kalman.html#autotoc_md81',1,'公式'],['../md_docs_2algorithm_2mahony.html#autotoc_md101',1,'公式']]]
+  ['先分清四个东西_0',['0. 先分清四个东西',['../md_docs_2system_2task.html#autotoc_md636',1,'']]]
 ];

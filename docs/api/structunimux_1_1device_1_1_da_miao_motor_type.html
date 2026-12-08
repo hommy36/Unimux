@@ -165,7 +165,8 @@ float&#160;</td><td class="memItemRight"><b>torque_max_nm</b></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>达妙电机型号参数 </p>
-<dl class="section note"><dt>Note</dt><dd>速度上限必须与上位机设置一致,否则反馈解析和控制都会算错。 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>三个量程必须与上位机(调试助手)里写的 PMAX / VMAX / TMAX 一致,否则反馈解析和控制都会算错。 </dd></dl>
+<dl class="section warning"><dt>Warning</dt><dd>达妙 11 份手册都只写「p_des、v_des、t_ff 的范围可由调试助手进行设定」,没有给任何默认值。 下面两个常量的数值没有手册依据,是调试助手设定过的值;换电机或改上位机配置后必须自己改。 手册能确证的只有 Kp [0,500] 与 Kd [0,5],它们全系通用,不在本表里。 </dd></dl>
 </div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/unimux/device/actuator/motor/<a class="el" href="damiao__motor_8hpp_source.html">damiao_motor.hpp</a></li>
 </ul>

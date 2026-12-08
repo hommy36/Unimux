@@ -157,13 +157,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ad3bb9f406a11e9a24daaa6306d8f6bfa"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定 CAN 端口并配置  <br /></td></tr>
 <tr class="memitem:a0fa06a2839acdd80636f6f0c342dffde" id="r_a0fa06a2839acdd80636f6f0c342dffde"><td class="memItemLeft"><a id="a0fa06a2839acdd80636f6f0c342dffde" name="a0fa06a2839acdd80636f6f0c342dffde"></a>
 &#160;</td><td class="memItemRight"><b>RoboStrideMotor</b> (const RoboStrideMotor &amp;)=delete</td></tr>
-<tr class="memdesc:a0fa06a2839acdd80636f6f0c342dffde"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝也不可移动:内部持有端口引用与命令状态 <br /></td></tr>
+<tr class="memdesc:a0fa06a2839acdd80636f6f0c342dffde"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有端口引用与命令状态 <br /></td></tr>
 <tr class="memitem:a87c6fa8577a0564d39cfb3c66b6ace90" id="r_a87c6fa8577a0564d39cfb3c66b6ace90"><td class="memItemLeft"><a id="a87c6fa8577a0564d39cfb3c66b6ace90" name="a87c6fa8577a0564d39cfb3c66b6ace90"></a>
 <a class="el" href="#ad3bb9f406a11e9a24daaa6306d8f6bfa">RoboStrideMotor</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#ad3bb9f406a11e9a24daaa6306d8f6bfa">RoboStrideMotor</a> &amp;)=delete</td></tr>
-<tr class="memitem:a65cb99f1b1e6515cabf9341a8d3aa9c1" id="r_a65cb99f1b1e6515cabf9341a8d3aa9c1"><td class="memItemLeft"><a id="a65cb99f1b1e6515cabf9341a8d3aa9c1" name="a65cb99f1b1e6515cabf9341a8d3aa9c1"></a>
-&#160;</td><td class="memItemRight"><b>RoboStrideMotor</b> (RoboStrideMotor &amp;&amp;)=delete</td></tr>
-<tr class="memitem:a42d3629270d9cc8ae4edb0f5ae71c9b9" id="r_a42d3629270d9cc8ae4edb0f5ae71c9b9"><td class="memItemLeft"><a id="a42d3629270d9cc8ae4edb0f5ae71c9b9" name="a42d3629270d9cc8ae4edb0f5ae71c9b9"></a>
-<a class="el" href="#ad3bb9f406a11e9a24daaa6306d8f6bfa">RoboStrideMotor</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (<a class="el" href="#ad3bb9f406a11e9a24daaa6306d8f6bfa">RoboStrideMotor</a> &amp;&amp;)=delete</td></tr>
 <tr class="memitem:af9690c8841dd680f09c76d7c6e326689" id="r_af9690c8841dd680f09c76d7c6e326689"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#af9690c8841dd680f09c76d7c6e326689">enable</a> () noexcept</td></tr>
 <tr class="memdesc:af9690c8841dd680f09c76d7c6e326689"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送使能命令  <br /></td></tr>
 <tr class="memitem:aa8532071e8559a37519437d90e711cca" id="r_aa8532071e8559a37519437d90e711cca"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa8532071e8559a37519437d90e711cca">disable</a> () noexcept</td></tr>
@@ -224,7 +220,7 @@ static constexpr float&#160;</td><td class="memItemRight"><b>POSITION_MAX_RAD</b
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel explicit">explicit</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -562,7 +558,8 @@ static constexpr float&#160;</td><td class="memItemRight"><b>POSITION_MAX_RAD</b
 </div><div class="memdoc">
 
 <p>打包并发送缓存的 MIT </p>
-<dl class="section return"><dt>Returns</dt><dd>CAN 发送状态 </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;未使能返回 NotReady;型号量程非正返回 InvalidArgument; 其余原样返回 CAN 发送状态 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>未使能时不发控制帧:<a class="el" href="#aa8532071e8559a37519437d90e711cca" title="发送失能命令">disable()</a> 之后 <a class="el" href="#ab28258c439f95683b7efae1f8a50f866" title="打包并发送缓存的 MIT">send()</a> 不会把电机重新拉起来。 </dd></dl>
 
 </div>
 </div>

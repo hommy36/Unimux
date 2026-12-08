@@ -75,18 +75,19 @@ enum class BMI088AccelODR : std::uint8_t
 };
 
 /**
- * @brief 陀螺仪带宽
+ * @brief 陀螺仪带宽与输出数据率
+ * @note 滤波带宽与输出数据率由同一个寄存器字段决定,不能分开设置;常量名里同时写出两者。
  */
 enum class BMI088GyroBandwidth : std::uint8_t
 {
-    BW532 = 0x00,    ///< 532 Hz
-    BW230 = 0x01,    ///< 230 Hz
-    BW116 = 0x02,    ///< 116 Hz
-    BW47 = 0x03,     ///< 47 Hz
-    BW23 = 0x04,     ///< 23 Hz
-    BW12 = 0x05,     ///< 12 Hz
-    BW64 = 0x06,     ///< 64 Hz
-    BW32 = 0x07,     ///< 32 Hz
+    BW532_ODR2000Hz = 0x00,    ///< 带宽 532 Hz,采样 2000 Hz
+    BW230_ODR2000Hz = 0x01,    ///< 带宽 230 Hz,采样 2000 Hz
+    BW116_ODR1000Hz = 0x02,    ///< 带宽 116 Hz,采样 1000 Hz
+    BW47_ODR400Hz = 0x03,      ///< 带宽 47 Hz,采样 400 Hz
+    BW23_ODR200Hz = 0x04,      ///< 带宽 23 Hz,采样 200 Hz
+    BW12_ODR100Hz = 0x05,      ///< 带宽 12 Hz,采样 100 Hz
+    BW64_ODR200Hz = 0x06,      ///< 带宽 64 Hz,采样 200 Hz
+    BW32_ODR100Hz = 0x07,      ///< 带宽 32 Hz,采样 100 Hz
 };
 
 /**
@@ -100,11 +101,11 @@ struct BMI088Config
     pal::Pin gyro_cs{pal::NO_PIN};       ///< 陀螺仪片选
     pal::Pin accel_drdy{pal::NO_PIN};    ///< 加速度计数据就绪引脚
     pal::Pin gyro_drdy{pal::NO_PIN};     ///< 陀螺仪数据就绪引脚
-    BMI088AccelRange accel_range{BMI088AccelRange::Range12G};              ///< 加速度计量程
-    BMI088GyroRange gyro_range{BMI088GyroRange::Range2000};                ///< 陀螺仪量程
-    BMI088AccelODR accel_odr{BMI088AccelODR::Hz800};                       ///< 加速度计输出数据率
-    BMI088GyroBandwidth gyro_bandwidth{BMI088GyroBandwidth::BW532};        ///< 陀螺仪带宽
-    core::Duration online_timeout{core::ms{20}};          ///< 超过此时长没有新样本判为离线
+    BMI088AccelRange accel_range{BMI088AccelRange::Range12G};                    ///< 加速度计量程
+    BMI088GyroRange gyro_range{BMI088GyroRange::Range2000};                      ///< 陀螺仪量程
+    BMI088AccelODR accel_odr{BMI088AccelODR::Hz800};                             ///< 加速度计输出数据率
+    BMI088GyroBandwidth gyro_bandwidth{BMI088GyroBandwidth::BW532_ODR2000Hz};    ///< 陀螺仪带宽与输出数据率
+    core::Duration online_timeout{core::ms{20}};                                 ///< 超过此时长没有新样本判为离线
 };
 
 /**

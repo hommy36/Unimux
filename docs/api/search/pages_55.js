@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['型号与接口_0',['1. 型号与接口',['../md_docs_2device_2dji__motor.html#autotoc_md361',1,'']]]
+  ['在_20stm32c593_20上使用_20hal2_0',['在 STM32C593 上使用 HAL2',['../md_docs_2pal_2hal2.html',1,'pal']]]
 ];

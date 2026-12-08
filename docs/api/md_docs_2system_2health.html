@@ -145,9 +145,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
   <div class="headertitle"><div class="title">故障汇总 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md592"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md605"></a></p>
 <p><span class="tt">HealthService</span> 把不同设备的故障条件收集成统一故障字。和 <span class="tt">SampleService</span> 一样， 它不认识设备类型：每个源只登记一个"当前是否故障"的回调，去抖和锁存由服务统一处理。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md593"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md606"></a>
 1. 接口</h1>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>HealthSourceConfig</div>
 <div class="line">{</div>
@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">clear_latched(now)</span>  </td><td class="markdownTableBodyNone">清除锁存故障，重新开始去抖；未锁存的不受影响  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md594"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md607"></a>
 2. 去抖与锁存</h1>
 <ul>
 <li>去抖：条件连续成立达到 <span class="tt">debounce</span> 才置位；中途恢复则重新计时。 用于过滤 CAN 丢帧、ToF 瞬时越界这类抖动。</li>
@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <li>位宽由 <span class="tt">MAX_SOURCES</span> 决定，故障字是 32 位。</li>
 <li>通知：<span class="tt">set_on_fault()</span> 绑定的回调在每次 <span class="tt">update()</span> 让故障字出现新增位时调用一次，收到整幅故障字。已有故障位未清时新增另一位同样通知；只看「0 变成非 0」会让后续故障悄悄丢掉。，故障字是 32 位。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md595"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md608"></a>
 3. 装配</h1>
 <div class="fragment"><div class="line">system::HealthService health;</div>
 <div class="line"> </div>
@@ -238,14 +238,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2syste
 <div class="line">    <span class="keywordflow">return</span> !robot.sampler.is_online(robot.imu_channel, now) ||</div>
 <div class="line">           !robot.attitude.state().is_valid;</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md596"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md609"></a>
 4. 边界</h1>
 <ul>
 <li>不负责恢复：重初始化、断电重启、总线复位由设备和固件编排</li>
 <li>不做安全动作：暂停、失能、切模式由应用决定</li>
 <li><span class="tt">update</span> 只在同一个任务里调用；跨任务查看故障字时，由项目用 <span class="tt">Snapshot</span> 发布</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md597"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md610"></a>
 5. 验证</h1>
 <p>主机测试覆盖：去抖计时与中途恢复重新计时、锁存保持、<span class="tt">clear_latched</span> 不影响 未锁存故障、故障字位映射、越界下标、表满、<span class="tt">reset</span> 与故障通知（含已有故障时新增位）。 </p>
 </div></div><!-- contents -->

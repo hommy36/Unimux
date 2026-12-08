@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['现有具名函数_0',['现有具名函数',['../md_docs_2algorithm_2checksum.html#autotoc_md52',1,'']]]
+  ['消费绝对序号_0',['消费绝对序号',['../md_docs_2core_2ring__buffer.html#autotoc_md315',1,'']]]
 ];

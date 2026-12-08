@@ -205,6 +205,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">灵足关节电机的配置  <a href="structunimux_1_1device_1_1_robo_stride_motor_config.html#details">More...</a><br /></td></tr>
 <tr class="memitem:RoboStrideMotorFeedback" id="r_RoboStrideMotorFeedback"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_feedback.html">RoboStrideMotorFeedback</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">灵足关节电机的反馈  <a href="structunimux_1_1device_1_1_robo_stride_motor_feedback.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RoboStrideMotorType" id="r_RoboStrideMotorType"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_type.html">RoboStrideMotorType</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">灵足关节电机型号参数  <a href="structunimux_1_1device_1_1_robo_stride_motor_type.html#details">More...</a><br /></td></tr>
 <tr class="memitem:TimedAxis" id="r_TimedAxis"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1device_1_1_timed_axis.html">TimedAxis</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">单个通道的一次读数  <a href="structunimux_1_1device_1_1_timed_axis.html#details">More...</a><br /></td></tr>
 <tr class="memitem:TOFSense" id="r_TOFSense"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1device_1_1_t_o_f_sense.html">TOFSense</a></td></tr>
@@ -219,6 +221,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">宇树舵机的配置  <a href="structunimux_1_1device_1_1_unitree_servo_config.html#details">More...</a><br /></td></tr>
 <tr class="memitem:UnitreeServoFeedback" id="r_UnitreeServoFeedback"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1device_1_1_unitree_servo_feedback.html">UnitreeServoFeedback</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">宇树舵机的反馈  <a href="structunimux_1_1device_1_1_unitree_servo_feedback.html#details">More...</a><br /></td></tr>
+<tr class="memitem:UnitreeServoType" id="r_UnitreeServoType"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structunimux_1_1device_1_1_unitree_servo_type.html">UnitreeServoType</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">宇树数字舵机型号参数  <a href="structunimux_1_1device_1_1_unitree_servo_type.html#details">More...</a><br /></td></tr>
 <tr class="memitem:VOFA" id="r_VOFA"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1device_1_1_v_o_f_a.html">VOFA</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">VOFA+ 上位机通信  <a href="classunimux_1_1device_1_1_v_o_f_a.html#details">More...</a><br /></td></tr>
 <tr class="memitem:WS2812Pattern" id="r_WS2812Pattern"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classunimux_1_1device_1_1_w_s2812_pattern.html">WS2812Pattern</a></td></tr>
@@ -285,18 +289,18 @@ Enumerations</h2></td></tr>
  }</td></tr>
 <tr class="memdesc:a2f61330a269f2d932ce39cb67b92e142"><td class="mdescLeft">&#160;</td><td class="mdescRight">加速度计输出数据率  <a href="#a2f61330a269f2d932ce39cb67b92e142">More...</a><br /></td></tr>
 <tr class="memitem:adc616f98a61b6f4ae42e5f641ae6f55a" id="r_adc616f98a61b6f4ae42e5f641ae6f55a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55a">BMI088GyroBandwidth</a> : std::uint8_t { <br />
-&#160;&#160;<a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aa74681a637c3b145ebd58d7b67d05286a">BW532</a> = 0x00
-, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aaad159452d9dd3c400d273b1012e32ca7">BW230</a> = 0x01
-, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aa1c9922a5c2924979f509090c77408d32">BW116</a> = 0x02
-, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aa0b0add1d016dc5d27bcf7bba6892f8f6">BW47</a> = 0x03
+&#160;&#160;<a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aadcd3394cd82f62b59f51b419de0b1e42">BW532_ODR2000Hz</a> = 0x00
+, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aa31606bd1bc169ab9ec0757120c54e110">BW230_ODR2000Hz</a> = 0x01
+, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aaee6c816f99bdb0a80728dcc7a5d8938a">BW116_ODR1000Hz</a> = 0x02
+, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aae20c330e80809c5d4c5208e93a0a3d90">BW47_ODR400Hz</a> = 0x03
 , <br />
-&#160;&#160;<a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aa43a0229753743b646fec19f74c1a32e1">BW23</a> = 0x04
-, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aaced89f5b90017b8f78f2ad2a9794c5e4">BW12</a> = 0x05
-, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aad6e78b188f8f712191cd32388e49a5ac">BW64</a> = 0x06
-, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aaaf8f1653cc89706593ec1847d1fca48c">BW32</a> = 0x07
+&#160;&#160;<a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aa8a0ea1a5787d9a11ccd33f20c00b80e7">BW23_ODR200Hz</a> = 0x04
+, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aa9b942f4172336fd4a5ee5b2448f69795">BW12_ODR100Hz</a> = 0x05
+, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aaee1fe565c3e6c8b8dbb0d0b9c0d732ba">BW64_ODR200Hz</a> = 0x06
+, <a class="el" href="#adc616f98a61b6f4ae42e5f641ae6f55aa7c2bae26e5cabcaf86e9d215ea3945bf">BW32_ODR100Hz</a> = 0x07
 <br />
  }</td></tr>
-<tr class="memdesc:adc616f98a61b6f4ae42e5f641ae6f55a"><td class="mdescLeft">&#160;</td><td class="mdescRight">陀螺仪带宽  <a href="#adc616f98a61b6f4ae42e5f641ae6f55a">More...</a><br /></td></tr>
+<tr class="memdesc:adc616f98a61b6f4ae42e5f641ae6f55a"><td class="mdescLeft">&#160;</td><td class="mdescRight">陀螺仪带宽与输出数据率  <a href="#adc616f98a61b6f4ae42e5f641ae6f55a">More...</a><br /></td></tr>
 <tr class="memitem:a4d046752db1afe834e44fe726a3ad411" id="r_a4d046752db1afe834e44fe726a3ad411"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a4d046752db1afe834e44fe726a3ad411">ICM45686AccelRange</a> : std::uint8_t { <br />
 &#160;&#160;<a class="el" href="#a4d046752db1afe834e44fe726a3ad411a4479a20f947613574171eef816b319ce">Range32G</a> = 0x00
 , <a class="el" href="#a4d046752db1afe834e44fe726a3ad411a91633859c9f59b6780028a9d1fd31dc5">Range16G</a> = 0x10
@@ -360,22 +364,35 @@ Functions</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:a676b28ab016ca9d8a55e50dac86c0412" id="r_a676b28ab016ca9d8a55e50dac86c0412"><td class="memItemLeft"><a id="a676b28ab016ca9d8a55e50dac86c0412" name="a676b28ab016ca9d8a55e50dac86c0412"></a>
 constexpr <a class="el" href="structunimux_1_1device_1_1_da_miao_motor_type.html">DaMiaoMotorType</a>&#160;</td><td class="memItemRight"><b>DM4310</b> {12.5f, 30.0f, 10.0f}</td></tr>
-<tr class="memdesc:a676b28ab016ca9d8a55e50dac86c0412"><td class="mdescLeft">&#160;</td><td class="mdescRight">DM4310,24 V 版本;48 V 版本要把速度量程改为 50. <br /></td></tr>
+<tr class="memdesc:a676b28ab016ca9d8a55e50dac86c0412"><td class="mdescLeft">&#160;</td><td class="mdescRight">DM-J4310-2EC;量程是调试助手设定值,手册未给默认值,改上位机配置后必须自己改 <br /></td></tr>
 <tr class="memitem:aaa235011d01d37fdd1811d3e4b14ee1d" id="r_aaa235011d01d37fdd1811d3e4b14ee1d"><td class="memItemLeft"><a id="aaa235011d01d37fdd1811d3e4b14ee1d" name="aaa235011d01d37fdd1811d3e4b14ee1d"></a>
 constexpr <a class="el" href="structunimux_1_1device_1_1_da_miao_motor_type.html">DaMiaoMotorType</a>&#160;</td><td class="memItemRight"><b>DM4340</b> {12.5f, 10.0f, 28.0f}</td></tr>
-<tr class="memdesc:aaa235011d01d37fdd1811d3e4b14ee1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">DM4340. <br /></td></tr>
+<tr class="memdesc:aaa235011d01d37fdd1811d3e4b14ee1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">DM-J4340-2EC;量程是调试助手设定值,手册未给默认值(手册只给额定 12 Nm、峰值 40 Nm),改上位机配置后必须自己改 <br /></td></tr>
 <tr class="memitem:ae8a3c7760fc597b68c2a312fa23a7e28" id="r_ae8a3c7760fc597b68c2a312fa23a7e28"><td class="memItemLeft"><a id="ae8a3c7760fc597b68c2a312fa23a7e28" name="ae8a3c7760fc597b68c2a312fa23a7e28"></a>
-constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>M3508</b> {0x200U, 0x200U, 0x1FFU, 1.0f, 20.0f, 16384.0f, 0.3f}</td></tr>
-<tr class="memdesc:ae8a3c7760fc597b68c2a312fa23a7e28"><td class="mdescLeft">&#160;</td><td class="mdescRight">M3508 直连,不带减速箱 <br /></td></tr>
+constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>M3508</b> {0x200U, 0x200U, 0x1FFU, 1.0f, 20.0f, 16384.0f, 0.02f, 8U, true}</td></tr>
+<tr class="memdesc:ae8a3c7760fc597b68c2a312fa23a7e28"><td class="mdescLeft">&#160;</td><td class="mdescRight">M3508 直连,不带减速箱;力矩常数按手册 A p.11 取 0.02 N·m/A. <br /></td></tr>
 <tr class="memitem:afe8a3418ad4bcf2afe888bd83a37da53" id="r_afe8a3418ad4bcf2afe888bd83a37da53"><td class="memItemLeft"><a id="afe8a3418ad4bcf2afe888bd83a37da53" name="afe8a3418ad4bcf2afe888bd83a37da53"></a>
-constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>M3508P19</b> {0x200U, 0x200U, 0x1FFU, 19.2032f, 20.0f, 16384.0f, 0.3f}</td></tr>
-<tr class="memdesc:afe8a3418ad4bcf2afe888bd83a37da53"><td class="mdescLeft">&#160;</td><td class="mdescRight">M3508 配 19.2:1 减速箱 <br /></td></tr>
+constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>M3508P19</b> {0x200U, 0x200U, 0x1FFU, 19.2032f, 20.0f, 16384.0f, 0.3f, 8U, true}</td></tr>
+<tr class="memdesc:afe8a3418ad4bcf2afe888bd83a37da53"><td class="mdescLeft">&#160;</td><td class="mdescRight">M3508 配 19.2:1 减速箱,力矩常数是减速后的 0.3 N·m/A. <br /></td></tr>
 <tr class="memitem:ae74a5d2cf73e1709cd4e451864288b30" id="r_ae74a5d2cf73e1709cd4e451864288b30"><td class="memItemLeft"><a id="ae74a5d2cf73e1709cd4e451864288b30" name="ae74a5d2cf73e1709cd4e451864288b30"></a>
-constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>M2006</b> {0x200U, 0x200U, 0x1FFU, 36.0f, 10.0f, 10000.0f, 0.18f}</td></tr>
-<tr class="memdesc:ae74a5d2cf73e1709cd4e451864288b30"><td class="mdescLeft">&#160;</td><td class="mdescRight">M2006 配 36:1 减速箱 <br /></td></tr>
+constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>M2006</b> {0x200U, 0x200U, 0x1FFU, 36.0f, 10.0f, 10000.0f, 0.18f, 8U, false}</td></tr>
+<tr class="memdesc:ae74a5d2cf73e1709cd4e451864288b30"><td class="mdescLeft">&#160;</td><td class="mdescRight">M2006 配 36:1 减速箱;C610 反馈帧 DATA[6] 是空字节,没有温度 <br /></td></tr>
 <tr class="memitem:a99e25d3dec5efa9546981f7c1446f1cd" id="r_a99e25d3dec5efa9546981f7c1446f1cd"><td class="memItemLeft"><a id="a99e25d3dec5efa9546981f7c1446f1cd" name="a99e25d3dec5efa9546981f7c1446f1cd"></a>
-constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>GM6020</b> {0x204U, 0x1FEU, 0x2FEU, 1.0f, 3.0f, 16384.0f, 0.741f}</td></tr>
-<tr class="memdesc:a99e25d3dec5efa9546981f7c1446f1cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">GM6020 云台电机,自带驱动器 <br /></td></tr>
+constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>GM6020</b> {0x204U, 0x1FEU, 0x2FEU, 1.0f, 3.0f, 16384.0f, 0.741f, 7U, true}</td></tr>
+<tr class="memdesc:a99e25d3dec5efa9546981f7c1446f1cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">GM6020 云台电机,自带驱动器;合法器件号只有 1 到 7. <br /></td></tr>
+<tr class="memitem:a4aeb18ed5bf196018c3d4f01e074106c" id="r_a4aeb18ed5bf196018c3d4f01e074106c"><td class="memItemLeft"><a id="a4aeb18ed5bf196018c3d4f01e074106c" name="a4aeb18ed5bf196018c3d4f01e074106c"></a>
+constexpr <a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_type.html">RoboStrideMotorType</a>&#160;</td><td class="memItemRight"><b>EL05</b> {6.0f, 50.0f, 500.0f, 5.0f}</td></tr>
+<tr class="memdesc:a4aeb18ed5bf196018c3d4f01e074106c"><td class="mdescLeft">&#160;</td><td class="mdescRight">EL05:手册给 ±6 Nm、±50 rad/s、Kp 0~500、Kd 0~5. <br /></td></tr>
+<tr class="memitem:a910d3dbad17d2df0a9229df544354a70" id="r_a910d3dbad17d2df0a9229df544354a70"><td class="memItemLeft"><a id="a910d3dbad17d2df0a9229df544354a70" name="a910d3dbad17d2df0a9229df544354a70"></a>
+constexpr <a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_type.html">RoboStrideMotorType</a>&#160;</td><td class="memItemRight"><b>RS00</b> {14.0f, 33.0f, 500.0f, 5.0f}</td></tr>
+<tr class="memdesc:a910d3dbad17d2df0a9229df544354a70"><td class="mdescLeft">&#160;</td><td class="mdescRight">RS00:手册给 ±14 Nm、±33 rad/s、Kp 0~500、Kd 0~5. <br /></td></tr>
+<tr class="memitem:a3a710d0ec0e0fde88d5e799f5a3a780b" id="r_a3a710d0ec0e0fde88d5e799f5a3a780b"><td class="memItemLeft"><a id="a3a710d0ec0e0fde88d5e799f5a3a780b" name="a3a710d0ec0e0fde88d5e799f5a3a780b"></a>
+constexpr <a class="el" href="structunimux_1_1device_1_1_robo_stride_motor_type.html">RoboStrideMotorType</a>&#160;</td><td class="memItemRight"><b>RS00CANFD</b> {14.0f, 33.0f, 500.0f, 5.0f}</td></tr>
+<tr class="memdesc:a3a710d0ec0e0fde88d5e799f5a3a780b"><td class="mdescLeft">&#160;</td><td class="mdescRight">RS00CANFD:量程与 RS00 相同,但走 CANFD 5 Mbps;本驱动只发 CAN 2.0 帧,用它之前要先加 CANFD 支持 <br /></td></tr>
+<tr class="memitem:a6f88107fcc8d517a19014982ab211ec5" id="r_a6f88107fcc8d517a19014982ab211ec5"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1device_1_1_unitree_servo_type.html">UnitreeServoType</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6f88107fcc8d517a19014982ab211ec5">J288</a></td></tr>
+<tr class="memdesc:a6f88107fcc8d517a19014982ab211ec5"><td class="mdescLeft">&#160;</td><td class="mdescRight">J288;手册 p7/p8 的协议参数与 S288 完全相同  <br /></td></tr>
+<tr class="memitem:aef8a035b9f0697286fa1d464b6a01a48" id="r_aef8a035b9f0697286fa1d464b6a01a48"><td class="memItemLeft">constexpr <a class="el" href="structunimux_1_1device_1_1_unitree_servo_type.html">UnitreeServoType</a>&#160;</td><td class="memItemRight"><a class="el" href="#aef8a035b9f0697286fa1d464b6a01a48">S288</a></td></tr>
+<tr class="memdesc:aef8a035b9f0697286fa1d464b6a01a48"><td class="mdescLeft">&#160;</td><td class="mdescRight">S288;手册未区分 J288 与 S288,取值与 J288 相同  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>芯片驱动与协议:把寄存器与报文转成各层可用的数据。 </p>
@@ -512,23 +529,24 @@ constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">
 </table>
 </div><div class="memdoc">
 
-<p>陀螺仪带宽 </p>
+<p>陀螺仪带宽与输出数据率 </p>
+<dl class="section note"><dt>Note</dt><dd>滤波带宽与输出数据率由同一个寄存器字段决定,不能分开设置;常量名里同时写出两者。 </dd></dl>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aa74681a637c3b145ebd58d7b67d05286a" name="adc616f98a61b6f4ae42e5f641ae6f55aa74681a637c3b145ebd58d7b67d05286a"></a>BW532&#160;</td><td class="fielddoc"><p>532 Hz </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aadcd3394cd82f62b59f51b419de0b1e42" name="adc616f98a61b6f4ae42e5f641ae6f55aadcd3394cd82f62b59f51b419de0b1e42"></a>BW532_ODR2000Hz&#160;</td><td class="fielddoc"><p>带宽 532 Hz,采样 2000 Hz </p>
 </td></tr>
-<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aaad159452d9dd3c400d273b1012e32ca7" name="adc616f98a61b6f4ae42e5f641ae6f55aaad159452d9dd3c400d273b1012e32ca7"></a>BW230&#160;</td><td class="fielddoc"><p>230 Hz </p>
+<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aa31606bd1bc169ab9ec0757120c54e110" name="adc616f98a61b6f4ae42e5f641ae6f55aa31606bd1bc169ab9ec0757120c54e110"></a>BW230_ODR2000Hz&#160;</td><td class="fielddoc"><p>带宽 230 Hz,采样 2000 Hz </p>
 </td></tr>
-<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aa1c9922a5c2924979f509090c77408d32" name="adc616f98a61b6f4ae42e5f641ae6f55aa1c9922a5c2924979f509090c77408d32"></a>BW116&#160;</td><td class="fielddoc"><p>116 Hz </p>
+<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aaee6c816f99bdb0a80728dcc7a5d8938a" name="adc616f98a61b6f4ae42e5f641ae6f55aaee6c816f99bdb0a80728dcc7a5d8938a"></a>BW116_ODR1000Hz&#160;</td><td class="fielddoc"><p>带宽 116 Hz,采样 1000 Hz </p>
 </td></tr>
-<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aa0b0add1d016dc5d27bcf7bba6892f8f6" name="adc616f98a61b6f4ae42e5f641ae6f55aa0b0add1d016dc5d27bcf7bba6892f8f6"></a>BW47&#160;</td><td class="fielddoc"><p>47 Hz </p>
+<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aae20c330e80809c5d4c5208e93a0a3d90" name="adc616f98a61b6f4ae42e5f641ae6f55aae20c330e80809c5d4c5208e93a0a3d90"></a>BW47_ODR400Hz&#160;</td><td class="fielddoc"><p>带宽 47 Hz,采样 400 Hz </p>
 </td></tr>
-<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aa43a0229753743b646fec19f74c1a32e1" name="adc616f98a61b6f4ae42e5f641ae6f55aa43a0229753743b646fec19f74c1a32e1"></a>BW23&#160;</td><td class="fielddoc"><p>23 Hz </p>
+<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aa8a0ea1a5787d9a11ccd33f20c00b80e7" name="adc616f98a61b6f4ae42e5f641ae6f55aa8a0ea1a5787d9a11ccd33f20c00b80e7"></a>BW23_ODR200Hz&#160;</td><td class="fielddoc"><p>带宽 23 Hz,采样 200 Hz </p>
 </td></tr>
-<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aaced89f5b90017b8f78f2ad2a9794c5e4" name="adc616f98a61b6f4ae42e5f641ae6f55aaced89f5b90017b8f78f2ad2a9794c5e4"></a>BW12&#160;</td><td class="fielddoc"><p>12 Hz </p>
+<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aa9b942f4172336fd4a5ee5b2448f69795" name="adc616f98a61b6f4ae42e5f641ae6f55aa9b942f4172336fd4a5ee5b2448f69795"></a>BW12_ODR100Hz&#160;</td><td class="fielddoc"><p>带宽 12 Hz,采样 100 Hz </p>
 </td></tr>
-<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aad6e78b188f8f712191cd32388e49a5ac" name="adc616f98a61b6f4ae42e5f641ae6f55aad6e78b188f8f712191cd32388e49a5ac"></a>BW64&#160;</td><td class="fielddoc"><p>64 Hz </p>
+<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aaee1fe565c3e6c8b8dbb0d0b9c0d732ba" name="adc616f98a61b6f4ae42e5f641ae6f55aaee1fe565c3e6c8b8dbb0d0b9c0d732ba"></a>BW64_ODR200Hz&#160;</td><td class="fielddoc"><p>带宽 64 Hz,采样 200 Hz </p>
 </td></tr>
-<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aaaf8f1653cc89706593ec1847d1fca48c" name="adc616f98a61b6f4ae42e5f641ae6f55aaaf8f1653cc89706593ec1847d1fca48c"></a>BW32&#160;</td><td class="fielddoc"><p>32 Hz </p>
+<tr><td class="fieldname"><a id="adc616f98a61b6f4ae42e5f641ae6f55aa7c2bae26e5cabcaf86e9d215ea3945bf" name="adc616f98a61b6f4ae42e5f641ae6f55aa7c2bae26e5cabcaf86e9d215ea3945bf"></a>BW32_ODR100Hz&#160;</td><td class="fielddoc"><p>带宽 32 Hz,采样 100 Hz </p>
 </td></tr>
 </table>
 
@@ -948,6 +966,60 @@ false 不含 </dd></dl>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>补集 </dd></dl>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a6f88107fcc8d517a19014982ab211ec5" name="a6f88107fcc8d517a19014982ab211ec5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f88107fcc8d517a19014982ab211ec5">&#9670;&#160;</a></span>J288</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1device_1_1_unitree_servo_type.html">UnitreeServoType</a> unimux::device::J288</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{288.35f, 256000.0f, 2.56f / (2.0f * <a class="code hl_variable" href="namespaceunimux_1_1core.html#a28ae8ea82b1da35043179df18f81c798">core::PI</a>),</div>
+<div class="line">                                       32768.0f / (2.0f * <a class="code hl_variable" href="namespaceunimux_1_1core.html#a28ae8ea82b1da35043179df18f81c798">core::PI</a>), 1280000.0f, 128000000.0f}</div>
+<div class="ttc" id="anamespaceunimux_1_1core_html_a28ae8ea82b1da35043179df18f81c798"><div class="ttname"><a href="namespaceunimux_1_1core.html#a28ae8ea82b1da35043179df18f81c798">unimux::core::PI</a></div><div class="ttdeci">constexpr float PI</div><div class="ttdoc">圆周率</div><div class="ttdef"><b>Definition</b> units.hpp:99</div></div>
+</div><!-- fragment -->
+<p>J288;手册 p7/p8 的协议参数与 S288 完全相同 </p>
+
+</div>
+</div>
+<a id="aef8a035b9f0697286fa1d464b6a01a48" name="aef8a035b9f0697286fa1d464b6a01a48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aef8a035b9f0697286fa1d464b6a01a48">&#9670;&#160;</a></span>S288</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunimux_1_1device_1_1_unitree_servo_type.html">UnitreeServoType</a> unimux::device::S288</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{288.35f, 256000.0f, 2.56f / (2.0f * <a class="code hl_variable" href="namespaceunimux_1_1core.html#a28ae8ea82b1da35043179df18f81c798">core::PI</a>),</div>
+<div class="line">                                       32768.0f / (2.0f * <a class="code hl_variable" href="namespaceunimux_1_1core.html#a28ae8ea82b1da35043179df18f81c798">core::PI</a>), 1280000.0f, 128000000.0f}</div>
+</div><!-- fragment -->
+<p>S288;手册未区分 J288 与 S288,取值与 J288 相同 </p>
 
 </div>
 </div>

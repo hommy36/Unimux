@@ -145,14 +145,30 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">unitree_servo.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md416"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md419"></a></p>
 <p>宇树 J288/S288 数字舵机。单总线半双工,6 Mbps、8N1,20 字节命令,26 字节应答。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md417"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md420"></a>
 1. 接口</h1>
-<div class="fragment"><div class="line"><span class="keyword">struct </span>UnitreeServoConfig</div>
+<div class="fragment"><div class="line"><span class="keyword">struct </span>UnitreeServoType</div>
 <div class="line">{</div>
-<div class="line">    std::uint8_t <span class="keywordtype">id</span>{0U};               <span class="comment">// 0~14,15 广播</span></div>
-<div class="line">    core::Duration online_timeout{std::chrono::milliseconds{100}};</div>
+<div class="line">    <span class="keywordtype">float</span> reduction_ratio;           <span class="comment">// 减速比,输出端量等于转子端量除以它</span></div>
+<div class="line">    <span class="keywordtype">float</span> torque_raw_per_nm;         <span class="comment">// 力矩缩放:256000 表示 1 N·m</span></div>
+<div class="line">    <span class="keywordtype">float</span> speed_raw_per_radps;       <span class="comment">// 速度缩放:2.56/2π 表示 1 rad/s</span></div>
+<div class="line">    <span class="keywordtype">float</span> position_raw_per_rad;      <span class="comment">// 位置缩放:32768/2π 表示 1 rad</span></div>
+<div class="line">    <span class="keywordtype">float</span> kp_raw_per_unit;           <span class="comment">// 刚度缩放:1280000 表示 1 N·m/rad</span></div>
+<div class="line">    <span class="keywordtype">float</span> kd_raw_per_unit;           <span class="comment">// 阻尼缩放:128000000 表示 1 N·m/(rad/s)</span></div>
+<div class="line">};</div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> UnitreeServoType J288{288.35f, 256000.0f, 2.56f / (2.0f * core::PI),</div>
+<div class="line">                                       32768.0f / (2.0f * core::PI), 1280000.0f, 128000000.0f};</div>
+<div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> UnitreeServoType S288{288.35f, 256000.0f, 2.56f / (2.0f * core::PI),</div>
+<div class="line">                                       32768.0f / (2.0f * core::PI), 1280000.0f, 128000000.0f};</div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">struct </span>UnitreeServoConfig</div>
+<div class="line">{</div>
+<div class="line">    UnitreeServoType type{J288};     <span class="comment">// 型号参数</span></div>
+<div class="line">    std::uint8_t device_id{0U};       <span class="comment">// 0~14,15 广播</span></div>
+<div class="line">    core::Duration online_timeout{core::ms{100}};</div>
 <div class="line">    <span class="keywordtype">bool</span> is_inverted{<span class="keyword">false</span>};</div>
 <div class="line">};</div>
 <div class="line"> </div>
@@ -160,6 +176,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">{</div>
 <div class="line"><span class="keyword">public</span>:</div>
 <div class="line">    UnitreeServo(pal::UARTPort &amp;uart, <span class="keyword">const</span> UnitreeServoConfig &amp;config) <span class="keyword">noexcept</span>;</div>
+<div class="line"> </div>
+<div class="line">    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t COMMAND_SIZE = 20U;    <span class="comment">// 命令帧字节数,协议级常量</span></div>
+<div class="line">    <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t FEEDBACK_SIZE = 26U;   <span class="comment">// 应答帧字节数,协议级常量</span></div>
 <div class="line"> </div>
 <div class="line">    <span class="keywordtype">void</span> set_mit(core::Rad position, core::Radps velocity, core::Nm torque,</div>
 <div class="line">                 <span class="keywordtype">float</span> kp, <span class="keywordtype">float</span> kd) <span class="keyword">noexcept</span>;</div>
@@ -172,8 +191,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    UnitreeServoFeedback feedback() const noexcept;</div>
 <div class="line">    <span class="keywordtype">bool</span> is_online(core::TimePoint now) const noexcept;</div>
 <div class="line">};</div>
-</div><!-- fragment --><p>所有位置、速度、力矩、刚度都是**转子端**量。输出端换算除以 <span class="tt">REDUCTION_RATIO = 288.35</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md418"></a>
+</div><!-- fragment --><p>所有位置、速度、力矩、刚度都是**转子端**量。输出端换算除以 <span class="tt">type.reduction_ratio</span>(J288 与 S288 都是 288.35),不再有 <span class="tt">UnitreeServo::REDUCTION_RATIO</span> 这个类常量。</p>
+<p>手册《无刷数字舵机J288/S288使用手册》不区分这两个型号:协议与电气参数完全共用,差异只在机械尺寸,所以 <span class="tt">J288</span> 与 <span class="tt">S288</span> 两个常量取值相同。</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md421"></a>
 2. 命令帧(20 字节)</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -197,25 +217,26 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">16~19  </td><td class="markdownTableBodyNone">CRC32,小端,覆盖前 16 字节  </td></tr>
 </table>
-<p><span class="tt">status = 0</span> 锁定,<span class="tt">status = 1</span> FOC 闭环;<span class="tt">timeout = 1</span> 开启 1 s 超时保护。<span class="tt">disable()</span> 会把三个目标清零并置 <span class="tt">status = 0</span>。</p>
+<p><span class="tt">status = 0</span> 锁定,<span class="tt">status = 1</span> FOC 闭环;<span class="tt">timeout = 1</span> 开启 1 s 超时保护。<span class="tt">disable()</span> 会把力矩、速度、Kp、Kd 四个目标清零并置 <span class="tt">status = 0</span>,位置目标保留。未使能时 <span class="tt">send()</span> 照发,但发的是 <span class="tt">status = 0</span> 的锁定帧,不会把舵机重新拉起来。</p>
 <p><b>超时保护与自动恢复</b>:开启保护后,1 s 内收不到命令舵机会自己锁死输出,并在应答的字节 2 bit7 标记 <span class="tt">is_protect_triggered</span>。驱动在 <span class="tt">send()</span> 里检测到这个标志且当前处于使能态时,先补发一帧 <span class="tt">status = 0</span> 复位,再发当前目标帧,两帧在同一控制周期内完成,上层不需要额外调用。若上层已经 <span class="tt">disable()</span>,驱动不会擅自重新使能。</p>
-<p>缩放(转子端):</p>
+<p><b>已知风险</b>:手册 p8 写「超时保护触发后需要控制位发 0 清除」,而驱动复位时发的是 <span class="tt">status = 0</span>,命令帧字节 2 的 timeout 位(bit7)仍然置 1。这一条**尚未实机验证**:如果实机上舵机不复位,需要按手册重新核对控制位的含义。</p>
+<p>缩放(转子端),五个系数收在 <span class="tt">UnitreeServoType</span> 里:</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
-<th class="markdownTableHeadNone">量  </th><th class="markdownTableHeadNone">原始值  </th></tr>
+<th class="markdownTableHeadNone">量  </th><th class="markdownTableHeadNone">原始值  </th><th class="markdownTableHeadNone">型号字段  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">力矩  </td><td class="markdownTableBodyNone"><span class="tt">Nm × 256000</span>  </td></tr>
+<td class="markdownTableBodyNone">力矩  </td><td class="markdownTableBodyNone"><span class="tt">Nm × 256000</span>  </td><td class="markdownTableBodyNone"><span class="tt">torque_raw_per_nm</span>  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">速度  </td><td class="markdownTableBodyNone"><span class="tt">rad/s × 2.56 / 2π</span>  </td></tr>
+<td class="markdownTableBodyNone">速度  </td><td class="markdownTableBodyNone"><span class="tt">rad/s × 2.56 / 2π</span>  </td><td class="markdownTableBodyNone"><span class="tt">speed_raw_per_radps</span>  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">位置  </td><td class="markdownTableBodyNone"><span class="tt">rad × 32768 / 2π</span>  </td></tr>
+<td class="markdownTableBodyNone">位置  </td><td class="markdownTableBodyNone"><span class="tt">rad × 32768 / 2π</span>  </td><td class="markdownTableBodyNone"><span class="tt">position_raw_per_rad</span>  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Kp  </td><td class="markdownTableBodyNone"><span class="tt">× 1280000</span>  </td></tr>
+<td class="markdownTableBodyNone">Kp  </td><td class="markdownTableBodyNone"><span class="tt">× 1280000</span>  </td><td class="markdownTableBodyNone"><span class="tt">kp_raw_per_unit</span>  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Kd  </td><td class="markdownTableBodyNone"><span class="tt">× 128000000</span>  </td></tr>
+<td class="markdownTableBodyNone">Kd  </td><td class="markdownTableBodyNone"><span class="tt">× 128000000</span>  </td><td class="markdownTableBodyNone"><span class="tt">kd_raw_per_unit</span>  </td></tr>
 </table>
-<p>力矩原始值是 int16,所以前馈力矩上限约 0.128 Nm(转子端)。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md419"></a>
+<p>力矩原始值是 int16,所以前馈力矩上限约 0.128 Nm(转子端)。手册没有给额定电流、额定力矩与速度量程,<span class="tt">UnitreeServoType</span> 也不含这些字段;能确证的只有减速比 288.35 和上面五个缩放系数。</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md422"></a>
 3. 应答帧(26 字节)</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -245,11 +266,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">22~25  </td><td class="markdownTableBodyNone">CRC32,覆盖字节 2~21  </td></tr>
 </table>
-<p>驱动扫描 <span class="tt">FC EE</span> 帧头并校验 CRC,失败丢 1 字节重同步。故障码和警告码的位定义见说明书第十、十一节。</p>
+<p>驱动扫描 <span class="tt">FC EE</span> 帧头并校验 CRC,失败丢 1 字节重同步。字节序拼接走 <span class="tt"><a class="el" href="codec_8hpp.html" title="设备层内部的字节序解码与定点量化工具。">unimux/device/detail/codec.hpp</a></span>(<span class="tt">unimux::device::detail</span>)里的 <span class="tt">decode_u16_le</span> / <span class="tt">decode_u32_le</span>。故障码和警告码的位定义见说明书第十、十一节。</p>
 <p>装配层把它转成 <span class="tt">MotorFeedback</span> 喂给 <span class="tt">module::Actuator</span> 时,<span class="tt">version</span> 要填 <span class="tt">feedback_version()</span>;不填则 Actuator 不做重复帧检查。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md420"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md423"></a>
 4. 典型用法</h1>
-<div class="fragment"><div class="line">UnitreeServo servo{uart_servo, {}};    <span class="comment">// device_id 默认 0</span></div>
+<div class="fragment"><div class="line">UnitreeServo servo{uart_servo, {}};    <span class="comment">// type 默认 J288,device_id 默认 0</span></div>
 <div class="line"> </div>
 <div class="line">servo.set_mit(core::Rad{1.0f}, core::Radps{0.0f}, core::Nm{0.02f}, 0.01f,</div>
 <div class="line">              0.0001f);    <span class="comment">// 位置, 速度, 力矩, Kp, Kd</span></div>
@@ -265,7 +286,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">servo.poll(clock.now());</div>
 <div class="line"><span class="keyword">const</span> UnitreeServoFeedback fb = servo.feedback();</div>
 </div><!-- fragment --><p><span class="tt">send()</span> 之后要立刻 <span class="tt">poll()</span> 或由同一任务轮询,因为协议是半双工:发完命令舵机才回一帧。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md421"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md424"></a>
 5. CubeMX 前提</h1>
 <ol type="1">
 <li>UART 波特率 6 Mbps,8 数据位、无校验、1 停止位。</li>
@@ -273,7 +294,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li>同一总线最多 15 个舵机,ID 不能重复。</li>
 <li>6 Mbps 对 MCU 时钟和 UART 分频有要求,确认 <span class="tt">UART_BRR</span> 误差在 3% 以内。</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md422"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md425"></a>
 6. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -287,9 +308,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">未调用 <span class="tt">send()</span>  </td><td class="markdownTableBodyNone">舵机不会主动返回,<span class="tt">poll()</span> 永远失败  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">未使能  </td><td class="markdownTableBodyNone"><span class="tt">send()</span> 照发,但状态码是 <span class="tt">status = 0</span>(锁定帧),不会把舵机拉起来  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">超时保护触发  </td><td class="markdownTableBodyNone">应答 bit7 置位,<span class="tt">feedback().is_protect_triggered</span> 为真,下次 <span class="tt">send()</span> 自动复位  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md423"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md426"></a>
 7. 验证清单</h1>
 <ul>
 <li>上电后 <span class="tt">send()</span> + <span class="tt">poll()</span> 能持续拿到应答,<span class="tt">is_online()</span> 为真。</li>
@@ -297,7 +320,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li>手转转子,<span class="tt">position_rad</span> 变化方向与 <span class="tt">is_inverted</span> 一致。</li>
 <li>修改 ID 后旧 ID 不再应答。</li>
 <li>断开信号线 100 ms 后 <span class="tt">is_online()</span> 为 <span class="tt">false</span>。</li>
-<li>故意改坏一字节 CRC,<span class="tt">poll()</span> 不应把坏帧当成有效数据。 </li>
+<li>故意改坏一字节 CRC,<span class="tt">poll()</span> 不应把坏帧当成有效数据。</li>
+<li>触发 1 s 超时保护后,下次 <span class="tt">send()</span> 会补发一帧 <span class="tt">status = 0</span> 复位(复位行为尚未实机验证)。 </li>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

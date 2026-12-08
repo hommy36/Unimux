@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['内存序_0',['4. 内存序',['../md_docs_2core_2ring__buffer.html#autotoc_md316',1,'']]],
-  ['内核_1',['分段恒 jerk 内核',['../md_docs_2algorithm_2motion.html#autotoc_md136',1,'']]],
-  ['内置_20can_20的区别_2',['与 STM32 内置 CAN 的区别',['../md_docs_2device_2mcp25625.html#autotoc_md380',1,'']]]
+  ['典型用法_0',['典型用法',['../md_docs_2algorithm_2vqf.html#autotoc_md224',1,'典型用法'],['../md_docs_2device_2bmi088.html#autotoc_md346',1,'3. 典型用法'],['../md_docs_2device_2dji__motor.html#autotoc_md365',1,'3. 典型用法'],['../md_docs_2device_2rc.html#autotoc_md395',1,'3. 典型用法'],['../md_docs_2pal_2watchdog.html#autotoc_md599',1,'3. 典型用法'],['../md_docs_2device_2damiao__motor.html#autotoc_md358',1,'4. 典型用法'],['../md_docs_2device_2unitree__servo.html#autotoc_md423',1,'4. 典型用法'],['../md_docs_2pal_2adc.html#autotoc_md460',1,'4. 典型用法'],['../md_docs_2pal_2flash.html#autotoc_md519',1,'4. 典型用法'],['../md_docs_2pal_2i2c.html#autotoc_md543',1,'4. 典型用法'],['../md_docs_2pal_2pwm.html#autotoc_md556',1,'4. 典型用法'],['../md_docs_2pal_2uart.html#autotoc_md582',1,'4. 典型用法'],['../md_docs_2device_2robostride__motor.html#autotoc_md411',1,'5. 典型用法'],['../md_docs_2core_2ring__buffer.html#autotoc_md318',1,'6. 典型用法']]]
 ];

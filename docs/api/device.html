@@ -145,8 +145,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('device.html','
   <div class="headertitle"><div class="title">Device 层结构 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p>Device = 芯片驱动与协议。依赖 <span class="tt">Core</span> 与 <span class="tt">Pal/Ports</span>，不出现平台宏、不 include HAL 头。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md397"></a>
+<div class="textblock"><p>Device = 芯片驱动与协议。依赖 <span class="tt">Core</span>、<span class="tt">Algorithm</span> 与 <span class="tt">Pal/Ports</span>，不出现平台宏、不 include HAL 头。</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md399"></a>
 一条判据：按装配图里的角色分</h2>
 <p>不按「跑在什么介质上」分，也不按「测什么物理量」分，按**它在板级装配图里扮演什么角色**：</p>
 <table class="markdownTable">
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('device.html','
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">消费 Port，对上给**物理动作**  </td><td class="markdownTableBodyNone"><span class="tt">Actuator/&lt;类型&gt;/</span>  </td><td class="markdownTableBodyNone">产出一条命令  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md398"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md400"></a>
 目录</h2>
 <div class="fragment"><div class="line">Device/</div>
 <div class="line">  Sensor/                    测量：数据从设备流向框架</div>
@@ -177,7 +177,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('device.html','
 <div class="line">  Link/                      消费 Port 的组件</div>
 <div class="line">    can_router               帧 -&gt; handler 注册表</div>
 <div class="line">    vofa                     数据 -&gt; 遥测出口</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md399"></a>
+<div class="line">  Detail/                    Device 内部共享工具,不是对外契约</div>
+<div class="line">    codec.hpp                字节序解码与定点量化</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md401"></a>
 三条规则</h2>
 <p><b>1. 目录回答「放哪」，契约回答「怎么换」。</b></p>
 <p>目录先建，哪怕只有一个文件——它回答的是「下一个同类设备放哪」。</p>
@@ -197,7 +199,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('device.html','
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">Sensor/Input/</span>  </td><td class="markdownTableBodyNone">rc  </td><td class="markdownTableBodyNone">❌ 等第二个输入设备  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">Actuator/Led/</span>  </td><td class="markdownTableBodyNone">ws2812  </td><td class="markdownTableBodyNone">❌  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">Actuator/Led/</span>  </td><td class="markdownTableBodyNone">WS2812SPI、WS2812PWM（共用 <span class="tt">WS2812Pattern</span>）  </td><td class="markdownTableBodyNone">✅ <span class="tt">WS2812Pattern</span>  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">Bridge/</span> <span class="tt">Link/</span>  </td><td class="markdownTableBodyNone">—  </td><td class="markdownTableBodyNone">不需要契约  </td></tr>
 </table>
@@ -210,7 +212,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('device.html','
 </ul>
 <p><b>3. 每层只依赖下一层。</b></p>
 <p><span class="tt">Sensor/</span> 与 <span class="tt">Actuator/</span> 之间不互相 include；<span class="tt">Bridge/</span> 不认识 <span class="tt">Sensor/</span>；<span class="tt">Link/</span> 只认 <span class="tt">Ports</span>。 <span class="tt">Module/</span> 消费 <span class="tt">Sensor/</span> 与 <span class="tt">Actuator/</span> 的**契约类型**（<span class="tt">MotionSample</span>、<span class="tt">MotorFeedback</span>），不 include 具体型号。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md400"></a>
+<p>Device 可以用 <span class="tt">Algorithm/</span> 的纯计算工具（校验和、滤波这类），因为它们不碰时钟也不碰设备； 但 Device 不依赖 <span class="tt">Module/</span> 与 <span class="tt">System/</span>。</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md402"></a>
+代码约定</h2>
+<p>同类设备写出来的代码要长得一样，下面这几条是 Device 层统一的写法。</p>
+<p><b>include 顺序。</b> 头文件里 <span class="tt">unimux/...</span> 按路径字母序排（core → device → pal），标准库头排在最后，中间不加空行。 <span class="tt">.cpp</span> 里先 include 自己的头，再 include 其它 <span class="tt">unimux/...</span> 头，然后空一行，最后是标准库头。</p>
+<p><b>注释。</b> 函数与类型用 <span class="tt">/** */</span> 块注释并带 <span class="tt">@brief</span>；成员、枚举项与单行说明用 <span class="tt">///</span>。</p>
+<p><b>枚举。</b> 成员统一 PascalCase。厂商惯用的缩写（<span class="tt">DBUS</span>、<span class="tt">SBUS</span>、<span class="tt">CAN</span>）在 PascalCase 下允许整段大写。</p>
+<p><b>禁拷贝。</b> 只删拷贝构造与拷贝赋值两个。声明它们之后移动操作本来就不会生成，不必再删。</p>
+<p><b>文件头。</b> <span class="tt">.cpp</span> 用 <span class="tt">@brief unimux 库文件:&lt;相对路径&gt;</span>；&lt;tt&gt;.hpp 用 <span class="tt">@file</span> + <span class="tt">@brief</span> + <span class="tt">@date</span>。</p>
+<p><b>共享工具放 <span class="tt">Detail/</span>。</b> <span class="tt"><a class="el" href="codec_8hpp.html" title="设备层内部的字节序解码与定点量化工具。">detail/codec.hpp</a></span> 收字节序解码与定点量化，驱动只 include 它。 <span class="tt">detail/</span> 不是对外契约：Device 层的公开头不 include 它，型号相关的常量也不放进去。</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md403"></a>
 新加一个设备时</h2>
 <ol type="1">
 <li>它给什么？测量 → <span class="tt">Sensor/&lt;能力&gt;/</span>；动作 → <span class="tt">Actuator/&lt;类型&gt;/</span>；造 Port → <span class="tt">Bridge/</span>；组件 → <span class="tt">Link/</span>。</li>
@@ -218,10 +230,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('device.html','
 <li>更新 <span class="tt">CMakeLists.txt</span> 的源文件列表（显式列出，不用 GLOB）。</li>
 <li>在 <span class="tt">docs/device/</span> 下写一篇同名 md。</li>
 </ol>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md401"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md404"></a>
 已知遗留</h2>
 <p><span class="tt">Module/Actuator/</span> 与 <span class="tt">Device/Actuator/</span> 同名但含义不同（前者是执行器控制律，后者是执行设备）。这是两个层各自的分类轴，不冲突；找文件时看路径前缀即可。</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md402"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md405"></a>
 文档索引</h2>
 <p><a class="el" href="md_docs_2device_2bmi088.html" title="bmi088.hpp">bmi088.hpp</a></p>
 <p><a class="el" href="md_docs_2device_2can__router.html" title="CAN 路由">CAN 路由</a></p>

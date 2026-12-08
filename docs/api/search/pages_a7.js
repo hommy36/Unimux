@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['能力边界_0',['能力边界',['../md_docs_2algorithm_2s__curve.html#autotoc_md193',1,'能力边界'],['../md_docs_2algorithm_2trapezoidal.html#autotoc_md203',1,'能力边界']]],
-  ['能发现什么_1',['能发现什么',['../md_docs_2algorithm_2checksum.html#autotoc_md49',1,'']]]
+  ['约束与坑_0',['约束与坑',['../md_docs_2core_2result.html#autotoc_md307',1,'约束与坑'],['../md_docs_2pal_2timer.html#autotoc_md573',1,'约束与坑']]],
+  ['约束_1',['约束',['../pal.html#autotoc_md560',1,'约束'],['../md_docs_2pal_2flash.html#autotoc_md518',1,'3. 约束']]]
 ];

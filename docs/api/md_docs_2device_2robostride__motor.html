@@ -145,35 +145,42 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">robostride_motor.hpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md403"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md406"></a></p>
 <p>灵足时代关节电机的私有 CAN 协议。扩展帧,1 Mbps。</p>
-<p>EL05(EduLite 05)和 RS 系列(RS00~RS04)用同一套运控帧:力矩前馈放在 29 位 ID 的 bit23~8,数据区只有位置/速度/Kp/Kd。区别只在量程,必须按型号配置。</p>
+<p>EL05(EduLite 05)和 RS00 系列用同一套运控帧:力矩前馈放在 29 位 ID 的 bit23~8,数据区只有位置/速度/Kp/Kd。区别只在量程,必须按型号配置。</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">型号  </th><th class="markdownTableHeadNone">力矩  </th><th class="markdownTableHeadNone">速度  </th><th class="markdownTableHeadNone">Kp  </th><th class="markdownTableHeadNone">Kd  </th></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">EL05  </td><td class="markdownTableBodyNone">±6 Nm  </td><td class="markdownTableBodyNone">±50 rad/s  </td><td class="markdownTableBodyNone">0~500  </td><td class="markdownTableBodyNone">0~5  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">RS00 / RS01  </td><td class="markdownTableBodyNone">±14 / ±17 Nm  </td><td class="markdownTableBodyNone">±33 rad/s  </td><td class="markdownTableBodyNone">0~500  </td><td class="markdownTableBodyNone">0~5  </td></tr>
+<td class="markdownTableBodyNone">RS00  </td><td class="markdownTableBodyNone">±14 Nm  </td><td class="markdownTableBodyNone">±33 rad/s  </td><td class="markdownTableBodyNone">0~500  </td><td class="markdownTableBodyNone">0~5  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">RS02  </td><td class="markdownTableBodyNone">±17 Nm  </td><td class="markdownTableBodyNone">±43 rad/s  </td><td class="markdownTableBodyNone">0~500  </td><td class="markdownTableBodyNone">0~5  </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">RS03 / RS04  </td><td class="markdownTableBodyNone">±60 / ±120 Nm  </td><td class="markdownTableBodyNone">±15 rad/s  </td><td class="markdownTableBodyNone">0~5000  </td><td class="markdownTableBodyNone">0~100  </td></tr>
+<td class="markdownTableBodyNone">RS00CANFD  </td><td class="markdownTableBodyNone">±14 Nm  </td><td class="markdownTableBodyNone">±33 rad/s  </td><td class="markdownTableBodyNone">0~500  </td><td class="markdownTableBodyNone">0~5  </td></tr>
 </table>
 <p>位置全系一致:<span class="tt">±4π</span>。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md404"></a>
+<p>灵足四本手册只覆盖 EL05、RS00、RS00CANFD 三个型号,其它型号在手册里查不到,所以本驱动不提供它们的常量。<span class="tt">RS00CANFD</span> 的量程与 <span class="tt">RS00</span> 相同,但走 CANFD 5 Mbps;本驱动只发 CAN 2.0 帧,用它之前要先加 CANFD 支持。</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md407"></a>
 1. 接口</h1>
-<div class="fragment"><div class="line"><span class="keyword">struct </span>RoboStrideMotorConfig</div>
+<div class="fragment"><div class="line"><span class="keyword">struct </span>RoboStrideMotorType</div>
 <div class="line">{</div>
+<div class="line">    <span class="keywordtype">float</span> torque_max_nm;         <span class="comment">// 力矩量程,单位牛米</span></div>
+<div class="line">    <span class="keywordtype">float</span> velocity_max_radps;    <span class="comment">// 速度量程,单位弧度每秒</span></div>
+<div class="line">    <span class="keywordtype">float</span> kp_max;                <span class="comment">// 位置增益量程</span></div>
+<div class="line">    <span class="keywordtype">float</span> kd_max;                <span class="comment">// 速度增益量程</span></div>
+<div class="line">};</div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> RoboStrideMotorType EL05{6.0f, 50.0f, 500.0f, 5.0f};</div>
+<div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> RoboStrideMotorType RS00{14.0f, 33.0f, 500.0f, 5.0f};</div>
+<div class="line"><span class="keyword">inline</span> <span class="keyword">constexpr</span> RoboStrideMotorType RS00CANFD{14.0f, 33.0f, 500.0f, 5.0f};</div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">struct </span>RoboStrideMotorConfig</div>
+<div class="line">{</div>
+<div class="line">    RoboStrideMotorType type{<a class="code hl_variable" href="namespaceunimux_1_1device.html#a4aeb18ed5bf196018c3d4f01e074106c">EL05</a>};       <span class="comment">// 型号量程,决定编解码比例</span></div>
 <div class="line">    std::uint8_t device_id{0x7F};</div>
 <div class="line">    std::uint8_t master_id{0xFD};</div>
-<div class="line">    core::Duration online_timeout{100 ms};</div>
+<div class="line">    core::Duration online_timeout{100 <a class="code hl_typedef" href="namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec">ms</a>};</div>
 <div class="line">    <span class="keywordtype">bool</span> is_inverted{<span class="keyword">false</span>};</div>
-<div class="line"> </div>
-<div class="line">    <span class="keywordtype">float</span> torque_max_nm{6.0f};          <span class="comment">// EL05 默认</span></div>
-<div class="line">    <span class="keywordtype">float</span> velocity_max_radps{50.0f};</div>
-<div class="line">    <span class="keywordtype">float</span> kp_max{500.0f};</div>
-<div class="line">    <span class="keywordtype">float</span> kd_max{5.0f};</div>
 <div class="line">};</div>
 <div class="line"> </div>
 <div class="line"><span class="keyword">class </span>RoboStrideMotor</div>
@@ -193,7 +200,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    RoboStrideMotorFeedback feedback() const noexcept;</div>
 <div class="line">    <span class="keywordtype">bool</span> is_online(core::TimePoint now) const noexcept;</div>
 <div class="line">};</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md405"></a>
+<div class="ttc" id="anamespaceunimux_1_1core_html_a910fd0a1c5a954f2b76c9cb18abf95ec"><div class="ttname"><a href="namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec">unimux::core::ms</a></div><div class="ttdeci">std::chrono::milliseconds ms</div><div class="ttdoc">毫秒，短别名</div><div class="ttdef"><b>Definition</b> time.hpp:41</div></div>
+<div class="ttc" id="anamespaceunimux_1_1device_html_a4aeb18ed5bf196018c3d4f01e074106c"><div class="ttname"><a href="namespaceunimux_1_1device.html#a4aeb18ed5bf196018c3d4f01e074106c">unimux::device::EL05</a></div><div class="ttdeci">constexpr RoboStrideMotorType EL05</div><div class="ttdoc">EL05:手册给 ±6 Nm、±50 rad/s、Kp 0~500、Kd 0~5.</div><div class="ttdef"><b>Definition</b> robostride_motor.hpp:43</div></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md408"></a>
 2. 29 位 ID 布局</h1>
 <p>运控帧(类型 1):</p>
 <div class="fragment"><div class="line">bit28~24 类型 1 | bit23~8 目标力矩 | bit7~0 目标电机 ID</div>
@@ -227,11 +236,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">6  </td><td class="markdownTableBodyNone">设置机械零位;<span class="tt">data[0] = 1</span>  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md406"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md409"></a>
 3. 控制律</h1>
 <div class="fragment"><div class="line">τ = Kp·(p_des − p) + Kd·(v_des − v) + τ_ff</div>
 </div><!-- fragment --><p><span class="tt">τ_ff</span> 就是 ID 里的力矩。<span class="tt">Kp = Kd = 0</span> 时是纯力矩控制,<span class="tt">set_torque()</span> 走的就是这条路径。 位置模式、速度模式由电机内部的曲线循环执行,不在私有协议帧里。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md407"></a>
+<p><span class="tt">disable()</span> 会把位置、速度、力矩前馈、Kp、Kd 五个目标全部清零,之后 <span class="tt">send()</span> 返回 <span class="tt">NotReady</span>,不会把电机重新拉起来。</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md410"></a>
 4. 反馈解析</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -245,9 +255,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">6~7  </td><td class="markdownTableBodyNone">温度 × 10  </td></tr>
 </table>
-<p>ID 的 bit21~16 是故障位,bit23~22 是模式(0 复位 / 1 标定 / 2 运行)。</p>
+<p>ID 的 bit21~16 是故障位,bit23~22 是模式(0 复位 / 1 标定 / 2 运行)。字节序拼接与浮点量化走 <span class="tt"><a class="el" href="codec_8hpp.html" title="设备层内部的字节序解码与定点量化工具。">unimux/device/detail/codec.hpp</a></span>(<span class="tt">unimux::device::detail</span>)里的 <span class="tt">decode_u16_be</span> / <span class="tt">float_to_uint</span> / <span class="tt">uint_to_float</span>。</p>
 <p>装配层把它转成 <span class="tt">MotorFeedback</span> 喂给 <span class="tt">module::Actuator</span> 时,<span class="tt">version</span> 要填 <span class="tt">feedback_version()</span>;不填则 Actuator 不做重复帧检查。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md408"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md411"></a>
 5. 典型用法</h1>
 <div class="fragment"><div class="line">RoboStrideMotorConfig config;          <span class="comment">// 默认 EL05</span></div>
 <div class="line">RoboStrideMotor joint{can1, config};</div>
@@ -264,7 +274,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    <span class="comment">// CAN 发送失败</span></div>
 <div class="line">}</div>
 <div class="line"> </div>
-<div class="line"><span class="comment">// 纯力矩</span></div>
+<div class="line"><span class="comment">// 纯力矩:未使能时 send() 返回 NotReady</span></div>
 <div class="line">joint.set_torque(core::Nm{1.5f});</div>
 <div class="line">status = joint.send();</div>
 <div class="line"><span class="keywordflow">if</span> (!status.is_ok())</div>
@@ -276,16 +286,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">joint.set_mit(core::Rad{0.5f}, core::Radps{0.0f}, core::Nm{0.0f}, 30.0f, 1.0f);</div>
 <div class="line">joint.send();</div>
 <div class="line"> </div>
-<div class="line"><span class="comment">// RS04 要先改量程</span></div>
-<div class="line">RoboStrideMotorConfig rs04{};</div>
-<div class="line">rs04.torque_max_nm = 120.0f;</div>
-<div class="line">rs04.velocity_max_radps = 15.0f;</div>
-<div class="line">rs04.kp_max = 5000.0f;</div>
-<div class="line">rs04.kd_max = 100.0f;</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md409"></a>
+<div class="line"><span class="comment">// 换型号就换 type,量程跟着型号走</span></div>
+<div class="line">RoboStrideMotorConfig rs00{};</div>
+<div class="line">rs00.type = <a class="code hl_variable" href="namespaceunimux_1_1device.html#a910d3dbad17d2df0a9229df544354a70">RS00</a>;</div>
+<div class="ttc" id="anamespaceunimux_1_1device_html_a910d3dbad17d2df0a9229df544354a70"><div class="ttname"><a href="namespaceunimux_1_1device.html#a910d3dbad17d2df0a9229df544354a70">unimux::device::RS00</a></div><div class="ttdeci">constexpr RoboStrideMotorType RS00</div><div class="ttdoc">RS00:手册给 ±14 Nm、±33 rad/s、Kp 0~500、Kd 0~5.</div><div class="ttdef"><b>Definition</b> robostride_motor.hpp:45</div></div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md412"></a>
 6. 协议切换</h1>
 <p>电机的私有协议只是默认。ID <span class="tt">0x7FF</span>、<span class="tt">data[6]</span> 可以切到 CANopen(1)或 MIT 协议(2), 切换后要重新上电,帧格式也随之改变。本驱动只实现私有协议。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md410"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md413"></a>
 7. 失败语义</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -297,11 +305,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">CAN 发送失败  </td><td class="markdownTableBodyNone">使能/停止/运控返回 CAN 发送的状态码  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">超过 <span class="tt">online_timeout</span> 无反馈  </td><td class="markdownTableBodyNone"><span class="tt">is_online()</span> 返回 <span class="tt">false</span>  </td></tr>
+<td class="markdownTableBodyNone">未使能  </td><td class="markdownTableBodyNone"><span class="tt">send()</span> 返回 <span class="tt">NotReady</span>,不发运控帧  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">超过 <span class="tt">online_timeout</span> 无反馈  </td><td class="markdownTableBodyNone"><span class="tt">is_online()</span> 返回 <span class="tt">false</span>  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">故障未清除  </td><td class="markdownTableBodyNone">使能可能被电机拒绝,<span class="tt">feedback().fault</span> 可读  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md411"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md414"></a>
 8. 验证清单</h1>
 <ul>
 <li><span class="tt">enable()</span> 后 <span class="tt">feedback().mode</span> 变为 2。</li>

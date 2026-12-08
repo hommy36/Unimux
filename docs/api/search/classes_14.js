@@ -4,5 +4,6 @@ var searchData=
   ['unitreeservo_1',['UnitreeServo',['../classunimux_1_1device_1_1_unitree_servo.html',1,'unimux::device']]],
   ['unitreeservoconfig_2',['UnitreeServoConfig',['../structunimux_1_1device_1_1_unitree_servo_config.html',1,'unimux::device']]],
   ['unitreeservofeedback_3',['UnitreeServoFeedback',['../structunimux_1_1device_1_1_unitree_servo_feedback.html',1,'unimux::device']]],
-  ['ut_4',['uT',['../structunimux_1_1core_1_1u_t.html',1,'unimux::core']]]
+  ['unitreeservotype_4',['UnitreeServoType',['../structunimux_1_1device_1_1_unitree_servo_type.html',1,'unimux::device']]],
+  ['ut_5',['uT',['../structunimux_1_1core_1_1u_t.html',1,'unimux::core']]]
 ];

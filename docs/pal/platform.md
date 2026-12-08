@@ -38,6 +38,12 @@ platform::EXTIPort exti;
 
 两个 H7 固件都可用 `-DUNIMUX_BOARD_LINK_CHECK=ON` 启用应用侧编译及链接检查。
 
+## DMA 缓冲区段
+
+H7/F7 的 DTCM 不能被 DMA 访问,且 D-Cache 与 DMA 之间需要一致性维护。库把 UART / SPI / I2C 的 DMA 暂存缓冲和 PWM 的比较值数组放进 `.dma_buffer` 段,链接脚本必须提供这一输出段,并把它落到 DMA 可达的 RAM(AXI SRAM 或 SRAM1/2/3)。只定义 `UNIMUX_DMA_BUFFER_SECTION` 而不在链接脚本里引用该段,缓冲仍可能落进 DTCM,DMA 会一直搬不动数据。
+
+段位置、RAM 选择、MPU non-cacheable 与验证方法见 [dma_buffer.md](dma_buffer.md)。
+
 ## M0/M0+ 的原子符号兜底
 
 ARMv6-M（Cortex-M0 / M0+）没有 LDREX/STREX，GCC 对 `std::atomic` 的 `fetch_add` / `fetch_or` / `exchange` / `compare_exchange` 一律生成 `__atomic_*` 调用，期望由 `libatomic` 提供。STM32CubeCLT 的工具链不带 `libatomic.a`，链接期会直接缺符号。

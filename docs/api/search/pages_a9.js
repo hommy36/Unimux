@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['范式_20a：回调直连_0',['范式 A：回调直连',['../md_docs_2core_2event__hook.html#autotoc_md283',1,'']]],
-  ['范式_20b：队列_20唤醒_1',['范式 B：队列 + 唤醒',['../md_docs_2core_2event__hook.html#autotoc_md284',1,'']]],
-  ['范式_20c：裸机标志位_2',['范式 C：裸机标志位',['../md_docs_2core_2event__hook.html#autotoc_md285',1,'']]]
+  ['绑定成员函数_0',['绑定成员函数',['../md_docs_2core_2callback.html#autotoc_md266',1,'']]],
+  ['绑定时机_1',['绑定时机',['../md_docs_2pal_2can.html#autotoc_md472',1,'绑定时机'],['../md_docs_2core_2event__hook.html#autotoc_md279',1,'2.4 绑定时机']]],
+  ['绑成_20eventhook_2',['3.1 绑成 EventHook',['../md_docs_2system_2runtime.html#autotoc_md621',1,'']]]
 ];

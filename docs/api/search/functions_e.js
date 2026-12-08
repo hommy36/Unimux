@@ -17,5 +17,6 @@ var searchData=
   ['operator_2f_14',['operator/',['../structunimux_1_1algorithm_1_1_matrix.html#a6dfc58e04a8cb4ad95e99365944a3105',1,'unimux::algorithm::Matrix::operator/()'],['../structunimux_1_1algorithm_1_1_vec3.html#a357d2571adb34ef788f8daaaff8dba8f',1,'unimux::algorithm::Vec3::operator/()']]],
   ['operator_3d_15',['operator=',['../classunimux_1_1core_1_1_callback_3_01_r_07_args_8_8_8_08_00_01_inline_bytes_01_4.html#a83a089c9c67c4767613929d89ec7572d',1,'unimux::core::Callback&lt; R(Args...), InlineBytes &gt;::operator=()'],['../classunimux_1_1core_1_1_callback_3_01_r_07_args_8_8_8_08_01noexcept_00_01_inline_bytes_01_4.html#a39d7718f13be530f1514570072e0c679',1,'unimux::core::Callback&lt; R(Args...) noexcept, InlineBytes &gt;::operator=()']]],
   ['operator_7c_16',['operator|',['../namespaceunimux_1_1device.html#ab13809c7813b8185bd22b39d4d4e93c1',1,'unimux::device']]],
-  ['operator_7e_17',['operator~',['../namespaceunimux_1_1device.html#a5e00f398eb2c30bda9e5b9e35ad50d1b',1,'unimux::device']]]
+  ['operator_7e_17',['operator~',['../namespaceunimux_1_1device.html#a5e00f398eb2c30bda9e5b9e35ad50d1b',1,'unimux::device']]],
+  ['os_5fdelay_18',['os_delay',['../namespaceunimux_1_1system.html#a3d9ff55cff3139d18b6d618f605b5325',1,'unimux::system']]]
 ];

@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['初值与分段_0',['初值与分段',['../md_docs_2algorithm_2checksum.html#autotoc_md54',1,'']]],
-  ['初始化做了什么_1',['2. 初始化做了什么',['../md_docs_2device_2icm45686.html#autotoc_md368',1,'']]],
-  ['初始化_2',['初始化',['../md_docs_2device_2mcp25625.html#autotoc_md377',1,'初始化'],['../md_docs_2pal_2clock.html#autotoc_md485',1,'6. 初始化']]]
+  ['分段恒_20jerk_20内核_0',['分段恒 jerk 内核',['../md_docs_2algorithm_2motion.html#autotoc_md136',1,'']]]
 ];

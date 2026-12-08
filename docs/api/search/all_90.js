@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['热路径_0',['热路径',['../md_docs_2core_2assert.html#autotoc_md250',1,'']]]
+  ['流式输出_0',['流式输出',['../md_docs_2pal_2pwm.html#autotoc_md554',1,'']]]
 ];

@@ -32,6 +32,7 @@ var namespaceunimux_1_1core =
     [ "ms", "namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec", null ],
     [ "sec", "namespaceunimux_1_1core.html#af029535a61abcd544656fb05d00491e1", null ],
     [ "TimePoint", "namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1", null ],
+    [ "us", "namespaceunimux_1_1core.html#ad56f6a75bad8fdca2073df1174122c22", null ],
     [ "LogLevel", "namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245", [
       [ "None", "namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245a6adf97f83acf6453d4a6a4b1070f3754", null ],
       [ "Error", "namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245a902b0d55fddef6f8d651fe1035b7d4bd", null ],

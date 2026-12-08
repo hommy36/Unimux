@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['节拍_0',['2. 节拍',['../md_docs_2system_2sampling.html#autotoc_md618',1,'']]]
+  ['线共享规则_0',['3. EXTI 线共享规则',['../md_docs_2pal_2exti.html#autotoc_md506',1,'']]]
 ];

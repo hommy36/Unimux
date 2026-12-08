@@ -58,6 +58,8 @@ USB CDC 后端（`include/unimux/pal/platform/stm32/hal1/stm32_usb_cdc.hpp、pal
 
 @subpage md_docs_2pal_2clock
 
+@subpage md_docs_2pal_2dma__buffer
+
 @subpage md_docs_2pal_2exti
 
 @subpage md_docs_2pal_2flash

@@ -154,71 +154,69 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('attitude_8hpp.
 <code>#include &quot;<a class="el" href="status_8hpp_source.html">unimux/core/status.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="time_8hpp_source.html">unimux/core/time.hpp</a>&quot;</code><br />
 <code>#include &lt;array&gt;</code><br />
-<code>#include &lt;chrono&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for attitude.hpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="attitude_8hpp__incl.png" border="0" usemap="#ainclude_2unimux_2module_2attitude_2attitude_8hpp" loading="lazy" alt=""/></div>
 <map name="ainclude_2unimux_2module_2attitude_2attitude_8hpp" id="ainclude_2unimux_2module_2attitude_2attitude_8hpp">
-<area shape="rect" title="姿态模块:把 IMU 观测转成可直接消费的姿态量。" alt="" coords="724,5,879,45"/>
-<area shape="rect" href="vqf_8hpp.html" title="提供 VQF 姿态滤波器:同时维护 6D 与 9D 两套姿态。" alt="" coords="310,93,495,133"/>
-<area shape="poly" title=" " alt="" coords="725,46,504,93,503,88,723,41"/>
-<area shape="rect" href="quaternion_8hpp.html" title="提供四元数与 ZYX 欧拉角之间的互转。" alt="" coords="109,181,264,221"/>
-<area shape="poly" title=" " alt="" coords="724,34,616,42,493,54,378,72,333,83,298,96,272,112,248,131,210,172,206,169,245,127,269,107,296,91,331,78,377,67,492,49,616,36,724,28"/>
-<area shape="rect" href="device_2sensor_2motion_2motion_8hpp.html" title="定义 IMU 采样的数据形状与两种读取接口。" alt="" coords="864,181,1011,221"/>
-<area shape="poly" title=" " alt="" coords="818,44,916,169,912,172,814,47"/>
-<area shape="rect" href="status_8hpp.html" title="提供统一的状态码支持。" alt="" coords="1126,365,1285,390"/>
-<area shape="poly" title=" " alt="" coords="880,40,970,68,1021,88,1072,113,1122,143,1169,179,1210,220,1244,268,1250,291,1246,314,1237,336,1226,355,1221,352,1233,333,1241,312,1244,291,1239,270,1206,224,1166,183,1119,148,1070,118,1018,93,968,73,878,46"/>
-<area shape="rect" href="time_8hpp.html" title="提供统一的时钟支持。" alt="" coords="728,277,875,302"/>
-<area shape="poly" title=" " alt="" coords="804,45,804,263,799,263,799,45"/>
-<area shape="rect" title=" " alt="" coords="703,365,764,390"/>
-<area shape="poly" title=" " alt="" coords="795,47,755,141,734,204,719,270,719,312,727,350,722,352,713,313,713,269,729,203,750,139,790,45"/>
-<area shape="rect" title=" " alt="" coords="1179,277,1229,302"/>
-<area shape="poly" title=" " alt="" coords="832,43,1176,267,1173,271,829,48"/>
-<area shape="rect" href="math_8hpp.html" title="提供角度归约、限幅、插值、死区与容差等标量工具。" alt="" coords="211,357,365,397"/>
-<area shape="poly" title=" " alt="" coords="397,135,304,346,299,344,392,132"/>
-<area shape="rect" title=" " alt="" coords="5,445,64,471"/>
-<area shape="poly" title=" " alt="" coords="310,129,188,151,135,166,99,184,74,208,55,239,43,273,35,308,30,377,34,432,28,432,25,377,30,307,38,271,51,236,70,205,96,179,133,161,187,146,309,124"/>
-<area shape="rect" title=" " alt="" coords="261,445,315,471"/>
-<area shape="poly" title=" " alt="" coords="409,133,415,183,417,251,407,327,396,364,380,399,357,425,329,443,326,438,353,420,375,396,391,362,402,326,411,251,410,183,404,134"/>
-<area shape="poly" title=" " alt="" coords="356,136,248,179,246,174,354,131"/>
-<area shape="rect" href="assert_8hpp.html" title="提供断言宏 UNIMUX_ASSERT(expr) 与失败处理入口 assert_fail。" alt="" coords="519,365,678,390"/>
-<area shape="poly" title=" " alt="" coords="496,117,529,125,562,137,592,155,617,180,628,201,635,223,635,271,626,316,612,353,607,351,620,315,630,270,629,224,623,203,613,183,589,159,560,142,528,130,495,122"/>
-<area shape="rect" href="vec3_8hpp.html" title="提供三维向量运算。" alt="" coords="109,269,264,309"/>
-<area shape="poly" title=" " alt="" coords="383,136,278,223,226,263,222,259,274,219,379,132"/>
-<area shape="rect" title=" " alt="" coords="528,189,603,214"/>
-<area shape="poly" title=" " alt="" coords="440,131,533,180,530,185,437,136"/>
-<area shape="rect" title=" " alt="" coords="440,189,504,214"/>
-<area shape="poly" title=" " alt="" coords="420,132,456,176,452,179,416,135"/>
-<area shape="rect" href="units_8hpp.html" title="提供统一的强类型单位、数学物理常量与相应的换算函数。" alt="" coords="549,445,699,471"/>
-<area shape="poly" title=" " alt="" coords="366,394,562,440,561,445,365,399"/>
-<area shape="poly" title=" " alt="" coords="228,400,78,446,77,441,227,395"/>
-<area shape="poly" title=" " alt="" coords="291,398,291,431,285,431,285,398"/>
-<area shape="poly" title=" " alt="" coords="148,224,121,244,100,271,93,290,100,308,119,329,143,345,170,356,198,364,196,370,168,361,141,349,116,333,95,311,88,290,95,268,117,240,145,219"/>
-<area shape="poly" title=" " alt="" coords="138,224,105,244,77,271,56,311,44,355,38,397,37,432,31,431,33,397,38,354,51,309,73,268,101,239,135,219"/>
-<area shape="poly" title=" " alt="" coords="141,224,111,243,88,271,82,289,88,308,101,333,119,355,161,392,208,420,250,440,248,445,205,425,158,396,115,358,97,336,83,310,77,289,83,268,107,239,138,219"/>
-<area shape="poly" title=" " alt="" coords="232,219,560,357,558,362,230,224"/>
-<area shape="poly" title=" " alt="" coords="189,222,189,255,184,255,184,222"/>
-<area shape="rect" title=" " alt="" coords="879,445,940,471"/>
-<area shape="poly" title=" " alt="" coords="644,387,866,443,864,448,643,393"/>
-<area shape="poly" title=" " alt="" coords="211,308,257,346,253,350,207,312"/>
-<area shape="poly" title=" " alt="" coords="171,312,56,437,52,434,167,308"/>
-<area shape="poly" title=" " alt="" coords="187,310,187,352,192,375,201,396,223,420,250,438,247,442,219,424,196,399,187,376,182,352,182,310"/>
-<area shape="poly" title=" " alt="" coords="265,304,531,359,530,365,264,309"/>
-<area shape="poly" title=" " alt="" coords="933,222,917,261,891,309,854,359,833,381,808,400,754,427,698,445,697,439,752,422,805,395,829,377,850,355,886,306,912,258,928,220"/>
-<area shape="poly" title=" " alt="" coords="941,222,943,299,940,348,933,398,922,433,917,432,928,397,935,348,937,299,936,222"/>
-<area shape="rect" href="result_8hpp.html" title="带值返回的错误容器 Result&lt;T&gt; 与错误传播宏。" alt="" coords="1000,277,1155,302"/>
-<area shape="poly" title=" " alt="" coords="969,219,1048,267,1045,272,967,224"/>
-<area shape="poly" title=" " alt="" coords="909,224,832,272,830,267,906,219"/>
-<area shape="poly" title=" " alt="" coords="1011,218,1087,239,1168,267,1172,269,1170,273,1166,272,1086,244,1010,223"/>
-<area shape="poly" title=" " alt="" coords="1008,305,691,360,667,365,666,359,690,355,1007,299"/>
-<area shape="poly" title=" " alt="" coords="1096,300,1178,355,1175,359,1093,304"/>
-<area shape="rect" title=" " alt="" coords="1019,365,1101,390"/>
-<area shape="poly" title=" " alt="" coords="1078,303,1068,351,1063,350,1072,302"/>
-<area shape="poly" title=" " alt="" coords="1163,393,954,448,953,443,1162,387"/>
-<area shape="poly" title=" " alt="" coords="805,302,803,349,794,376,778,399,753,411,708,420,581,437,328,457,328,452,581,432,707,415,751,406,774,395,790,374,797,348,800,302"/>
-<area shape="poly" title=" " alt="" coords="811,301,897,432,892,435,807,304"/>
-<area shape="poly" title=" " alt="" coords="794,304,754,355,749,352,790,301"/>
+<area shape="rect" title="姿态模块:把 IMU 观测转成可直接消费的姿态量。" alt="" coords="887,5,1041,45"/>
+<area shape="rect" href="vqf_8hpp.html" title="提供 VQF 姿态滤波器:同时维护 6D 与 9D 两套姿态。" alt="" coords="265,93,450,133"/>
+<area shape="poly" title=" " alt="" coords="887,40,464,100,463,94,886,35"/>
+<area shape="rect" href="quaternion_8hpp.html" title="提供四元数与 ZYX 欧拉角之间的互转。" alt="" coords="509,181,664,221"/>
+<area shape="poly" title=" " alt="" coords="924,48,641,178,639,173,922,43"/>
+<area shape="rect" href="device_2sensor_2motion_2motion_8hpp.html" title="定义 IMU 采样的数据形状与两种读取接口。" alt="" coords="960,181,1107,221"/>
+<area shape="poly" title=" " alt="" coords="974,45,1023,168,1018,170,969,47"/>
+<area shape="rect" href="status_8hpp.html" title="提供统一的状态码支持。" alt="" coords="1254,365,1413,390"/>
+<area shape="poly" title=" " alt="" coords="1027,43,1105,73,1193,120,1236,150,1276,184,1312,224,1340,268,1347,289,1349,312,1343,352,1338,351,1343,312,1342,290,1335,270,1307,227,1273,188,1233,154,1190,125,1102,78,1025,48"/>
+<area shape="rect" href="time_8hpp.html" title="提供统一的时钟支持。" alt="" coords="824,277,971,302"/>
+<area shape="poly" title=" " alt="" coords="962,46,906,264,901,263,957,45"/>
+<area shape="rect" title=" " alt="" coords="1275,277,1325,302"/>
+<area shape="poly" title=" " alt="" coords="990,43,1276,266,1273,270,987,48"/>
+<area shape="rect" href="math_8hpp.html" title="提供角度归约、限幅、插值、死区与容差等标量工具。" alt="" coords="445,357,600,397"/>
+<area shape="poly" title=" " alt="" coords="357,134,354,169,355,215,364,264,372,287,385,308,409,332,439,350,436,354,406,336,381,311,368,289,359,265,349,215,348,169,352,133"/>
+<area shape="rect" title=" " alt="" coords="277,445,336,471"/>
+<area shape="poly" title=" " alt="" coords="298,136,265,155,251,168,240,183,227,215,223,249,226,285,235,320,263,384,292,432,288,435,258,387,230,322,221,286,217,249,221,214,235,180,247,164,262,151,295,131"/>
+<area shape="rect" title=" " alt="" coords="496,445,549,471"/>
+<area shape="poly" title=" " alt="" coords="356,134,350,168,347,212,349,261,361,308,386,356,424,395,455,418,486,437,484,441,452,423,421,399,382,360,356,310,344,262,341,212,345,168,350,133"/>
+<area shape="poly" title=" " alt="" coords="409,131,525,174,523,179,407,136"/>
+<area shape="rect" href="assert_8hpp.html" title="提供断言宏 UNIMUX_ASSERT(expr) 与失败处理入口 assert_fail。" alt="" coords="675,365,834,390"/>
+<area shape="poly" title=" " alt="" coords="451,122,582,143,639,159,678,179,696,198,712,219,734,266,748,313,755,351,749,352,743,314,729,268,707,222,692,201,674,183,637,164,580,149,450,127"/>
+<area shape="rect" href="vec3_8hpp.html" title="提供三维向量运算。" alt="" coords="395,269,549,309"/>
+<area shape="poly" title=" " alt="" coords="372,132,454,256,450,259,368,135"/>
+<area shape="rect" title=" " alt="" coords="5,189,80,214"/>
+<area shape="poly" title=" " alt="" coords="273,136,186,157,93,184,85,186,83,181,91,179,184,152,272,131"/>
+<area shape="rect" title=" " alt="" coords="104,189,168,214"/>
+<area shape="poly" title=" " alt="" coords="310,136,179,186,177,181,308,131"/>
+<area shape="rect" href="units_8hpp.html" title="提供统一的强类型单位、数学物理常量与相应的换算函数。" alt="" coords="739,445,890,471"/>
+<area shape="poly" title=" " alt="" coords="593,395,759,439,758,444,592,400"/>
+<area shape="poly" title=" " alt="" coords="472,400,350,444,348,439,470,395"/>
+<area shape="poly" title=" " alt="" coords="525,398,525,431,520,431,520,398"/>
+<area shape="poly" title=" " alt="" coords="586,222,578,263,564,310,545,347,541,344,559,308,573,262,581,221"/>
+<area shape="poly" title=" " alt="" coords="510,215,444,234,412,250,385,271,354,309,333,353,320,397,313,432,307,431,315,395,328,351,350,306,381,267,410,246,442,229,508,209"/>
+<area shape="poly" title=" " alt="" coords="599,221,613,256,625,301,628,351,624,375,614,399,592,425,564,443,561,439,588,421,610,396,618,374,622,350,619,302,608,257,594,223"/>
+<area shape="poly" title=" " alt="" coords="609,220,658,267,737,353,733,356,654,271,605,224"/>
+<area shape="poly" title=" " alt="" coords="563,224,510,263,507,259,560,219"/>
+<area shape="rect" title=" " alt="" coords="1053,445,1115,471"/>
+<area shape="poly" title=" " alt="" coords="803,387,1041,444,1040,449,802,393"/>
+<area shape="poly" title=" " alt="" coords="486,308,507,344,502,347,481,311"/>
+<area shape="poly" title=" " alt="" coords="455,312,330,437,326,434,451,308"/>
+<area shape="poly" title=" " alt="" coords="458,311,445,330,435,352,431,374,436,396,457,421,485,439,482,443,454,425,431,399,425,374,430,350,441,327,454,308"/>
+<area shape="poly" title=" " alt="" coords="535,307,704,358,703,363,533,312"/>
+<area shape="poly" title=" " alt="" coords="1037,222,1035,258,1028,305,1013,355,1000,378,985,399,967,415,947,427,904,445,902,440,945,423,964,411,981,396,996,375,1008,353,1023,304,1030,258,1031,221"/>
+<area shape="poly" title=" " alt="" coords="1040,221,1082,431,1076,432,1034,222"/>
+<area shape="rect" href="result_8hpp.html" title="带值返回的错误容器 Result&lt;T&gt; 与错误传播宏。" alt="" coords="1096,277,1251,302"/>
+<area shape="poly" title=" " alt="" coords="1065,219,1144,267,1141,272,1063,224"/>
+<area shape="poly" title=" " alt="" coords="1005,224,928,272,926,267,1002,219"/>
+<area shape="poly" title=" " alt="" coords="1107,218,1183,239,1264,267,1268,269,1266,273,1262,272,1182,244,1106,223"/>
+<area shape="poly" title=" " alt="" coords="1118,305,824,365,823,359,1117,299"/>
+<area shape="poly" title=" " alt="" coords="1196,300,1301,356,1298,360,1194,305"/>
+<area shape="rect" title=" " alt="" coords="1147,365,1229,390"/>
+<area shape="poly" title=" " alt="" coords="1178,302,1186,350,1181,351,1173,303"/>
+<area shape="poly" title=" " alt="" coords="1298,393,1128,446,1127,440,1296,387"/>
+<area shape="poly" title=" " alt="" coords="898,303,883,350,868,377,847,399,825,412,794,422,717,438,563,456,563,451,716,433,793,417,823,407,844,395,864,374,878,348,893,301"/>
+<area shape="poly" title=" " alt="" coords="915,300,984,355,1066,434,1062,437,981,359,912,305"/>
+<area shape="rect" title=" " alt="" coords="909,365,971,390"/>
+<area shape="poly" title=" " alt="" coords="905,301,930,351,926,353,901,303"/>
 </map>
 </div>
 </div>

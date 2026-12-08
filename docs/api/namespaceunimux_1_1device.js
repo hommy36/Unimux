@@ -27,6 +27,7 @@ var namespaceunimux_1_1device =
     [ "RoboStrideMotor", "classunimux_1_1device_1_1_robo_stride_motor.html", "classunimux_1_1device_1_1_robo_stride_motor" ],
     [ "RoboStrideMotorConfig", "structunimux_1_1device_1_1_robo_stride_motor_config.html", "structunimux_1_1device_1_1_robo_stride_motor_config" ],
     [ "RoboStrideMotorFeedback", "structunimux_1_1device_1_1_robo_stride_motor_feedback.html", "structunimux_1_1device_1_1_robo_stride_motor_feedback" ],
+    [ "RoboStrideMotorType", "structunimux_1_1device_1_1_robo_stride_motor_type.html", "structunimux_1_1device_1_1_robo_stride_motor_type" ],
     [ "TimedAxis", "structunimux_1_1device_1_1_timed_axis.html", "structunimux_1_1device_1_1_timed_axis" ],
     [ "TOFSense", "classunimux_1_1device_1_1_t_o_f_sense.html", "classunimux_1_1device_1_1_t_o_f_sense" ],
     [ "TOFSenseConfig", "structunimux_1_1device_1_1_t_o_f_sense_config.html", "structunimux_1_1device_1_1_t_o_f_sense_config" ],
@@ -34,6 +35,7 @@ var namespaceunimux_1_1device =
     [ "UnitreeServo", "classunimux_1_1device_1_1_unitree_servo.html", "classunimux_1_1device_1_1_unitree_servo" ],
     [ "UnitreeServoConfig", "structunimux_1_1device_1_1_unitree_servo_config.html", "structunimux_1_1device_1_1_unitree_servo_config" ],
     [ "UnitreeServoFeedback", "structunimux_1_1device_1_1_unitree_servo_feedback.html", "structunimux_1_1device_1_1_unitree_servo_feedback" ],
+    [ "UnitreeServoType", "structunimux_1_1device_1_1_unitree_servo_type.html", "structunimux_1_1device_1_1_unitree_servo_type" ],
     [ "VOFA", "classunimux_1_1device_1_1_v_o_f_a.html", "classunimux_1_1device_1_1_v_o_f_a" ],
     [ "WS2812Pattern", "classunimux_1_1device_1_1_w_s2812_pattern.html", "classunimux_1_1device_1_1_w_s2812_pattern" ],
     [ "WS2812PWM", "classunimux_1_1device_1_1_w_s2812_p_w_m.html", "classunimux_1_1device_1_1_w_s2812_p_w_m" ],
@@ -59,14 +61,14 @@ var namespaceunimux_1_1device =
       [ "Range24G", "namespaceunimux_1_1device.html#a419b2342f8eb6c90d265891de8c09f11ae2d17e30eb7e7e8a5d2cf826ba89278e", null ]
     ] ],
     [ "BMI088GyroBandwidth", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55a", [
-      [ "BW532", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa74681a637c3b145ebd58d7b67d05286a", null ],
-      [ "BW230", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaad159452d9dd3c400d273b1012e32ca7", null ],
-      [ "BW116", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa1c9922a5c2924979f509090c77408d32", null ],
-      [ "BW47", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa0b0add1d016dc5d27bcf7bba6892f8f6", null ],
-      [ "BW23", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa43a0229753743b646fec19f74c1a32e1", null ],
-      [ "BW12", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaced89f5b90017b8f78f2ad2a9794c5e4", null ],
-      [ "BW64", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aad6e78b188f8f712191cd32388e49a5ac", null ],
-      [ "BW32", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaaf8f1653cc89706593ec1847d1fca48c", null ]
+      [ "BW532_ODR2000Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aadcd3394cd82f62b59f51b419de0b1e42", null ],
+      [ "BW230_ODR2000Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa31606bd1bc169ab9ec0757120c54e110", null ],
+      [ "BW116_ODR1000Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaee6c816f99bdb0a80728dcc7a5d8938a", null ],
+      [ "BW47_ODR400Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aae20c330e80809c5d4c5208e93a0a3d90", null ],
+      [ "BW23_ODR200Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa8a0ea1a5787d9a11ccd33f20c00b80e7", null ],
+      [ "BW12_ODR100Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa9b942f4172336fd4a5ee5b2448f69795", null ],
+      [ "BW64_ODR200Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaee1fe565c3e6c8b8dbb0d0b9c0d732ba", null ],
+      [ "BW32_ODR100Hz", "namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa7c2bae26e5cabcaf86e9d215ea3945bf", null ]
     ] ],
     [ "BMI088GyroRange", "namespaceunimux_1_1device.html#a26dc904451e505db0226447024cf9682", [
       [ "Range2000", "namespaceunimux_1_1device.html#a26dc904451e505db0226447024cf9682aa51bd93a8c711cd34bcb698a105895cd", null ],
@@ -128,8 +130,13 @@ var namespaceunimux_1_1device =
     [ "operator~", "namespaceunimux_1_1device.html#a5e00f398eb2c30bda9e5b9e35ad50d1b", null ],
     [ "DM4310", "namespaceunimux_1_1device.html#a676b28ab016ca9d8a55e50dac86c0412", null ],
     [ "DM4340", "namespaceunimux_1_1device.html#aaa235011d01d37fdd1811d3e4b14ee1d", null ],
+    [ "EL05", "namespaceunimux_1_1device.html#a4aeb18ed5bf196018c3d4f01e074106c", null ],
     [ "GM6020", "namespaceunimux_1_1device.html#a99e25d3dec5efa9546981f7c1446f1cd", null ],
+    [ "J288", "namespaceunimux_1_1device.html#a6f88107fcc8d517a19014982ab211ec5", null ],
     [ "M2006", "namespaceunimux_1_1device.html#ae74a5d2cf73e1709cd4e451864288b30", null ],
     [ "M3508", "namespaceunimux_1_1device.html#ae8a3c7760fc597b68c2a312fa23a7e28", null ],
-    [ "M3508P19", "namespaceunimux_1_1device.html#afe8a3418ad4bcf2afe888bd83a37da53", null ]
+    [ "M3508P19", "namespaceunimux_1_1device.html#afe8a3418ad4bcf2afe888bd83a37da53", null ],
+    [ "RS00", "namespaceunimux_1_1device.html#a910d3dbad17d2df0a9229df544354a70", null ],
+    [ "RS00CANFD", "namespaceunimux_1_1device.html#a3a710d0ec0e0fde88d5e799f5a3a780b", null ],
+    [ "S288", "namespaceunimux_1_1device.html#aef8a035b9f0697286fa1d464b6a01a48", null ]
 ];

@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
   <div class="headertitle"><div class="title">CAN 路由 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md350"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md352"></a></p>
 <p><span class="tt">CANRouter</span> 将来自 <span class="tt">pal::CANPort</span> 的经典 CAN 数据帧分发给注册的处理器。板级装配在启动前注册路由，轮询任务持有路由器并调用 <span class="tt">poll()</span>。</p>
 <ul>
 <li><span class="tt">add(pal::CANId, handler)</span> 按完整 ID 和帧格式匹配。</li>
@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <li><span class="tt">poll(can, budget)</span> 最多消费 <span class="tt">budget</span> 帧，避免其他任务一直等到总线读空。返回 <span class="tt">core::Result&lt;std::size_t&gt;</span>，成功时带本次消费的帧数；队列空（<span class="tt">NotReady</span>）视为正常收工，其他状态码原样上抛。</li>
 <li>处理器在轮询任务内同步运行。没有匹配的帧计入 <span class="tt">dropped()</span>。</li>
 </ul>
-<p><span class="tt">handler</span> 是 <span class="tt">core::Callback&lt;void(const pal::CANFrame &amp;)&gt;</span>，上下文随回调一起传入。</p>
+<p><span class="tt">handler</span> 是 <span class="tt">core::Callback&lt;void(const pal::CANFrame &amp;) noexcept&gt;</span>，上下文随回调一起传入。</p>
 <div class="fragment"><div class="line"><span class="comment">// 注册：非法 ID 或空回调返回 InvalidArgument，ID 已注册返回 Busy，表满返回 Overflow</span></div>
 <div class="line"><span class="keywordflow">if</span> (!router.add(pal::CANId{0x201U, false}, {&amp;on_standard_feedback, &amp;context}).is_ok())</div>
 <div class="line">{</div>
@@ -173,13 +173,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2devic
 <div class="line">    <span class="comment">// 后端异常，状态码原样上抛</span></div>
 <div class="line">}</div>
 <div class="line"><span class="keyword">const</span> std::size_t handled = result.value();</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md351"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md353"></a>
 FD 路由</h1>
 <p>FD 帧走独立的表和处理器，和经典路由互不影响：</p>
 <ul>
 <li><span class="tt">add_fd(pal::CANId, fd_handler)</span> / <span class="tt">add_masked_fd(...)</span>，表容量 8，失败原因与经典路由一致。</li>
 <li><span class="tt">poll_fd(can, budget)</span> 消费 FD 帧，返回 <span class="tt">core::Result&lt;std::size_t&gt;</span>，语义与 <span class="tt">poll</span> 相同。</li>
-<li><span class="tt">fd_handler</span> 是 <span class="tt">core::Callback&lt;void(const pal::CANFDFrame &amp;)&gt;</span>。</li>
+<li><span class="tt">fd_handler</span> 是 <span class="tt">core::Callback&lt;void(const pal::CANFDFrame &amp;) noexcept&gt;</span>。</li>
 <li>没有匹配的 FD 帧计入 <span class="tt">fd_dropped()</span>，经典帧的丢弃仍计入 <span class="tt">dropped()</span>。</li>
 </ul>
 <div class="fragment"><div class="line"><span class="keywordflow">if</span> (!router.add_fd(pal::CANId{0x301U, false}, {&amp;on_fd_feedback, &amp;context}).is_ok())</div>

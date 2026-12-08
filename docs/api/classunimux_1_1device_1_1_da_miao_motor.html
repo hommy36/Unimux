@@ -157,13 +157,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a5cb71c397810f84b2a34a4e2e234ae40"><td class="mdescLeft">&#160;</td><td class="mdescRight">绑定 CAN 端口并配置  <br /></td></tr>
 <tr class="memitem:a4665a9b562f0bec7f58b063049c30120" id="r_a4665a9b562f0bec7f58b063049c30120"><td class="memItemLeft"><a id="a4665a9b562f0bec7f58b063049c30120" name="a4665a9b562f0bec7f58b063049c30120"></a>
 &#160;</td><td class="memItemRight"><b>DaMiaoMotor</b> (const DaMiaoMotor &amp;)=delete</td></tr>
-<tr class="memdesc:a4665a9b562f0bec7f58b063049c30120"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝也不可移动:内部持有端口引用与命令状态 <br /></td></tr>
+<tr class="memdesc:a4665a9b562f0bec7f58b063049c30120"><td class="mdescLeft">&#160;</td><td class="mdescRight">不可拷贝:内部持有端口引用与命令状态 <br /></td></tr>
 <tr class="memitem:a2e91fcaeda7afdadbd7c66a2766ff1a2" id="r_a2e91fcaeda7afdadbd7c66a2766ff1a2"><td class="memItemLeft"><a id="a2e91fcaeda7afdadbd7c66a2766ff1a2" name="a2e91fcaeda7afdadbd7c66a2766ff1a2"></a>
 <a class="el" href="#a5cb71c397810f84b2a34a4e2e234ae40">DaMiaoMotor</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a5cb71c397810f84b2a34a4e2e234ae40">DaMiaoMotor</a> &amp;)=delete</td></tr>
-<tr class="memitem:ae0df605979ecc7f630c60945b867bbc9" id="r_ae0df605979ecc7f630c60945b867bbc9"><td class="memItemLeft"><a id="ae0df605979ecc7f630c60945b867bbc9" name="ae0df605979ecc7f630c60945b867bbc9"></a>
-&#160;</td><td class="memItemRight"><b>DaMiaoMotor</b> (DaMiaoMotor &amp;&amp;)=delete</td></tr>
-<tr class="memitem:ae8c7a112762080b534892ce1248c5ddb" id="r_ae8c7a112762080b534892ce1248c5ddb"><td class="memItemLeft"><a id="ae8c7a112762080b534892ce1248c5ddb" name="ae8c7a112762080b534892ce1248c5ddb"></a>
-<a class="el" href="#a5cb71c397810f84b2a34a4e2e234ae40">DaMiaoMotor</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (<a class="el" href="#a5cb71c397810f84b2a34a4e2e234ae40">DaMiaoMotor</a> &amp;&amp;)=delete</td></tr>
 <tr class="memitem:a5cb5df6bed12700b57defe1bcc05babd" id="r_a5cb5df6bed12700b57defe1bcc05babd"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5cb5df6bed12700b57defe1bcc05babd">enable</a> () noexcept</td></tr>
 <tr class="memdesc:a5cb5df6bed12700b57defe1bcc05babd"><td class="mdescLeft">&#160;</td><td class="mdescRight">发送使能命令  <br /></td></tr>
 <tr class="memitem:ae8e1279795e2659ebbaeac1628253556" id="r_ae8e1279795e2659ebbaeac1628253556"><td class="memItemLeft"><a class="el" href="structunimux_1_1core_1_1_status.html">core::Status</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae8e1279795e2659ebbaeac1628253556">disable</a> () noexcept</td></tr>
@@ -198,7 +194,7 @@ static constexpr float&#160;</td><td class="memItemRight"><b>MIT_KP_MAX</b> = 50
 <tr class="memdesc:a8e6b52e691984409dce51cd0c53c1efa"><td class="mdescLeft">&#160;</td><td class="mdescRight">MIT 位置增益上限 <br /></td></tr>
 <tr class="memitem:a492b1d40f34d20e00da913ed3b2c85fe" id="r_a492b1d40f34d20e00da913ed3b2c85fe"><td class="memItemLeft">static constexpr float&#160;</td><td class="memItemRight"><a class="el" href="#a492b1d40f34d20e00da913ed3b2c85fe">MIT_KD_MAX</a> = 5.0f</td></tr>
 <tr class="memitem:ad6007a120997f86f869b1a5e389cff1f" id="r_ad6007a120997f86f869b1a5e389cff1f"><td class="memItemLeft"><a id="ad6007a120997f86f869b1a5e389cff1f" name="ad6007a120997f86f869b1a5e389cff1f"></a>
-static constexpr <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>ENABLE_RETRY_INTERVAL</b> {std::chrono::milliseconds{100}}</td></tr>
+static constexpr <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a>&#160;</td><td class="memItemRight"><b>ENABLE_RETRY_INTERVAL</b> {<a class="el" href="namespaceunimux_1_1core.html#a910fd0a1c5a954f2b76c9cb18abf95ec">core::ms</a>{100}}</td></tr>
 <tr class="memdesc:ad6007a120997f86f869b1a5e389cff1f"><td class="mdescLeft">&#160;</td><td class="mdescRight">离线时补发使能的间隔 <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -570,8 +566,10 @@ static constexpr <a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;还没到补发使能的时机返回 NotReady; 型号量程非法返回 InvalidArgument;其余原样返回 CAN 发送状态 </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>离线时不发 MIT,按 ENABLE_RETRY_INTERVAL 间隔补发使能。 </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>成功返回 Ok;未使能或还没到补发使能的时机返回 NotReady; 型号量程非法返回 InvalidArgument;其余原样返回 CAN 发送状态 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>未使能时不发控制帧也不补发使能:<a class="el" href="#ae8e1279795e2659ebbaeac1628253556" title="发送失能命令">disable()</a> 之后 <a class="el" href="#a0e065be9e24702897d0dec94015779c8" title="打包并发送缓存的 MIT">send()</a> 不会把电机重新拉起来。 </dd>
+<dd>
+已使能但离线时不发 MIT,按 ENABLE_RETRY_INTERVAL 间隔补发使能。 </dd></dl>
 
 </div>
 </div>

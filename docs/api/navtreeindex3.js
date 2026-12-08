@@ -1,9 +1,7 @@
 var NAVTREEINDEX3 =
 {
-"classunimux_1_1pal_1_1_clock.html#ab30ad08498aa0c6d74ecb75f5eb70f48":[8,0,0,3,7,2],
-"classunimux_1_1pal_1_1_clock.html#ab30ad08498aa0c6d74ecb75f5eb70f48":[10,0,0,4,6,2],
-"classunimux_1_1pal_1_1_clock.html#adbc5364b02272eb245685cbad7296c4a":[8,0,0,3,7,1],
-"classunimux_1_1pal_1_1_clock.html#adbc5364b02272eb245685cbad7296c4a":[10,0,0,4,6,1],
+"classunimux_1_1pal_1_1_clock.html#ae3008d1b6349874e50a9330e0ce8bca2":[8,0,0,3,7,0],
+"classunimux_1_1pal_1_1_clock.html#ae3008d1b6349874e50a9330e0ce8bca2":[10,0,0,4,6,0],
 "classunimux_1_1pal_1_1_e_x_t_i_port.html":[8,0,0,3,10],
 "classunimux_1_1pal_1_1_e_x_t_i_port.html":[10,0,0,4,9],
 "classunimux_1_1pal_1_1_e_x_t_i_port.html#a3bdac3c1b0dc0612c47daa64909fe56b":[8,0,0,3,10,0],
@@ -130,14 +128,14 @@ var NAVTREEINDEX3 =
 "classunimux_1_1pal_1_1stm32_1_1_interrupt_mask.html":[10,0,0,4,0,0],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html":[8,0,0,3,1,1],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html":[10,0,0,4,0,1],
+"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a08bcba758409eb40eaf41cfc4804750c":[8,0,0,3,1,1,0],
+"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a08bcba758409eb40eaf41cfc4804750c":[10,0,0,4,0,1,0],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a517d6a6f4d7e19ad720cb47e6a2191ef":[8,0,0,3,1,1,4],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a517d6a6f4d7e19ad720cb47e6a2191ef":[10,0,0,4,0,1,4],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a6b2433a9b3111fb0bf836cf118b1cc64":[8,0,0,3,1,1,1],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a6b2433a9b3111fb0bf836cf118b1cc64":[10,0,0,4,0,1,1],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a8221bc2321b0c71e5d4c746a3ac41d0e":[8,0,0,3,1,1,2],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#a8221bc2321b0c71e5d4c746a3ac41d0e":[10,0,0,4,0,1,2],
-"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#ac2106accc3538227e78e755e843168fc":[8,0,0,3,1,1,0],
-"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#ac2106accc3538227e78e755e843168fc":[10,0,0,4,0,1,0],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#ad703b530e80e4002cc3c61fbae09d5ca":[8,0,0,3,1,1,3],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#ad703b530e80e4002cc3c61fbae09d5ca":[10,0,0,4,0,1,3],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#afe8d2e766e27dc21c1702e65b0a82709":[8,0,0,3,1,1,5],
@@ -249,5 +247,7 @@ var NAVTREEINDEX3 =
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#ab5351ca4795a464bf8a2fe082da5a1b8":[8,0,0,3,1,8,5],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#ab5351ca4795a464bf8a2fe082da5a1b8":[10,0,0,4,0,8,5],
 "classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#ad397bbbf92a71b4d974a00dbfaa749aa":[8,0,0,3,1,8,7],
-"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#ad397bbbf92a71b4d974a00dbfaa749aa":[10,0,0,4,0,8,7]
+"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#ad397bbbf92a71b4d974a00dbfaa749aa":[10,0,0,4,0,8,7],
+"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#ae728d770b442bc5278a2a5c03b41475f":[8,0,0,3,1,8,4],
+"classunimux_1_1pal_1_1stm32_1_1_s_t_m32_s_p_i.html#ae728d770b442bc5278a2a5c03b41475f":[10,0,0,4,0,8,4]
 };

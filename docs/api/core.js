@@ -100,18 +100,19 @@ var core =
     [ "time.hpp", "md_docs_2core_2time.html", [
       [ "SteadyClock", "md_docs_2core_2time.html#autotoc_md328", null ],
       [ "Duration 与 TimePoint", "md_docs_2core_2time.html#autotoc_md329", null ],
-      [ "is_stale", "md_docs_2core_2time.html#autotoc_md330", null ],
-      [ "TimePoint{} 的含义", "md_docs_2core_2time.html#autotoc_md331", null ],
-      [ "时间从哪来", "md_docs_2core_2time.html#autotoc_md332", null ],
-      [ "常见错误", "md_docs_2core_2time.html#autotoc_md333", null ]
+      [ "短别名", "md_docs_2core_2time.html#autotoc_md330", null ],
+      [ "is_stale", "md_docs_2core_2time.html#autotoc_md331", null ],
+      [ "TimePoint{} 的含义", "md_docs_2core_2time.html#autotoc_md332", null ],
+      [ "时间从哪来", "md_docs_2core_2time.html#autotoc_md333", null ],
+      [ "常见错误", "md_docs_2core_2time.html#autotoc_md334", null ]
     ] ],
     [ "units.hpp", "md_docs_2core_2units.html", [
-      [ "设计取舍", "md_docs_2core_2units.html#autotoc_md335", null ],
-      [ "类型", "md_docs_2core_2units.html#autotoc_md336", null ],
-      [ "换算", "md_docs_2core_2units.html#autotoc_md337", null ],
-      [ "PI", "md_docs_2core_2units.html#autotoc_md338", null ],
-      [ "示例", "md_docs_2core_2units.html#autotoc_md339", null ],
-      [ "什么时候不加类型", "md_docs_2core_2units.html#autotoc_md340", null ],
-      [ "已知限制", "md_docs_2core_2units.html#autotoc_md341", null ]
+      [ "设计取舍", "md_docs_2core_2units.html#autotoc_md336", null ],
+      [ "类型", "md_docs_2core_2units.html#autotoc_md337", null ],
+      [ "换算", "md_docs_2core_2units.html#autotoc_md338", null ],
+      [ "PI", "md_docs_2core_2units.html#autotoc_md339", null ],
+      [ "示例", "md_docs_2core_2units.html#autotoc_md340", null ],
+      [ "什么时候不加类型", "md_docs_2core_2units.html#autotoc_md341", null ],
+      [ "已知限制", "md_docs_2core_2units.html#autotoc_md342", null ]
     ] ]
 ];

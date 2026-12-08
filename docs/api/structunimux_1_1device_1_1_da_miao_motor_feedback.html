@@ -168,9 +168,12 @@ float&#160;</td><td class="memItemRight"><b>mos_temperature_c</b> {}</td></tr>
 <tr class="memitem:ac36e2450bf622da941e7bd3cdc3e5850" id="r_ac36e2450bf622da941e7bd3cdc3e5850"><td class="memItemLeft"><a id="ac36e2450bf622da941e7bd3cdc3e5850" name="ac36e2450bf622da941e7bd3cdc3e5850"></a>
 float&#160;</td><td class="memItemRight"><b>rotor_temperature_c</b> {}</td></tr>
 <tr class="memdesc:ac36e2450bf622da941e7bd3cdc3e5850"><td class="mdescLeft">&#160;</td><td class="mdescRight">转子温度,单位摄氏度 <br /></td></tr>
+<tr class="memitem:a815ef4923f1cbc02e17b63fee47dfd61" id="r_a815ef4923f1cbc02e17b63fee47dfd61"><td class="memItemLeft"><a id="a815ef4923f1cbc02e17b63fee47dfd61" name="a815ef4923f1cbc02e17b63fee47dfd61"></a>
+std::uint8_t&#160;</td><td class="memItemRight"><b>state</b> {}</td></tr>
+<tr class="memdesc:a815ef4923f1cbc02e17b63fee47dfd61"><td class="mdescLeft">&#160;</td><td class="mdescRight">状态字:0 失能,1 使能;带故障码时为 0 <br /></td></tr>
 <tr class="memitem:a805ce4359c39a5011f2c259efb9b791a" id="r_a805ce4359c39a5011f2c259efb9b791a"><td class="memItemLeft"><a id="a805ce4359c39a5011f2c259efb9b791a" name="a805ce4359c39a5011f2c259efb9b791a"></a>
 std::uint8_t&#160;</td><td class="memItemRight"><b>fault</b> {}</td></tr>
-<tr class="memdesc:a805ce4359c39a5011f2c259efb9b791a"><td class="mdescLeft">&#160;</td><td class="mdescRight">故障字,非 0 表示有故障 <br /></td></tr>
+<tr class="memdesc:a805ce4359c39a5011f2c259efb9b791a"><td class="mdescLeft">&#160;</td><td class="mdescRight">故障码:0 无故障;3/4/5 是校准与传感器类,8~E 是电压电流温度类 <br /></td></tr>
 <tr class="memitem:a89553793019b0b134a44d8036056ae8f" id="r_a89553793019b0b134a44d8036056ae8f"><td class="memItemLeft"><a id="a89553793019b0b134a44d8036056ae8f" name="a89553793019b0b134a44d8036056ae8f"></a>
 <a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a>&#160;</td><td class="memItemRight"><b>timestamp</b> {}</td></tr>
 <tr class="memdesc:a89553793019b0b134a44d8036056ae8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">这一帧对应的采样时刻 <br /></td></tr>

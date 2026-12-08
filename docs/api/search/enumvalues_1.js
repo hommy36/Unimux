@@ -1,12 +1,12 @@
 var searchData=
 [
   ['busy_0',['Busy',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0ad8a942ef2b04672adfafef0ad817a407',1,'unimux::core']]],
-  ['bw116_1',['BW116',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa1c9922a5c2924979f509090c77408d32',1,'unimux::device']]],
-  ['bw12_2',['BW12',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaced89f5b90017b8f78f2ad2a9794c5e4',1,'unimux::device']]],
-  ['bw23_3',['BW23',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa43a0229753743b646fec19f74c1a32e1',1,'unimux::device']]],
-  ['bw230_4',['BW230',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaad159452d9dd3c400d273b1012e32ca7',1,'unimux::device']]],
-  ['bw32_5',['BW32',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaaf8f1653cc89706593ec1847d1fca48c',1,'unimux::device']]],
-  ['bw47_6',['BW47',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa0b0add1d016dc5d27bcf7bba6892f8f6',1,'unimux::device']]],
-  ['bw532_7',['BW532',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa74681a637c3b145ebd58d7b67d05286a',1,'unimux::device']]],
-  ['bw64_8',['BW64',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aad6e78b188f8f712191cd32388e49a5ac',1,'unimux::device']]]
+  ['bw116_5fodr1000hz_1',['BW116_ODR1000Hz',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaee6c816f99bdb0a80728dcc7a5d8938a',1,'unimux::device']]],
+  ['bw12_5fodr100hz_2',['BW12_ODR100Hz',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa9b942f4172336fd4a5ee5b2448f69795',1,'unimux::device']]],
+  ['bw230_5fodr2000hz_3',['BW230_ODR2000Hz',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa31606bd1bc169ab9ec0757120c54e110',1,'unimux::device']]],
+  ['bw23_5fodr200hz_4',['BW23_ODR200Hz',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa8a0ea1a5787d9a11ccd33f20c00b80e7',1,'unimux::device']]],
+  ['bw32_5fodr100hz_5',['BW32_ODR100Hz',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aa7c2bae26e5cabcaf86e9d215ea3945bf',1,'unimux::device']]],
+  ['bw47_5fodr400hz_6',['BW47_ODR400Hz',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aae20c330e80809c5d4c5208e93a0a3d90',1,'unimux::device']]],
+  ['bw532_5fodr2000hz_7',['BW532_ODR2000Hz',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aadcd3394cd82f62b59f51b419de0b1e42',1,'unimux::device']]],
+  ['bw64_5fodr200hz_8',['BW64_ODR200Hz',['../namespaceunimux_1_1device.html#adc616f98a61b6f4ae42e5f641ae6f55aaee1fe565c3e6c8b8dbb0d0b9c0d732ba',1,'unimux::device']]]
 ];

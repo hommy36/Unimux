@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['判据_0',['判据',['../md_docs_2algorithm_2accel__gate.html#autotoc_md2',1,'']]]
+  ['初值与分段_0',['初值与分段',['../md_docs_2algorithm_2checksum.html#autotoc_md54',1,'']]],
+  ['初始化做了什么_1',['2. 初始化做了什么',['../md_docs_2device_2icm45686.html#autotoc_md370',1,'']]],
+  ['初始化_2',['初始化',['../md_docs_2device_2mcp25625.html#autotoc_md379',1,'初始化'],['../md_docs_2pal_2clock.html#autotoc_md488',1,'6. 初始化']]]
 ];

@@ -233,17 +233,17 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:ae8a3c7760fc597b68c2a312fa23a7e28" id="r_ae8a3c7760fc597b68c2a312fa23a7e28"><td class="memItemLeft"><a id="ae8a3c7760fc597b68c2a312fa23a7e28" name="ae8a3c7760fc597b68c2a312fa23a7e28"></a>
-constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::M3508</b> {0x200U, 0x200U, 0x1FFU, 1.0f, 20.0f, 16384.0f, 0.3f}</td></tr>
-<tr class="memdesc:ae8a3c7760fc597b68c2a312fa23a7e28"><td class="mdescLeft">&#160;</td><td class="mdescRight">M3508 直连,不带减速箱 <br /></td></tr>
+constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::M3508</b> {0x200U, 0x200U, 0x1FFU, 1.0f, 20.0f, 16384.0f, 0.02f, 8U, true}</td></tr>
+<tr class="memdesc:ae8a3c7760fc597b68c2a312fa23a7e28"><td class="mdescLeft">&#160;</td><td class="mdescRight">M3508 直连,不带减速箱;力矩常数按手册 A p.11 取 0.02 N·m/A. <br /></td></tr>
 <tr class="memitem:afe8a3418ad4bcf2afe888bd83a37da53" id="r_afe8a3418ad4bcf2afe888bd83a37da53"><td class="memItemLeft"><a id="afe8a3418ad4bcf2afe888bd83a37da53" name="afe8a3418ad4bcf2afe888bd83a37da53"></a>
-constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::M3508P19</b> {0x200U, 0x200U, 0x1FFU, 19.2032f, 20.0f, 16384.0f, 0.3f}</td></tr>
-<tr class="memdesc:afe8a3418ad4bcf2afe888bd83a37da53"><td class="mdescLeft">&#160;</td><td class="mdescRight">M3508 配 19.2:1 减速箱 <br /></td></tr>
+constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::M3508P19</b> {0x200U, 0x200U, 0x1FFU, 19.2032f, 20.0f, 16384.0f, 0.3f, 8U, true}</td></tr>
+<tr class="memdesc:afe8a3418ad4bcf2afe888bd83a37da53"><td class="mdescLeft">&#160;</td><td class="mdescRight">M3508 配 19.2:1 减速箱,力矩常数是减速后的 0.3 N·m/A. <br /></td></tr>
 <tr class="memitem:ae74a5d2cf73e1709cd4e451864288b30" id="r_ae74a5d2cf73e1709cd4e451864288b30"><td class="memItemLeft"><a id="ae74a5d2cf73e1709cd4e451864288b30" name="ae74a5d2cf73e1709cd4e451864288b30"></a>
-constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::M2006</b> {0x200U, 0x200U, 0x1FFU, 36.0f, 10.0f, 10000.0f, 0.18f}</td></tr>
-<tr class="memdesc:ae74a5d2cf73e1709cd4e451864288b30"><td class="mdescLeft">&#160;</td><td class="mdescRight">M2006 配 36:1 减速箱 <br /></td></tr>
+constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::M2006</b> {0x200U, 0x200U, 0x1FFU, 36.0f, 10.0f, 10000.0f, 0.18f, 8U, false}</td></tr>
+<tr class="memdesc:ae74a5d2cf73e1709cd4e451864288b30"><td class="mdescLeft">&#160;</td><td class="mdescRight">M2006 配 36:1 减速箱;C610 反馈帧 DATA[6] 是空字节,没有温度 <br /></td></tr>
 <tr class="memitem:a99e25d3dec5efa9546981f7c1446f1cd" id="r_a99e25d3dec5efa9546981f7c1446f1cd"><td class="memItemLeft"><a id="a99e25d3dec5efa9546981f7c1446f1cd" name="a99e25d3dec5efa9546981f7c1446f1cd"></a>
-constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::GM6020</b> {0x204U, 0x1FEU, 0x2FEU, 1.0f, 3.0f, 16384.0f, 0.741f}</td></tr>
-<tr class="memdesc:a99e25d3dec5efa9546981f7c1446f1cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">GM6020 云台电机,自带驱动器 <br /></td></tr>
+constexpr <a class="el" href="structunimux_1_1device_1_1_d_j_i_motor_type.html">DJIMotorType</a>&#160;</td><td class="memItemRight"><b>unimux::device::GM6020</b> {0x204U, 0x1FEU, 0x2FEU, 1.0f, 3.0f, 16384.0f, 0.741f, 7U, true}</td></tr>
+<tr class="memdesc:a99e25d3dec5efa9546981f7c1446f1cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">GM6020 云台电机,自带驱动器;合法器件号只有 1 到 7. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>提供大疆电机(C620/GM6020)的反馈解析与命令打包。 </p>

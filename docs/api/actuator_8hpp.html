@@ -152,57 +152,55 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('actuator_8hpp.
 <code>#include &quot;<a class="el" href="motor_8hpp_source.html">unimux/device/actuator/motor/motor.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="status_8hpp_source.html">unimux/core/status.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="time_8hpp_source.html">unimux/core/time.hpp</a>&quot;</code><br />
-<code>#include &lt;chrono&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for actuator.hpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="actuator_8hpp__incl.png" border="0" usemap="#ainclude_2unimux_2module_2actuator_2actuator_8hpp" loading="lazy" alt=""/></div>
 <map name="ainclude_2unimux_2module_2actuator_2actuator_8hpp" id="ainclude_2unimux_2module_2actuator_2actuator_8hpp">
-<area shape="rect" title="执行器控制律:目标与反馈合成电机命令。" alt="" coords="531,5,685,45"/>
-<area shape="rect" href="pid_8hpp.html" title="提供位置式 PID 控制器,带输出限幅、积分限幅与抗饱和。" alt="" coords="353,93,532,133"/>
-<area shape="poly" title=" " alt="" coords="573,48,492,89,490,85,570,43"/>
-<area shape="rect" title=" " alt="" coords="355,431,416,456"/>
-<area shape="poly" title=" " alt="" coords="531,32,420,39,293,51,176,70,129,82,94,96,58,116,31,137,14,163,8,200,8,290,11,313,19,329,31,341,47,350,88,363,136,380,189,401,245,416,341,434,340,439,243,421,188,406,134,385,86,368,45,355,28,345,14,332,6,314,3,291,3,200,9,161,27,133,55,112,92,91,127,77,175,65,292,46,420,34,530,27"/>
-<area shape="rect" href="motor_8hpp.html" title="定义统一的电机反馈结构与驱动命令契约。" alt="" coords="696,181,851,221"/>
-<area shape="poly" title=" " alt="" coords="628,44,748,170,744,173,624,47"/>
-<area shape="rect" href="time_8hpp.html" title="提供统一的时钟支持。" alt="" coords="811,277,957,302"/>
-<area shape="poly" title=" " alt="" coords="666,43,715,64,769,94,821,132,845,155,865,180,876,200,882,222,887,263,882,264,877,223,871,202,860,183,841,158,818,136,766,98,713,69,664,48"/>
-<area shape="rect" title=" " alt="" coords="927,357,988,383"/>
-<area shape="poly" title=" " alt="" coords="686,40,748,61,809,91,867,129,910,164,943,207,972,268,976,288,977,308,969,345,964,344,971,308,971,289,967,270,938,210,906,168,864,133,807,96,746,65,685,45"/>
-<area shape="rect" href="status_8hpp.html" title="提供统一的状态码支持。" alt="" coords="106,101,265,126"/>
-<area shape="poly" title=" " alt="" coords="531,45,256,101,255,95,530,40"/>
-<area shape="rect" href="low__pass_8hpp.html" title="提供一阶、巴特沃斯二阶与切比雪夫二阶低通滤波。" alt="" coords="246,181,405,221"/>
-<area shape="poly" title=" " alt="" coords="418,136,364,175,361,171,415,131"/>
-<area shape="rect" href="assert_8hpp.html" title="提供断言宏 UNIMUX_ASSERT(expr) 与失败处理入口 assert_fail。" alt="" coords="306,357,465,383"/>
-<area shape="poly" title=" " alt="" coords="441,134,394,344,388,343,436,133"/>
-<area shape="rect" title=" " alt="" coords="175,357,233,383"/>
-<area shape="poly" title=" " alt="" coords="353,131,222,157,170,171,145,183,134,202,131,223,133,245,140,268,162,311,187,345,183,349,158,314,135,270,128,246,125,223,129,200,141,179,168,166,221,152,352,126"/>
-<area shape="rect" href="math_8hpp.html" title="提供角度归约、限幅、插值、死区与容差等标量工具。" alt="" coords="480,269,635,309"/>
-<area shape="poly" title=" " alt="" coords="457,132,540,256,535,259,453,135"/>
-<area shape="rect" title=" " alt="" coords="664,357,717,383"/>
-<area shape="poly" title=" " alt="" coords="479,131,562,186,608,224,649,268,672,306,686,343,681,345,667,308,645,271,604,228,559,190,476,136"/>
-<area shape="rect" title=" " alt="" coords="155,189,221,214"/>
-<area shape="poly" title=" " alt="" coords="380,136,234,184,228,186,227,181,232,179,378,131"/>
-<area shape="rect" href="biquad_8hpp.html" title="提供通用二阶节,采用 DF&#45;II Transposed 结构。" alt="" coords="195,269,354,309"/>
-<area shape="poly" title=" " alt="" coords="316,223,295,259,291,256,312,220"/>
-<area shape="poly" title=" " alt="" coords="341,220,368,268,379,307,385,343,380,344,374,308,363,270,337,223"/>
-<area shape="poly" title=" " alt="" coords="248,224,212,243,197,255,185,271,179,288,179,308,192,345,187,346,174,309,173,288,180,268,193,252,209,238,245,219"/>
-<area shape="poly" title=" " alt="" coords="377,219,495,262,493,267,375,224"/>
-<area shape="poly" title=" " alt="" coords="303,307,359,347,356,351,300,312"/>
-<area shape="poly" title=" " alt="" coords="260,311,226,349,222,345,256,308"/>
-<area shape="poly" title=" " alt="" coords="388,383,388,417,383,417,383,383"/>
-<area shape="poly" title=" " alt="" coords="480,310,248,362,246,357,479,305"/>
-<area shape="rect" href="units_8hpp.html" title="提供统一的强类型单位、数学物理常量与相应的换算函数。" alt="" coords="489,357,639,383"/>
-<area shape="poly" title=" " alt="" coords="562,309,564,343,559,344,556,310"/>
-<area shape="poly" title=" " alt="" coords="591,307,661,348,658,353,588,312"/>
-<area shape="poly" title=" " alt="" coords="778,222,778,257,773,301,758,346,747,367,731,385,709,399,677,410,595,427,506,438,430,443,430,438,506,432,594,422,675,405,706,394,728,381,742,364,754,344,767,300,772,256,772,222"/>
-<area shape="poly" title=" " alt="" coords="753,224,648,311,594,351,591,347,645,307,750,220"/>
-<area shape="poly" title=" " alt="" coords="800,219,859,266,856,270,796,224"/>
-<area shape="poly" title=" " alt="" coords="879,304,845,344,821,367,793,385,763,396,722,406,622,423,430,442,430,436,622,418,721,401,761,391,791,380,818,363,841,341,874,300"/>
-<area shape="poly" title=" " alt="" coords="857,304,731,355,729,350,855,300"/>
-<area shape="poly" title=" " alt="" coords="897,300,939,345,935,349,893,304"/>
-<area shape="poly" title=" " alt="" coords="171,128,146,151,126,182,109,241,106,266,108,291,114,314,125,336,142,358,164,381,206,408,253,425,299,435,341,439,340,444,299,440,251,430,203,412,161,385,138,362,121,339,109,316,103,292,101,266,104,240,122,180,142,148,167,124"/>
+<area shape="rect" title="执行器控制律:目标与反馈合成电机命令。" alt="" coords="239,5,394,45"/>
+<area shape="rect" href="pid_8hpp.html" title="提供位置式 PID 控制器,带输出限幅、积分限幅与抗饱和。" alt="" coords="651,93,830,133"/>
+<area shape="poly" title=" " alt="" coords="395,40,639,89,638,94,394,45"/>
+<area shape="rect" title=" " alt="" coords="222,431,283,456"/>
+<area shape="poly" title=" " alt="" coords="295,48,266,75,237,111,214,153,207,176,205,200,205,291,208,326,218,361,242,418,237,420,213,362,203,327,199,291,199,200,202,175,209,151,233,108,263,71,291,44"/>
+<area shape="rect" href="motor_8hpp.html" title="定义统一的电机反馈结构与驱动命令契约。" alt="" coords="239,181,394,221"/>
+<area shape="poly" title=" " alt="" coords="319,46,319,168,314,168,314,46"/>
+<area shape="rect" href="time_8hpp.html" title="提供统一的时钟支持。" alt="" coords="347,277,494,302"/>
+<area shape="poly" title=" " alt="" coords="333,44,372,103,392,141,409,181,419,224,423,263,417,263,413,225,403,182,387,143,367,105,329,47"/>
+<area shape="rect" href="status_8hpp.html" title="提供统一的状态码支持。" alt="" coords="5,101,164,126"/>
+<area shape="poly" title=" " alt="" coords="267,48,129,98,128,93,265,43"/>
+<area shape="rect" href="low__pass_8hpp.html" title="提供一阶、巴特沃斯二阶与切比雪夫二阶低通滤波。" alt="" coords="869,181,1028,221"/>
+<area shape="poly" title=" " alt="" coords="787,131,891,174,889,179,785,136"/>
+<area shape="rect" href="assert_8hpp.html" title="提供断言宏 UNIMUX_ASSERT(expr) 与失败处理入口 assert_fail。" alt="" coords="908,357,1067,383"/>
+<area shape="poly" title=" " alt="" coords="831,120,893,128,955,141,1008,157,1028,168,1041,180,1060,212,1064,242,1057,274,1043,310,1031,332,1015,350,1011,346,1027,329,1038,308,1052,272,1058,242,1055,213,1037,183,1025,172,1006,162,954,146,892,134,830,125"/>
+<area shape="rect" title=" " alt="" coords="757,357,815,383"/>
+<area shape="poly" title=" " alt="" coords="747,133,784,343,779,344,741,134"/>
+<area shape="rect" href="math_8hpp.html" title="提供角度归约、限幅、插值、死区与容差等标量工具。" alt="" coords="569,269,723,309"/>
+<area shape="poly" title=" " alt="" coords="733,135,665,258,661,256,728,132"/>
+<area shape="rect" title=" " alt="" coords="602,357,655,383"/>
+<area shape="poly" title=" " alt="" coords="704,136,667,158,626,188,588,226,559,270,554,289,559,308,575,331,597,348,593,352,571,334,554,310,548,289,554,268,584,223,622,184,664,154,701,131"/>
+<area shape="rect" title=" " alt="" coords="778,189,845,214"/>
+<area shape="poly" title=" " alt="" coords="758,132,795,176,791,179,754,135"/>
+<area shape="rect" href="biquad_8hpp.html" title="提供通用二阶节,采用 DF&#45;II Transposed 结构。" alt="" coords="849,269,1008,309"/>
+<area shape="poly" title=" " alt="" coords="947,222,939,256,934,255,942,221"/>
+<area shape="poly" title=" " alt="" coords="980,219,1003,241,1022,268,1026,289,1023,310,1007,347,1002,344,1018,309,1021,289,1017,270,999,244,976,223"/>
+<area shape="poly" title=" " alt="" coords="906,224,871,244,839,271,813,308,796,345,792,343,808,306,835,268,868,240,903,219"/>
+<area shape="poly" title=" " alt="" coords="883,224,726,268,725,263,882,219"/>
+<area shape="poly" title=" " alt="" coords="945,308,972,344,968,348,941,311"/>
+<area shape="poly" title=" " alt="" coords="896,312,820,353,818,348,893,307"/>
+<area shape="poly" title=" " alt="" coords="908,382,297,440,297,435,907,376"/>
+<area shape="poly" title=" " alt="" coords="681,307,754,348,752,353,678,312"/>
+<area shape="rect" href="units_8hpp.html" title="提供统一的强类型单位、数学物理常量与相应的换算函数。" alt="" coords="376,357,527,383"/>
+<area shape="poly" title=" " alt="" coords="600,312,494,355,492,350,598,307"/>
+<area shape="poly" title=" " alt="" coords="644,310,637,344,632,343,639,309"/>
+<area shape="poly" title=" " alt="" coords="314,222,262,418,257,417,309,221"/>
+<area shape="poly" title=" " alt="" coords="318,221,320,264,326,287,337,308,364,333,397,350,395,355,361,337,333,311,322,289,315,265,312,222"/>
+<area shape="poly" title=" " alt="" coords="341,220,397,265,394,269,338,224"/>
+<area shape="poly" title=" " alt="" coords="458,300,494,314,527,333,539,344,546,357,547,370,540,384,523,398,499,409,434,425,361,436,297,442,297,437,361,431,433,420,497,404,521,393,536,381,542,369,541,358,535,348,523,337,492,319,456,305"/>
+<area shape="poly" title=" " alt="" coords="452,300,590,351,588,356,450,305"/>
+<area shape="rect" title=" " alt="" coords="290,357,351,383"/>
+<area shape="poly" title=" " alt="" coords="408,304,348,351,345,347,404,300"/>
+<area shape="poly" title=" " alt="" coords="89,126,99,170,118,236,146,310,164,347,185,381,204,403,225,420,222,424,200,406,181,384,160,349,141,312,112,237,94,171,84,127"/>
 </map>
 </div>
 </div>

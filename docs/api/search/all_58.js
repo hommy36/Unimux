@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['增益与动态_0',['增益与动态',['../md_docs_2algorithm_2mahony.html#autotoc_md103',1,'']]]
+  ['型号与接口_0',['1. 型号与接口',['../md_docs_2device_2dji__motor.html#autotoc_md363',1,'']]]
 ];

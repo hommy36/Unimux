@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['前提_0',['前提',['../md_docs_2pal_2can.html#autotoc_md475',1,'前提'],['../md_docs_2pal_2adc.html#autotoc_md456',1,'3. CubeMX 前提'],['../md_docs_2pal_2i2c.html#autotoc_md530',1,'3. CubeMX 前提'],['../md_docs_2pal_2pwm.html#autotoc_md542',1,'3. CubeMX 前提'],['../md_docs_2pal_2uart.html#autotoc_md568',1,'3. CubeMX 前提'],['../md_docs_2device_2bmi088.html#autotoc_md346',1,'4. CubeMX 前提'],['../md_docs_2device_2icm45686.html#autotoc_md370',1,'4. CubeMX 前提'],['../md_docs_2device_2rc.html#autotoc_md394',1,'4. CubeMX 前提'],['../md_docs_2device_2unitree__servo.html#autotoc_md421',1,'5. CubeMX 前提']]]
+  ['刹停_0',['刹停',['../md_docs_2algorithm_2s__curve.html#autotoc_md196',1,'刹停'],['../md_docs_2algorithm_2trapezoidal.html#autotoc_md207',1,'刹停']]]
 ];

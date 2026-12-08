@@ -145,10 +145,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
   <div class="headertitle"><div class="title">定时器 </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md558"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md571"></a></p>
 <p>硬件定时器的周期中断。存在的理由：1 kHz 控制环靠 RTOS tick 唤醒时抖动受 tick 限制（1 kHz tick 下没有余量），硬件定时器 + 高优先级更新中断是机器人控制的常规做法。裸机工程也用它做周期基准。</p>
 <p>不负责：PWM 输出（<span class="tt">PWMPort</span>）、计时读秒（<span class="tt">ClockPort</span>）。</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md559"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md572"></a>
 契约</h1>
 <div class="fragment"><div class="line"><span class="keyword">class </span>TimerPort</div>
 <div class="line">{</div>
@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <div class="line">    virtual <span class="keywordtype">void</span> set_callback(Callback callback) noexcept;</div>
 <div class="line">    [[nodiscard]] virtual <span class="keywordtype">bool</span> is_running() const noexcept;</div>
 <div class="line">};</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md560"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md573"></a>
 约束与坑</h1>
 <ul>
 <li><b>周期超范围返回 <span class="tt">OutOfRange</span>，不钳位。</b> 静默钳到边界值会让控制环的节拍悄悄变成别的值，比启动失败更难查。HAL1 后端的重装值按最保守的 16 位判断（<span class="tt">0x10000</span> 上限），高级定时器虽然有更宽的位宽，也不放宽这个判断。</li>
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <li><b><span class="tt">start()</span> 在已运行时只改周期。</b> 更新重装值并清零计数器，不重复启动更新中断；下一次更新事件就按新周期触发。</li>
 <li><b>和 PWM 共用 TIM 外设但语义不同。</b> 一个要更新中断，一个要输出波形；同一个定时器不要同时当两种用。</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md561"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md574"></a>
 后端支持</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2pal_2
 <div class="fragment"><div class="line">platform::Timer timer{*mx_tim6_gethandle(), 1&#39;000&#39;000U};   <span class="comment">// 1 MHz 计数</span></div>
 <div class="line">timer.set_callback(pal::TimerPort::Callback{&amp;on_tick, &amp;ctrl});</div>
 <div class="line">(void)timer.start(core::us{1000});                          <span class="comment">// 1 kHz</span></div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md562"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md575"></a>
 验证</h1>
 <ul>
 <li>主机侧只验证契约默认实现（<span class="tt">stop</span> 返回 <span class="tt">Unsupported</span>、<span class="tt">is_running</span> 为 <span class="tt">false</span>）。</li>

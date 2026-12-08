@@ -187,19 +187,19 @@ STM32Clock &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const STM3
 <tr class="memdesc:a6b2433a9b3111fb0bf836cf118b1cc64"><td class="mdescLeft">&#160;</td><td class="mdescRight">获取时钟频率。  <br /></td></tr>
 <tr class="memitem:afe8d2e766e27dc21c1702e65b0a82709" id="r_afe8d2e766e27dc21c1702e65b0a82709"><td class="memItemLeft"><a class="el" href="namespaceunimux_1_1core.html#af88983a6664f39ad2a04693fa06b46b1">core::TimePoint</a>&#160;</td><td class="memItemRight"><a class="el" href="#afe8d2e766e27dc21c1702e65b0a82709">now</a> () noexcept override</td></tr>
 <tr class="memdesc:afe8d2e766e27dc21c1702e65b0a82709"><td class="mdescLeft">&#160;</td><td class="mdescRight">获取当前时间戳。  <br /></td></tr>
-<tr class="memitem:ac2106accc3538227e78e755e843168fc" id="r_ac2106accc3538227e78e755e843168fc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac2106accc3538227e78e755e843168fc">delay_us</a> (std::uint32_t microseconds) noexcept override</td></tr>
-<tr class="memdesc:ac2106accc3538227e78e755e843168fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">延时指定微秒数。  <br /></td></tr>
+<tr class="memitem:a08bcba758409eb40eaf41cfc4804750c" id="r_a08bcba758409eb40eaf41cfc4804750c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a08bcba758409eb40eaf41cfc4804750c">delay</a> (<a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a> duration) noexcept override</td></tr>
+<tr class="memdesc:a08bcba758409eb40eaf41cfc4804750c"><td class="mdescLeft">&#160;</td><td class="mdescRight">忙等指定时长,不让出 CPU。  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>基于 DWT CYCCNT 的单调时钟。 </p>
 <dl class="section note"><dt>Note</dt><dd>时间原点为计数器开始计数的时刻;<a class="el" href="#a8221bc2321b0c71e5d4c746a3ac41d0e" title="初始化时钟,频率取 SystemCoreClock。">init()</a> 不清零 CYCCNT,避免破坏运行时间统计。 </dd>
 <dd>
-<a class="el" href="#afe8d2e766e27dc21c1702e65b0a82709" title="获取当前时间戳。">now()</a> 和 <a class="el" href="#ac2106accc3538227e78e755e843168fc" title="延时指定微秒数。">delay_us()</a> 都会短暂关中断完成回绕扩展,不要在超高频循环里调用。 </dd>
+<a class="el" href="#afe8d2e766e27dc21c1702e65b0a82709" title="获取当前时间戳。">now()</a> 和 <a class="el" href="#a08bcba758409eb40eaf41cfc4804750c" title="忙等指定时长,不让出 CPU。">delay()</a> 都会短暂关中断完成回绕扩展,不要在超高频循环里调用。 </dd>
 <dd>
 每个内核只创建一个实例;DWT 是内核级外设,多个实例会各自维护回绕状态。 </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ac2106accc3538227e78e755e843168fc" name="ac2106accc3538227e78e755e843168fc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac2106accc3538227e78e755e843168fc">&#9670;&#160;</a></span>delay_us()</h2>
+<a id="a08bcba758409eb40eaf41cfc4804750c" name="a08bcba758409eb40eaf41cfc4804750c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08bcba758409eb40eaf41cfc4804750c">&#9670;&#160;</a></span>delay()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -208,9 +208,9 @@ STM32Clock &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const STM3
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void unimux::pal::stm32::STM32Clock::delay_us </td>
+          <td class="memname">void unimux::pal::stm32::STM32Clock::delay </td>
           <td>(</td>
-          <td class="paramtype">std::uint32_t</td>          <td class="paramname"><span class="paramname"><em>microseconds</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="namespaceunimux_1_1core.html#a5b2965336bb5c17e159176a4eb933b1e">core::Duration</a></td>          <td class="paramname"><span class="paramname"><em>duration</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -221,15 +221,15 @@ STM32Clock &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const STM3
 </table>
 </div><div class="memdoc">
 
-<p>延时指定微秒数。 </p>
+<p>忙等指定时长,不让出 CPU。 </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">microseconds</td><td>微秒数 </td></tr>
+    <tr><td class="paramname">duration</td><td>等待时长,单位由类型携带(微秒);非正值直接返回 </td></tr>
   </table>
   </dd>
 </dl>
 
-<p>Implements <a class="el" href="classunimux_1_1pal_1_1_clock.html#a1e8a143b09660af74c00e50f4f696d66">unimux::pal::Clock</a>.</p>
+<p>Implements <a class="el" href="classunimux_1_1pal_1_1_clock.html#ae3008d1b6349874e50a9330e0ce8bca2">unimux::pal::Clock</a>.</p>
 
 </div>
 </div>

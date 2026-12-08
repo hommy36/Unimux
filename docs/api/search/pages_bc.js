@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['选哪个入口_0',['选哪个入口',['../md_docs_2core_2callback.html#autotoc_md256',1,'']]],
-  ['选型_1',['选型',['../md_docs_2algorithm_2checksum.html#autotoc_md46',1,'']]]
+  ['跨_20os_20的公共接口_0',['0. 跨 OS 的公共接口',['../md_docs_2system_2runtime.html#autotoc_md617',1,'']]]
 ];

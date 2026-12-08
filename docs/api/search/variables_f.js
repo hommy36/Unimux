@@ -11,7 +11,8 @@ var searchData=
   ['position_5fmax_5frad_8',['POSITION_MAX_RAD',['../classunimux_1_1device_1_1_robo_stride_motor.html#accc02e3bacad8676779485e2e4123353',1,'unimux::device::RoboStrideMotor']]],
   ['position_5fmax_5frad_9',['position_max_rad',['../structunimux_1_1device_1_1_da_miao_motor_type.html#a51f27f78db225fe05a12364e4fe3dc53',1,'unimux::device::DaMiaoMotorType']]],
   ['position_5frad_10',['position_rad',['../structunimux_1_1device_1_1_da_miao_motor_feedback.html#a1f082ec55d106df645b5f5e0d0f5ba46',1,'unimux::device::DaMiaoMotorFeedback::position_rad'],['../structunimux_1_1device_1_1_robo_stride_motor_feedback.html#a84eb16eaf6ebe1d98a6844c708faabf0',1,'unimux::device::RoboStrideMotorFeedback::position_rad'],['../structunimux_1_1device_1_1_unitree_servo_feedback.html#a14f6824994b721eb17ee647de3e63cce',1,'unimux::device::UnitreeServoFeedback::position_rad']]],
-  ['power_5fw_11',['power_w',['../structunimux_1_1device_1_1_power_meter_state.html#a432612345e880d0f26a562cdd31697c9',1,'unimux::device::PowerMeterState']]],
-  ['priority_12',['priority',['../structunimux_1_1system_1_1_runtime_task_config.html#a82d62451d1c7d7b1fc76d2f5f1d28744',1,'unimux::system::RuntimeTaskConfig']]],
-  ['protocol_13',['protocol',['../structunimux_1_1device_1_1_r_c_config.html#af64ff875d225f26615ce57108fbd841d',1,'unimux::device::RCConfig']]]
+  ['position_5fraw_5fper_5frad_11',['position_raw_per_rad',['../structunimux_1_1device_1_1_unitree_servo_type.html#a5c33685ee3658ee633740c37f4b1f4c4',1,'unimux::device::UnitreeServoType']]],
+  ['power_5fw_12',['power_w',['../structunimux_1_1device_1_1_power_meter_state.html#a432612345e880d0f26a562cdd31697c9',1,'unimux::device::PowerMeterState']]],
+  ['priority_13',['priority',['../structunimux_1_1system_1_1_runtime_task_config.html#a82d62451d1c7d7b1fc76d2f5f1d28744',1,'unimux::system::RuntimeTaskConfig']]],
+  ['protocol_14',['protocol',['../structunimux_1_1device_1_1_r_c_config.html#af64ff875d225f26615ce57108fbd841d',1,'unimux::device::RCConfig']]]
 ];

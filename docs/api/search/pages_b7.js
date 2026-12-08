@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['路由_0',['路由',['../md_docs_2device_2can__router.html',1,'CAN 路由'],['../md_docs_2device_2can__router.html#autotoc_md351',1,'FD 路由']]]
+  ['语义边界_0',['语义边界',['../md_docs_2core_2latest__value.html#autotoc_md291',1,'']]],
+  ['语义_1',['2. 语义',['../md_docs_2pal_2watchdog.html#autotoc_md598',1,'']]]
 ];

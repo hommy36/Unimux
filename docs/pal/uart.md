@@ -122,7 +122,7 @@ HAL2 后端使用同一套接收启停 / 3 槽发送队列 / 诊断计数；`DMA
 1. USART/UART 模式为 Asynchronous,波特率、校验位、停止位按设备要求配置。
 2. NVIC 使能对应的 `USARTx_IRQn`。
 3. 若使用 RS485 收发器,方向引脚单独配成推挽输出,不在本模块内处理。
-4. DMA + IDLE 模式要求 HAL 提供 ReceiveToIdle、开启 RX DMA 中断、DMA 配置为 **direct/normal**（不要用 linked-list circular）、外设和内存均按字节对齐、内存地址递增。C5 CubeMX2 的 UART RX DMA 要选 Direct；H5/U5 GPDMA 的 `SrcInc` 为固定、`DestInc` 为递增、数据宽度为 byte。H7 的 `.dma_buffer` 须位于 DMA 可访问的 RAM。direct DMA 重新挂载期间存在接收间隙，连续字节流应在目标波特率下验证。
+4. DMA + IDLE 模式要求 HAL 提供 ReceiveToIdle、开启 RX DMA 中断、DMA 配置为 **direct/normal**（不要用 linked-list circular）、外设和内存均按字节对齐、内存地址递增。C5 CubeMX2 的 UART RX DMA 要选 Direct；H5/U5 GPDMA 的 `SrcInc` 为固定、`DestInc` 为递增、数据宽度为 byte。H7 的 `.dma_buffer` 须位于 DMA 可访问的 RAM,见 [dma_buffer.md](dma_buffer.md)。direct DMA 重新挂载期间存在接收间隙，连续字节流应在目标波特率下验证。
 
 ## 4. 典型用法
 

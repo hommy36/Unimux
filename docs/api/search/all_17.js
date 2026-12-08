@@ -5,7 +5,7 @@ var searchData=
   ['nm_2',['Nm',['../structunimux_1_1core_1_1_nm.html',1,'unimux::core']]],
   ['nm_3',['nm',['../structunimux_1_1core_1_1_nm.html#af005b85ab912df60238e3de6f5c1dd6f',1,'unimux::core::Nm']]],
   ['no_5fpin_4',['NO_PIN',['../namespaceunimux_1_1pal.html#a457526d2b8f2788876936acd82ee1362',1,'unimux::pal']]],
-  ['noexcept_5',['noexcept',['../md_docs_2core_2callback.html#autotoc_md264',1,'目标必须自身声明 noexcept'],['../md_docs_2core_2event__hook.html#autotoc_md278',1,'2.3 目标必须自身声明 noexcept'],['../md_docs_2pal_2can.html#autotoc_md468',1,'in_isr 与 noexcept']]],
+  ['noexcept_5',['noexcept',['../md_docs_2core_2callback.html#autotoc_md264',1,'目标必须自身声明 noexcept'],['../md_docs_2core_2event__hook.html#autotoc_md278',1,'2.3 目标必须自身声明 noexcept'],['../md_docs_2pal_2can.html#autotoc_md471',1,'in_isr 与 noexcept']]],
   ['noexcept_20偏特化_6',['noexcept 偏特化',['../md_docs_2core_2callback.html#autotoc_md263',1,'']]],
   ['noinput_7',['NoInput',['../structunimux_1_1algorithm_1_1detail_1_1_no_input.html',1,'unimux::algorithm::detail']]],
   ['none_8',['None',['../namespaceunimux_1_1core.html#a352b713bfa57bbc54bfc952910d25245a6adf97f83acf6453d4a6a4b1070f3754',1,'unimux::core::None'],['../namespaceunimux_1_1core.html#a1c2b95bb646c92eb910762e68b5325bea6adf97f83acf6453d4a6a4b1070f3754',1,'unimux::core::None'],['../namespaceunimux_1_1device.html#afbb85ce3b5ffc12fa759c1325b24fe4aa6adf97f83acf6453d4a6a4b1070f3754',1,'unimux::device::None']]],
@@ -24,5 +24,5 @@ var searchData=
   ['notready_21',['NotReady',['../namespaceunimux_1_1core.html#aa39258e4ecc7af743f8ecfe873955ba0add353567e8118a2b8df4e822e59084ab',1,'unimux::core']]],
   ['now_22',['now',['../classunimux_1_1pal_1_1stm32_1_1_s_t_m32_clock.html#afe8d2e766e27dc21c1702e65b0a82709',1,'unimux::pal::stm32::STM32Clock::now()'],['../classunimux_1_1pal_1_1_clock.html#a13e4d1379ba98486891cf259e966abeb',1,'unimux::pal::Clock::now()'],['../namespaceunimux_1_1system_1_1host.html#a407a1971798415a452eff82b8c8a6f5d',1,'unimux::system::host::now()'],['../namespaceunimux_1_1system.html#a4e8fb690512c2c0a97de9e2d8e200daa',1,'unimux::system::now()']]],
   ['numericalfailure_23',['NumericalFailure',['../algorithm_2planner_2motion_8hpp.html#a087262f41aa469f163350efb916c94b0a90842896f33c1b69d2c2e1d0e1e5ddb0',1,'unimux::algorithm']]],
-  ['nvic_20配置_24',['5. NVIC 配置',['../md_docs_2pal_2exti.html#autotoc_md496',1,'']]]
+  ['nvic_20配置_24',['5. NVIC 配置',['../md_docs_2pal_2exti.html#autotoc_md508',1,'']]]
 ];

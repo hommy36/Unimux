@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['新加一个设备时_0',['新加一个设备时',['../device.html#autotoc_md400',1,'']]]
+  ['故障汇总_0',['故障汇总',['../md_docs_2system_2health.html',1,'system']]]
 ];

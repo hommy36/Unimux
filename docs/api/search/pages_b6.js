@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['跨_20os_20的公共接口_0',['0. 跨 OS 的公共接口',['../md_docs_2system_2runtime.html#autotoc_md604',1,'']]]
+  ['诊断计数_0',['诊断计数',['../md_docs_2pal_2can.html#autotoc_md475',1,'']]]
 ];
