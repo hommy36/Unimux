@@ -67,6 +67,8 @@ constexpr std::uint8_t GYRO_DRDY_IO_INT3 = 0x01U;     // 把 DRDY 映到 INT3
 constexpr std::uint32_t ACCEL_RESET_US = 80'000U;
 constexpr std::uint32_t GYRO_RESET_US = 30'000U;
 constexpr std::uint32_t POWER_UP_US = 5'000U;
+// 连续寄存器访问之间的最小间隔。手册要求 2 微秒,取 150 微秒与已验证的驱动一致。
+constexpr std::uint32_t REGISTER_WAIT_US = 150U;
 
 constexpr float TEMP_FACTOR = 0.125f;
 constexpr float TEMP_OFFSET = 23.0f;
@@ -370,11 +372,23 @@ bool BMI088::read_gyro_regs(std::uint8_t reg, std::uint8_t *data, std::size_t si
 
 bool BMI088::init_accel() noexcept
 {
+    // 加速度计上电后固定落在 I2C 模式(手册 6.1),必须在 CSB1 上打一次上升沿
+    // 才能切到 SPI;而这一次读回的值无效,必须丢掉。少了这一步,后面的软复位
+    // 写不进去、ID 读到的就是那个无效值,init() 必然失败。
+    std::uint8_t dummy = 0U;
+    (void)read_accel_regs(REG_ACC_CHIP_ID, &dummy, 1U);
+    clock_.delay(core::us{REGISTER_WAIT_US});
+
     if (!write_accel_reg(REG_ACC_SOFTRESET, SOFT_RESET_VALUE))
     {
         return false;
     }
     clock_.delay(core::us{ACCEL_RESET_US});
+
+    // 软复位「近似于掉电」(手册 4.8),加速度计会退回 I2C 模式:
+    // 必须再打一次上升沿切回 SPI,这一次读回的值同样无效。
+    (void)read_accel_regs(REG_ACC_CHIP_ID, &dummy, 1U);
+    clock_.delay(core::us{REGISTER_WAIT_US});
 
     std::uint8_t chip_id = 0U;
     if (!read_accel_regs(REG_ACC_CHIP_ID, &chip_id, 1U) || chip_id != ACC_CHIP_ID_VALUE)
@@ -402,6 +416,12 @@ bool BMI088::init_gyro() noexcept
         return false;
     }
     clock_.delay(core::us{GYRO_RESET_US});
+
+    // 陀螺接口由 PS 引脚决定,复位后仍是 SPI;这里补一次哑读只为对齐时序,
+    // 顺便覆盖 PS 接 VDDIO 的板子。
+    std::uint8_t dummy = 0U;
+    (void)read_gyro_regs(REG_GYRO_CHIP_ID, &dummy, 1U);
+    clock_.delay(core::us{REGISTER_WAIT_US});
 
     std::uint8_t chip_id = 0U;
     if (!read_gyro_regs(REG_GYRO_CHIP_ID, &chip_id, 1U) || chip_id != GYRO_CHIP_ID_VALUE)
