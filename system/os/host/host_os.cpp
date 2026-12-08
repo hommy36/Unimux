@@ -457,7 +457,7 @@ bool Lock::is_locked() const noexcept
     return is_locked_;
 }
 
-Task::Task(const char *name, TaskFunction function,
+StaticTask::StaticTask(const char *name, TaskFunction function,
            void *stack, std::uint32_t stack_bytes, std::uint32_t priority) noexcept
     : name_{name},
       function_{function},
@@ -467,7 +467,7 @@ Task::Task(const char *name, TaskFunction function,
 {
 }
 
-core::Status Task::start() noexcept
+core::Status StaticTask::start() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -494,19 +494,19 @@ core::Status Task::start() noexcept
         ++g_busy_tasks;
     }
     // 线程创建失败会直接终止:框架不抛异常,主机后端也不做降级。
-    std::thread(&Task::trampoline, this).detach();
+    std::thread(&StaticTask::trampoline, this).detach();
     return core::Ok;
 }
 
-bool Task::is_started() const noexcept
+bool StaticTask::is_started() const noexcept
 {
     std::lock_guard lock(g_mutex);
     return handle_ != nullptr;
 }
 
-void Task::trampoline(void *context) noexcept
+void StaticTask::trampoline(void *context) noexcept
 {
-    auto *task = static_cast<Task *>(context);
+    auto *task = static_cast<StaticTask *>(context);
     t_is_task_thread = true;
     task->function_();
 

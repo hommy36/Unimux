@@ -217,7 +217,7 @@ bool Lock::is_locked() const noexcept
     return is_locked_;
 }
 
-Task::Task(const char *name, TaskFunction function,
+StaticTask::StaticTask(const char *name, TaskFunction function,
            void *stack, std::uint32_t stack_bytes, std::uint32_t priority) noexcept
     : name_{name},
       function_{function},
@@ -227,7 +227,7 @@ Task::Task(const char *name, TaskFunction function,
 {
 }
 
-core::Status Task::start() noexcept
+core::Status StaticTask::start() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -248,20 +248,20 @@ core::Status Task::start() noexcept
             ? static_cast<UBaseType_t>(priority_)
             : static_cast<UBaseType_t>(configMAX_PRIORITIES - 1);
 
-    handle_ = xTaskCreateStatic(&Task::trampoline, name_, depth, this, priority,
+    handle_ = xTaskCreateStatic(&StaticTask::trampoline, name_, depth, this, priority,
                                 static_cast<StackType_t *>(stack_),
                                 reinterpret_cast<StaticTask_t *>(storage_));
     return handle_ != nullptr ? core::Ok : core::Status{StatusCode::PlatformError, Source::System};
 }
 
-bool Task::is_started() const noexcept
+bool StaticTask::is_started() const noexcept
 {
     return handle_ != nullptr;
 }
 
-void Task::trampoline(void *context) noexcept
+void StaticTask::trampoline(void *context) noexcept
 {
-    auto *task = static_cast<Task *>(context);
+    auto *task = static_cast<StaticTask *>(context);
     task->function_();
     // 入口返回后删除自己;先清句柄,避免 is_started() 指向已删除的任务。
     task->handle_ = nullptr;

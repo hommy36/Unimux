@@ -257,17 +257,17 @@ public:
         {
             contexts_[index] = TaskContext{this, index};
             ::new (static_cast<void *>(task_storage_[index]))
-                Task{slots_[index].config.name,
+                StaticTask{slots_[index].config.name,
                      {&Runtime::task_trampoline, &contexts_[index]},
                      slots_[index].stack,
                      slots_[index].config.stack_bytes,
                      slots_[index].config.priority};
         }
         ::new (static_cast<void *>(task_storage_[SUPERVISOR_INDEX]))
-            Task{"supervisor", {&Runtime::supervisor_trampoline, this},
+            StaticTask{"supervisor", {&Runtime::supervisor_trampoline, this},
                  supervisor_stack, config_.supervisor_stack_bytes, config_.supervisor_priority};
         ::new (static_cast<void *>(task_storage_[SAFE_INDEX]))
-            Task{"safe_state", {&Runtime::safe_trampoline, this},
+            StaticTask{"safe_state", {&Runtime::safe_trampoline, this},
                  safe_stack, config_.safe_stack_bytes, config_.safe_priority};
 
         // 上一次失败留下的停止标志必须清掉,否则重试启动的任务会立刻退出。
@@ -439,13 +439,13 @@ private:
     }
 
     /**
-     * @brief 取任务表中的一个 Task 对象
+     * @brief 取任务表中的一个 StaticTask 对象
      * @param index 槽位下标
-     * @return Task 指针,指向 placement new 构造的位置
+     * @return StaticTask 指针,指向 placement new 构造的位置
      */
-    [[nodiscard]] Task *task_at(std::size_t index) noexcept
+    [[nodiscard]] StaticTask *task_at(std::size_t index) noexcept
     {
-        return std::launder(reinterpret_cast<Task *>(task_storage_[index]));
+        return std::launder(reinterpret_cast<StaticTask *>(task_storage_[index]));
     }
 
     /**
@@ -621,7 +621,7 @@ private:
     std::size_t count_{0U};                             ///< 已登记业务任务数
     std::size_t pool_used_{0U};                         ///< 栈池已用字节数
     bool is_started_{false};                            ///< 是否已启动
-    alignas(Task) std::byte task_storage_[TASK_SLOTS][sizeof(Task)];    ///< 任务对象存储
+    alignas(StaticTask) std::byte task_storage_[TASK_SLOTS][sizeof(StaticTask)];    ///< 任务对象存储
     alignas(STACK_ALIGN) std::byte pool_[StackPoolBytes];               ///< 栈池
 };
 }    // namespace unimux::system

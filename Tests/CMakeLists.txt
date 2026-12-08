@@ -93,7 +93,7 @@ add_executable(unimux_runtime_tests
         Runtime/runtime_tests.cpp
         Support/assert_stub_linked.cpp
 )
-target_link_libraries(unimux_runtime_tests PRIVATE unimux_system_host)
+target_link_libraries(unimux_runtime_tests PRIVATE unimux_system_host unimux_system_host_dyn)
 unimux_test(unimux_runtime_tests)
 
 # 编译探针:捕获超过内联负载的 Callback 必须编译失败。

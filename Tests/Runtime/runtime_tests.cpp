@@ -3,6 +3,7 @@
 // 归档里的 weak 定义在 PE/COFF + ld.bfd 下不会被拉进可执行文件。
 #include "unimux/system/os/host/host_os.hpp"
 #include "unimux/system/os/os.hpp"
+#include "unimux/system/os/task.hpp"
 #include "unimux/system/runtime.hpp"
 #include "test_check.hpp"
 
@@ -196,7 +197,7 @@ void test_task()
     TaskState state;
     static std::uint32_t stack[256];
     const std::uint64_t first = host::block_count() + 1U;
-    Task task{"probe", {&task_entry, &state}, stack, sizeof(stack), 1U};
+    StaticTask task{"probe", {&task_entry, &state}, stack, sizeof(stack), 1U};
 
     CHECK(!task.is_started());
     CHECK(task.start().is_ok());
@@ -219,6 +220,67 @@ void test_task()
     state.release.notify();
     host::join_all();
     CHECK_EQ(state.runs.load(), 2);
+}
+
+// ---------- 动态任务(契约外) ----------
+
+struct DynState
+{
+    std::atomic<int> runs{0};
+    Task *task{nullptr};
+};
+
+void dyn_entry(void *context) noexcept
+{
+    auto *state = static_cast<DynState *>(context);
+    state->runs.fetch_add(1);
+    (void)state->task->wait_stop(milliseconds{1000});
+}
+
+void test_dynamic_task()
+{
+    host::use_manual_clock(TimePoint{});
+
+    Task task;
+    DynState state;
+    state.task = &task;
+
+    // 没启动过就没有可等的东西
+    CHECK(task.join(milliseconds{0}).code == unimux::core::StatusCode::InvalidArgument);
+
+    // 参数非法
+    CHECK(task.start(nullptr, {&dyn_entry, &state}, 1024U, 1U).code ==
+          unimux::core::StatusCode::InvalidArgument);
+    CHECK(task.start("dyn", {}, 1024U, 1U).code == unimux::core::StatusCode::InvalidArgument);
+    CHECK(task.start("dyn", {&dyn_entry, &state}, 0U, 1U).code ==
+          unimux::core::StatusCode::InvalidArgument);
+    CHECK(task.start("dyn", {&dyn_entry, &state}, 1024U, max_task_priority() + 1U).code ==
+          unimux::core::StatusCode::OutOfRange);
+
+    // 后端分配失败:主机侧靠注入,真实失败会直接终止进程
+    host::fail_next_task_create(true);
+    CHECK(task.start("dyn", {&dyn_entry, &state}, 1024U, 1U).code ==
+          unimux::core::StatusCode::PlatformError);
+    CHECK(!task.is_running());
+
+    const std::uint64_t first = host::block_count() + 1U;
+    CHECK(task.start("dyn", {&dyn_entry, &state}, 1024U, 1U).is_ok());
+    CHECK(task.is_running());
+    // 入口还在跑时重复启动
+    CHECK(task.start("dyn", {&dyn_entry, &state}, 1024U, 1U).code ==
+          unimux::core::StatusCode::Busy);
+
+    host::wait_for_blocked(first);
+    CHECK_EQ(state.runs.load(), 1);
+    CHECK(!task.stop_requested());
+
+    task.request_stop();
+    CHECK(task.stop_requested());
+    CHECK(task.join(milliseconds{1000}).is_ok());
+    CHECK(!task.is_running());
+    // 通知已经被消费:重复 join() 不能再去等一个不会来的通知
+    CHECK(task.join(milliseconds{0}).is_ok());
+    CHECK_EQ(state.runs.load(), 1);
 }
 
 // ---------- Runtime ----------
@@ -655,6 +717,8 @@ int main()
     test_critical_section();
     TEST_SECTION("task");
     test_task();
+    TEST_SECTION("dynamic_task");
+    test_dynamic_task();
     TEST_SECTION("runtime_rejects");
     test_runtime_rejects();
     TEST_SECTION("runtime_periodic");

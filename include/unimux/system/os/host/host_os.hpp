@@ -20,9 +20,11 @@
 /**
  * @namespace unimux::system::host
  * @brief 主机侧的 OS 后端测试控制面。
- * @note 任务跑在 std::thread 上:os.hpp 的 Task 入口是 void(),没有让出点,
+ * @note 任务跑在 std::thread 上:os.hpp 的 StaticTask 入口是 void(),没有让出点,
  *       单进程里跑多个任务只能靠线程。线程在 start() 时分离,存活性由本层跟踪,
  *       测试结束前调用 join_all()。
+ * @note 契约外的动态 Task 不进本层的登记表:running_tasks() 与 join_all() 都不覆盖它,
+ *       要等它退出请用 Task::join()。
  * @note block_count() 与 wait_for_blocked() 让测试不依赖真实时间:先记下标记,
  *       再等到下一次阻塞发生,然后才断言。
  */
@@ -80,6 +82,14 @@ void wait_until_idle() noexcept;
  * @return 任务数
  */
 [[nodiscard]] std::size_t running_tasks() noexcept;
+
+/**
+ * @brief 让下一次动态任务创建失败
+ * @param enable true 表示下一次 task_backend::create() 返回 PlatformError
+ * @note 只影响契约外的动态 Task,不影响 StaticTask。
+ *       主机后端真实的线程创建失败会直接终止进程,没有可注入的失败路径。
+ */
+void fail_next_task_create(bool enable) noexcept;
 
 /// 等所有已启动任务结束并清空登记表;任务入口必须能自行退出
 void join_all() noexcept;

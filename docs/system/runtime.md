@@ -20,6 +20,8 @@ UNIMUX_OS_SEM_STORAGE / UNIMUX_OS_MUTEX_STORAGE / UNIMUX_OS_TASK_STORAGE
 | 临界区 | 必须同时覆盖任务与普通中断对同一份数据的访问 |
 | 分配 | 全部静态,不经过堆 |
 
+> 契约里的任务只有 `StaticTask`。堆分配的动态任务 `Task` 是契约外的逃生舱:单独一个头、单独一个 CMake target,库内不使用,见 [task.md](task.md)。
+
 ## 1. 时间
 
 ```cpp
@@ -82,7 +84,7 @@ uart.set_event_hook(hook);                 // 启动外设之前绑定
 
 ```cpp
 static std::uint32_t stack[512];    // 2048 字节
-static system::Task task{"control", {&control_entry, nullptr}, stack, sizeof(stack), 3};
+static system::StaticTask task{"control", {&control_entry, nullptr}, stack, sizeof(stack), 3};
 
 const core::Status status = task.start();
 if (!status.is_ok())
@@ -97,6 +99,7 @@ if (!status.is_ok())
 - 入口函数返回后自动删除任务并清空句柄，`is_started()` 随即变回 false；不会触发断言。
 - `start()` 只成功一次：已启动返回 `Busy`，入口、栈或栈长非法返回 `InvalidArgument`，后端建任务失败返回 `PlatformError`。
 - 任务数量、优先级、栈大小由固件 Task/Robot 层决定,本层不设默认值。
+- 需要堆分配的任务见 [task.md](task.md):那是契约外的东西,库内不用,也不进看门狗与监控。
 
 ## 5. 周期等待
 
@@ -184,6 +187,7 @@ if (!supervisor.update(system::now(), watchdog, on_miss, &kick_status))
 - 读快照失败(写者正在发布)时视为该任务此刻正在报到,不算超期。
 - 从未报到过的任务视为超期:注册之后必须先 `heartbeat()` 一次。
 - `on_miss` 必须 `noexcept`;超期位图按注册顺序占位。
+- 独立的 `WatchdogSupervisor` 可以给任何任务登记,但两张表都没有注销入口:任务退出后那一条会永久超期,`update()` 从此不喂狗。契约外的动态 `Task` 因此不进看门狗,见 [task.md](task.md)。
 
 ## 8. Runtime 装配
 
@@ -209,6 +213,7 @@ const core::Status status = runtime.start(watchdog, core::ms{100});
 ```
 
 - 业务任务的周期等待、报到、耗时统计与停止都由 Runtime 负责;`entry` 只接收本拍的 `core::TimePoint`。
+- `Runtime` 只装 `StaticTask`:任务表、两张内置任务与栈池全部静态。契约外的动态 `Task` 不参与这条闭环,也不在 `Runtime` 的任何表里,见 [task.md](task.md)。
 - 内置监督任务按 `supervisor_period` 推进 `samples().step()`、`health().update()` 与 `watchdog().update()`。
 - 内置安全任务以 `safe_priority` 等待故障与超期位图;`safe_priority` 必须高于所有业务任务与监督任务,否则 `start()` 返回 `InvalidArgument`。
 - 故障与超期只置位并唤醒安全任务,不在监督任务里直接做安全动作:监督任务被业务代码拖住时,安全动作仍然能抢占执行。
@@ -234,7 +239,7 @@ host::wait_until_idle();                     // 等所有任务停稳在等待�
 host::join_all();                            // 等所有已启动任务结束
 ```
 
-- `os.hpp` 的 `Task` 入口是 `void()`,没有让出点,所以主机后端用线程而不是协作式调度。
+- `os.hpp` 的 `StaticTask` 入口是 `void()`,没有让出点,所以主机后端用线程而不是协作式调度。
 - `block_count()` 单调递增:测试先记标记,再 `wait_for_blocked()`,断言不依赖真实时间。
 - `wait_until_idle()` 判定「没有任务在跑,且没有任务已被唤醒还没恢复」:推进时钟前后各调一次,就能按节拍单步驱动整个 Runtime。
 - `PeriodicTimer` 直接用微秒当 tick,`period()` 原样往返;落后时不追帧,下一次 `wait()` 立刻返回。
@@ -244,6 +249,7 @@ host::join_all();                            // 等所有已启动任务结束
 - 主机测试覆盖 `TaskMonitor` 的周期、耗时、超时计数和下标越界。
 - 主机测试用写者线程加读者线程验证 `health()` 返回的每一份快照都是完整帧。
 - 主机测试覆盖 `Runtime` 的登记校验、周期节拍与喂狗、看门狗超期、健康故障与喂狗失败五条路径。
+- 主机测试覆盖契约外动态 `Task` 的启动拒绝、重复启动、注入的 `PlatformError`、协作式停止与重复 `join()`。
 - RTOS 接口只在固件工程编译(`unimux_system_freertos`),主机测试不依赖 FreeRTOS。
 - 新增后端时,只需按 `include/unimux/system/os/os.hpp` 的语义实现一份 `.cpp`,并在 CMake 里提供四个存储/选择宏。
 - 板上验证:1 kHz 任务连续运行 10 分钟,`overruns` 不增长;人为插入 2 ms 忙等,`overruns` 增加一次。

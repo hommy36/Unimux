@@ -99,6 +99,14 @@ if(TARGET FreeRTOS)
     )
     add_library(unimux::system_freertos ALIAS unimux_system_freertos)
     set_target_properties(unimux_system_freertos PROPERTIES EXPORT_NAME system_freertos)
+
+    # 契约外的动态任务:独立 target,不用的人不编。存储尺寸宏从后端 target 继承。
+    add_library(unimux_system_freertos_dyn STATIC
+            system/os/freertos/task.cpp
+    )
+    target_link_libraries(unimux_system_freertos_dyn PUBLIC unimux_system_freertos)
+    add_library(unimux::system_freertos_dyn ALIAS unimux_system_freertos_dyn)
+    set_target_properties(unimux_system_freertos_dyn PROPERTIES EXPORT_NAME system_freertos_dyn)
 endif()
 
 # 主机 OS 桩后端:让看门狗、Runtime 这些 System 零件能在主机上验证。
@@ -118,6 +126,14 @@ if(NOT CMAKE_CROSSCOMPILING)
     )
     add_library(unimux::system_host ALIAS unimux_system_host)
     set_target_properties(unimux_system_host PROPERTIES EXPORT_NAME system_host)
+
+    # 契约外的动态任务:独立 target,不用的人不编。
+    add_library(unimux_system_host_dyn STATIC
+            system/os/host/task.cpp
+    )
+    target_link_libraries(unimux_system_host_dyn PUBLIC unimux_system_host)
+    add_library(unimux::system_host_dyn ALIAS unimux_system_host_dyn)
+    set_target_properties(unimux_system_host_dyn PROPERTIES EXPORT_NAME system_host_dyn)
     # 主机后端也要能装出去:消费方拿它做主机侧的装配验证(见 examples/)。
     # 必须在 if(NOT CMAKE_CROSSCOMPILING) 里装:交叉编译的固件工程不需要它。
     install(TARGETS unimux_system_host

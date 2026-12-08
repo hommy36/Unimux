@@ -210,7 +210,7 @@ private:
  * @brief 静态分配任务
  * @note 栈和控制块的生命周期必须覆盖任务本身。
  */
-class Task
+class StaticTask
 {
 public:
     /**
@@ -223,12 +223,12 @@ public:
      * @note 优先级上限由 max_task_priority() 给出。超出时后端钳位兜底,
      *       调用方应先按上限校验,不要依赖钳位。
      */
-    Task(const char *name, TaskFunction function,
+    StaticTask(const char *name, TaskFunction function,
          void *stack, std::uint32_t stack_bytes, std::uint32_t priority) noexcept;
 
     /// 不可拷贝:任务身份与后端句柄绑定
-    Task(const Task &) = delete;
-    Task &operator=(const Task &) = delete;
+    StaticTask(const StaticTask &) = delete;
+    StaticTask &operator=(const StaticTask &) = delete;
 
     /**
      * @brief 启动任务

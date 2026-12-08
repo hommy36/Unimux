@@ -22,7 +22,7 @@ extern "C" void unimux_board_link_check(FDCAN_HandleTypeDef &fdcan, UART_HandleT
     unimux::system::Signal signal;
     unimux::system::Mutex mutex;
     static std::uint32_t stack[256];
-    unimux::system::Task task{"probe", unimux::system::TaskFunction{}, stack, sizeof(stack), 1U};
+    unimux::system::StaticTask task{"probe", unimux::system::TaskFunction{}, stack, sizeof(stack), 1U};
     unimux::algorithm::OnlinePlanner planner{unimux::algorithm::OnlinePlannerParams{}};
 
     (void)signal;
