@@ -136,7 +136,7 @@ if(NOT CMAKE_CROSSCOMPILING)
     set_target_properties(unimux_system_host_dyn PROPERTIES EXPORT_NAME system_host_dyn)
     # 主机后端也要能装出去:消费方拿它做主机侧的装配验证(见 examples/)。
     # 必须在 if(NOT CMAKE_CROSSCOMPILING) 里装:交叉编译的固件工程不需要它。
-    install(TARGETS unimux_system_host
+    install(TARGETS unimux_system_host unimux_system_host_dyn
             EXPORT unimuxTargets
             ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
             INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
@@ -183,7 +183,7 @@ add_library(unimux::module ALIAS unimux_module)
 set_target_properties(unimux_module PROPERTIES EXPORT_NAME module)
 
 # ---- 安装与导出 -------------------------------------------------------
-# 只装主机侧七个 target:unimux_pal_stm32 依赖外部 stm32cubemx target,
+# 只装主机侧 target:unimux_pal_stm32 依赖外部 stm32cubemx target,
 # 装进去会让 find_package 的用户拿到一个解析不了的依赖。
 # 放在后端分支之前:主机工程(没有 stm32cubemx)会在分支里 return()。
 # INTERFACE 库没有 ARCHIVE 产物,所以和 STATIC 库分开两条 install(TARGETS)。

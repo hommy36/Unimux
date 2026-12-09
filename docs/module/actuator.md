@@ -43,7 +43,7 @@ public:
 
 | 成员 | 说明 |
 |---|---|
-| `update` | 推进一拍。反馈无效返回 `NotReady`，重复帧返回 `NotReady` 且命令保持上一拍的值，超过 `online_timeout` 返回 `Timeout`，`dt` 非法返回 `InvalidArgument`，计算结果非有限返回 `OutOfRange`；除重复帧外命令为不输出 |
+| `update` | 推进一拍。反馈无效返回 `NotReady`，仍新鲜的重复帧返回 `NotReady` 且命令保持上一拍的值，超过 `online_timeout` 返回 `Timeout` 并清空命令，`dt` 非法返回 `InvalidArgument`，计算结果非有限返回 `OutOfRange` |
 | `set_mode` | 切换模式,同时清积分,避免上一模式的积分带进新环路 |
 | `command` | 最近一次输出。`is_active == false` 时其余字段无意义 |
 | `position_multi_turn` | 从单圈反馈展开的多圈位置,0 为上电位置 |
@@ -84,26 +84,22 @@ public:
 
 ```cpp
 const core::Status status = actuator.update(target, motor.feedback(), now, dt);
-if (status.is_ok())
+const auto &cmd = actuator.command();
+if (!cmd.is_active)
 {
-    const auto &cmd = actuator.command();
-    if (!cmd.is_active)
-    {
-        motor.disable();
-    }
-    else if (motors_support_mit)
-    {
-        motor.set_mit(cmd.position, cmd.velocity, cmd.torque, cmd.kp, cmd.kd);
-    }
-    else
-    {
-        motor.set_torque(cmd.torque);
-    }
+    motor.disable();
+}
+else if (motors_support_mit)
+{
+    motor.set_mit(cmd.position, cmd.velocity, cmd.torque, cmd.kp, cmd.kd);
 }
 else
 {
-    // NotReady 反馈无效或这一拍没有新帧,Timeout 反馈超时,
-    // InvalidArgument dt 非法,OutOfRange 计算结果非有限
+    motor.set_torque(cmd.torque);
+}
+if (!status.is_ok())
+{
+    // 按应用需要记录或上报 status。
 }
 ```
 
@@ -161,10 +157,18 @@ unimux::module::ActuatorTarget target;
 target.velocity = core::Radps{100.0f};
 
 const core::Status status = actuator.update(target, motor.feedback(), now, core::ms{1});
-if (status.is_ok())
+const auto cmd = actuator.command();
+if (!cmd.is_active)
 {
-    const auto cmd = actuator.command();
+    motor.disable();
+}
+else
+{
     motor.set_torque(cmd.torque);    // 电流折算在 DJIMotor 内部完成
+}
+if (!status.is_ok())
+{
+    // 按应用需要记录或上报 status。
 }
 ```
 

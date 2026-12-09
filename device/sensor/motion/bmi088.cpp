@@ -189,10 +189,12 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
     // 两路的时间戳本来不同,这里取较新的那个;要独立时间戳请用 read_accel / read_gyro。
     if (is_async())
     {
-        const std::uint32_t accel_version = accel_latest_.version();
-        const std::uint32_t gyro_version = gyro_latest_.version();
-        const bool accel_new = accel_version != 0U && accel_version != accel_read_version_;
-        const bool gyro_new = gyro_version != 0U && gyro_version != gyro_read_version_;
+        const auto accel_reading = accel_latest_.read_with_version();
+        const auto gyro_reading = gyro_latest_.read_with_version();
+        const bool accel_new = accel_reading.version != 0U &&
+                               accel_reading.version != accel_read_version_;
+        const bool gyro_new = gyro_reading.version != 0U &&
+                              gyro_reading.version != gyro_read_version_;
         if (!accel_new && !gyro_new)
         {
             return {StatusCode::NotReady, Source::Device};
@@ -202,7 +204,7 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
         sample.fresh = MotionChannels::None;
         if (accel_new)
         {
-            const ChannelSlot slot = accel_latest_.read();
+            const ChannelSlot &slot = accel_reading.value;
             for (std::size_t axis = 0U; axis < 3U; ++axis)
             {
                 sample.accel[axis] = core::Mps2{
@@ -210,11 +212,11 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
             }
             sample.timestamp = slot.stamp;
             sample.fresh = sample.fresh | MotionChannels::Accel;
-            accel_read_version_ = accel_version;
+            accel_read_version_ = accel_reading.version;
         }
         if (gyro_new)
         {
-            const ChannelSlot slot = gyro_latest_.read();
+            const ChannelSlot &slot = gyro_reading.value;
             for (std::size_t axis = 0U; axis < 3U; ++axis)
             {
                 sample.gyro[axis] = core::Radps{
@@ -222,7 +224,7 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
             }
             sample.timestamp = slot.stamp > sample.timestamp ? slot.stamp : sample.timestamp;
             sample.fresh = sample.fresh | MotionChannels::Gyro;
-            gyro_read_version_ = gyro_version;
+            gyro_read_version_ = gyro_reading.version;
         }
         sample.temperature = core::Cel{last_temperature_c_};
         sample.is_valid = true;
@@ -773,13 +775,13 @@ core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noex
 
     if (is_async())
     {
-        const std::uint32_t version = accel_latest_.version();
-        if (version == 0U || version == accel_read_version_)
+        const auto latest = accel_latest_.read_with_version();
+        if (latest.version == 0U || latest.version == accel_read_version_)
         {
             return {StatusCode::NotReady, Source::Device};
         }
-        accel_read_version_ = version;
-        const ChannelSlot slot = accel_latest_.read();
+        accel_read_version_ = latest.version;
+        const ChannelSlot &slot = latest.value;
         TimedAxis<core::Mps2> reading{};
         for (std::size_t axis = 0U; axis < 3U; ++axis)
         {
@@ -815,13 +817,13 @@ core::Result<TimedAxis<core::Radps>> BMI088::read_gyro(core::TimePoint now) noex
 
     if (is_async())
     {
-        const std::uint32_t version = gyro_latest_.version();
-        if (version == 0U || version == gyro_read_version_)
+        const auto latest = gyro_latest_.read_with_version();
+        if (latest.version == 0U || latest.version == gyro_read_version_)
         {
             return {StatusCode::NotReady, Source::Device};
         }
-        gyro_read_version_ = version;
-        const ChannelSlot slot = gyro_latest_.read();
+        gyro_read_version_ = latest.version;
+        const ChannelSlot &slot = latest.value;
         TimedAxis<core::Radps> reading{};
         for (std::size_t axis = 0U; axis < 3U; ++axis)
         {

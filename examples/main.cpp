@@ -75,35 +75,33 @@ int main()
     static Runtime<8192U> runtime{runtime_config()};
 
     // 采样通道:每 10 ms 读一次姿态,100 ms 没有新样本判为离线。
-    const auto samples = runtime.samples_mut();
-    if (!samples.is_ok() ||
-        !samples.value()->add({"imu", ms{10}, ms{100}},
-                              [](unimux::core::TimePoint)
-                              {
-                                  return true;
-                              }).is_ok())
+    if (!runtime.add_sample_channel({"imu", ms{10}, ms{100}},
+                                    [](unimux::core::TimePoint)
+                                    {
+                                        return true;
+                                    }).is_ok())
     {
         return 1;
     }
 
     // 健康源一:姿态采样离线。
-    const auto health = runtime.health_mut();
-    if (!health.is_ok() ||
-        !health.value()->add({"imu_offline", ms{100}, false},
-                             [](unimux::core::TimePoint now)
-                             {
-                                 return !runtime.samples().is_online(0U, now);
-                             }).is_ok())
+    if (!runtime.add_health_source({"imu_offline", ms{100}, false},
+                                   [](unimux::core::TimePoint now)
+                                   {
+                                       const auto samples = runtime.samples();
+                                       return !samples.is_ok() ||
+                                              !samples.value().is_online(0U, now);
+                                   }).is_ok())
     {
         return 1;
     }
 
     // 健康源二:遥控失联,锁存到人工清除。
-    if (!health.value()->add({"rc_link", ms{200}, true},
-                             [](unimux::core::TimePoint)
-                             {
-                                 return !g_link_ok.load();
-                             }).is_ok())
+    if (!runtime.add_health_source({"rc_link", ms{200}, true},
+                                   [](unimux::core::TimePoint)
+                                   {
+                                       return !g_link_ok.load();
+                                   }).is_ok())
     {
         return 1;
     }
@@ -150,10 +148,25 @@ int main()
     runtime.request_stop();
     std::this_thread::sleep_for(std::chrono::milliseconds{100});
 
-    const SampleHealth *imu = runtime.samples().health(0U);
+    std::uint32_t sample_count = 0U;
+    const auto samples = runtime.samples();
+    if (samples.is_ok())
+    {
+        const auto imu = samples.value().health(0U);
+        if (imu.is_ok())
+        {
+            sample_count = imu.value().samples;
+        }
+    }
+    std::uint32_t faults = 0U;
+    const auto health = runtime.health();
+    if (health.is_ok())
+    {
+        faults = health.value().faults();
+    }
     std::printf("kicks=%u samples=%u faults=0x%08x\n",
                 static_cast<unsigned>(g_watchdog.kicks.load()),
-                imu != nullptr ? static_cast<unsigned>(imu->samples) : 0U,
-                static_cast<unsigned>(runtime.health().faults()));
+                static_cast<unsigned>(sample_count),
+                static_cast<unsigned>(faults));
     return 0;
 }

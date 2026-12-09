@@ -159,7 +159,8 @@ if (health.is_ok())
 - 统计本身在任务里执行,不屏蔽中断,开销是几次整数运算。
 - 同一个下标只由被统计的那个任务调 `begin` / `end`(单写者);`health()` 可以在任意任务里调。
 - `health()` 按值返回一份一致快照:下标越界返回 `OutOfRange`,写者正在发布、三次重试都没拿到稳定帧时返回 `Busy`。读者不会读到半更新的一帧,手里的副本也不会被后续 `begin` / `end` 改掉。
-- 快照用 seqlock 发布(与 `core::LatestValue` 同一机制),写者不关中断也不等待;读侧最多重试 `MAX_READ_ATTEMPTS` 次就返回,不阻塞也不自旋——监督任务优先级高于业务任务时,读者自旋会饿死写者。
+- 快照载荷使用 lock-free 原子字节发布,读侧最多重试 `MAX_READ_ATTEMPTS` 次就返回 `Busy`,不会和低优先级写者互相等待。
+- `period` 用于执行间隔与超时统计,`deadline` 用于看门狗报到期限。两项分别保存在 `TaskHealth` 中。
 - `reset()` 只在注册阶段调用,与 `begin` / `end` / `health` 并发时没有保护。
 
 ## 7. 看门狗监督
@@ -197,13 +198,12 @@ if (!supervisor.update(system::now(), watchdog, on_miss, &kick_status))
 static system::Runtime<8192U> runtime{
     system::RuntimeConfig{core::ms{1}, 4U, 5U, 1024U, 1024U, core::ms{10}}};
 
-auto samples = runtime.samples_mut();      // 登记入口,已启动返回 Busy
-auto health = runtime.health_mut();
-if (!samples.is_ok() || !health.is_ok()) { return 1; }
-
-samples.value()->add({"imu", core::ms{2}, core::ms{10}}, read_imu);
-health.value()->add({"imu_offline", core::ms{20}, false}, check_imu);
-health.value()->add({"rc_link", core::ms{50}, true}, check_link);
+if (!runtime.add_sample_channel({"imu", core::ms{2}, core::ms{10}}, read_imu).is_ok() ||
+    !runtime.add_health_source({"imu_offline", core::ms{20}, false}, check_imu).is_ok() ||
+    !runtime.add_health_source({"rc_link", core::ms{50}, true}, check_link).is_ok())
+{
+    return 1;
+}
 
 runtime.add_task({"control", core::ms{2}, core::ms{5}, 1024U, 3U,
                   system::TimerSource::Periodic, control_step});
@@ -213,14 +213,16 @@ const core::Status status = runtime.start(watchdog, core::ms{100});
 ```
 
 - 业务任务的周期等待、报到、耗时统计与停止都由 Runtime 负责;`entry` 只接收本拍的 `core::TimePoint`。
+- `start()` 先准备全部暂停任务,全部成功后才放行;准备失败会取消已创建的暂停任务并归还本次切出的内置任务栈,可安全重试或销毁 Runtime。
 - `Runtime` 只装 `StaticTask`:任务表、两张内置任务与栈池全部静态。契约外的动态 `Task` 不参与这条闭环,也不在 `Runtime` 的任何表里,见 [task.md](task.md)。
-- 内置监督任务按 `supervisor_period` 推进 `samples().step()`、`health().update()` 与 `watchdog().update()`。
+- 内置监督任务按 `supervisor_period` 推进内部采样、故障汇总与看门狗服务。
 - 内置安全任务以 `safe_priority` 等待故障与超期位图;`safe_priority` 必须高于所有业务任务与监督任务,否则 `start()` 返回 `InvalidArgument`。
 - 故障与超期只置位并唤醒安全任务,不在监督任务里直接做安全动作:监督任务被业务代码拖住时,安全动作仍然能抢占执行。
 - 安全回调收到两个位图:健康故障字与看门狗超期位图。两张表的位序各自独立,合并成一个字会互相覆盖。
 - 喂狗失败按故障上报:故障字最高位 `Runtime::WATCHDOG_FAULT` 置位,安全任务立刻接管。
-- `start()` 之前必须完成全部登记:启动后 `add_task()`、`samples_mut()`、`health_mut()` 与 `set_safe_state_handler()` 一律返回 `Busy`;只读访问器 `samples()` / `health()` / `watchdog()` 任何时刻都可用。优先级超出 `system::max_task_priority()` 时 `add_task()` 与 `start()` 返回 `OutOfRange`。
-- 登记入口 `samples_mut()` / `health_mut()` 返回 `core::Result<T *>`。启动后监督任务每拍都在遍历这两张表,再登记是数据竞争;看门狗表不提供登记入口,多一条没人报到的条目会让 `update()` 永不喂狗。
+- `start()` 之前必须完成全部登记:启动后 `add_task()`、`add_sample_channel()`、`add_health_source()`、`set_health_fault_handler()` 与 `set_safe_state_handler()` 一律返回 `Busy`。优先级超出 `system::max_task_priority()` 时 `add_task()` 与 `start()` 返回 `OutOfRange`。
+- `samples()` 和 `health()` 返回 `core::Result<Snapshot>`,不会暴露 Runtime 内部服务。快照读取最多尝试三次,并发写入时返回 `Busy`。看门狗表不提供登记入口,多一条没人报到的条目会让 `update()` 永不喂狗。
+- `set_health_fault_handler()` 绑定的用户回调由监督任务调用,Runtime 内部的安全故障上报仍会执行。
 - 锁存故障在启动后无法通过 `Runtime` 清除:`health()` 只读,`clear_latched()` 不可达,锁存语义因此是「置位后保持到复位或重新启动」。独立的 `HealthService` 实例不受此限制。
 - 栈从同一个栈池顺序切分,不经过堆;栈池不够时返回 `Overflow`。
 - `TimerSource::Hardware` 当前没有接入端口,登记即返回 `Unsupported`。
@@ -242,7 +244,8 @@ host::join_all();                            // 等所有已启动任务结束
 - `os.hpp` 的 `StaticTask` 入口是 `void()`,没有让出点,所以主机后端用线程而不是协作式调度。
 - `block_count()` 单调递增:测试先记标记,再 `wait_for_blocked()`,断言不依赖真实时间。
 - `wait_until_idle()` 判定「没有任务在跑,且没有任务已被唤醒还没恢复」:推进时钟前后各调一次,就能按节拍单步驱动整个 Runtime。
-- `PeriodicTimer` 直接用微秒当 tick,`period()` 原样往返;落后时不追帧,下一次 `wait()` 立刻返回。
+- `PeriodicTimer` 直接用 64 位微秒计数,`period()` 原样往返,长时间运行不会在 32 位微秒边界饱和。
+- 周期任务落后时会跳过已错过的节拍,等待下一个未来节拍,不会连续立即补跑积压周期。
 
 ## 10. 验证
 

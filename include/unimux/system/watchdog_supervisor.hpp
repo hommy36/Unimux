@@ -30,6 +30,7 @@
 #include "unimux/pal/ports/watchdog.hpp"
 #include "unimux/system/diagnostics/task_monitor.hpp"
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 
@@ -55,11 +56,25 @@ public:
      */
     [[nodiscard]] core::Result<std::size_t> add(const char *name, core::Duration deadline) noexcept
     {
-        if (name == nullptr || deadline <= core::Duration::zero())
+        return add(name, deadline, deadline);
+    }
+
+    /**
+     * @brief 登记任务周期与看门狗期限
+     * @param name 任务名
+     * @param period 期望执行周期
+     * @param deadline 多久没有报到判为超期
+     * @return 任务下标
+     */
+    [[nodiscard]] core::Result<std::size_t> add(const char *name, core::Duration period,
+                                                core::Duration deadline) noexcept
+    {
+        if (name == nullptr || period <= core::Duration::zero() ||
+            deadline <= core::Duration::zero())
         {
             return {core::StatusCode::InvalidArgument, core::Source::System};
         }
-        return monitor_.add(name, deadline);
+        return monitor_.add(name, period, deadline);
     }
 
     /**
@@ -96,7 +111,7 @@ public:
                 core::Status *kick_status = nullptr) noexcept
     {
         const std::uint32_t missed = missed_at(now);
-        last_missed_ = missed;
+        last_missed_.store(missed);
         if (missed != 0U)
         {
             if (on_miss.is_valid())
@@ -131,7 +146,7 @@ public:
                 continue;
             }
             const TaskHealth &task = health.value();
-            if (task.runs == 0U || now - task.last_start > task.period)
+            if (task.runs == 0U || now - task.last_start > task.deadline)
             {
                 missed |= std::uint32_t{1U} << index;
             }
@@ -145,7 +160,7 @@ public:
      */
     [[nodiscard]] std::uint32_t last_missed() const noexcept
     {
-        return last_missed_;
+        return last_missed_.load();
     }
 
     /**
@@ -172,11 +187,11 @@ public:
     void reset() noexcept
     {
         monitor_.reset();
-        last_missed_ = 0U;
+        last_missed_.store(0U);
     }
 
 private:
     TaskMonitor monitor_{};           ///< 期限与执行统计的唯一来源
-    std::uint32_t last_missed_{0U};    ///< 最近一次判定的超期位图
+    std::atomic<std::uint32_t> last_missed_{0U};    ///< 最近一次判定的超期位图
 };
 }    // namespace unimux::system

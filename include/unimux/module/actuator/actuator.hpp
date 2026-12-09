@@ -123,8 +123,9 @@ public:
      * @details 反馈无效返回 NotReady,超过 online_timeout 返回 Timeout,
      *          dt 非法返回 InvalidArgument,计算结果非有限返回 OutOfRange;
      *          这些情况下命令置为不输出。Coast 模式返回 Ok,但 is_active 为 false。
-     * @details 反馈的 version 与上一拍相同时返回 NotReady,命令保持上一拍的值不清空:
-     *          重复帧不是故障,清零会让力矩在两帧之间掉一拍。
+     * @details 反馈仍在 online_timeout 内且 version 与上一拍相同时返回 NotReady,
+     *          命令保持上一拍的值不清空:重复帧不是故障,清零会让力矩在两帧之间掉一拍。
+     *          反馈超时优先于重复帧判定,返回 Timeout 并清空命令。
      *          version 为 0 表示装配层没填版本,不做这项检查。
      * @param target 本拍目标,只用当前模式需要的字段
      * @param feedback 驱动侧反馈,单圈位置在此展开为多圈

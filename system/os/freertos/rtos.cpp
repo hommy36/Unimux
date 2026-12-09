@@ -227,7 +227,7 @@ StaticTask::StaticTask(const char *name, TaskFunction function,
 {
 }
 
-core::Status StaticTask::start() noexcept
+core::Status StaticTask::prepare() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -248,10 +248,51 @@ core::Status StaticTask::start() noexcept
             ? static_cast<UBaseType_t>(priority_)
             : static_cast<UBaseType_t>(configMAX_PRIORITIES - 1);
 
+    // 暂停调度器覆盖创建和挂起,确保新任务不会在 prepare() 返回前执行。
+    vTaskSuspendAll();
     handle_ = xTaskCreateStatic(&StaticTask::trampoline, name_, depth, this, priority,
                                 static_cast<StackType_t *>(stack_),
                                 reinterpret_cast<StaticTask_t *>(storage_));
+    if (handle_ != nullptr)
+    {
+        vTaskSuspend(static_cast<TaskHandle_t>(handle_));
+        prepared_ = true;
+    }
+    (void)xTaskResumeAll();
     return handle_ != nullptr ? core::Ok : core::Status{StatusCode::PlatformError, Source::System};
+}
+
+void StaticTask::resume() noexcept
+{
+    if (handle_ == nullptr || !prepared_)
+    {
+        return;
+    }
+    prepared_ = false;
+    vTaskResume(static_cast<TaskHandle_t>(handle_));
+}
+
+void StaticTask::cancel() noexcept
+{
+    if (handle_ == nullptr || !prepared_)
+    {
+        return;
+    }
+    vTaskSuspendAll();
+    vTaskDelete(static_cast<TaskHandle_t>(handle_));
+    handle_ = nullptr;
+    prepared_ = false;
+    (void)xTaskResumeAll();
+}
+
+core::Status StaticTask::start() noexcept
+{
+    const core::Status status = prepare();
+    if (status.is_ok())
+    {
+        resume();
+    }
+    return status;
 }
 
 bool StaticTask::is_started() const noexcept
@@ -284,7 +325,7 @@ void PeriodicTimer::set_period(core::Duration period) noexcept
 
 core::Duration PeriodicTimer::period() const noexcept
 {
-    return from_ticks(period_ticks_);
+    return from_ticks(static_cast<std::uint32_t>(period_ticks_));
 }
 
 void PeriodicTimer::wait() noexcept
@@ -299,8 +340,19 @@ void PeriodicTimer::wait() noexcept
         last_wake_ = static_cast<std::uint32_t>(xTaskGetTickCount());
         is_started_ = true;
     }
+    const TickType_t period = static_cast<TickType_t>(period_ticks_);
+    if (period == 0U)
+    {
+        taskYIELD();
+        return;
+    }
     TickType_t last = static_cast<TickType_t>(last_wake_);
-    vTaskDelayUntil(&last, static_cast<TickType_t>(period_ticks_));
+    const TickType_t elapsed = static_cast<TickType_t>(xTaskGetTickCount() - last);
+    if (elapsed >= period)
+    {
+        last += static_cast<TickType_t>(elapsed / period) * period;
+    }
+    vTaskDelayUntil(&last, period);
     last_wake_ = static_cast<std::uint32_t>(last);
 }
 }    // namespace unimux::system

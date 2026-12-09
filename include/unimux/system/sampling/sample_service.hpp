@@ -18,12 +18,13 @@
  *       step 只在同一个任务里调用,调用间隔不大于最小采样周期;
  *       周期按绝对节拍推进,错过就跳过,不补发也不累积漂移;
  *       回调返回 false 表示这一拍没有有效样本,例如设备没出新帧,不单独计错误;
- *       健康查询默认与 step 同任务,跨任务读取时由项目用 Snapshot 发布;
+ *       跨任务读取健康状态时使用 snapshot(),避免返回可能被改写的内部对象;
  *       全部静态分配,不建任务。
  */
 #pragma once
 
 #include "unimux/core/callback.hpp"
+#include "unimux/core/latest_value.hpp"
 #include "unimux/core/result.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
@@ -68,6 +69,62 @@ public:
     static constexpr std::size_t MAX_CHANNELS = 8U;    ///< 可登记的通道数上限
 
     /**
+     * @brief 跨任务读取用的按值快照
+     */
+    struct Snapshot
+    {
+        struct Channel
+        {
+            SampleHealth health{};
+            core::Duration timeout{};
+        };
+
+        Channel channels[MAX_CHANNELS]{};
+        std::size_t channel_count{0U};
+
+        [[nodiscard]] std::size_t count() const noexcept
+        {
+            return channel_count;
+        }
+
+        [[nodiscard]] bool is_online(std::size_t index, core::TimePoint now) const noexcept
+        {
+            if (index >= channel_count)
+            {
+                return false;
+            }
+            const Channel &channel = channels[index];
+            return channel.health.has_data &&
+                   !core::is_stale(channel.health.last_sample, now, channel.timeout);
+        }
+
+        [[nodiscard]] bool all_online(core::TimePoint now) const noexcept
+        {
+            if (channel_count == 0U)
+            {
+                return false;
+            }
+            for (std::size_t index = 0U; index < channel_count; ++index)
+            {
+                if (!is_online(index, now))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        [[nodiscard]] core::Result<SampleHealth> health(std::size_t index) const noexcept
+        {
+            if (index >= channel_count)
+            {
+                return {core::StatusCode::OutOfRange, core::Source::System};
+            }
+            return channels[index].health;
+        }
+    };
+
+    /**
      * @brief 登记一个采样通道
      * @param config 通道配置
      * @param function 采样回调
@@ -95,6 +152,7 @@ public:
         slot.config = config;
         slot.function = function;
         slot.health.name = config.name;
+        published_health_[count_].publish(slot.health);
         return count_++;
     }
 
@@ -142,6 +200,7 @@ public:
                 slot.health.last_sample = now;
                 slot.health.has_data = true;
                 ++slot.health.samples;
+                published_health_[index].publish(slot.health);
             }
         }
     }
@@ -158,9 +217,14 @@ public:
         {
             return false;
         }
-        const Slot &slot = slots_[index];
-        return slot.health.has_data &&
-               !core::is_stale(slot.health.last_sample, now, slot.config.timeout);
+        core::LatestValue<SampleHealth>::Reading reading{};
+        if (!published_health_[index].try_read_with_version(reading, 3U))
+        {
+            return false;
+        }
+        const SampleHealth &health = reading.value;
+        return health.has_data &&
+               !core::is_stale(health.last_sample, now, slots_[index].config.timeout);
     }
 
     /**
@@ -204,6 +268,27 @@ public:
     }
 
     /**
+     * @brief 读取跨任务安全的采样状态快照
+     * @return 每个通道的健康值与离线期限副本
+     */
+    [[nodiscard]] core::Result<Snapshot> snapshot() const noexcept
+    {
+        Snapshot snapshot{};
+        snapshot.channel_count = count_;
+        for (std::size_t index = 0U; index < count_; ++index)
+        {
+            core::LatestValue<SampleHealth>::Reading reading{};
+            if (!published_health_[index].try_read_with_version(reading, 3U))
+            {
+                return {core::StatusCode::Busy, core::Source::System};
+            }
+            snapshot.channels[index].health = reading.value;
+            snapshot.channels[index].timeout = slots_[index].config.timeout;
+        }
+        return snapshot;
+    }
+
+    /**
      * @brief 清空全部登记与运行状态
      */
     void reset() noexcept
@@ -229,6 +314,7 @@ private:
     };
 
     Slot slots_[MAX_CHANNELS]{};    ///< 通道表
+    core::LatestValue<SampleHealth> published_health_[MAX_CHANNELS]{};    ///< 跨任务健康快照
     std::size_t count_{0U};         ///< 已登记通道数
     bool is_started_{false};        ///< 是否已启动
 };

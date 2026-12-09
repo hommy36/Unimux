@@ -75,6 +75,8 @@ struct HostMutex
 
 struct HostTask
 {
+    bool released{false};
+    bool cancelled{false};
     bool finished{false};
 };
 
@@ -199,21 +201,14 @@ bool wait_until_locked(std::unique_lock<std::mutex> &lock,
 }
 
 // 主机后端直接用微秒当 tick:period() 能原样往返,不引入 tick 换算误差。
-std::uint32_t to_ticks(unimux::core::Duration duration) noexcept
+std::int64_t to_ticks(unimux::core::Duration duration) noexcept
 {
-    if (duration <= unimux::core::Duration::zero())
-    {
-        return 0U;
-    }
-    const std::int64_t us = duration.count();
-    return us > static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max())
-               ? std::numeric_limits<std::uint32_t>::max()
-               : static_cast<std::uint32_t>(us);
+    return duration.count() > 0 ? duration.count() : 0;
 }
 
-unimux::core::Duration from_ticks(std::uint32_t ticks) noexcept
+unimux::core::Duration from_ticks(std::int64_t ticks) noexcept
 {
-    return unimux::core::Duration{static_cast<std::int64_t>(ticks)};
+    return unimux::core::Duration{ticks};
 }
 }    // namespace
 
@@ -467,7 +462,7 @@ StaticTask::StaticTask(const char *name, TaskFunction function,
 {
 }
 
-core::Status StaticTask::start() noexcept
+core::Status StaticTask::prepare() noexcept
 {
     using core::Source;
     using core::StatusCode;
@@ -490,12 +485,62 @@ core::Status StaticTask::start() noexcept
         }
         g_tasks[g_task_count++] = record;
         handle_ = record;
+        prepared_ = true;
         // 线程可能还没被调度,先算作在跑:否则 wait_until_idle() 会在它启动前就返回。
         ++g_busy_tasks;
     }
     // 线程创建失败会直接终止:框架不抛异常,主机后端也不做降级。
     std::thread(&StaticTask::trampoline, this).detach();
     return core::Ok;
+}
+
+void StaticTask::resume() noexcept
+{
+    std::lock_guard lock(g_mutex);
+    if (handle_ == nullptr || !prepared_)
+    {
+        return;
+    }
+    static_cast<HostTask *>(handle_)->released = true;
+    prepared_ = false;
+    wake_all();
+}
+
+void StaticTask::cancel() noexcept
+{
+    std::unique_lock lock(g_mutex);
+    if (handle_ == nullptr || !prepared_)
+    {
+        return;
+    }
+
+    auto *record = static_cast<HostTask *>(handle_);
+    record->cancelled = true;
+    wake_all();
+    g_observer_cv.wait(lock, [record]
+                       { return record->finished; });
+
+    for (std::size_t index = 0U; index < g_task_count; ++index)
+    {
+        if (g_tasks[index] == record)
+        {
+            g_tasks[index] = g_tasks[--g_task_count];
+            g_tasks[g_task_count] = nullptr;
+            break;
+        }
+    }
+    handle_ = nullptr;
+    prepared_ = false;
+}
+
+core::Status StaticTask::start() noexcept
+{
+    const core::Status status = prepare();
+    if (status.is_ok())
+    {
+        resume();
+    }
+    return status;
 }
 
 bool StaticTask::is_started() const noexcept
@@ -508,6 +553,24 @@ void StaticTask::trampoline(void *context) noexcept
 {
     auto *task = static_cast<StaticTask *>(context);
     t_is_task_thread = true;
+
+    {
+        std::unique_lock lock(g_mutex);
+        auto *record = static_cast<HostTask *>(task->handle_);
+        while (!record->released && !record->cancelled)
+        {
+            park(lock);
+        }
+        if (record->cancelled)
+        {
+            record->finished = true;
+            task->handle_ = nullptr;
+            --g_busy_tasks;
+            g_observer_cv.notify_all();
+            return;
+        }
+    }
+
     task->function_();
 
     std::lock_guard lock(g_mutex);
@@ -550,10 +613,27 @@ void PeriodicTimer::wait() noexcept
         last_wake_ = to_ticks(now_locked().time_since_epoch());
         is_started_ = true;
     }
-    // 绝对节拍:落后时不追帧,下一次 wait 立刻返回,掉帧交给 TaskMonitor 统计。
-    const core::TimePoint next =
-        core::TimePoint{} + from_ticks(last_wake_) + from_ticks(period_ticks_);
-    last_wake_ = to_ticks(next.time_since_epoch());
+    // 绝对节拍:落后时跳过已错过的节拍,等待下一个未来节拍。
+    const std::int64_t maximum = std::numeric_limits<std::int64_t>::max();
+    std::int64_t next_ticks = last_wake_ > maximum - period_ticks_
+                                  ? maximum
+                                  : last_wake_ + period_ticks_;
+    const std::int64_t now_ticks = to_ticks(now_locked().time_since_epoch());
+    if (next_ticks <= now_ticks)
+    {
+        const std::int64_t missed = (now_ticks - next_ticks) / period_ticks_ + 1;
+        const std::int64_t available = maximum - next_ticks;
+        if (missed > available / period_ticks_)
+        {
+            next_ticks = maximum;
+        }
+        else
+        {
+            next_ticks += missed * period_ticks_;
+        }
+    }
+    const core::TimePoint next{from_ticks(next_ticks)};
+    last_wake_ = next_ticks;
     (void)wait_until_locked(lock, next, []
                             { return false; });
 }

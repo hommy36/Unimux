@@ -114,7 +114,7 @@ if (!sampler.all_online(now)) { /* 离线处理 */ }
 
 - CAN 主动上报的设备（功率计、CAN 型 ToF）不进这张表，由路由器 `feed()` 直接写快照
 - 恢复流程不在本服务内，后续由 Module/Health 依据 `health()` 编排
-- 健康查询默认与 `step` 同任务；跨任务读取时由项目用 `Snapshot` 发布
+- `SampleService` 的状态快照可跨任务读取。`Runtime::samples()` 返回按值快照,读取遇到并发发布时返回 `Busy`
 
 ## 5. 验证
 

@@ -440,21 +440,37 @@ void test_runtime_rejects()
     // 启动前登记入口都可用
     static Runtime<8192U> started{runtime_config()};
     CHECK(started.add_task(valid).is_ok());
-    CHECK(started.samples_mut().is_ok());
-    CHECK(started.health_mut().is_ok());
+    CHECK(started.add_sample_channel({"startup_sample", milliseconds{1}, milliseconds{10}},
+                                     [](TimePoint)
+                                     { return true; })
+              .is_ok());
+    CHECK(started.add_health_source({"startup_health", milliseconds{0}, false},
+                                    [](TimePoint)
+                                    { return false; })
+              .is_ok());
     CHECK(started.set_safe_state_handler(nullptr).is_ok());
     CHECK(started.start(watchdog, milliseconds{50}).is_ok());
 
     // 启动后只读:登记入口与安全回调改绑一律 Busy,也不能重复启动
     CHECK(started.add_task(valid).status().code == unimux::core::StatusCode::Busy);
-    CHECK(started.samples_mut().status().code == unimux::core::StatusCode::Busy);
-    CHECK(started.health_mut().status().code == unimux::core::StatusCode::Busy);
+    CHECK(started.add_sample_channel({}, {}).status().code == unimux::core::StatusCode::Busy);
+    CHECK(started.add_health_source({}, {}).status().code == unimux::core::StatusCode::Busy);
     CHECK(started.set_safe_state_handler(nullptr).code == unimux::core::StatusCode::Busy);
     CHECK(started.start(watchdog, milliseconds{50}).code == unimux::core::StatusCode::Busy);
 
     // 只读访问器启动后照常可用
-    CHECK_EQ(started.samples().count(), 0U);
-    CHECK_EQ(started.health().count(), 0U);
+    const auto started_samples = started.samples();
+    const auto started_health = started.health();
+    CHECK(started_samples.is_ok());
+    CHECK(started_health.is_ok());
+    if (started_samples.is_ok())
+    {
+        CHECK_EQ(started_samples.value().count(), 1U);
+    }
+    if (started_health.is_ok())
+    {
+        CHECK_EQ(started_health.value().count(), 1U);
+    }
     CHECK_EQ(started.watchdog().count(), 1U);
 
     stop_runtime(started);
@@ -485,17 +501,13 @@ void test_runtime_periodic()
                             }}).is_ok());
 
     // 采样与故障汇总都由监督任务驱动
-    const auto sample_service = runtime.samples_mut();
-    CHECK(sample_service.is_ok());
-    if (sample_service.is_ok())
-    {
-        CHECK(sample_service.value()->add({"imu", milliseconds{1}, milliseconds{10}},
-                                          [&samples](TimePoint)
-                                          {
-                                              samples.fetch_add(1);
-                                              return true;
-                                          }).is_ok());
-    }
+    CHECK(runtime.add_sample_channel({"imu", milliseconds{1}, milliseconds{10}},
+                                     [&samples](TimePoint)
+                                     {
+                                         samples.fetch_add(1);
+                                         return true;
+                                     })
+              .is_ok());
 
     FakeWatchdog watchdog;
     SafeLog log;
@@ -515,7 +527,12 @@ void test_runtime_periodic()
     CHECK_EQ(samples.load(), 40);
     CHECK_EQ(log.calls.load(), 0);
     CHECK_EQ(watchdog.kicks.load(), 40);
-    CHECK(runtime.samples().is_online(0U, now()));
+    const auto sample_snapshot = runtime.samples();
+    CHECK(sample_snapshot.is_ok());
+    if (sample_snapshot.is_ok())
+    {
+        CHECK(sample_snapshot.value().is_online(0U, now()));
+    }
 
     const auto fast = runtime.watchdog().monitor().health(0U);
     CHECK(fast.is_ok());
@@ -587,16 +604,12 @@ void test_runtime_health_fault()
                             }}).is_ok());
 
     std::atomic<bool> link_down{false};
-    const auto health_service = runtime.health_mut();
-    CHECK(health_service.is_ok());
-    if (health_service.is_ok())
-    {
-        CHECK(health_service.value()->add({"rc_link", milliseconds{2}, true},
-                                          [&link_down](TimePoint)
-                                          {
-                                              return link_down.load();
-                                          }).is_ok());
-    }
+    CHECK(runtime.add_health_source({"rc_link", milliseconds{2}, true},
+                                    [&link_down](TimePoint)
+                                    {
+                                        return link_down.load();
+                                    })
+              .is_ok());
 
     FakeWatchdog watchdog;
     SafeLog log;
@@ -610,7 +623,12 @@ void test_runtime_health_fault()
         step_clock(milliseconds{1});
     }
     CHECK_EQ(log.calls.load(), 0);
-    CHECK(runtime.health().is_ok());
+    const auto initial_health = runtime.health();
+    CHECK(initial_health.is_ok());
+    if (initial_health.is_ok())
+    {
+        CHECK(initial_health.value().is_ok());
+    }
 
     // 去抖 2 ms:t = 4 ms 起报故障,t = 6 ms 置位
     link_down.store(true);
@@ -622,8 +640,13 @@ void test_runtime_health_fault()
     CHECK(log.calls.load() >= 1);
     CHECK_EQ(log.faults.load(), 1U);
     CHECK_EQ(log.missed.load(), 0U);
-    CHECK_EQ(runtime.health().faults(), 1U);
-    CHECK(!runtime.health().is_ok());
+    const auto faulted_health = runtime.health();
+    CHECK(faulted_health.is_ok());
+    if (faulted_health.is_ok())
+    {
+        CHECK_EQ(faulted_health.value().faults(), 1U);
+        CHECK(!faulted_health.value().is_ok());
+    }
 
     stop_runtime(runtime);
     CHECK_EQ(host::running_tasks(), 0U);

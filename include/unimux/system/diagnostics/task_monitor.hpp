@@ -14,17 +14,16 @@
  * @date 2026-12-06
  * @details 约定:begin 与 end 由被统计的任务自己调用,时间戳来自同一个单调时钟;
  *          同一个下标只有一个写者,读侧可以在别的任务里随时取快照。
- * @details 发布用 seqlock,机制与 core::LatestValue 相同:写者在自己独占的副本上改完整帧,
- *          再整份发布到读者可见的那份,写前后各推进一次序号,读者比对序号拿一致快照。
+ * @details 写者独占 staging_ 中的一个下标,公开副本由 core::LatestValue 发布。
+ *          载荷按字节使用 lock-free 原子对象,避免普通对象的并发读写数据竞争。
  *          区别只在读侧:最多重试 MAX_READ_ATTEMPTS 次,仍不一致就返回 Busy,
- *          不阻塞也不自旋。不直接用 core::LatestValue 是因为它的 read() 无限自旋,
- *          而 Runtime 里监督任务的优先级高于业务任务,读者自旋会饿死写者,双方死锁。
+ *          不阻塞也不自旋。
  */
 #pragma once
+#include "unimux/core/latest_value.hpp"
 #include "unimux/core/result.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
@@ -38,7 +37,8 @@ namespace unimux::system
 struct TaskHealth
 {
     const char *name{nullptr};              ///< 任务名,生命周期需覆盖统计期
-    core::Duration period{};                ///< 期望周期
+    core::Duration period{};                ///< 任务期望周期,用于执行间隔统计
+    core::Duration deadline{};              ///< 看门狗期限,用于超期判断
     core::TimePoint start{};                ///< 本轮开始时刻
     core::TimePoint last_start{};           ///< 上一轮开始时刻
     core::Duration last_interval{};         ///< 上一轮与上一轮的间隔
@@ -56,7 +56,7 @@ struct TaskHealth
 class TaskMonitor
 {
     static_assert(std::is_trivially_copyable_v<TaskHealth>,
-                  "TaskHealth 必须可平凡复制:seqlock 的拷贝不能有副作用");
+                  "TaskHealth 必须可平凡复制:原子快照需要按对象表示复制");
 
 public:
     static constexpr std::size_t MAX_TASKS = 8U;    ///< 可登记的任务数上限
@@ -72,10 +72,23 @@ public:
     /**
      * @brief 登记一个任务
      * @param name 任务名
-     * @param period 期望周期,用于超时判定
+     * @param period 期望周期,用于执行间隔统计
      * @return 任务下标;表已满返回 Overflow
      */
     [[nodiscard]] core::Result<std::size_t> add(const char *name, core::Duration period) noexcept
+    {
+        return add(name, period, period);
+    }
+
+    /**
+     * @brief 登记任务周期与看门狗期限
+     * @param name 任务名
+     * @param period 期望周期,用于执行间隔统计
+     * @param deadline 多久没有报到判为超期
+     * @return 任务下标;表已满返回 Overflow
+     */
+    [[nodiscard]] core::Result<std::size_t> add(const char *name, core::Duration period,
+                                                core::Duration deadline) noexcept
     {
         if (count_ >= MAX_TASKS)
         {
@@ -84,6 +97,7 @@ public:
         TaskHealth task{};
         task.name = name;
         task.period = period;
+        task.deadline = deadline;
         staging_[count_] = task;
         publish(count_, task);
         return count_++;
@@ -157,19 +171,10 @@ public:
         {
             return {core::StatusCode::OutOfRange, core::Source::System};
         }
-        for (int attempt = 0; attempt < MAX_READ_ATTEMPTS; ++attempt)
+        core::LatestValue<TaskHealth>::Reading snapshot{};
+        if (published_[index].try_read_with_version(snapshot, MAX_READ_ATTEMPTS))
         {
-            const std::uint32_t before = seq_[index].load(std::memory_order_acquire);
-            if ((before & 1U) != 0U)
-            {
-                continue;    // 写者正在发布,这一轮没有稳定帧
-            }
-            const TaskHealth snapshot = published_[index];
-            std::atomic_thread_fence(std::memory_order_acquire);
-            if (seq_[index].load(std::memory_order_relaxed) == before)
-            {
-                return snapshot;
-            }
+            return snapshot.value;
         }
         return {core::StatusCode::Busy, core::Source::System};
     }
@@ -202,21 +207,15 @@ private:
      * @brief 整份发布一帧
      * @param index 任务下标
      * @param value 要发布的内容
-     * @note 序号为奇数表示正在写,偶数表示内容稳定。
+     * @note 载荷按字节使用 lock-free 原子对象发布。
      */
     void publish(std::size_t index, const TaskHealth &value) noexcept
     {
-        const std::uint32_t seq = seq_[index].load(std::memory_order_relaxed);
-        seq_[index].store(seq + 1U, std::memory_order_relaxed);
-        std::atomic_thread_fence(std::memory_order_release);
-        published_[index] = value;
-        std::atomic_thread_fence(std::memory_order_release);
-        seq_[index].store(seq + 2U, std::memory_order_release);
+        published_[index].publish(value);
     }
 
     TaskHealth staging_[MAX_TASKS]{};       ///< 写者独占,只有被统计的那个任务改
-    TaskHealth published_[MAX_TASKS]{};     ///< 读者可见,只在 publish() 里整份替换
-    std::atomic<std::uint32_t> seq_[MAX_TASKS]{};    ///< 每个下标的发布序号
+    core::LatestValue<TaskHealth> published_[MAX_TASKS]{};    ///< 读者可见的原子快照
     std::size_t count_{0U};                          ///< 已登记任务数
 };
 }    // namespace unimux::system

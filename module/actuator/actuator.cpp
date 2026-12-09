@@ -58,16 +58,16 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
         command_ = ActuatorCommand{};
         return {core::StatusCode::NotReady, core::Source::Module};
     }
-    // 重复帧:这一拍没有新反馈,再算一遍会让积分项按同一段 dt 累加两次。
-    // 命令保持上一拍的值,不清空。
-    if (feedback.version != 0U && feedback.version == last_feedback_version_)
-    {
-        return {core::StatusCode::NotReady, core::Source::Module};
-    }
     if (core::is_stale(feedback.timestamp, now, params_.online_timeout))
     {
         command_ = ActuatorCommand{};
         return {core::StatusCode::Timeout, core::Source::Module};
+    }
+    // 重复帧:这一拍没有新反馈,再算一遍会让积分项按同一段 dt 累加两次。
+    // 新鲜度仍在有效期内时,命令保持上一拍的值,不清空。
+    if (feedback.version != 0U && feedback.version == last_feedback_version_)
+    {
+        return {core::StatusCode::NotReady, core::Source::Module};
     }
     // 控制律按秒工作,边界上换算一次;Duration 是整数微秒,不会有累加漂移。
     const float dt_s = std::chrono::duration<float>{dt}.count();

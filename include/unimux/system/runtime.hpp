@@ -99,6 +99,8 @@ public:
 
     /// 安全回调;故障字与超期位图分开传,两张表的位序各自独立
     using SafeStateHandler = core::Callback<void(std::uint32_t faults, std::uint32_t missed) noexcept>;
+    /// 用户故障通知;Runtime 内部安全通知始终保留
+    using HealthFaultHandler = HealthService::FaultHandler;
 
     /**
      * @brief 构造运行时
@@ -115,6 +117,10 @@ public:
         health_.set_on_fault([this](std::uint32_t faults) noexcept
                              {
                                  raise_fault(faults);
+                                 if (health_fault_handler_.is_valid())
+                                 {
+                                     health_fault_handler_(faults);
+                                 }
                              });
     }
 
@@ -167,7 +173,8 @@ public:
         }
 
         // 两张表按同一个顺序追加,下标一一对应;上面的 count_ 检查已经挡住表满。
-        const core::Result<std::size_t> registered = watchdog_.add(config.name, config.deadline);
+        const core::Result<std::size_t> registered =
+            watchdog_.add(config.name, config.period, config.deadline);
         if (!registered.is_ok())
         {
             return registered;
@@ -177,6 +184,40 @@ public:
         slot.config = config;
         slot.stack = stack;
         return count_++;
+    }
+
+    /**
+     * @brief 登记一个采样通道
+     * @param config 通道配置
+     * @param function 采样回调
+     * @return 通道下标;Runtime 启动后返回 Busy
+     */
+    [[nodiscard]] core::Result<std::size_t>
+    add_sample_channel(const SampleChannelConfig &config,
+                       SampleService::SampleFunction function) noexcept
+    {
+        if (is_started_)
+        {
+            return {core::StatusCode::Busy, core::Source::System};
+        }
+        return samples_.add(config, function);
+    }
+
+    /**
+     * @brief 登记一个故障源
+     * @param config 故障源配置
+     * @param check 故障检查回调
+     * @return 故障源下标;Runtime 启动后返回 Busy
+     */
+    [[nodiscard]] core::Result<std::size_t>
+    add_health_source(const HealthSourceConfig &config,
+                      HealthService::CheckFunction check) noexcept
+    {
+        if (is_started_)
+        {
+            return {core::StatusCode::Busy, core::Source::System};
+        }
+        return health_.add(config, check);
     }
 
     /**
@@ -236,22 +277,19 @@ public:
             return {StatusCode::InvalidArgument, Source::System};
         }
 
+        const std::size_t pool_used_before_start = pool_used_;
         void *supervisor_stack = carve(config_.supervisor_stack_bytes);
         if (supervisor_stack == nullptr)
         {
+            pool_used_ = pool_used_before_start;
             return {StatusCode::Overflow, Source::System};
         }
         void *safe_stack = carve(config_.safe_stack_bytes);
         if (safe_stack == nullptr)
         {
+            pool_used_ = pool_used_before_start;
             return {StatusCode::Overflow, Source::System};
         }
-
-        // 看门狗不在这里武装:start() 通常在调度器启动前调用,武装后到监督任务第一次喂狗
-        // 之间的初始化时间会算进超时,慢一点就直接复位。武装改由监督任务首拍完成,
-        // 采样与报到基线也一并挪过去,见 run_supervisor()。
-        watchdog_port_ = &watchdog;
-        watchdog_timeout_ = watchdog_timeout;
 
         for (std::size_t index = 0U; index < count_; ++index)
         {
@@ -273,24 +311,47 @@ public:
         // 上一次失败留下的停止标志必须清掉,否则重试启动的任务会立刻退出。
         stop_requested_.store(false);
 
-        // 启动顺序:安全任务、监督任务、业务任务。
-        core::Status status = task_at(SAFE_INDEX)->start();
+        // 先创建全部暂停任务。只有所有后端资源都准备成功后才放行任何任务,
+        // 避免中途失败时已有任务继续引用 Runtime。
+        std::size_t prepared_indices[TASK_SLOTS]{};
+        std::size_t prepared_count = 0U;
+        core::Status status = core::Ok;
+        const auto prepare_task = [&](std::size_t index)
+        {
+            status = task_at(index)->prepare();
+            if (status.is_ok())
+            {
+                prepared_indices[prepared_count++] = index;
+            }
+        };
+
+        // 准备顺序保留原有的安全任务、监督任务、业务任务顺序。
+        prepare_task(SAFE_INDEX);
         if (status.is_ok())
         {
-            status = task_at(SUPERVISOR_INDEX)->start();
+            prepare_task(SUPERVISOR_INDEX);
         }
         for (std::size_t index = 0U; status.is_ok() && index < count_; ++index)
         {
-            status = task_at(index)->start();
+            prepare_task(index);
         }
         if (!status.is_ok())
         {
-            // 已经启动的任务按协作式停止退出;调用方等它们结束后再销毁 Runtime。
-            request_stop();
+            while (prepared_count > 0U)
+            {
+                task_at(prepared_indices[--prepared_count])->cancel();
+            }
+            pool_used_ = pool_used_before_start;
             return status;
         }
 
+        watchdog_port_ = &watchdog;
+        watchdog_timeout_ = watchdog_timeout;
         is_started_ = true;
+        for (std::size_t index = 0U; index < prepared_count; ++index)
+        {
+            task_at(prepared_indices[index])->resume();
+        }
         return core::Ok;
     }
 
@@ -323,21 +384,21 @@ public:
     }
 
     /**
-     * @brief 读取采样服务
-     * @return 只读引用,任何时刻都可用,包括 start() 之后
+     * @brief 读取采样服务的按值快照
+     * @return 通道健康状态副本,可从其他任务读取
      */
-    [[nodiscard]] const SampleService &samples() const noexcept
+    [[nodiscard]] core::Result<SampleService::Snapshot> samples() const noexcept
     {
-        return samples_;
+        return samples_.snapshot();
     }
 
     /**
-     * @brief 读取故障汇总服务
-     * @return 只读引用,任何时刻都可用
+     * @brief 读取故障汇总的按值快照
+     * @return 故障字与各故障源状态副本,可从其他任务读取
      */
-    [[nodiscard]] const HealthService &health() const noexcept
+    [[nodiscard]] core::Result<HealthService::Snapshot> health() const noexcept
     {
-        return health_;
+        return health_.snapshot();
     }
 
     /**
@@ -350,33 +411,19 @@ public:
     }
 
     /**
-     * @brief 取得采样服务的登记入口
-     * @return 可变指针;已启动返回 Busy
-     * @note 只在 start() 之前可用。启动后监督任务每拍都在遍历采样表,
-     *       再登记就是数据竞争。
+     * @brief 绑定用户故障通知
+     * @param handler 回调,传空回调即解绑
+     * @return 已启动返回 Busy
+     * @note 由监督任务调用。Runtime 自身的安全通知不会被此回调替换。
      */
-    [[nodiscard]] core::Result<SampleService *> samples_mut() noexcept
+    [[nodiscard]] core::Status set_health_fault_handler(HealthFaultHandler handler) noexcept
     {
         if (is_started_)
         {
             return {core::StatusCode::Busy, core::Source::System};
         }
-        return &samples_;
-    }
-
-    /**
-     * @brief 取得故障汇总服务的登记入口
-     * @return 可变指针;已启动返回 Busy
-     * @note 只在 start() 之前可用,理由同 samples_mut()。
-     *       看门狗表不提供登记入口:多一条没人报到的条目会让 update() 永不喂狗。
-     */
-    [[nodiscard]] core::Result<HealthService *> health_mut() noexcept
-    {
-        if (is_started_)
-        {
-            return {core::StatusCode::Busy, core::Source::System};
-        }
-        return &health_;
+        health_fault_handler_ = handler;
+        return core::Ok;
     }
 
     /**
@@ -605,6 +652,7 @@ private:
     RuntimeConfig config_;                              ///< 内置任务配置
     WatchdogSupervisor::FaultHandler on_miss_;          ///< 超期回调,内部转发到 raise_miss
     SafeStateHandler safe_handler_;                     ///< 安全动作
+    HealthFaultHandler health_fault_handler_{};         ///< 用户故障通知
     SampleService samples_;                             ///< 采样调度
     HealthService health_;                              ///< 故障汇总
     WatchdogSupervisor watchdog_;                       ///< 看门狗监督

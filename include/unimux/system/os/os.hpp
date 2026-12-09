@@ -231,7 +231,27 @@ public:
     StaticTask &operator=(const StaticTask &) = delete;
 
     /**
-     * @brief 启动任务
+     * @brief 创建并暂停任务
+     * @return 已创建返回 Busy;入口、栈或栈长非法返回 InvalidArgument;
+     *         后端建任务失败返回 PlatformError
+     * @note 成功后任务尚未执行,必须调用 resume() 放行或 cancel() 取消。
+     */
+    [[nodiscard]] core::Status prepare() noexcept;
+
+    /**
+     * @brief 放行已准备的任务
+     * @note prepare() 成功后调用;后端不会在此步骤分配资源或失败。
+     */
+    void resume() noexcept;
+
+    /**
+     * @brief 取消尚未放行的任务
+     * @note 仅用于回滚 prepare() 成功、resume() 尚未调用的任务。
+     */
+    void cancel() noexcept;
+
+    /**
+     * @brief 创建并启动任务
      * @return 已启动返回 Busy;入口、栈或栈长非法返回 InvalidArgument;
      *         后端建任务失败返回 PlatformError
      */
@@ -239,7 +259,7 @@ public:
 
     /**
      * @brief 任务是否已启动
-     * @return true 表示 start() 成功过
+     * @return true 表示任务已创建,可能仍处于 prepare() 后的暂停状态
      */
     [[nodiscard]] bool is_started() const noexcept;
 
@@ -255,6 +275,7 @@ private:
     std::uint32_t priority_;                    ///< 优先级
     alignas(std::max_align_t) std::byte storage_[UNIMUX_OS_TASK_STORAGE]{};    ///< 后端任务存储
     void *handle_{nullptr};                                                  ///< 后端句柄
+    bool prepared_{false};                                                  ///< 任务是否已创建但尚未放行
 };
 
 /**
@@ -289,8 +310,8 @@ public:
     void wait() noexcept;
 
 private:
-    std::uint32_t period_ticks_;      ///< 周期对应的 tick 数
-    std::uint32_t last_wake_{0U};     ///< 上一次唤醒的节拍
+    std::int64_t period_ticks_;       ///< 周期对应的 tick 数或主机微秒数
+    std::int64_t last_wake_{0};       ///< 上一次唤醒的节拍或主机绝对微秒数
     bool is_started_{false};          ///< 是否已建立基准
 };
 }    // namespace unimux::system

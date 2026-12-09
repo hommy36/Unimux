@@ -224,13 +224,13 @@ core::Result<MotionSample> ICM45686::read(core::TimePoint now) noexcept
     // 而不是拿同一帧反复积分。
     if (is_async())
     {
-        const std::uint32_t version = latest_.version();
-        if (version == 0U || version == last_read_version_)
+        const auto reading = latest_.read_with_version();
+        if (reading.version == 0U || reading.version == last_read_version_)
         {
             return {StatusCode::NotReady, Source::Device};
         }
-        last_read_version_ = version;
-        const Pending pending = latest_.read();
+        last_read_version_ = reading.version;
+        const Pending &pending = reading.value;
         last_sample_ = pending.stamp;
         has_sample_ = true;
         return to_sample(pending.raw, pending.stamp);

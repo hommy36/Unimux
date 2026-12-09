@@ -20,10 +20,12 @@
  * @note 去抖是连续故障达到 debounce 才置位,期间恢复则重新计时。
  * @note 锁存是置位后保持到 clear_latched(),适合通信错误、越限这类需要确认的故障。
  * @note 不负责恢复流程,恢复步骤由设备本身和固件编排。
+ * @note 跨任务读取时使用 snapshot(),它按值返回状态并限制重试次数。
  */
 #pragma once
 
 #include "unimux/core/callback.hpp"
+#include "unimux/core/latest_value.hpp"
 #include "unimux/core/result.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
@@ -72,6 +74,40 @@ public:
     static constexpr std::size_t MAX_SOURCES = 8U;
 
     /**
+     * @brief 跨任务读取用的按值快照
+     */
+    struct Snapshot
+    {
+        std::uint32_t fault_bits{0U};
+        std::size_t source_count{0U};
+        HealthState states[MAX_SOURCES]{};
+
+        [[nodiscard]] std::uint32_t faults() const noexcept
+        {
+            return fault_bits;
+        }
+
+        [[nodiscard]] bool is_ok() const noexcept
+        {
+            return fault_bits == 0U;
+        }
+
+        [[nodiscard]] std::size_t count() const noexcept
+        {
+            return source_count;
+        }
+
+        [[nodiscard]] core::Result<HealthState> state(std::size_t index) const noexcept
+        {
+            if (index >= source_count)
+            {
+                return {core::StatusCode::OutOfRange, core::Source::System};
+            }
+            return states[index];
+        }
+    };
+
+    /**
      * @brief 登记一个故障源
      * @param config 故障源配置
      * @param check 检查回调
@@ -98,7 +134,9 @@ public:
         slot.config = config;
         slot.check = check;
         slot.state.name = config.name;
-        return count_++;
+        const std::size_t index = count_++;
+        publish_snapshot();
+        return index;
     }
 
     /**
@@ -156,6 +194,10 @@ public:
 
         // 有新增位就通知:只看「0 变成非 0」会让已有故障时的新故障位悄悄丢掉,
         // 上层的安全任务收不到。回调仍收到整幅故障字,调用方按位取用。
+        if (faults_ != faults_before)
+        {
+            publish_snapshot();
+        }
         if ((faults_ & ~faults_before) != 0U && on_fault_.is_valid())
         {
             on_fault_(faults_);
@@ -200,6 +242,20 @@ public:
     }
 
     /**
+     * @brief 读取跨任务安全的故障与源状态快照
+     * @return 故障字、源数量与每个源的状态副本
+     */
+    [[nodiscard]] core::Result<Snapshot> snapshot() const noexcept
+    {
+        core::LatestValue<Snapshot>::Reading reading{};
+        if (!published_.try_read_with_version(reading, 3U))
+        {
+            return {core::StatusCode::Busy, core::Source::System};
+        }
+        return reading.value;
+    }
+
+    /**
      * @brief 清除所有锁存故障并重新开始去抖
      * @param now 当前时刻
      * @note 未锁存的故障不受影响。
@@ -217,6 +273,7 @@ public:
                 faults_ &= ~bit(index);
             }
         }
+        publish_snapshot();
     }
 
     /**
@@ -230,6 +287,7 @@ public:
         }
         count_ = 0U;
         faults_ = 0U;
+        publish_snapshot();
     }
 
 private:
@@ -255,9 +313,22 @@ private:
         return std::uint32_t{1U} << index;
     }
 
+    void publish_snapshot() noexcept
+    {
+        Snapshot snapshot{};
+        snapshot.fault_bits = faults_;
+        snapshot.source_count = count_;
+        for (std::size_t index = 0U; index < count_; ++index)
+        {
+            snapshot.states[index] = slots_[index].state;
+        }
+        published_.publish(snapshot);
+    }
+
     Slot slots_[MAX_SOURCES]{};      ///< 故障源表
     FaultHandler on_fault_{};        ///< 故障回调
     std::uint32_t faults_{0U};       ///< 当前故障字
     std::size_t count_{0U};          ///< 已登记故障源数
+    core::LatestValue<Snapshot> published_{};    ///< 跨任务读取的按值快照
 };
 }    // namespace unimux::system

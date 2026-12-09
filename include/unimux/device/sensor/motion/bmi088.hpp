@@ -355,8 +355,8 @@ private:
 
     core::TimePoint accel_stamp_{};         ///< 加速度计边沿时刻,只在中断链路里读写
     core::TimePoint gyro_stamp_{};          ///< 陀螺仪边沿时刻,只在中断链路里读写
-    std::uint32_t accel_read_version_{0U};    ///< 加速度计读取版本
-    std::uint32_t gyro_read_version_{0U};     ///< 陀螺仪读取版本
+    std::uint64_t accel_read_version_{0U};    ///< 加速度计读取版本
+    std::uint64_t gyro_read_version_{0U};     ///< 陀螺仪读取版本
     std::atomic<bool> accel_wanted_{false};    ///< 加速度计是否有挂起的请求
     std::atomic<bool> gyro_wanted_{false};     ///< 陀螺仪是否有挂起的请求
     std::atomic<bool> temp_wanted_{false};     ///< 温度是否有挂起的请求

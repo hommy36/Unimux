@@ -281,7 +281,7 @@ private:
     core::LatestValue<Pending> latest_{};               ///< 最近一帧
     core::EventHook event_hook_{};                      ///< 采集链路的事件钩子
     core::TimePoint drdy_stamp_{};         ///< 边沿时刻,只在中断链路里读写
-    std::uint32_t last_read_version_{0U};    ///< 上一次读取的版本
+    std::uint64_t last_read_version_{0U};    ///< 上一次读取的版本
     std::atomic<bool> in_flight_{false};        ///< 是否有事务在途,中断与任务共享
     std::atomic<bool> started_{false};          ///< 异步采集是否已启动
     std::atomic<std::uint32_t> frame_count_{0U};    ///< 成功读取的帧数
