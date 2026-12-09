@@ -456,6 +456,14 @@ void test_matrix()
                           0.0f, 0.0f, inf_value}};
     CHECK(!infinite3.inverse().is_finite());
 
+    // 混合负 NaN 和后续有限值,幅值扫描仍须拒绝整个输入。
+    Matrix<4, 4> nonfinite4 = huge4;
+    nonfinite4(0, 1) = std::copysign(std::numeric_limits<float>::quiet_NaN(), -1.0f);
+    for (float value : nonfinite4.inverse().data)
+    {
+        CHECK(std::isnan(value));
+    }
+
     const Matrix<5, 5> infinite5{{
         1.0f,
         0.0f,
@@ -507,19 +515,19 @@ void test_matrix()
         }
     }
 
-    // 4×4 闭式:与 A 相乘得到单位阵
-    const Matrix<4, 4> quadratic{{2.0f, 1.0f, 0.0f, 0.0f,
-                                  1.0f, 3.0f, 1.0f, 0.0f,
-                                  0.0f, 1.0f, 4.0f, 1.0f,
-                                  0.0f, 0.0f, 1.0f, 2.0f}};
-    const Matrix<4, 4> quadratic_inverse = quadratic.inverse();
-    CHECK(quadratic_inverse.is_finite());
-    const Matrix<4, 4> quadratic_round_trip = quadratic * quadratic_inverse;
+    // 非对称 4×4 闭式:覆盖各余子式的符号和伴随矩阵的转置
+    const Matrix<4, 4> dense4{{5.0f, 1.0f, -2.0f, 1.0f,
+                              -1.0f, 6.0f, 1.0f, 2.0f,
+                              2.0f, -1.0f, 7.0f, 1.0f,
+                              1.0f, 2.0f, -1.0f, 8.0f}};
+    const Matrix<4, 4> dense4_inverse = dense4.inverse();
+    CHECK(dense4_inverse.is_finite());
+    const Matrix<4, 4> dense4_round_trip = dense4 * dense4_inverse;
     for (std::size_t row = 0; row < 4U; ++row)
     {
         for (std::size_t col = 0; col < 4U; ++col)
         {
-            CHECK(near(quadratic_round_trip(row, col), row == col ? 1.0f : 0.0f, 1e-4f));
+            CHECK(near(dense4_round_trip(row, col), row == col ? 1.0f : 0.0f, 1e-4f));
         }
     }
 
@@ -557,6 +565,92 @@ void test_matrix()
     const Matrix<5, 5> row_sums5 = a5 * ones5;
     CHECK(near(row_sums5(0, 0), 10.0f));    // 0+1+2+3+4
     CHECK(near(row_sums5(4, 0), 30.0f));    // 4+5+6+7+8
+
+    // 六维内核覆盖方阵和常见矩形乘法尺寸。
+    Matrix<6, 6> a6;
+    Matrix<6, 6> b6;
+    Matrix<6, 3> a63;
+    Matrix<3, 6> b36;
+    for (std::size_t row = 0; row < 6U; ++row)
+    {
+        for (std::size_t column = 0; column < 6U; ++column)
+        {
+            a6(row, column) = 0.25f * static_cast<float>(row + 1U) - 0.1f * static_cast<float>(column);
+            b6(row, column) = (row == column ? 1.0f : 0.0f) + 0.05f * static_cast<float>(row + column);
+        }
+        for (std::size_t column = 0; column < 3U; ++column)
+        {
+            a63(row, column) =
+                0.1f * static_cast<float>(row + 1U) - 0.04f * static_cast<float>(column);
+        }
+    }
+    for (std::size_t row = 0; row < 3U; ++row)
+    {
+        for (std::size_t column = 0; column < 6U; ++column)
+        {
+            b36(row, column) =
+                0.2f * static_cast<float>(row + 1U) + 0.03f * static_cast<float>(column);
+        }
+    }
+    const Matrix<6, 6> product66 = a6 * b6;
+    const Matrix<6, 6> product636 = a63 * b36;
+    const Matrix<6, 3> product663 = a6 * a63;
+    const Matrix<3, 6> product366 = b36 * b6;
+    for (std::size_t row = 0; row < 6U; ++row)
+    {
+        for (std::size_t column = 0; column < 6U; ++column)
+        {
+            float expected = 0.0f;
+            for (std::size_t k = 0; k < 6U; ++k)
+            {
+                expected += a6(row, k) * b6(k, column);
+            }
+            CHECK(near(product66(row, column), expected, 1e-5f));
+
+            expected = 0.0f;
+            for (std::size_t k = 0; k < 3U; ++k)
+            {
+                expected += a63(row, k) * b36(k, column);
+            }
+            CHECK(near(product636(row, column), expected, 1e-5f));
+        }
+        for (std::size_t column = 0; column < 3U; ++column)
+        {
+            float expected = 0.0f;
+            for (std::size_t k = 0; k < 6U; ++k)
+            {
+                expected += a6(row, k) * a63(k, column);
+            }
+            CHECK(near(product663(row, column), expected, 1e-5f));
+        }
+    }
+    for (std::size_t row = 0; row < 3U; ++row)
+    {
+        for (std::size_t column = 0; column < 6U; ++column)
+        {
+            float expected = 0.0f;
+            for (std::size_t k = 0; k < 6U; ++k)
+            {
+                expected += b36(row, k) * b6(k, column);
+            }
+            CHECK(near(product366(row, column), expected, 1e-5f));
+        }
+    }
+
+    // 通用求逆需要多次换行,左右两侧必须使用相同的主元行。
+    const Matrix<5, 5> pivoted5{{1.0f, 2.0f, 9.0f, -1.0f, 2.0f,
+                                 8.0f, 1.0f, 2.0f, 1.0f, -1.0f,
+                                 -1.0f, 1.0f, 1.0f, 2.0f, 9.0f,
+                                 1.0f, 9.0f, -1.0f, 1.0f, 2.0f,
+                                 2.0f, -1.0f, 1.0f, 9.0f, 1.0f}};
+    const Matrix<5, 5> pivoted5_round_trip = pivoted5 * pivoted5.inverse();
+    for (std::size_t row = 0; row < 5U; ++row)
+    {
+        for (std::size_t col = 0; col < 5U; ++col)
+        {
+            CHECK(near(pivoted5_round_trip(row, col), row == col ? 1.0f : 0.0f, 1e-4f));
+        }
+    }
 
     // 15 维:宽矩阵乘法
     Matrix<15, 15> a15;

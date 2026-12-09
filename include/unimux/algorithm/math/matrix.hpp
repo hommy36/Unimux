@@ -17,8 +17,10 @@
 #pragma once
 #include "unimux/core/assert.hpp"
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <utility>
 
@@ -189,8 +191,7 @@ struct Matrix
 
     // 矩阵乘。左侧列数必须等于右侧行数,不匹配在编译期报错。
     // 内部直接读写 data,不经过带断言的 operator(),避免热点循环里出现函数调用。
-    // 内层用四个独立累加器打断 vfma 的串行依赖,Matlab 式单累加器在 M7 上会把
-    // 每次乘加的延迟暴露成吞吐瓶颈。
+    // 小方阵按行展开输出列。通用路径用四个独立累加器打断乘加的串行依赖。
 /**
      * @brief 矩阵乘法
      * @tparam OtherCols 右操作数的列数
@@ -200,6 +201,94 @@ struct Matrix
     template <std::size_t OtherCols>
     constexpr Matrix<Rows, OtherCols> operator*(const Matrix<Cols, OtherCols> &other) const
     {
+        if constexpr (Rows == Cols && Cols == OtherCols && (Cols == 3 || Cols == 4))
+        {
+            Matrix<Rows, OtherCols> result;
+            for (std::size_t row = 0; row < Rows; ++row)
+            {
+                const float *left = data.data() + row * Cols;
+                const auto dot = [&](std::size_t col) {
+                    const float first_pair = left[0] * other.data[col] + left[1] * other.data[Cols + col];
+                    if constexpr (Cols == 3)
+                    {
+                        return first_pair + left[2] * other.data[2 * Cols + col];
+                    }
+                    else
+                    {
+                        const float last_pair = left[2] * other.data[2 * Cols + col] +
+                                                left[3] * other.data[3 * Cols + col];
+                        return first_pair + last_pair;
+                    }
+                };
+                float *output = result.data.data() + row * OtherCols;
+                output[0] = dot(0);
+                output[1] = dot(1);
+                output[2] = dot(2);
+                if constexpr (OtherCols == 4)
+                {
+                    output[3] = dot(3);
+                }
+            }
+            return result;
+        }
+
+        if constexpr (Rows <= 8 && Cols <= 8 && OtherCols <= 8 &&
+                      (Cols == 6 || OtherCols == 6) &&
+                      (OtherCols == 3 || OtherCols == 6))
+        {
+            // 固定输出列数并在 k 循环外保留累加器,减少小矩阵内核的索引与分块开销。
+            Matrix<Rows, OtherCols> result;
+            for (std::size_t row = 0; row < Rows; ++row)
+            {
+                const float *const left = data.data() + row * Cols;
+                float *const output = result.data.data() + row * OtherCols;
+                if constexpr (OtherCols == 6)
+                {
+                    float sum0 = 0.0f;
+                    float sum1 = 0.0f;
+                    float sum2 = 0.0f;
+                    float sum3 = 0.0f;
+                    float sum4 = 0.0f;
+                    float sum5 = 0.0f;
+                    for (std::size_t k = 0; k < Cols; ++k)
+                    {
+                        const float value = left[k];
+                        const float *const right = other.data.data() + k * OtherCols;
+                        sum0 += value * right[0];
+                        sum1 += value * right[1];
+                        sum2 += value * right[2];
+                        sum3 += value * right[3];
+                        sum4 += value * right[4];
+                        sum5 += value * right[5];
+                    }
+                    output[0] = sum0;
+                    output[1] = sum1;
+                    output[2] = sum2;
+                    output[3] = sum3;
+                    output[4] = sum4;
+                    output[5] = sum5;
+                }
+                else
+                {
+                    float sum0 = 0.0f;
+                    float sum1 = 0.0f;
+                    float sum2 = 0.0f;
+                    for (std::size_t k = 0; k < Cols; ++k)
+                    {
+                        const float value = left[k];
+                        const float *const right = other.data.data() + k * OtherCols;
+                        sum0 += value * right[0];
+                        sum1 += value * right[1];
+                        sum2 += value * right[2];
+                    }
+                    output[0] = sum0;
+                    output[1] = sum1;
+                    output[2] = sum2;
+                }
+            }
+            return result;
+        }
+
         Matrix<Rows, OtherCols> result;
         for (std::size_t row = 0; row < Rows; ++row)
         {
@@ -346,18 +435,9 @@ struct Matrix
     Matrix inverse() const
         requires(Rows == Cols)
     {
-        // 统一入口拒绝非有限输入,避免 1/inf = 0 这类把异常伪装成成功的结果
-        for (float value : data)
-        {
-            if (!std::isfinite(value))
-            {
-                return singular_matrix();
-            }
-        }
-
         if constexpr (Rows <= 4)
         {
-            return inverse_closed_form();
+            return inverse_closed_form(data);
         }
         else
         {
@@ -389,34 +469,77 @@ private:
         return result;
     }
 
-    // 元素绝对值最大值,用于整体缩放
-    float max_abs() const
-    {
-        float result = 0.0f;
-        for (float value : data)
-        {
-            result = std::fmax(result, std::fabs(value));
-        }
-        return result;
-    }
-
     // 4×4 的行列式是 scale⁴,超出这个区间就可能溢出或下溢
     static constexpr float MIN_SAFE_SCALE = 1.0e-9f;
     static constexpr float MAX_SAFE_SCALE = 1.0e9f;
 
-    // 闭式路径的整体缩放。缩放不改变条件数,却会让行列式在 float 下溢出或下溢。
-    // 尺度在安全区间内直接算,零额外开销;超出时先归一化,求逆后再除回。
-    Matrix inverse_closed_form() const
+    // 常用尺度直接求逆,只在极端尺度下归一化。
+    template <typename Float>
+    Matrix inverse_closed_form(const std::array<Float, Rows * Cols> &values) const
         requires(Rows <= 4)
     {
-        const float scale = max_abs();
+        if constexpr (std::numeric_limits<Float>::is_iec559 &&
+                      std::numeric_limits<Float>::digits == 24 &&
+                      sizeof(Float) == sizeof(std::uint32_t) &&
+                      (std::endian::native == std::endian::little || std::endian::native == std::endian::big))
+        {
+            // binary32 去掉符号位后,整数排序与幅值排序一致,Inf 和 NaN 排在所有有限值之后。
+            constexpr std::uint32_t magnitude_mask = 0x7fff'ffffU;
+            constexpr auto infinity_bits = std::bit_cast<std::uint32_t>(std::numeric_limits<Float>::infinity());
+            std::uint32_t max_magnitude = 0;
+            for (Float value : values)
+            {
+                const auto magnitude = std::bit_cast<std::uint32_t>(value) & magnitude_mask;
+                if (magnitude > max_magnitude)
+                {
+                    max_magnitude = magnitude;
+                }
+            }
+            constexpr auto min_safe_bits = std::bit_cast<std::uint32_t>(Float{MIN_SAFE_SCALE});
+            constexpr auto max_safe_bits = std::bit_cast<std::uint32_t>(Float{MAX_SAFE_SCALE});
+            if (max_magnitude > min_safe_bits && max_magnitude < max_safe_bits)
+            {
+                return inverse_unscaled();
+            }
+            if (max_magnitude >= infinity_bits)
+            {
+                return singular_matrix();
+            }
+            return inverse_normalized(std::bit_cast<Float>(max_magnitude));
+        }
+        else
+        {
+            Float scale = 0;
+            for (Float value : values)
+            {
+                const Float magnitude = std::fabs(value);
+                if (!std::isfinite(magnitude))
+                {
+                    return singular_matrix();
+                }
+                if (magnitude > scale)
+                {
+                    scale = magnitude;
+                }
+            }
+            if (scale > MIN_SAFE_SCALE && scale < MAX_SAFE_SCALE)
+            {
+                return inverse_unscaled();
+            }
+            return inverse_normalized(scale);
+        }
+    }
+
+    // 归一化需要临时矩阵,单独生成函数可缩小直接求逆路径的栈帧。
+#if defined(__GNUC__) || defined(__clang__)
+    [[gnu::noinline]]
+#endif
+    Matrix inverse_normalized(float scale) const
+        requires(Rows <= 4)
+    {
         if (!(scale > 0.0f))
         {
             return singular_matrix();
-        }
-        if (scale > MIN_SAFE_SCALE && scale < MAX_SAFE_SCALE)
-        {
-            return inverse_unscaled();
         }
 
         Matrix normalized;
@@ -505,7 +628,10 @@ private:
         const float h = data[7];
         const float i = data[8];
 
-        const float det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+        const float c00 = e * i - f * h;
+        const float c10 = d * i - f * g;
+        const float c20 = d * h - e * g;
+        const float det = a * c00 - b * c10 + c * c20;
         if (!std::isfinite(det) || det == 0.0f)
         {
             return singular_matrix();
@@ -513,26 +639,19 @@ private:
 
         Matrix result;
         const float inverse_det = 1.0f / det;
-        result.data[0] = (e * i - f * h) * inverse_det;
+        result.data[0] = c00 * inverse_det;
         result.data[1] = (c * h - b * i) * inverse_det;
         result.data[2] = (b * f - c * e) * inverse_det;
-        result.data[3] = (f * g - d * i) * inverse_det;
+        result.data[3] = -c10 * inverse_det;
         result.data[4] = (a * i - c * g) * inverse_det;
         result.data[5] = (c * d - a * f) * inverse_det;
-        result.data[6] = (d * h - e * g) * inverse_det;
+        result.data[6] = c20 * inverse_det;
         result.data[7] = (b * g - a * h) * inverse_det;
         result.data[8] = (a * e - b * d) * inverse_det;
         return result;
     }
 
-    static float det3(float a, float b, float c,
-                      float d, float e, float f,
-                      float g, float h, float i)
-    {
-        return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
-    }
-
-    // 4×4 闭式逆:16 个 3×3 余子式组成伴随矩阵,再除以行列式
+    // 4×4 闭式逆:复用上下两对行的 2×2 子式,构造伴随矩阵
     Matrix inverse_4x4() const
         requires(Rows == 4)
     {
@@ -553,10 +672,17 @@ private:
         const float a32 = data[14];
         const float a33 = data[15];
 
-        const float c00 = det3(a11, a12, a13, a21, a22, a23, a31, a32, a33);
-        const float c01 = -det3(a10, a12, a13, a20, a22, a23, a30, a32, a33);
-        const float c02 = det3(a10, a11, a13, a20, a21, a23, a30, a31, a33);
-        const float c03 = -det3(a10, a11, a12, a20, a21, a22, a30, a31, a32);
+        const float lower01 = a20 * a31 - a21 * a30;
+        const float lower02 = a20 * a32 - a22 * a30;
+        const float lower03 = a20 * a33 - a23 * a30;
+        const float lower12 = a21 * a32 - a22 * a31;
+        const float lower13 = a21 * a33 - a23 * a31;
+        const float lower23 = a22 * a33 - a23 * a32;
+
+        const float c00 = a11 * lower23 - a12 * lower13 + a13 * lower12;
+        const float c01 = -(a10 * lower23 - a12 * lower03 + a13 * lower02);
+        const float c02 = a10 * lower13 - a11 * lower03 + a13 * lower01;
+        const float c03 = -(a10 * lower12 - a11 * lower02 + a12 * lower01);
 
         const float det = a00 * c00 + a01 * c01 + a02 * c02 + a03 * c03;
         if (!std::isfinite(det) || det == 0.0f)
@@ -564,20 +690,26 @@ private:
             return singular_matrix();
         }
 
-        const float c10 = -det3(a01, a02, a03, a21, a22, a23, a31, a32, a33);
-        const float c11 = det3(a00, a02, a03, a20, a22, a23, a30, a32, a33);
-        const float c12 = -det3(a00, a01, a03, a20, a21, a23, a30, a31, a33);
-        const float c13 = det3(a00, a01, a02, a20, a21, a22, a30, a31, a32);
+        const float c10 = -(a01 * lower23 - a02 * lower13 + a03 * lower12);
+        const float c11 = a00 * lower23 - a02 * lower03 + a03 * lower02;
+        const float c12 = -(a00 * lower13 - a01 * lower03 + a03 * lower01);
+        const float c13 = a00 * lower12 - a01 * lower02 + a02 * lower01;
 
-        const float c20 = det3(a01, a02, a03, a11, a12, a13, a31, a32, a33);
-        const float c21 = -det3(a00, a02, a03, a10, a12, a13, a30, a32, a33);
-        const float c22 = det3(a00, a01, a03, a10, a11, a13, a30, a31, a33);
-        const float c23 = -det3(a00, a01, a02, a10, a11, a12, a30, a31, a32);
+        const float upper01 = a00 * a11 - a01 * a10;
+        const float upper02 = a00 * a12 - a02 * a10;
+        const float upper03 = a00 * a13 - a03 * a10;
+        const float upper12 = a01 * a12 - a02 * a11;
+        const float upper13 = a01 * a13 - a03 * a11;
+        const float upper23 = a02 * a13 - a03 * a12;
 
-        const float c30 = -det3(a01, a02, a03, a11, a12, a13, a21, a22, a23);
-        const float c31 = det3(a00, a02, a03, a10, a12, a13, a20, a22, a23);
-        const float c32 = -det3(a00, a01, a03, a10, a11, a13, a20, a21, a23);
-        const float c33 = det3(a00, a01, a02, a10, a11, a12, a20, a21, a22);
+        const float c20 = a31 * upper23 - a32 * upper13 + a33 * upper12;
+        const float c21 = -(a30 * upper23 - a32 * upper03 + a33 * upper02);
+        const float c22 = a30 * upper13 - a31 * upper03 + a33 * upper01;
+        const float c23 = -(a30 * upper12 - a31 * upper02 + a32 * upper01);
+        const float c30 = -(a21 * upper23 - a22 * upper13 + a23 * upper12);
+        const float c31 = a20 * upper23 - a22 * upper03 + a23 * upper02;
+        const float c32 = -(a20 * upper13 - a21 * upper03 + a23 * upper01);
+        const float c33 = a20 * upper12 - a21 * upper02 + a22 * upper01;
 
         const float inverse_det = 1.0f / det;
         Matrix result;
@@ -604,19 +736,22 @@ private:
     Matrix inverse_gauss_jordan() const
         requires(Rows == Cols)
     {
-        constexpr std::size_t kWidth = 2 * Rows;
-        std::array<float, Rows * kWidth> work{};
+        std::array<float, Rows * Rows> work;
         float matrix_scale = 0.0f;
 
-        for (std::size_t row = 0; row < Rows; ++row)
+        for (std::size_t index = 0; index < data.size(); ++index)
         {
-            for (std::size_t col = 0; col < Rows; ++col)
+            const float value = data[index];
+            const float magnitude = std::fabs(value);
+            if (!std::isfinite(magnitude))
             {
-                const float value = data[row * Rows + col];
-                work[row * kWidth + col] = value;
-                matrix_scale = std::fmax(matrix_scale, std::fabs(value));
+                return singular_matrix();
             }
-            work[row * kWidth + Rows + row] = 1.0f;
+            if (magnitude > matrix_scale)
+            {
+                matrix_scale = magnitude;
+            }
+            work[index] = value;
         }
 
         if (!(matrix_scale > 0.0f))
@@ -624,14 +759,17 @@ private:
             return singular_matrix();
         }
         const float tolerance = matrix_scale * MATRIX_SINGULAR_TOLERANCE;
+        Matrix result = identity();
 
         for (std::size_t col = 0; col < Rows; ++col)
         {
             std::size_t pivot = col;
-            float best = std::fabs(work[col * kWidth + col]);
+            float *const pivot_row = work.data() + col * Rows;
+            float *const output_pivot_row = result.data.data() + col * Rows;
+            float best = std::fabs(pivot_row[col]);
             for (std::size_t row = col + 1; row < Rows; ++row)
             {
-                const float value = std::fabs(work[row * kWidth + col]);
+                const float value = std::fabs(work[row * Rows + col]);
                 if (value > best)
                 {
                     best = value;
@@ -644,18 +782,27 @@ private:
             }
             if (pivot != col)
             {
-                for (std::size_t k = 0; k < kWidth; ++k)
+                float *const swap_row = work.data() + pivot * Rows;
+                float *const output_swap_row = result.data.data() + pivot * Rows;
+                for (std::size_t k = col; k < Rows; ++k)
                 {
-                    std::swap(work[col * kWidth + k], work[pivot * kWidth + k]);
+                    std::swap(pivot_row[k], swap_row[k]);
+                }
+                for (std::size_t k = 0; k < Rows; ++k)
+                {
+                    std::swap(output_pivot_row[k], output_swap_row[k]);
                 }
             }
 
-            const float diagonal = work[col * kWidth + col];
-            const float inverse_diagonal = 1.0f / diagonal;
-            // 第 col 列之前的元素在前几轮已经化成单位矩阵,从 col 开始即可
-            for (std::size_t k = col; k < kWidth; ++k)
+            const float inverse_diagonal = 1.0f / pivot_row[col];
+            // 左侧只维护后续主元需要的列,右侧每行始终更新 Rows 个元素。
+            for (std::size_t k = col + 1; k < Rows; ++k)
             {
-                work[col * kWidth + k] *= inverse_diagonal;
+                pivot_row[k] *= inverse_diagonal;
+            }
+            for (std::size_t k = 0; k < Rows; ++k)
+            {
+                output_pivot_row[k] *= inverse_diagonal;
             }
             for (std::size_t row = 0; row < Rows; ++row)
             {
@@ -663,24 +810,21 @@ private:
                 {
                     continue;
                 }
-                const float factor = work[row * kWidth + col];
+                float *const work_row = work.data() + row * Rows;
+                const float factor = work_row[col];
                 if (factor == 0.0f)
                 {
                     continue;
                 }
-                for (std::size_t k = col; k < kWidth; ++k)
+                for (std::size_t k = col + 1; k < Rows; ++k)
                 {
-                    work[row * kWidth + k] -= factor * work[col * kWidth + k];
+                    work_row[k] -= factor * pivot_row[k];
                 }
-            }
-        }
-
-        Matrix result;
-        for (std::size_t row = 0; row < Rows; ++row)
-        {
-            for (std::size_t col = 0; col < Rows; ++col)
-            {
-                result.data[row * Rows + col] = work[row * kWidth + Rows + col];
+                float *const output_row = result.data.data() + row * Rows;
+                for (std::size_t k = 0; k < Rows; ++k)
+                {
+                    output_row[k] -= factor * output_pivot_row[k];
+                }
             }
         }
         return result;
