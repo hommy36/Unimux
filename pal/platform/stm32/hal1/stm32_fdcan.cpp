@@ -128,20 +128,19 @@ STM32FDCAN::STM32FDCAN(FDCAN_HandleTypeDef &handle) noexcept
  */
 STM32FDCAN::~STM32FDCAN() noexcept
 {
-    {
-        const InterruptMask mask;
-        for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
-        {
-            if (g_instances[i] == this)
-            {
-                g_instances[i] = nullptr;
-                g_handles[i] = nullptr;
-            }
-        }
-    }
+    // 先停外设并关中断通知,再从全局注册表摘除,避免窗口期内电平触发 RX FIFO 中断无限重入
     if (is_started_)
     {
         (void)stop();
+    }
+    const InterruptMask mask;
+    for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
+    {
+        if (g_instances[i] == this)
+        {
+            g_instances[i] = nullptr;
+            g_handles[i] = nullptr;
+        }
     }
 }
 

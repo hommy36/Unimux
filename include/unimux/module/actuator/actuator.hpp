@@ -65,6 +65,15 @@ struct ActuatorGains
 };
 
 /**
+ * @brief 位置反馈编码方式
+ */
+enum class PositionFeedbackKind : std::uint8_t
+{
+    SingleTurn = 0,    ///< 单圈角(如 DJI 0..2π 或 -π..π),需要按最短角差 wrap_pi 展开成多圈
+    Continuous,        ///< 连续/多圈或非 2π 整数倍范围(如达妙 ±12.5 rad、灵足 ±4π、宇树 32 位累计角),不做 wrap_pi 展开
+};
+
+/**
  * @brief 执行器配置
  */
 struct ActuatorParams
@@ -75,6 +84,7 @@ struct ActuatorParams
     core::Nm torque_limit{10.0f};              ///< 速度环输出限幅,也是力矩模式的手动限幅
     core::Radps velocity_limit{30.0f};         ///< 位置环输出限幅
     float reduction_ratio{1.0f};               ///< 位置反馈减速比(>0):位置为转子端单圈角时传入电机减速比折算到输出轴,输出轴反馈保持 1.0
+    PositionFeedbackKind position_kind{PositionFeedbackKind::SingleTurn};    ///< 位置反馈编码方式
     core::Duration online_timeout{core::ms{100}};    ///< 超过此时长没有新反馈判为离线
 };
 

@@ -172,7 +172,7 @@ core::Status BMI088::init() noexcept
     frame_count_.store(0U);
     error_count_.store(0U);
     dropped_count_.store(0U);
-    has_sample_ = false;
+    has_sample_.store(false, std::memory_order_release);
     is_initialized_ = true;
     return core::Ok;
 }
@@ -230,8 +230,8 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
         }
         sample.temperature = core::Cel{last_temperature_c_.load(std::memory_order_relaxed)};
         sample.is_valid = true;
-        last_sample_ = sample.timestamp;
-        has_sample_ = true;
+        last_sample_.publish(sample.timestamp);
+        has_sample_.store(true, std::memory_order_release);
         return sample;
     }
 
@@ -284,18 +284,19 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
     sample.is_valid = true;
 
     frame_count_.fetch_add(1U);
-    last_sample_ = now;
-    has_sample_ = true;
+    last_sample_.publish(now);
+    has_sample_.store(true, std::memory_order_release);
     return sample;
 }
 
 bool BMI088::is_online(core::TimePoint now) const noexcept
 {
-    if (!is_initialized_ || !has_sample_)
+    if (!is_initialized_ || !has_sample_.load(std::memory_order_acquire))
     {
         return false;
     }
-    return !core::is_stale(last_sample_, now, config_.online_timeout);
+    const core::TimePoint stamp = last_sample_.read();
+    return now < stamp || !core::is_stale(stamp, now, config_.online_timeout);
 }
 
 bool BMI088::is_initialized() const noexcept
@@ -753,7 +754,9 @@ void BMI088::on_gyro_drdy(bool) noexcept
 
 void BMI088::on_complete(bool in_isr, core::Status status) noexcept
 {
-    const InFlight which = in_flight_.exchange(InFlight::None, std::memory_order_acq_rel);
+    // 必须先拷贝接收缓冲与时间戳,全部发布完毕后再释放 in_flight_,
+    // 防止更高优先级的 EXTI DRDY 中断抢占本回调并提前启动新一轮 DMA 覆写 *_rx_ 和 active_stamp_。
+    const InFlight which = in_flight_.load(std::memory_order_acquire);
     const core::TimePoint completed_stamp = active_stamp_;
 
     if (status.is_ok())
@@ -765,6 +768,8 @@ void BMI088::on_complete(bool in_isr, core::Status status) noexcept
             std::copy_n(accel_rx_.begin() + 2, slot.raw.size(), slot.raw.begin());
             slot.stamp = completed_stamp;
             accel_latest_.publish(slot);
+            last_sample_.publish(completed_stamp);
+            has_sample_.store(true, std::memory_order_release);
             frame_count_.fetch_add(1U);
             // 温度按加速度帧分频,不额外占节拍
             if (++temp_divider_ >= TEMP_DIV)
@@ -793,13 +798,21 @@ void BMI088::on_complete(bool in_isr, core::Status status) noexcept
             std::copy_n(gyro_rx_.begin() + 1, slot.raw.size(), slot.raw.begin());
             slot.stamp = completed_stamp;
             gyro_latest_.publish(slot);
+            last_sample_.publish(completed_stamp);
+            has_sample_.store(true, std::memory_order_release);
             frame_count_.fetch_add(1U);
         }
-        event_hook_.fire(in_isr);
     }
     else
     {
         error_count_.fetch_add(1U);
+    }
+
+    in_flight_.store(InFlight::None, std::memory_order_release);
+
+    if (status.is_ok())
+    {
+        event_hook_.fire(in_isr);
     }
 
     // 立刻补发另一路挂起的请求
@@ -849,8 +862,8 @@ core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noex
             core::Mps2{static_cast<float>(core::decode_i16_le(&raw[axis * 2U])) * accel_sensitivity_};
     }
     reading.timestamp = now;
-    last_sample_ = now;
-    has_sample_ = true;
+    last_sample_.publish(now);
+    has_sample_.store(true, std::memory_order_release);
     frame_count_.fetch_add(1U);
     return reading;
 }
@@ -897,8 +910,8 @@ core::Result<TimedAxis<core::Radps>> BMI088::read_gyro(core::TimePoint now) noex
             core::Radps{static_cast<float>(core::decode_i16_le(&raw[axis * 2U])) * gyro_sensitivity_};
     }
     reading.timestamp = now;
-    last_sample_ = now;
-    has_sample_ = true;
+    last_sample_.publish(now);
+    has_sample_.store(true, std::memory_order_release);
     frame_count_.fetch_add(1U);
     return reading;
 }

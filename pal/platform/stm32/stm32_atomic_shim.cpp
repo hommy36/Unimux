@@ -86,48 +86,58 @@ __attribute__((weak, used)) bool unimux_atomic_compare_exchange_1(
     return false;
 }
 
-std::uint8_t __atomic_fetch_add_1(volatile void *ptr, std::uint8_t val, int)
+__attribute__((weak, used)) std::uint8_t __atomic_fetch_add_1(volatile void *ptr, std::uint8_t val, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile std::uint8_t *target = static_cast<volatile std::uint8_t *>(ptr);
     const std::uint8_t old = *target;
     *target = static_cast<std::uint8_t>(old + val);
+    __DMB();
     return old;
 }
 
-std::uint8_t __atomic_fetch_sub_1(volatile void *ptr, std::uint8_t val, int)
+__attribute__((weak, used)) std::uint8_t __atomic_fetch_sub_1(volatile void *ptr, std::uint8_t val, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile std::uint8_t *target = static_cast<volatile std::uint8_t *>(ptr);
     const std::uint8_t old = *target;
     *target = static_cast<std::uint8_t>(old - val);
+    __DMB();
     return old;
 }
 
-std::uint8_t __atomic_fetch_and_1(volatile void *ptr, std::uint8_t val, int)
+__attribute__((weak, used)) std::uint8_t __atomic_fetch_and_1(volatile void *ptr, std::uint8_t val, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile std::uint8_t *target = static_cast<volatile std::uint8_t *>(ptr);
     const std::uint8_t old = *target;
     *target = static_cast<std::uint8_t>(old & val);
+    __DMB();
     return old;
 }
 
-std::uint8_t __atomic_fetch_or_1(volatile void *ptr, std::uint8_t val, int)
+__attribute__((weak, used)) std::uint8_t __atomic_fetch_or_1(volatile void *ptr, std::uint8_t val, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile std::uint8_t *target = static_cast<volatile std::uint8_t *>(ptr);
     const std::uint8_t old = *target;
     *target = static_cast<std::uint8_t>(old | val);
+    __DMB();
     return old;
 }
 
-std::uint8_t __atomic_fetch_xor_1(volatile void *ptr, std::uint8_t val, int)
+__attribute__((weak, used)) std::uint8_t __atomic_fetch_xor_1(volatile void *ptr, std::uint8_t val, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile std::uint8_t *target = static_cast<volatile std::uint8_t *>(ptr);
     const std::uint8_t old = *target;
     *target = static_cast<std::uint8_t>(old ^ val);
+    __DMB();
     return old;
 }
 
@@ -182,48 +192,58 @@ __attribute__((weak, used)) bool unimux_atomic_compare_exchange_4(
     return false;
 }
 
-unsigned int __atomic_fetch_add_4(volatile void *ptr, unsigned int val, int)
+__attribute__((weak, used)) unsigned int __atomic_fetch_add_4(volatile void *ptr, unsigned int val, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile unsigned int *target = static_cast<volatile unsigned int *>(ptr);
     const unsigned int old = *target;
     *target = old + val;
+    __DMB();
     return old;
 }
 
-unsigned int __atomic_fetch_sub_4(volatile void *ptr, unsigned int val, int)
+__attribute__((weak, used)) unsigned int __atomic_fetch_sub_4(volatile void *ptr, unsigned int val, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile unsigned int *target = static_cast<volatile unsigned int *>(ptr);
     const unsigned int old = *target;
     *target = old - val;
+    __DMB();
     return old;
 }
 
-unsigned int __atomic_fetch_and_4(volatile void *ptr, unsigned int val, int)
+__attribute__((weak, used)) unsigned int __atomic_fetch_and_4(volatile void *ptr, unsigned int val, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile unsigned int *target = static_cast<volatile unsigned int *>(ptr);
     const unsigned int old = *target;
     *target = old & val;
+    __DMB();
     return old;
 }
 
-unsigned int __atomic_fetch_or_4(volatile void *ptr, unsigned int val, int)
+__attribute__((weak, used)) unsigned int __atomic_fetch_or_4(volatile void *ptr, unsigned int val, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile unsigned int *target = static_cast<volatile unsigned int *>(ptr);
     const unsigned int old = *target;
     *target = old | val;
+    __DMB();
     return old;
 }
 
-unsigned int __atomic_fetch_xor_4(volatile void *ptr, unsigned int val, int)
+__attribute__((weak, used)) unsigned int __atomic_fetch_xor_4(volatile void *ptr, unsigned int val, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile unsigned int *target = static_cast<volatile unsigned int *>(ptr);
     const unsigned int old = *target;
     *target = old ^ val;
+    __DMB();
     return old;
 }
 

@@ -87,20 +87,19 @@ STM32BxCAN::STM32BxCAN(CAN_HandleTypeDef &handle) noexcept
  */
 STM32BxCAN::~STM32BxCAN() noexcept
 {
-    {
-        const InterruptMask mask;
-        for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
-        {
-            if (g_instances[i] == this)
-            {
-                g_instances[i] = nullptr;
-                g_handles[i] = nullptr;
-            }
-        }
-    }
+    // 先停外设并关中断通知,再从全局注册表摘除,避免窗口期内电平触发 RX FIFO 中断找不到实例导致无限重入
     if (is_started_)
     {
         (void)stop();
+    }
+    const InterruptMask mask;
+    for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
+    {
+        if (g_instances[i] == this)
+        {
+            g_instances[i] = nullptr;
+            g_handles[i] = nullptr;
+        }
     }
 }
 
@@ -130,9 +129,10 @@ core::Status STM32BxCAN::start() noexcept
     {
         return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(start_status)};
     }
-    // 使能接收 FIFO0 新消息、总线关闭和被动错误中断
-    const HAL_StatusTypeDef notify_status =
-        HAL_CAN_ActivateNotification(&handle_, CAN_IT_RX_FIFO0_MSG_PENDING | CAN_IT_BUSOFF | CAN_IT_ERROR_PASSIVE);
+    // 使能接收 FIFO0 新消息、总线关闭、被动错误及总错误中断(按 RM0090 必须同时开 CAN_IT_ERROR/ERRIE)
+    const HAL_StatusTypeDef notify_status = HAL_CAN_ActivateNotification(
+        &handle_,
+        CAN_IT_RX_FIFO0_MSG_PENDING | CAN_IT_BUSOFF | CAN_IT_ERROR_PASSIVE | CAN_IT_ERROR);
     if (notify_status != HAL_OK)
     {
         (void)HAL_CAN_Stop(&handle_);
@@ -159,8 +159,9 @@ core::Status STM32BxCAN::stop() noexcept
         return core::Ok;
     }
     // 关闭与 start() 里 Activate 的同一组通知项
-    const HAL_StatusTypeDef notify_status =
-        HAL_CAN_DeactivateNotification(&handle_, CAN_IT_RX_FIFO0_MSG_PENDING | CAN_IT_BUSOFF | CAN_IT_ERROR_PASSIVE);
+    const HAL_StatusTypeDef notify_status = HAL_CAN_DeactivateNotification(
+        &handle_,
+        CAN_IT_RX_FIFO0_MSG_PENDING | CAN_IT_BUSOFF | CAN_IT_ERROR_PASSIVE | CAN_IT_ERROR);
     if (notify_status != HAL_OK)
     {
         return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(notify_status)};

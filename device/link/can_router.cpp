@@ -163,12 +163,6 @@ core::Result<std::size_t> CANRouter::poll_fd(pal::CANPort &can, std::size_t budg
             {
                 return handled;
             }
-            if (frame.status().code == core::StatusCode::Unsupported)
-            {
-                fd_dropped_.fetch_add(1U, std::memory_order_relaxed);
-                ++handled;
-                continue;
-            }
             return frame.status();
         }
         dispatch(frame.value());

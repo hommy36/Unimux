@@ -116,14 +116,18 @@ bool TOFSense::poll(core::TimePoint now) noexcept
         return true;
     }
 
-    // 没有完整有效帧:至少消费 1 字节避免 buffer[0] == 0x57 的坏帧/异 ID 帧造成 consume(0) 活锁,
-    // 保留尾部从索引 1 起最后一个可能的帧头。
+    // 没有完整有效帧:只可能存在一个起始于尾部最后 UART_FRAME_SIZE-1 字节内的残帧。
+    // 必须从最早可能残帧起点向后正向扫描第一个 0x57(且后续字节若存在须为 0x00),
+    // 避免逆序扫描误把残帧载荷内的 0x57 当帧头从而切碎真正帧头,同时保证至少消费 1 字节不活锁。
+    const std::size_t scan_start =
+        count >= UART_FRAME_SIZE ? (count - (UART_FRAME_SIZE - 1U)) : 1U;
     std::size_t keep = count;
-    for (std::size_t i = count; i > 1U; --i)
+    for (std::size_t i = scan_start; i < count; ++i)
     {
-        if (buffer[i - 1U] == UART_HEADER)
+        if (buffer[i] == UART_HEADER &&
+            (i + 1U == count || buffer[i + 1U] == UART_MARK_DISTANCE))
         {
-            keep = i - 1U;
+            keep = i;
             break;
         }
     }

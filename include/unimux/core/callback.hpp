@@ -182,8 +182,9 @@ private:
 
     static constexpr std::size_t PAYLOAD_BYTES =
         InlineBytes > sizeof(Plain) ? InlineBytes : sizeof(Plain);
+    static constexpr std::size_t BASE_ALIGN = alignof(Plain) > 8U ? alignof(Plain) : 8U;
     static constexpr std::size_t PAYLOAD_ALIGN =
-        alignof(Plain) > alignof(void *) ? alignof(Plain) : alignof(void *);
+        BASE_ALIGN > alignof(void *) ? BASE_ALIGN : alignof(void *);
 
     using Invoke = std::conditional_t<Noexcept,
                                       R (*)(const std::byte *payload, Args... args) noexcept,
@@ -210,9 +211,9 @@ private:
 /**
  * @brief 回调类型
  * @tparam Signature 回调函数签名
- * @tparam InlineBytes 可调用对象的内联负载字节数,默认两个指针
+ * @tparam InlineBytes 可调用对象的内联负载字节数,默认固定 16 字节(主机 64 位与 MCU 32 位一致)
  */
-template <class Signature = void(), std::size_t InlineBytes = 2U * sizeof(void *)>
+template <class Signature = void(), std::size_t InlineBytes = 16U>
 class Callback;
 
 /**

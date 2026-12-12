@@ -35,10 +35,11 @@ namespace unimux::core
 {
 /**
  * @brief 断言失败时调用的函数。默认实现只终止当前执行流，不是安全停机
- * @note 复写该函数来定义断言失败时的行为
+ * @note 复写该函数来定义断言失败时的行为。弱符号属性仅加在 core/assert.cpp 的默认定义上，
+ *       用户复写定义自然成为强符号，不受链接顺序影响。
  * @warning 只要使用了断言，调用方必须复写该函数保证可以实现安全停机
  */
-[[noreturn]] UNIMUX_ASSERT_WEAK void assert_fail(const char *expr, const char *file, std::uint32_t line) noexcept;
+[[noreturn]] void assert_fail(const char *expr, const char *file, std::uint32_t line) noexcept;
 
 /**
  * @brief 断言失败时的附加处理,在 assert_fail 终止进程之前调用

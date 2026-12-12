@@ -368,6 +368,10 @@ public:
         {
             return {StatusCode::Unsupported, Source::System};
         }
+        if (primary_offset % unit != 0U || backup_offset % unit != 0U)
+        {
+            return {StatusCode::InvalidArgument, Source::System};
+        }
         for (std::size_t index = 0U; index < count_; ++index)
         {
             if (is_nan_f32(*slots_[index].value))
@@ -482,6 +486,10 @@ public:
         if (unit == 0U || unit > MAX_WRITE_UNIT)
         {
             return {StatusCode::Unsupported, Source::System};
+        }
+        if (primary_offset % unit != 0U || backup_offset % unit != 0U)
+        {
+            return {StatusCode::InvalidArgument, Source::System};
         }
 
         std::uint32_t seq_a = 0U;

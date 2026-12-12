@@ -85,9 +85,26 @@ STM32PWM::STM32PWM(TIM_HandleTypeDef &handle, std::uint32_t channel) noexcept
  */
 std::uint32_t STM32PWM::compare_from_ratio(float ratio) const noexcept
 {
-    // 比例 1.0 对应 ARR + 1,CCR 大于 ARR 时输出常有效。
+    // 比例 1.0 对应 ARR + 1(CCR > ARR 时常有效);
+    // 但 ARR 已达 16 位(0xFFFF)或 32 位(0xFFFFFFFF)满量程时,ARR + 1 写入 CCR 会截断回绕为 0%,
+    // 必须按定时器位宽钳位防止满占空比变成 0%。
     const std::uint32_t period = __HAL_TIM_GET_AUTORELOAD(&handle_);
-    return static_cast<std::uint32_t>(ratio * (static_cast<float>(period) + 1.0f) + 0.5f);
+#if defined(IS_TIM_32B_COUNTER_INSTANCE)
+    const bool is_32b = IS_TIM_32B_COUNTER_INSTANCE(handle_.Instance);
+#else
+    const bool is_32b = false;
+#endif
+    const std::uint32_t max_ccr = is_32b ? 0xFFFFFFFFU : 0xFFFFU;
+    const double scaled = static_cast<double>(ratio) * (static_cast<double>(period) + 1.0) + 0.5;
+    if (scaled <= 0.0)
+    {
+        return 0U;
+    }
+    if (scaled >= static_cast<double>(max_ccr))
+    {
+        return max_ccr;
+    }
+    return static_cast<std::uint32_t>(scaled);
 }
 
 /**
@@ -316,8 +333,20 @@ core::Status STM32PWM::write_stream(std::span<const float> ratios, core::Duratio
                 }
             }
 
-            // 超时和完成都要收尾:取消 DMA,停止输出,比较值归零
+            // DMA 搬完最后一个比较值进影子寄存器后,必须等最后 1 个 PWM 更新周期输出完毕再停表,
+            // 否则直接 Stop + CCR=0 会截断最后 1~2 个脉冲(如 WS2812 尾 bit 丢失)。
             const bool is_timeout = dma->State == HAL_DMA_STATE_BUSY;
+            if (!is_timeout)
+            {
+                __HAL_TIM_CLEAR_FLAG(&handle_, TIM_FLAG_UPDATE);
+                while (__HAL_TIM_GET_FLAG(&handle_, TIM_FLAG_UPDATE) == RESET)
+                {
+                    if (HAL_GetTick() - start >= timeout_ms)
+                    {
+                        break;
+                    }
+                }
+            }
             __HAL_TIM_DISABLE_DMA(&handle_, dma_request);
             (void)HAL_TIM_PWM_Stop(&handle_, channel_);
             __HAL_TIM_SET_COMPARE(&handle_, channel_, 0U);

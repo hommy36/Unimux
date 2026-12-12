@@ -60,20 +60,23 @@ STM32Timer::STM32Timer(TIM_HandleTypeDef &handle, std::uint32_t counter_hz) noex
 
 STM32Timer::~STM32Timer() noexcept
 {
-    // 先在关中断下从注册表摘除,防止停止外设期间触发更新中断访问析构中的实例
-    {
-        const InterruptMask lock;
-        if (slot_ < MAX_INSTANCES)
-        {
-            registry[slot_] = nullptr;
-            slot_ = 0xFFU;
-        }
-    }
-
+    // 先停止定时器中断再摘除注册表与解绑回调
     if (is_running_)
     {
         (void)HAL_TIM_Base_Stop_IT(&handle_);
         is_running_ = false;
+    }
+#if defined(USE_HAL_TIM_REGISTER_CALLBACKS) && (USE_HAL_TIM_REGISTER_CALLBACKS == 1)
+    if (handle_.Instance != nullptr)
+    {
+        (void)HAL_TIM_UnRegisterCallback(&handle_, HAL_TIM_PERIOD_ELAPSED_CB_ID);
+    }
+#endif
+    const InterruptMask lock;
+    if (slot_ < MAX_INSTANCES)
+    {
+        registry[slot_] = nullptr;
+        slot_ = 0xFFU;
     }
 }
 
@@ -118,6 +121,16 @@ core::Status STM32Timer::start(core::Duration period) noexcept
         // 已经在跑:只改周期,不重复启动;下一次更新事件就按新周期来。
         return core::Ok;
     }
+#if defined(USE_HAL_TIM_REGISTER_CALLBACKS) && (USE_HAL_TIM_REGISTER_CALLBACKS == 1)
+    if (HAL_TIM_RegisterCallback(&handle_, HAL_TIM_PERIOD_ELAPSED_CB_ID,
+                                 &STM32Timer::dispatch_period_elapsed) != HAL_OK)
+    {
+        return {StatusCode::PlatformError, Source::Pal};
+    }
+#endif
+    // 立即装载新 ARR/PSC 影子寄存器并清除 UG 产生的 UIF,避免启动瞬间误触发一次周期中断
+    handle_.Instance->EGR = TIM_EGR_UG;
+    __HAL_TIM_CLEAR_FLAG(&handle_, TIM_FLAG_UPDATE);
     if (HAL_TIM_Base_Start_IT(&handle_) != HAL_OK)
     {
         return {StatusCode::PlatformError, Source::Pal};

@@ -1074,17 +1074,28 @@ private:
     static bool matrix3_inv(const float in[9], float out[9])
     {
         // in = [a b c; d e f; g h i]
-        const double A = double(in[4] * in[8] - in[5] * in[7]);
-        const double D = double(in[2] * in[7] - in[1] * in[8]);
-        const double G = double(in[1] * in[5] - in[2] * in[4]);
-        const double B = double(in[5] * in[6] - in[3] * in[8]);
-        const double E = double(in[0] * in[8] - in[2] * in[6]);
-        const double H = double(in[2] * in[3] - in[0] * in[5]);
-        const double C = double(in[3] * in[7] - in[4] * in[6]);
-        const double F = double(in[1] * in[6] - in[0] * in[7]);
-        const double I = double(in[0] * in[4] - in[1] * in[3]);
+        // 先逐项升为 double 再相乘,防止大协方差/权重(1e11..1e17)在单精度相乘时先溢出或丢精
+        const double m0 = static_cast<double>(in[0]);
+        const double m1 = static_cast<double>(in[1]);
+        const double m2 = static_cast<double>(in[2]);
+        const double m3 = static_cast<double>(in[3]);
+        const double m4 = static_cast<double>(in[4]);
+        const double m5 = static_cast<double>(in[5]);
+        const double m6 = static_cast<double>(in[6]);
+        const double m7 = static_cast<double>(in[7]);
+        const double m8 = static_cast<double>(in[8]);
 
-        const double det = double(in[0]) * A + double(in[1]) * B + double(in[2]) * C;
+        const double A = m4 * m8 - m5 * m7;
+        const double D = m2 * m7 - m1 * m8;
+        const double G = m1 * m5 - m2 * m4;
+        const double B = m5 * m6 - m3 * m8;
+        const double E = m0 * m8 - m2 * m6;
+        const double H = m2 * m3 - m0 * m5;
+        const double C = m3 * m7 - m4 * m6;
+        const double F = m1 * m6 - m0 * m7;
+        const double I = m0 * m4 - m1 * m3;
+
+        const double det = m0 * A + m1 * B + m2 * C;
         if (det >= -double(EPSILON) && det <= double(EPSILON))
         {
             std::fill(out, out + 9, 0.0f);

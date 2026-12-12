@@ -17,6 +17,7 @@
  * @note 通道值统一归一化到 -1 到 1,DBUS 只填前 4 个通道。
  */
 #pragma once
+#include "unimux/core/latest_value.hpp"
 #include "unimux/core/time.hpp"
 #include "unimux/pal/ports/uart.hpp"
 #include <cstdint>
@@ -150,7 +151,7 @@ private:
     pal::UARTPort &uart_;    ///< 接收机所在的串口端口
     RCConfig config_;        ///< 配置副本
 
-    RCState state_{};                      ///< 最近一帧状态
+    core::LatestValue<RCState> state_{};   ///< 最近一帧状态(支持跨任务/中断只读访问)
     std::uint8_t frame_lost_count_{0U};    ///< 连续丢帧计数
     std::uint8_t fail_safe_count_{0U};     ///< 连续失控保护计数
     std::uint32_t checksum_errors_{0U};    ///< 累计丢弃的候选帧数

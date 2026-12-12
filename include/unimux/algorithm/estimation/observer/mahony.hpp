@@ -178,10 +178,21 @@ private:
                     return false;
                 }
 
-                // m̂b = q⁻¹ ⊗ m_nav,e += m̂ × m̂b
-                const Vec3 mag_body = *mag / mag_norm;
-                const Vec3 mag_predicted = q_.conjugate().rotate(mag_direction_);
-                error = error + mag_body.cross(mag_predicted);
+                // 将磁向量投影到与 gravity_direction_ 正交的水平面,只修正绕重力轴的航向,
+                // 避免地磁倾角或垂直磁场干扰污染横滚/俯仰角。
+                const Vec3 mag_nav = q_.rotate(*mag / mag_norm);
+                const Vec3 m_h = mag_nav - gravity_direction_ * mag_nav.dot(gravity_direction_);
+                const Vec3 r_h =
+                    mag_direction_ - gravity_direction_ * mag_direction_.dot(gravity_direction_);
+                const float m_h_len = m_h.length();
+                const float r_h_len = r_h.length();
+                if (m_h_len > 1.0e-6f && r_h_len > 1.0e-6f)
+                {
+                    const Vec3 m_h_unit = m_h / m_h_len;
+                    const Vec3 r_h_unit = r_h / r_h_len;
+                    const float yaw_sin = gravity_direction_.dot(m_h_unit.cross(r_h_unit));
+                    error = error + gravity_body * yaw_sin;
+                }
             }
 
             // ω = ωm - b + kp·e

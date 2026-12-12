@@ -397,10 +397,11 @@ void ICM45686::on_drdy(bool) noexcept
 
 void ICM45686::on_complete(bool in_isr, core::Status status) noexcept
 {
-    in_flight_.store(false, std::memory_order_release);
-
+    // 先把 DMA 缓冲与时间戳拷走并发布,再释放 in_flight_,
+    // 防止更高优先级的 EXTI DRDY 抢占并启动新一轮 DMA 覆写 rx_ 与 drdy_stamp_。
     if (!status.is_ok())
     {
+        in_flight_.store(false, std::memory_order_release);
         error_count_.fetch_add(1U);
         return;
     }
@@ -411,6 +412,8 @@ void ICM45686::on_complete(bool in_isr, core::Status status) noexcept
     pending.stamp = drdy_stamp_;
     latest_.publish(pending);
     frame_count_.fetch_add(1U);
+
+    in_flight_.store(false, std::memory_order_release);
     event_hook_.fire(in_isr);
 }
 

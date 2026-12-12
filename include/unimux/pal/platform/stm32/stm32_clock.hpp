@@ -89,10 +89,19 @@ private:
      */
     std::uint64_t sample_total_cycles() noexcept;
 
+    /**
+     * @brief 通过 HAL_GetTick() + SysTick->VAL 双读法读取单调微秒时间(供无 DWT 内核如 M0/M0+ 使用)
+     * @return 单调递增的 64 位微秒数
+     */
+    std::uint64_t sample_systick_us() noexcept;
+
     static bool instance_created_;
 
     std::uint32_t frequency_hz_{0U};
     std::uint32_t last_cycles_{0U};
     std::uint32_t wrap_count_{0U};
+    std::uint32_t last_tick_ms_{0U};
+    std::uint32_t tick_wrap_count_{0U};
+    bool use_systick_{false};
 };
 }    // namespace unimux::pal::stm32

@@ -106,7 +106,7 @@ bool RC::poll(core::TimePoint now) noexcept
 
 RCState RC::state() const noexcept
 {
-    return state_;
+    return state_.read();
 }
 
 bool RC::is_key_pressed(std::uint8_t index) const noexcept
@@ -115,13 +115,16 @@ bool RC::is_key_pressed(std::uint8_t index) const noexcept
     {
         return false;
     }
-    const RCState current = state_;
+    const RCState current = state_.read();
     return (current.keyboard & static_cast<std::uint16_t>(1U << index)) != 0U;
 }
 
 bool RC::is_online(core::TimePoint now) const noexcept
 {
-    return state_.is_valid && !core::is_stale(state_.timestamp, now, config_.online_timeout);
+    const RCState current = state_.read();
+    // SBUS 失控保护(is_fail_safe)下接收机仍继续发帧,但遥控发射机已失联,必须判为离线
+    return current.is_valid && !current.is_fail_safe &&
+           !core::is_stale(current.timestamp, now, config_.online_timeout);
 }
 
 std::uint32_t RC::checksum_errors() const noexcept
@@ -264,7 +267,7 @@ bool RC::parse_dbus(const std::uint8_t *frame, core::TimePoint now) noexcept
     sample.timestamp = now;
     sample.is_valid = true;
 
-    state_ = sample;
+    state_.publish(sample);
     return true;
 }
 
@@ -372,7 +375,7 @@ bool RC::parse_sbus(const std::uint8_t *frame, core::TimePoint now) noexcept
     sample.timestamp = now;
     sample.is_valid = true;
 
-    state_ = sample;
+    state_.publish(sample);
     return true;
 }
 }    // namespace unimux::device

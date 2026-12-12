@@ -88,9 +88,11 @@ public:
             return status;
         }
 
-        // 终点残差只用来发现公式或浮点问题,不能掩盖剩余速度。
+        // 终点残差只用来发现公式或浮点问题,不能掩盖剩余速度;容差同时按起点与终点幅值缩放。
         const MotionState end = candidate.trajectory_.end_state();
-        const float position_tolerance = 1.0e-4f * std::fmax(1.0f, std::fabs(goal));
+        const float position_scale =
+            std::fmax(1.0f, std::fmax(std::fabs(start.position), std::fabs(goal)));
+        const float position_tolerance = 1.0e-4f * position_scale;
         const float velocity_tolerance = 1.0e-3f * std::fmax(1.0f, limits.max_velocity);
         if (!std::isfinite(end.position) || std::fabs(end.position - goal) > position_tolerance ||
             std::fabs(end.velocity) > velocity_tolerance)

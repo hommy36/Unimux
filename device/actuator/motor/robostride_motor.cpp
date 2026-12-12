@@ -73,6 +73,11 @@ core::Status RoboStrideMotor::clear_fault() noexcept
 {
     // 灵足通信类型 4(TYPE_STOP)带 data[0]=1 清故障同时在硬件侧停机失能,同步清本地 is_enabled_
     is_enabled_ = false;
+    target_position_rad_ = 0.0f;
+    target_velocity_radps_ = 0.0f;
+    target_torque_nm_ = 0.0f;
+    target_kp_ = 0.0f;
+    target_kd_ = 0.0f;
     const std::uint8_t data[8] = {0x01U, 0U, 0U, 0U, 0U, 0U, 0U, 0U};
     return send_special(TYPE_STOP, data);
 }
@@ -107,10 +112,10 @@ core::Status RoboStrideMotor::send() noexcept
         return {core::StatusCode::NotReady, core::Source::Device};
     }
 
-    // 量程必须为正:span 为 0 时量化结果是 NaN,lround(NaN) 是未定义行为。
+    // 量程必须为正且非 NaN:span 非正或 NaN 时量化结果非法。
     // 与达妙 pack_mit() 的护栏保持一致。
-    if (config_.type.velocity_max_radps <= 0.0f || config_.type.torque_max_nm <= 0.0f ||
-        config_.type.kp_max <= 0.0f || config_.type.kd_max <= 0.0f)
+    if (!(config_.type.velocity_max_radps > 0.0f) || !(config_.type.torque_max_nm > 0.0f) ||
+        !(config_.type.kp_max > 0.0f) || !(config_.type.kd_max > 0.0f))
     {
         return {core::StatusCode::InvalidArgument, core::Source::Device};
     }

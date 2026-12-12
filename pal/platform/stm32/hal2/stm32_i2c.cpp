@@ -297,17 +297,62 @@ core::Status STM32I2C::recover() noexcept
     {
         return {StatusCode::InvalidContext, Source::Pal};
     }
-    if (!claim(State::Recovering))
+    bool was_pending = false;
+    std::uint16_t pending_address = 0U;
+    I2CCompletion pending_callback{};
     {
-        return {StatusCode::Busy, Source::Pal};
+        const InterruptMask lock;
+        if (state_ == State::Blocking || state_ == State::Recovering || state_ == State::Aborting)
+        {
+            return {StatusCode::Busy, Source::Pal};
+        }
+        was_pending = (state_ == State::Pending);
+        if (was_pending)
+        {
+            pending_address = address_;
+            pending_callback = done_callback_;
+            done_callback_ = {};
+            active_ = {};
+        }
+        state_ = State::Recovering;
+    }
+    if (was_pending)
+    {
+        (void)HAL_I2C_MASTER_Abort_IT(&bus_, pending_address << 1U);
     }
     const bool ok = reinitialize_(bus_);
+#if defined(USE_HAL_I2C_REGISTER_CALLBACKS) && (USE_HAL_I2C_REGISTER_CALLBACKS == 1)
+    if (ok)
+    {
+        const bool tx_ok = HAL_I2C_MASTER_RegisterTxCpltCallback(
+                               &bus_, [](hal_i2c_handle_t *handle) { dispatch_tx_complete(handle); }) ==
+                           HAL_OK;
+        const bool rx_ok = HAL_I2C_MASTER_RegisterRxCpltCallback(
+                               &bus_, [](hal_i2c_handle_t *handle) { dispatch_rx_complete(handle); }) ==
+                           HAL_OK;
+        const bool mem_rx_ok = HAL_I2C_MASTER_RegisterMemRxCpltCallback(
+                                   &bus_,
+                                   [](hal_i2c_handle_t *handle) { dispatch_mem_rx_complete(handle); }) ==
+                               HAL_OK;
+        const bool error_ok = HAL_I2C_RegisterErrorCallback(
+                                  &bus_, [](hal_i2c_handle_t *handle) { dispatch_error(handle); }) ==
+                              HAL_OK;
+        const bool abort_ok = HAL_I2C_RegisterAbortCpltCallback(
+                                  &bus_, [](hal_i2c_handle_t *handle) { dispatch_abort(handle); }) ==
+                              HAL_OK;
+        callbacks_ready_ = tx_ok && rx_ok && mem_rx_ok && error_ok && abort_ok;
+    }
+#endif
     {
         const InterruptMask lock;
         if (state_ == State::Recovering)
         {
             state_ = State::Idle;
         }
+    }
+    if (was_pending && pending_callback.is_valid())
+    {
+        pending_callback(false, {StatusCode::Cancelled, Source::Pal});
     }
     return ok ? core::Ok : core::Status{StatusCode::PlatformError, Source::Pal};
 }

@@ -334,8 +334,8 @@ private:
     bool is_initialized_{false};                    ///< 是否已初始化
     std::atomic<std::uint32_t> frame_count_{0U};    ///< 成功读取的帧数
     std::atomic<std::uint32_t> error_count_{0U};    ///< SPI 事务失败次数
-    core::TimePoint last_sample_{};                 ///< 最近一帧的时刻
-    bool has_sample_{false};                        ///< 是否拿到过样本
+    core::LatestValue<core::TimePoint> last_sample_{};  ///< 最近一帧的时刻(ISR 与任务共享)
+    std::atomic<bool> has_sample_{false};               ///< 是否拿到过样本
     std::atomic<float> last_temperature_c_{0.0f};   ///< 最近一次温度读数(DMA 回调与任务共享)
 
     pal::EXTIPort *exti_{nullptr};              ///< 外部中断端口

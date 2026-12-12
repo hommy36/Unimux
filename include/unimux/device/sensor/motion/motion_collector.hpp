@@ -22,6 +22,7 @@
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
 #include "unimux/device/sensor/motion/motion.hpp"
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 
@@ -81,6 +82,16 @@ public:
      * @return 成功时带槽位序号;已满返回 Overflow
      */
     [[nodiscard]] core::Result<std::size_t> add(MotionSource &source) noexcept;
+
+    /**
+     * @brief 同时实现两种接口的传感器(如 BMI088):默认按分通道接口注册以保留独立时间戳,消除重载二义性
+     */
+    template <typename T>
+        requires std::derived_from<T, MotionChannelSource> && std::derived_from<T, MotionSource>
+    [[nodiscard]] core::Result<std::size_t> add(T &source) noexcept
+    {
+        return add(static_cast<MotionChannelSource &>(source));
+    }
 
     /**
      * @brief 采集一次并合并

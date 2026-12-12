@@ -120,9 +120,41 @@ CriticalSection::~CriticalSection() noexcept
     taskEXIT_CRITICAL();
 }
 
-Signal::Signal() noexcept
-    : handle_{xSemaphoreCreateBinaryStatic(
-          reinterpret_cast<StaticSemaphore_t *>(storage_))}
+namespace
+{
+// 延迟初始化静态信号量/互斥量:避免全局静态对象在 vTaskStartScheduler() 之前构造时
+// 调用 FreeRTOS API 触发 taskENTER_CRITICAL(),导致 BASEPRI 在 main() 阶段锁死中断。
+// 使用 portSET_INTERRUPT_MASK_FROM_ISR 恢复原屏蔽状态,即使在调度器启动前显式初始化也不会泄漏 BASEPRI。
+void ensure_signal_handle(void *&handle, std::byte *storage) noexcept
+{
+    if (handle != nullptr)
+    {
+        return;
+    }
+    const auto saved = portSET_INTERRUPT_MASK_FROM_ISR();
+    if (handle == nullptr)
+    {
+        handle = xSemaphoreCreateBinaryStatic(reinterpret_cast<StaticSemaphore_t *>(storage));
+    }
+    portCLEAR_INTERRUPT_MASK_FROM_ISR(saved);
+}
+
+void ensure_mutex_handle(void *&handle, std::byte *storage) noexcept
+{
+    if (handle != nullptr)
+    {
+        return;
+    }
+    const auto saved = portSET_INTERRUPT_MASK_FROM_ISR();
+    if (handle == nullptr)
+    {
+        handle = xSemaphoreCreateMutexStatic(reinterpret_cast<StaticSemaphore_t *>(storage));
+    }
+    portCLEAR_INTERRUPT_MASK_FROM_ISR(saved);
+}
+}    // namespace
+
+Signal::Signal() noexcept : handle_{nullptr}
 {
 }
 
@@ -136,6 +168,7 @@ Signal::~Signal() noexcept
 
 void Signal::notify() noexcept
 {
+    ensure_signal_handle(handle_, storage_);
     if (handle_ != nullptr)
     {
         (void)xSemaphoreGive(static_cast<SemaphoreHandle_t>(handle_));
@@ -155,6 +188,7 @@ void Signal::notify_from_isr() noexcept
 
 bool Signal::wait(core::Duration timeout) noexcept
 {
+    ensure_signal_handle(handle_, storage_);
     if (handle_ == nullptr)
     {
         return false;
@@ -164,15 +198,14 @@ bool Signal::wait(core::Duration timeout) noexcept
 
 void Signal::clear() noexcept
 {
+    ensure_signal_handle(handle_, storage_);
     if (handle_ != nullptr)
     {
         (void)xSemaphoreTake(static_cast<SemaphoreHandle_t>(handle_), 0U);
     }
 }
 
-Mutex::Mutex() noexcept
-    : handle_{xSemaphoreCreateMutexStatic(
-          reinterpret_cast<StaticSemaphore_t *>(storage_))}
+Mutex::Mutex() noexcept : handle_{nullptr}
 {
 }
 
@@ -186,6 +219,7 @@ Mutex::~Mutex() noexcept
 
 bool Mutex::lock(core::Duration timeout) noexcept
 {
+    ensure_mutex_handle(handle_, storage_);
     if (handle_ == nullptr)
     {
         return false;

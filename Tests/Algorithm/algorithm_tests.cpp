@@ -2556,6 +2556,39 @@ void test_algorithm_regressions()
         CHECK(near(est.roll_rad, 0.0f, 0.05f));
         CHECK(near(est.pitch_rad, 0.0f, 0.05f));
         CHECK(near(wrap_pi(est.yaw_rad - 1.04719755f), 0.0f, 0.1f));
+
+        // AttitudeESKF::predict 运行期拒绝 dt <= 0 或 NaN,不破坏姿态
+        const Quaternion before = eskf.q_;
+        CHECK(!eskf.predict(Vec3{1.0f, 0.0f, 0.0f}, 0.0f));
+        CHECK(!eskf.predict(Vec3{1.0f, 0.0f, 0.0f}, -0.01f));
+        CHECK(!eskf.predict(Vec3{1.0f, 0.0f, 0.0f}, std::numeric_limits<float>::quiet_NaN()));
+        CHECK(near(eskf.q_.w, before.w, 1e-6f));
+    }
+
+    // 9. Mahony 9 轴: 强垂直地磁倾角下(1, 0, -5)只修正航向,不污染横滚/俯仰
+    {
+        Mahony mahony{};
+        const Quaternion truth = euler_to_quat(EulerZYX{0.5f, 0.0f, 0.0f});
+        const Vec3 accel_body = truth.conjugate().rotate(Vec3{0.0f, 0.0f, 9.80665f});
+        const Vec3 dipped_mag = truth.conjugate().rotate(Vec3{1.0f, 0.0f, -5.0f});
+        for (int i = 0; i < 40000; ++i)
+        {
+            CHECK(mahony.update(Vec3{}, accel_body, dipped_mag, 0.001f));
+        }
+        const EulerZYX est = quat_to_euler(mahony.q_);
+        CHECK(near(est.roll_rad, 0.0f, 0.02f));
+        CHECK(near(est.pitch_rad, 0.0f, 0.02f));
+        CHECK(near(wrap_pi(est.yaw_rad - 0.5f), 0.0f, 0.05f));
+    }
+
+    // 10. Trapezoidal & SCurve: |start| >> |goal| (1000 -> 0) 不应因未计入 |start| 误报 NumericalFailure
+    {
+        TrapezoidalTrajectory trap;
+        CHECK(TrapezoidalTrajectory::plan(1000.0f, 0.0f, KinematicLimits{10.0f, 5.0f}, trap) ==
+              PlanStatus::Ok);
+        SCurveTrajectory scurve;
+        CHECK(SCurveTrajectory::plan(1000.0f, 0.0f, JerkLimits{10.0f, 5.0f, 20.0f}, scurve) ==
+              PlanStatus::Ok);
     }
 }
 

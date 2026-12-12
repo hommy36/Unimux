@@ -95,7 +95,8 @@ public:
             }
             const Channel &channel = channels[index];
             return channel.health.has_data &&
-                   !core::is_stale(channel.health.last_sample, now, channel.timeout);
+                   (now < channel.health.last_sample ||
+                    !core::is_stale(channel.health.last_sample, now, channel.timeout));
         }
 
         [[nodiscard]] bool all_online(core::TimePoint now) const noexcept
@@ -217,14 +218,11 @@ public:
         {
             return false;
         }
-        core::LatestValue<SampleHealth>::Reading reading{};
-        if (!published_health_[index].try_read_with_version(reading, 3U))
-        {
-            return false;
-        }
-        const SampleHealth &health = reading.value;
+        const SampleHealth health = published_health_[index].read();
+        // 单调时钟下 now < last_sample 说明调用方取完 now 后采样任务刚刚发布新帧,属于在线而非过期
         return health.has_data &&
-               !core::is_stale(health.last_sample, now, slots_[index].config.timeout);
+               (now < health.last_sample ||
+                !core::is_stale(health.last_sample, now, slots_[index].config.timeout));
     }
 
     /**

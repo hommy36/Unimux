@@ -60,12 +60,20 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
     }
     if (core::is_stale(feedback.timestamp, now, params_.online_timeout))
     {
+        // 超时离线时同步清空 PID 积分与微分历史,避免电机恢复上线瞬间产生积分猛冲
+        velocity_pid_.reset();
+        position_pid_.reset();
         command_ = ActuatorCommand{};
         return {core::StatusCode::Timeout, core::Source::Module};
     }
-    // 重复帧:这一拍没有新反馈,再算一遍会让积分项按同一段 dt 累加两次。
-    // 新鲜度仍在有效期内时,命令保持上一拍的值,不清空。
-    if (feedback.version != 0U && feedback.version == last_feedback_version_)
+
+    const bool uses_pid =
+        (params_.mode == ActuatorMode::Velocity || params_.mode == ActuatorMode::Position);
+    const bool is_repeat_frame =
+        (feedback.version != 0U && feedback.version == last_feedback_version_);
+    // 闭环 PID 模式下拒绝重复反馈帧,防止同一段 dt 累加两次积分;
+    // 直通模式(Coast / Torque / MIT)不运行 PID,必须放行新目标(例如紧急 0 Nm 停机指令)。
+    if (uses_pid && is_repeat_frame)
     {
         return {core::StatusCode::NotReady, core::Source::Module};
     }
@@ -77,27 +85,31 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
         return {core::StatusCode::InvalidArgument, core::Source::Module};
     }
 
-    // 版本号在这里才记下:超时或 dt 非法的这一拍不消耗这一帧,
-    // 下一拍拿到同一帧仍然按超时或 dt 非法上报,不会变成重复帧。
-    last_feedback_version_ = feedback.version;
-
     const float ratio = (std::isfinite(params_.reduction_ratio) && params_.reduction_ratio > 0.0f)
                             ? params_.reduction_ratio
                             : 1.0f;
 
-    // 单圈角展开成多圈。DJI 给 0~2π,其余多为 -π~π,
-    // 一律按最短角差累加,跨零点时不会跳一圈,再按 reduction_ratio 折算到输出轴。
-    if (!has_feedback_)
+    // 仅在新反馈到达(非重复帧)时更新版本号与多圈展开,避免同一帧被重复累加。
+    if (!is_repeat_frame)
     {
-        position_multi_turn_rad_ = feedback.position.rad / ratio;
-        has_feedback_ = true;
+        last_feedback_version_ = feedback.version;
+        if (params_.position_kind == PositionFeedbackKind::Continuous)
+        {
+            position_multi_turn_rad_ = feedback.position.rad / ratio;
+            has_feedback_ = true;
+        }
+        else if (!has_feedback_)
+        {
+            position_multi_turn_rad_ = feedback.position.rad / ratio;
+            has_feedback_ = true;
+        }
+        else
+        {
+            position_multi_turn_rad_ +=
+                algorithm::wrap_pi(feedback.position.rad - last_single_turn_rad_) / ratio;
+        }
+        last_single_turn_rad_ = feedback.position.rad;
     }
-    else
-    {
-        position_multi_turn_rad_ +=
-            algorithm::wrap_pi(feedback.position.rad - last_single_turn_rad_) / ratio;
-    }
-    last_single_turn_rad_ = feedback.position.rad;
 
     ActuatorCommand command{};
 

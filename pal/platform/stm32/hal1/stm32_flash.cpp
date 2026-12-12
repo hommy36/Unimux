@@ -175,9 +175,15 @@ constexpr EraseUnitEntry ERASE_LAYOUT_BANK1[] = {
 };
 #endif
 #elif defined(UNIMUX_STM32_H7)
-// H7 系列为 128 KB 均匀扇区，256 位 flash word 编程
-constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_FLASHWORD;    // 256 位 flash word 编程
+// H7 系列为 128 KB 均匀扇区;H743/H723/H750 为 256 位(8 字),H7A3/H7B0/H7B3 为 128 位(4 字),
+// 按 CMSIS 器件头提供的 FLASH_NB_32BITWORD_IN_FLASHWORD 自动适配。
+constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_FLASHWORD;
+#if defined(FLASH_NB_32BITWORD_IN_FLASHWORD)
+constexpr std::size_t WRITE_UNIT_SIZE =
+    static_cast<std::size_t>(FLASH_NB_32BITWORD_IN_FLASHWORD) * sizeof(std::uint32_t);
+#else
 constexpr std::size_t WRITE_UNIT_SIZE = 32U;
+#endif
 constexpr std::size_t ERASE_UNIT_SIZE = FLASH_SECTOR_SIZE;
 #elif defined(UNIMUX_STM32_H5)
 // H5 系列为 8 KB 均匀扇区，128 位四字编程，HAL 的第三个参数是数据源地址
@@ -395,9 +401,13 @@ core::Status STM32Flash::erase(std::size_t offset, std::size_t size) noexcept
     init.NbSectors = count;
     init.VoltageRange = FLASH_VOLTAGE_RANGE_3;
 #endif
-#if !defined(UNIMUX_STM32_F1) && !defined(UNIMUX_STM32_L1) && !defined(UNIMUX_STM32_F0) && !defined(UNIMUX_STM32_L0) && \
-        defined(FLASH_BANK_2)
+#if !defined(UNIMUX_STM32_F1) && !defined(UNIMUX_STM32_L1) && !defined(UNIMUX_STM32_F0) && \
+        !defined(UNIMUX_STM32_L0) && defined(FLASH_BANK_1)
+#if defined(FLASH_BANK_2)
     init.Banks = (first_unit.bank == 2U) ? FLASH_BANK_2 : FLASH_BANK_1;
+#else
+    init.Banks = FLASH_BANK_1;
+#endif
 #endif
 
     std::uint32_t unit_error = 0xFFFFFFFFU;

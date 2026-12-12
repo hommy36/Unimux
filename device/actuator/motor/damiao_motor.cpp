@@ -196,8 +196,8 @@ core::Status DaMiaoMotor::send_special(std::uint8_t command) noexcept
 
 bool DaMiaoMotor::pack_mit(pal::CANFrame &frame) const noexcept
 {
-    if (config_.device_id == 0U || config_.type.position_max_rad <= 0.0f ||
-        config_.type.velocity_max_radps <= 0.0f || config_.type.torque_max_nm <= 0.0f)
+    if (config_.device_id == 0U || !(config_.type.position_max_rad > 0.0f) ||
+        !(config_.type.velocity_max_radps > 0.0f) || !(config_.type.torque_max_nm > 0.0f))
     {
         return false;
     }

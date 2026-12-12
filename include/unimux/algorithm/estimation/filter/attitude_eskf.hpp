@@ -85,11 +85,10 @@ struct AttitudeESKF
         reset_covariance();
     }
 
-    /// 陀螺预测。失败时姿态、零偏和协方差都不变。
+    /// 陀螺预测。失败(含 dt 非正或非有限)时姿态、零偏和协方差都不变。
     bool predict(const Vec3 &gyro_rads, float dt)
     {
-        UNIMUX_ASSERT(dt > 0.0f);
-        if (!gyro_rads.is_finite())
+        if (!std::isfinite(dt) || !(dt > 0.0f) || !gyro_rads.is_finite())
         {
             return false;
         }

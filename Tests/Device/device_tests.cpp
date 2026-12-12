@@ -558,6 +558,57 @@ void test_tof_uart()
     CHECK(tof.poll(now));
     CHECK(std::fabs(tof.sample().distance_m - 2.0f) < 1e-5f);
 
+    // 残帧内载荷含 0x57 时正向重同步不得把真正帧头切碎
+    uart.position_reset();
+    std::array<std::uint8_t, 16> frame_with_57 = frame;
+    frame_with_57[8] = 0x57U;    // 载荷里包含 0x57 (0x0757 = 1879 mm,在 8000 mm 量程内)
+    frame_with_57[15] = 0U;
+    for (std::size_t i = 0U; i < 15U; ++i)
+    {
+        frame_with_57[15] = static_cast<std::uint8_t>(frame_with_57[15] + frame_with_57[i]);
+    }
+    // 前面 4 字节垃圾 + 有效帧的前 12 字节(含载荷内的 0x57),此时还凑不齐完整帧
+    uart.data[0] = 0xAAU;
+    uart.data[1] = 0xBBU;
+    uart.data[2] = 0xCCU;
+    uart.data[3] = 0xDDU;
+    std::copy_n(frame_with_57.begin(), 12U, uart.data.begin() + 4);
+    uart.length = 16U;
+    CHECK(!tof.poll(now));
+    // 补齐剩余 4 字节后必须完整解出该帧
+    std::copy_n(frame_with_57.begin() + 12, 4U, uart.data.begin() + uart.length);
+    uart.length += 4U;
+    CHECK(tof.poll(now));
+    CHECK(tof.sample().is_valid);
+
+    // 非 FD 端口上 poll_fd() 应直接返回 Unsupported,而不是假成功返回 Ok(budget)
+    {
+        TestCAN classic_can;
+        device::CANRouter router;
+        CHECK_EQ(router.poll_fd(classic_can).status().code, core::StatusCode::Unsupported);
+    }
+
+    // SBUS 失控保护(is_fail_safe)触发时,RC::is_online() 必须返回 false
+    {
+        TestUART sbus_uart;
+        device::RCConfig sbus_cfg{};
+        sbus_cfg.protocol = device::RCProtocol::SBUS;
+        device::RC rc{sbus_uart, sbus_cfg};
+        std::array<std::uint8_t, 25> sbus_frame{};
+        sbus_frame[0] = 0x0FU;
+        sbus_frame[23] = 0x08U;    // bit3 = fail_safe
+        sbus_frame[24] = 0x00U;
+        for (int n = 0; n < 5; ++n)
+        {
+            sbus_uart.position_reset();
+            std::copy(sbus_frame.begin(), sbus_frame.end(), sbus_uart.data.begin());
+            sbus_uart.length = sbus_frame.size();
+            CHECK(rc.poll(now));
+        }
+        CHECK(rc.state().is_fail_safe);
+        CHECK(!rc.is_online(now));
+    }
+
     // 超出量程:收到帧但数据无效
     uart.position_reset();
     std::copy(frame.begin(), frame.end(), uart.data.begin());
@@ -1349,7 +1400,13 @@ void test_bmi088_async()
     spi.complete(core::Ok);
     CHECK(!spi.in_flight);
 
-    // 两路各有自己的时间戳:加速计 10,陀螺仪 11
+    // 两路各有自己的时间戳:加速计 10,陀螺仪 11;异步模式下 is_online() 应返回 true
+    CHECK(imu.is_online(at(15)));
+    // BMI088 同时继承 MotionSource 与 MotionChannelSource,直接传给 MotionCollector::add 必须无二义性
+    {
+        device::MotionCollector collector{};
+        CHECK(collector.add(imu).is_ok());
+    }
     const core::Result<device::TimedAxis<core::Mps2>> accel = imu.read_accel(at(20));
     CHECK(accel.is_ok());
     CHECK_EQ(accel.value().timestamp, at(10));

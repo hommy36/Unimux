@@ -38,17 +38,13 @@ class LatestValue
                   "LatestValue 只支持可平凡复制的类型");
 #if !(defined(__ARM_ARCH) && (__ARM_ARCH == 6) && defined(__ARM_ARCH_PROFILE) && \
       (__ARM_ARCH_PROFILE == 'M'))
-    static_assert(std::atomic<std::uint8_t>::is_always_lock_free,
-                  "LatestValue 需要 lock-free 的字节原子操作");
     static_assert(std::atomic<std::uint32_t>::is_always_lock_free,
-                  "LatestValue 需要 lock-free 的序号原子操作");
+                  "LatestValue 需要 lock-free 的 32 位原子操作");
 #else
     // ARMv6-M (Cortex-M0/M0+) 无 LDREX/STREX, GCC 把 is_always_lock_free 置 false;
-    // 实际上单核 M0/M0+ 的 1/4 字节读写由硬件天然原子并由 stm32_atomic_shim.cpp 提供 __atomic_load/store。
-    static_assert(sizeof(std::atomic<std::uint8_t>) == sizeof(std::uint8_t),
-                  "ARMv6-M 字节原子对象不得含内嵌锁");
+    // 单核 M0/M0+ 的对齐 32 位读写硬件天然原子,并由 stm32_atomic_shim.cpp 提供 __atomic_load/store_4。
     static_assert(sizeof(std::atomic<std::uint32_t>) == sizeof(std::uint32_t),
-                  "ARMv6-M 序号原子对象不得含内嵌锁");
+                  "ARMv6-M 32 位原子对象不得含内嵌锁");
 #endif
 
 public:
@@ -66,30 +62,36 @@ public:
     /// 默认值为 T{},版本为 0
     LatestValue() noexcept
     {
-        store_payload(Reading{});
+        store_words(slots_[0U], Reading{});
+        store_words(slots_[1U], Reading{});
     }
 
     LatestValue(const LatestValue &) = delete;
     LatestValue &operator=(const LatestValue &) = delete;
 
     /**
-     * @brief 发布一帧。通常在中断里调用。
+     * @brief 发布一帧。通常在中断或低优先级任务里调用。
+     * @note 总是写入非活跃槽再原子切换 latest_,单核 RTOS 上即使写到一半被高优先级读者抢占,
+     *       读者仍直接拿到另一槽的完整历史帧,绝不发生优先级反转死锁。
      * @note 多写者必须由调用方串行化。
      * @param value 新值
      */
     void publish(const T &value) noexcept
     {
-        const std::uint32_t sequence = sequence_.load(std::memory_order_seq_cst);
-        sequence_.store(sequence + 1U, std::memory_order_seq_cst);
+        const std::uint32_t next = latest_.load(std::memory_order_relaxed) ^ 1U;
+        const std::uint32_t seq = seq_[next].load(std::memory_order_relaxed);
+        seq_[next].store(seq + 1U, std::memory_order_relaxed);
+        std::atomic_thread_fence(std::memory_order_release);
 
-        const Reading next{value, ++version_};
-        store_payload(next);
+        const Reading next_reading{value, ++version_};
+        store_words(slots_[next], next_reading);
 
-        sequence_.store(sequence + 2U, std::memory_order_seq_cst);
+        seq_[next].store(seq + 2U, std::memory_order_release);
+        latest_.store(next, std::memory_order_release);
     }
 
     /**
-     * @brief 读取一份稳定副本,需要时持续重试
+     * @brief 读取一份稳定副本,多核并发时重试直到拿到一致帧
      * @return 载荷与对应版本。首次 publish 前载荷为默认值,版本为 0
      */
     [[nodiscard]] Reading read_with_version() const noexcept
@@ -112,14 +114,16 @@ public:
     {
         for (std::size_t attempt = 0U; attempt < attempts; ++attempt)
         {
-            const std::uint32_t before = sequence_.load(std::memory_order_seq_cst);
+            const std::uint32_t idx = latest_.load(std::memory_order_acquire);
+            const std::uint32_t before = seq_[idx].load(std::memory_order_acquire);
             if ((before & 1U) != 0U)
             {
                 continue;
             }
 
-            const Reading candidate = load_payload();
-            const std::uint32_t after = sequence_.load(std::memory_order_seq_cst);
+            const Reading candidate = load_words(slots_[idx]);
+            std::atomic_thread_fence(std::memory_order_acquire);
+            const std::uint32_t after = seq_[idx].load(std::memory_order_relaxed);
             if (before == after)
             {
                 std::memcpy(&snapshot, &candidate, sizeof(snapshot));
@@ -149,32 +153,38 @@ public:
 
 private:
     static constexpr std::size_t PAYLOAD_BYTES = sizeof(Reading);
+    static constexpr std::size_t WORD_COUNT =
+        (PAYLOAD_BYTES + sizeof(std::uint32_t) - 1U) / sizeof(std::uint32_t);
 
-    void store_payload(const Reading &reading) noexcept
+    using WordBuffer = std::array<std::atomic<std::uint32_t>, WORD_COUNT>;
+
+    static void store_words(WordBuffer &dst, const Reading &reading) noexcept
     {
-        std::array<std::uint8_t, PAYLOAD_BYTES> bytes{};
-        std::memcpy(bytes.data(), &reading, sizeof(reading));
-        for (std::size_t index = 0U; index < PAYLOAD_BYTES; ++index)
+        std::array<std::uint32_t, WORD_COUNT> words{};
+        std::memcpy(words.data(), &reading, PAYLOAD_BYTES);
+        for (std::size_t index = 0U; index < WORD_COUNT; ++index)
         {
-            payload_[index].store(bytes[index], std::memory_order_seq_cst);
+            dst[index].store(words[index], std::memory_order_relaxed);
         }
     }
 
-    [[nodiscard]] Reading load_payload() const noexcept
+    [[nodiscard]] static Reading load_words(const WordBuffer &src) noexcept
     {
-        std::array<std::uint8_t, PAYLOAD_BYTES> bytes{};
-        for (std::size_t index = 0U; index < PAYLOAD_BYTES; ++index)
+        std::array<std::uint32_t, WORD_COUNT> words{};
+        for (std::size_t index = 0U; index < WORD_COUNT; ++index)
         {
-            bytes[index] = payload_[index].load(std::memory_order_seq_cst);
+            words[index] = src[index].load(std::memory_order_relaxed);
         }
 
         Reading reading{};
-        std::memcpy(&reading, bytes.data(), sizeof(reading));
+        std::memcpy(static_cast<void *>(&reading), static_cast<const void *>(words.data()),
+                    PAYLOAD_BYTES);
         return reading;
     }
 
-    mutable std::atomic<std::uint32_t> sequence_{0U};
-    std::array<std::atomic<std::uint8_t>, PAYLOAD_BYTES> payload_{};
+    std::atomic<std::uint32_t> latest_{0U};
+    std::atomic<std::uint32_t> seq_[2U]{};
+    WordBuffer slots_[2U]{};
     std::uint64_t version_{0U};    ///< 只由唯一写者递增
 };
 }    // namespace unimux::core

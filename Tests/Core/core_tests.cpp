@@ -695,6 +695,12 @@ void test_latest_value()
         Callback<int(MoveOnly)> move_cb{[](MoveOnly m) { return m.value * 3; }};
         CHECK(static_cast<bool>(move_cb));
         CHECK_EQ(move_cb(MoveOnly{7}), 21);
+
+        // 16B 内联 + 8B 对齐跨平台一致: 同时捕获指针与 64 位整数
+        int anchor = 5;
+        std::int64_t wide = 100;
+        Callback<std::int64_t()> wide_cb{[&anchor, wide] { return wide + anchor; }};
+        CHECK_EQ(wide_cb(), 105);
     }
 
     // UNIMUX_TRY_ASSIGN: 支持成员左值与无花括号 if/else

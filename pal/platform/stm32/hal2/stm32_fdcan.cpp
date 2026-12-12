@@ -425,6 +425,13 @@ void STM32FDCAN::dispatch_error(hal_fdcan_handle_t *handle) noexcept
 {
     if (auto *instance = find(handle))
     {
+        // Bus-Off 状态下发起恢复,避免总线上电干扰或短路恢复后永久卡死离线
+        hal_fdcan_protocol_status_t protocol{};
+        if (HAL_FDCAN_GetProtocolStatus(handle, &protocol) == HAL_OK &&
+            protocol.bus_off == HAL_FDCAN_BUS_OFF_FLAG_SET)
+        {
+            (void)HAL_FDCAN_Recover(handle);
+        }
         instance->error_events_ = instance->error_events_ + 1U;
         // 钩子副本在临界区内取,调用在临界区外,避免与 set_event_hook 并发产生撕裂读
         core::EventHook hook{};

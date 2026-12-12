@@ -554,17 +554,18 @@ void test_actuator_repeat_frame()
     CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now, 8U), now, core::ms{1}).is_ok());
     CHECK(near(actuator.command().torque.nm, 0.02f));
 
-    // 超时的这一拍不消耗这一帧:同一版本在有效期内仍然按新帧处理
+    // 超时的这一拍不消耗这一帧,同时会重置 PID 积分防止恢复猛冲:
+    // 同一版本在有效期内按新帧处理,积分从 0 重新累加为 0.01
     const core::TimePoint late = now + std::chrono::milliseconds{200};
     CHECK_EQ(actuator.update(target, make_feedback(0.0f, 0.0f, now, 9U), late, core::ms{1}).code,
              core::StatusCode::Timeout);
     CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now, 9U), now, core::ms{1}).is_ok());
-    CHECK(near(actuator.command().torque.nm, 0.03f));
+    CHECK(near(actuator.command().torque.nm, 0.01f));
 
     // version 为 0 表示装配层没填版本,不做重复帧检查
     CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).is_ok());
     CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).is_ok());
-    CHECK(near(actuator.command().torque.nm, 0.05f));
+    CHECK(near(actuator.command().torque.nm, 0.03f));
 
     // reset 后版本记录一并清空,同一版本可以重新用
     actuator.reset();
@@ -623,6 +624,63 @@ void test_actuator_reduction_and_mit_nan()
         t_kd.kd = nan;
         CHECK_EQ(actuator.update(t_kd, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).code,
                  core::StatusCode::OutOfRange);
+    }
+
+    // Continuous 位置反馈(如达妙 ±12.5 rad):不做 wrap_pi 展开,直接保留连续角
+    {
+        module::ActuatorParams params;
+        params.mode = module::ActuatorMode::Position;
+        params.position_gains = {1.0f, 0.0f, 0.0f};
+        params.velocity_gains = {1.0f, 0.0f, 0.0f};
+        params.position_kind = module::PositionFeedbackKind::Continuous;
+        module::Actuator actuator{params};
+        module::ActuatorTarget target{};
+        target.position = core::Rad{10.0f};
+        CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now, 1U), now, core::ms{1}).is_ok());
+        CHECK(actuator.update(target, make_feedback(10.0f, 0.0f, now + core::ms{1}, 2U),
+                              now + core::ms{1}, core::ms{1})
+                  .is_ok());
+        CHECK(near(actuator.position_multi_turn().rad, 10.0f, 1e-4f));
+    }
+
+    // Torque/MIT 模式:即使 feedback.version 未变化,紧急 0 Nm 停机指令也不得被拒
+    {
+        module::ActuatorParams params;
+        params.mode = module::ActuatorMode::Torque;
+        params.torque_limit = core::Nm{10.0f};
+        module::Actuator actuator{params};
+        module::ActuatorTarget target{};
+        target.torque = core::Nm{5.0f};
+        CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now, 1U), now, core::ms{1}).is_ok());
+        CHECK(near(actuator.command().torque.nm, 5.0f));
+        target.torque = core::Nm{0.0f};
+        CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now, 1U), now, core::ms{1}).is_ok());
+        CHECK(near(actuator.command().torque.nm, 0.0f));
+    }
+
+    // 超时后恢复上线:PID 积分应已在超时时清零,不会残留旧积分猛冲
+    {
+        module::ActuatorParams params;
+        params.mode = module::ActuatorMode::Velocity;
+        params.velocity_gains = {0.0f, 100.0f, 0.0f};
+        params.torque_limit = core::Nm{10.0f};
+        params.online_timeout = core::ms{10};
+        module::Actuator actuator{params};
+        module::ActuatorTarget target{};
+        target.velocity = core::Radps{10.0f};
+        CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now, 1U), now, core::ms{5}).is_ok());
+        CHECK(near(actuator.command().torque.nm, 5.0f, 1e-4f));
+        // 超时清零 PID
+        CHECK_EQ(actuator.update(target, make_feedback(0.0f, 0.0f, now, 2U),
+                                 now + core::ms{50}, core::ms{5})
+                     .code,
+                 core::StatusCode::Timeout);
+        // 恢复上线后若目标与反馈一致,输出应为 0(而非残留的 5 N·m)
+        target.velocity = core::Radps{0.0f};
+        CHECK(actuator.update(target, make_feedback(0.0f, 0.0f, now + core::ms{60}, 3U),
+                              now + core::ms{60}, core::ms{5})
+                  .is_ok());
+        CHECK(near(actuator.command().torque.nm, 0.0f, 1e-5f));
     }
 }
 

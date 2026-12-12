@@ -13,8 +13,8 @@
  * @brief 运行时装配:把业务任务、采样、故障汇总与看门狗监督接成一条闭环。
  * @date 2026-12-07
  * @details 业务任务只提供每拍做什么;周期等待、报到、耗时统计与停止都由 Runtime 负责。
- *          内置监督任务按 supervisor_period 推进采样、故障汇总与看门狗判定,
- *          并在首拍武装看门狗。内置安全任务以最高优先级等故障与超期位图,
+ *          内置监督任务按 supervisor_period 推进采样、故障汇总与任务期限检查,
+ *          并可选在首拍武装硬件看门狗。内置安全任务以最高优先级等故障与超期位图,
  *          真正执行安全动作。
  * @note 故障与超期只置位并唤醒安全任务,不在监督任务里直接做安全动作:
  *       监督任务被业务代码拖住时,安全动作仍然能抢占执行。
@@ -221,17 +221,33 @@ public:
     }
 
     /**
-     * @brief 拉起全部任务
+     * @brief 拉起全部任务,不启用硬件看门狗
+     * @return 成功返回 Ok,失败原因见下
+     * @note 任务心跳监督与安全回调仍正常运行;仅跳过硬件看门狗初始化和喂狗。
+     */
+    [[nodiscard]] core::Status start() noexcept
+    {
+        return start_impl(nullptr, core::Duration::zero());
+    }
+
+    /**
+     * @brief 拉起全部任务并启用硬件看门狗
      * @param watchdog 看门狗端口
      * @param watchdog_timeout 看门狗超时,必须不少于两个监督周期
      * @return 成功返回 Ok,失败原因见下
-     * @note 已启动返回 Busy;没有业务任务、配置缺项、安全任务优先级不够高、
-     *       看门狗超时不足两个监督周期返回 InvalidArgument;
-     *       内置任务优先级超出后端上限返回 OutOfRange;栈池不够放内置任务返回 Overflow;
-     *       任务创建失败返回对应的状态。
      * @note 看门狗由监督任务首拍武装,不在这里武装,原因见 run_supervisor()。
      */
-    [[nodiscard]] core::Status start(pal::WatchdogPort &watchdog, core::Duration watchdog_timeout) noexcept
+    [[nodiscard]] core::Status start(
+        pal::WatchdogPort &watchdog,
+        core::Duration watchdog_timeout) noexcept
+    {
+        return start_impl(&watchdog, watchdog_timeout);
+    }
+
+private:
+    [[nodiscard]] core::Status start_impl(
+        pal::WatchdogPort *watchdog,
+        core::Duration watchdog_timeout) noexcept
     {
         using core::Source;
         using core::StatusCode;
@@ -248,7 +264,7 @@ public:
             config_.safe_wait <= core::Duration::zero() ||
             config_.supervisor_stack_bytes == 0U ||
             config_.safe_stack_bytes == 0U ||
-            watchdog_timeout <= core::Duration::zero())
+            (watchdog != nullptr && watchdog_timeout <= core::Duration::zero()))
         {
             return {StatusCode::InvalidArgument, Source::System};
         }
@@ -272,7 +288,8 @@ public:
         }
         // 看门狗由监督任务首拍武装,之后每 supervisor_period 喂一次:
         // 超时必须留出一个完整节拍的余量,否则第一次喂狗之前就复位。
-        if (watchdog_timeout < config_.supervisor_period * 2)
+        if (watchdog != nullptr &&
+            watchdog_timeout < config_.supervisor_period * 2)
         {
             return {StatusCode::InvalidArgument, Source::System};
         }
@@ -308,8 +325,10 @@ public:
             StaticTask{"safe_state", {&Runtime::safe_trampoline, this},
                  safe_stack, config_.safe_stack_bytes, config_.safe_priority};
 
-        // 上一次失败留下的停止标志必须清掉,否则重试启动的任务会立刻退出。
+        // 上一次失败留下的停止标志必须清掉,否则重试启动的任务会立刻退出;
+        // 同步在此处完成 safe_signal_ 延迟初始化,确保安全任务和中断通知就绪。
         stop_requested_.store(false);
+        safe_signal_.clear();
 
         // 先创建全部暂停任务。只有所有后端资源都准备成功后才放行任何任务,
         // 避免中途失败时已有任务继续引用 Runtime。
@@ -345,7 +364,7 @@ public:
             return status;
         }
 
-        watchdog_port_ = &watchdog;
+        watchdog_port_ = watchdog;
         watchdog_timeout_ = watchdog_timeout;
         is_started_ = true;
         for (std::size_t index = 0U; index < prepared_count; ++index)
@@ -355,6 +374,7 @@ public:
         return core::Ok;
     }
 
+public:
     /**
      * @brief 请求停止
      * @note 置位并唤醒安全任务,各任务在下一个节拍退出。
@@ -612,6 +632,10 @@ private:
                 {
                     raise_fault(WATCHDOG_FAULT);
                 }
+            }
+            else
+            {
+                (void)watchdog_.check(now, on_miss_);
             }
         }
     }

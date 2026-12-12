@@ -44,10 +44,16 @@ STM32PWM::STM32PWM(hal_tim_handle_t &tim, hal_tim_channel_t channel) noexcept
 
 std::uint32_t STM32PWM::compare_from_ratio(float ratio) const noexcept
 {
-    const double period = static_cast<double>(HAL_TIM_GetPeriod(&tim_)) + 1.0;
-    const double pulse = period * static_cast<double>(ratio);
+    const std::uint32_t arr = HAL_TIM_GetPeriod(&tim_);
+    const std::uint32_t max_ccr = (arr == 0xFFFFU) ? 0xFFFFU : 0xFFFFFFFFU;
+    const double period = static_cast<double>(arr) + 1.0;
+    const double pulse = period * static_cast<double>(ratio) + 0.5;
+    if (pulse <= 0.0)
+    {
+        return 0U;
+    }
     return static_cast<std::uint32_t>(
-        std::min(pulse, static_cast<double>(std::numeric_limits<std::uint32_t>::max())));
+        std::min(pulse, static_cast<double>(max_ccr)));
 }
 
 core::Status STM32PWM::set_duty_ratio(float ratio) noexcept
