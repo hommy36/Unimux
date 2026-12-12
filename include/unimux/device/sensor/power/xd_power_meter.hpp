@@ -16,8 +16,10 @@
  *          本类只解析,不发起轮询:采样节奏由 System 层的采样服务决定。
  */
 #pragma once
+#include "unimux/core/latest_value.hpp"
 #include "unimux/core/time.hpp"
 #include "unimux/pal/ports/can.hpp"
+#include <atomic>
 #include <cstdint>
 
 namespace unimux::device
@@ -84,8 +86,8 @@ public:
     [[nodiscard]] std::uint32_t frame_count() const noexcept;
 
 private:
-    XDPowerMeterConfig config_;       ///< 配置副本
-    PowerMeterState state_{};         ///< 最近一次解析结果
-    std::uint32_t frame_count_{0U};    ///< 解析成功的帧计数
+    XDPowerMeterConfig config_;                      ///< 配置副本
+    core::LatestValue<PowerMeterState> state_{};     ///< 最近一次解析结果(ISR 写安全)
+    std::atomic<std::uint32_t> frame_count_{0U};     ///< 解析成功的帧计数
 };
 }    // namespace unimux::device

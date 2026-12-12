@@ -18,7 +18,7 @@ last update: 2026-12-07
 #include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <algorithm>
 
-#if defined(CAN1) && !defined(FDCAN1)
+#if (defined(CAN1) || defined(CAN)) && !defined(FDCAN1)
 
 namespace
 {
@@ -87,14 +87,20 @@ STM32BxCAN::STM32BxCAN(CAN_HandleTypeDef &handle) noexcept
  */
 STM32BxCAN::~STM32BxCAN() noexcept
 {
-    const InterruptMask mask;
-    for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
     {
-        if (g_instances[i] == this)
+        const InterruptMask mask;
+        for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
         {
-            g_instances[i] = nullptr;
-            g_handles[i] = nullptr;
+            if (g_instances[i] == this)
+            {
+                g_instances[i] = nullptr;
+                g_handles[i] = nullptr;
+            }
         }
+    }
+    if (is_started_)
+    {
+        (void)stop();
     }
 }
 
@@ -215,16 +221,19 @@ core::Status STM32BxCAN::send(const CANFrame &frame, core::Duration timeout) noe
     const std::uint32_t start = HAL_GetTick();
     while (true)
     {
-        // 等待发送邮箱有空位
-        if (HAL_CAN_GetTxMailboxesFreeLevel(&handle_) > 0U)
+        // 在临界区内原子检查空邮箱并提交,消除多线程/中断并发 TOCTOU 竞争
         {
-            std::uint32_t mailbox = 0U;
-            const HAL_StatusTypeDef status = HAL_CAN_AddTxMessage(
-                &handle_, &header, const_cast<std::uint8_t *>(frame.data), &mailbox);
+            const InterruptMask mask;
+            if (HAL_CAN_GetTxMailboxesFreeLevel(&handle_) > 0U)
+            {
+                std::uint32_t mailbox = 0U;
+                const HAL_StatusTypeDef status = HAL_CAN_AddTxMessage(
+                    &handle_, &header, const_cast<std::uint8_t *>(frame.data), &mailbox);
 
-            return status == HAL_OK ? core::Ok
-                                    : core::Status{StatusCode::PlatformError, Source::Pal,
-                                                   static_cast<std::uint16_t>(status)};
+                return status == HAL_OK ? core::Ok
+                                        : core::Status{StatusCode::PlatformError, Source::Pal,
+                                                       static_cast<std::uint16_t>(status)};
+            }
         }
         // 发送超时时，非阻塞调用(timeout=0)时返回 Busy;阻塞等待模式耗尽预算后返回 Timeout
         if (HAL_GetTick() - start >= timeout_ms)
@@ -256,13 +265,15 @@ core::Result<CANFrame> STM32BxCAN::receive() noexcept
  */
 bool STM32BxCAN::is_bus_ok() const noexcept
 {
-    if (!is_started_)
+    if (!is_started_ || handle_.Instance == nullptr)
     {
         return false;
     }
 
-    const std::uint32_t error = HAL_CAN_GetError(&handle_);
-    return (error & (HAL_CAN_ERROR_BOF | HAL_CAN_ERROR_EPV)) == 0U;
+    // 直接读取硬件错误状态寄存器 ESR(实时反映 BOFF/EPVF),
+    // 避免读 HAL 粘滞 ErrorCode 导致总线恢复后永久返回 false。
+    const std::uint32_t esr = handle_.Instance->ESR;
+    return (esr & (CAN_ESR_BOFF | CAN_ESR_EPVF)) == 0U;
 }
 
 /**
@@ -357,6 +368,7 @@ void STM32BxCAN::dispatch_error(CAN_HandleTypeDef *handle) noexcept
  */
 void STM32BxCAN::push(const CANFrame &frame) noexcept
 {
+    const InterruptMask mask;
     if (!queue_.push(frame))    // 写入失败，丢帧计数加一
     {
         dropped_ = dropped_ + 1U;

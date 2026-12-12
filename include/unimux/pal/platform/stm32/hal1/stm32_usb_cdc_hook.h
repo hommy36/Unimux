@@ -28,9 +28,10 @@ extern "C" {
  * 在 CubeMX 生成的 usbd_cdc_if.c 的 USER CODE 段里调用,重新生成时会保留:
  *   CDC_Receive_FS:          UnimuxUSBCDC_Receive(&hUsbDeviceFS, Buf, *Len);
  *   CDC_TransmitCplt_FS:     UnimuxUSBCDC_TransmitCplt(&hUsbDeviceFS);
- *   CDC_Control_FS(SET_CONTROL_LINE_STATE):
+ *   CDC_Control_FS(CDC_SET_CONTROL_LINE_STATE):
+ *                            SET_CONTROL_LINE_STATE 无数据阶段(wLength==0),DTR 在 setup 请求的 wValue bit0:
  *                            UnimuxUSBCDC_ControlLineState(&hUsbDeviceFS,
- *                                (wLength >= 2U && (Buf[0] & 0x01U) != 0U) ? 1U : 0U);
+ *                                (((const USBD_SetupReqTypedef *)pbuf)->wValue & 0x01U) != 0U ? 1U : 0U);
  */
 /**
  * @brief 收到一帧 USB 数据,由 CDC_Receive_FS 转发

@@ -16,6 +16,7 @@
  *          不做 PID:需要闭环时由 module::Actuator 出力矩,这里只负责发出去。
  */
 #pragma once
+#include "unimux/core/latest_value.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
 #include "unimux/core/units.hpp"
@@ -206,8 +207,7 @@ private:
     pal::CANPort &can_;           ///< CAN 端口
     DaMiaoMotorConfig config_;    ///< 配置副本
 
-    DaMiaoMotorFeedback state_{};           ///< 最近一帧反馈
-    std::uint32_t feedback_version_{0U};    ///< 反馈版本号
+    core::LatestValue<DaMiaoMotorFeedback> state_{};    ///< 最近一帧反馈(ISR 写安全)
 
     float target_position_rad_{0.0f};      ///< 目标位置
     float target_velocity_radps_{0.0f};    ///< 目标速度

@@ -676,6 +676,54 @@ void test_latest_value()
         CHECK_EQ(latest.version(), 200'000U);
         CHECK_EQ(latest.read().check, ~latest.read().seq);
     }
+
+    // Callback: 空函数指针保持空状态;支持转发只移动参数
+    {
+        int (*null_fn)(int) = nullptr;
+        Callback<int(int)> empty_cb{null_fn};
+        CHECK(!empty_cb);
+
+        struct MoveOnly
+        {
+            int value{0};
+            explicit MoveOnly(int v) noexcept : value{v} {}
+            MoveOnly(const MoveOnly &) = delete;
+            MoveOnly &operator=(const MoveOnly &) = delete;
+            MoveOnly(MoveOnly &&other) noexcept : value{other.value} { other.value = -1; }
+            MoveOnly &operator=(MoveOnly &&) = delete;
+        };
+        Callback<int(MoveOnly)> move_cb{[](MoveOnly m) { return m.value * 3; }};
+        CHECK(static_cast<bool>(move_cb));
+        CHECK_EQ(move_cb(MoveOnly{7}), 21);
+    }
+
+    // UNIMUX_TRY_ASSIGN: 支持成员左值与无花括号 if/else
+    {
+        struct Holder
+        {
+            int x{0};
+        };
+        auto parse = [](bool ok, Holder &out) -> Status
+        {
+            auto produce = [ok]() -> Result<int>
+            {
+                if (ok)
+                {
+                    return 42;
+                }
+                return Status{StatusCode::InvalidArgument, Source::Core};
+            };
+            if (true)
+                UNIMUX_TRY_ASSIGN(out.x, produce());
+            else
+                out.x = -1;
+            return Ok;
+        };
+        Holder h{};
+        CHECK(parse(true, h).is_ok());
+        CHECK_EQ(h.x, 42);
+        CHECK_EQ(parse(false, h).code, StatusCode::InvalidArgument);
+    }
 }
 
 int main()

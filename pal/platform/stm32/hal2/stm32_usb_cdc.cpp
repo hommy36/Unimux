@@ -35,6 +35,20 @@ alignas(32) std::array<std::array<UCHAR, STM32USBCDC::TX_SLOT_SIZE>, STM32USBCDC
     tx_stage[MAX_INSTANCES]{};
 }    // namespace
 
+STM32USBCDC::~STM32USBCDC() noexcept
+{
+    const InterruptMask lock;
+    instance_ = nullptr;
+    dtr_ = false;
+    clear_tx();
+    rx_.clear();
+    if (slot_ < MAX_INSTANCES)
+    {
+        registry[slot_] = nullptr;
+        slot_ = 0xFFU;
+    }
+}
+
 void STM32USBCDC::activate(UX_SLAVE_CLASS_CDC_ACM &instance) noexcept
 {
     if (instance_ != nullptr && instance_ != &instance)
@@ -343,12 +357,13 @@ core::Result<std::size_t> STM32USBCDC::read(std::uint8_t *data, std::size_t capa
     {
         return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
-    const auto view = peek(data, capacity);
-    consume_to(view.begin + static_cast<std::uint32_t>(view.size));
+    const InterruptMask lock;
+    const auto view = rx_.peek(data, capacity);
     if (view.size == 0U)
     {
         return {core::StatusCode::NotReady, core::Source::Pal};
     }
+    rx_.consume_to(view.begin + static_cast<std::uint32_t>(view.size));
     return view.size;
 }
 

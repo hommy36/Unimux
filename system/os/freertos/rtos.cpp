@@ -38,13 +38,15 @@ namespace
 // 先把微秒数限制在不会让乘积溢出的范围,结果再钳到 uint32。
 std::uint32_t to_ticks(core::Duration duration) noexcept
 {
+    static_assert(sizeof(TickType_t) == sizeof(std::uint32_t),
+                  "FreeRTOS 后端要求 32 位 TickType_t");
     if (duration <= core::Duration::zero())
     {
         return 0U;
     }
     const std::uint64_t hz = configTICK_RATE_HZ;
     const std::uint64_t us = static_cast<std::uint64_t>(duration.count());
-    const std::uint64_t safe_us = (std::numeric_limits<std::uint64_t>::max() / hz) - 1U;
+    const std::uint64_t safe_us = (std::numeric_limits<std::uint64_t>::max() - 999'999U) / hz;
     const std::uint64_t ticks =
         ((us > safe_us ? safe_us : us) * hz + 999'999U) / 1'000'000U;
     return ticks > std::numeric_limits<std::uint32_t>::max()
@@ -81,7 +83,7 @@ std::uint32_t wrap_count_{0U};
 std::uint64_t total_ticks() noexcept
 {
     const auto saved = portSET_INTERRUPT_MASK_FROM_ISR();
-    const std::uint32_t ticks = static_cast<std::uint32_t>(xTaskGetTickCount());
+    const std::uint32_t ticks = static_cast<std::uint32_t>(xTaskGetTickCountFromISR());
     if (ticks < last_ticks_)
     {
         ++wrap_count_;
@@ -241,15 +243,25 @@ core::Status StaticTask::prepare() noexcept
         return {StatusCode::InvalidArgument, Source::System};
     }
 
-    const std::uint32_t depth =
-        (stack_bytes_ + sizeof(StackType_t) - 1U) / sizeof(StackType_t);
+    const std::uint32_t depth = stack_bytes_ / sizeof(StackType_t);
+    if (depth == 0U ||
+        (reinterpret_cast<std::uintptr_t>(stack_) % alignof(StackType_t)) != 0U)
+    {
+        return {StatusCode::InvalidArgument, Source::System};
+    }
     const UBaseType_t priority =
         priority_ < static_cast<std::uint32_t>(configMAX_PRIORITIES)
             ? static_cast<UBaseType_t>(priority_)
             : static_cast<UBaseType_t>(configMAX_PRIORITIES - 1);
 
-    // 暂停调度器覆盖创建和挂起,确保新任务不会在 prepare() 返回前执行。
-    vTaskSuspendAll();
+    // 调度器未启动时暂停调度器再挂起最高优先级任务,会让 pxCurrentTCB 仍指向该任务,
+    // 随后的 vTaskResume 会将它误判为当前任务并跳过恢复。
+    const bool scheduler_not_started =
+        xTaskGetSchedulerState() == taskSCHEDULER_NOT_STARTED;
+    if (!scheduler_not_started)
+    {
+        vTaskSuspendAll();
+    }
     handle_ = xTaskCreateStatic(&StaticTask::trampoline, name_, depth, this, priority,
                                 static_cast<StackType_t *>(stack_),
                                 reinterpret_cast<StaticTask_t *>(storage_));
@@ -258,7 +270,10 @@ core::Status StaticTask::prepare() noexcept
         vTaskSuspend(static_cast<TaskHandle_t>(handle_));
         prepared_ = true;
     }
-    (void)xTaskResumeAll();
+    if (!scheduler_not_started)
+    {
+        (void)xTaskResumeAll();
+    }
     return handle_ != nullptr ? core::Ok : core::Status{StatusCode::PlatformError, Source::System};
 }
 
@@ -278,11 +293,19 @@ void StaticTask::cancel() noexcept
     {
         return;
     }
-    vTaskSuspendAll();
+    const bool scheduler_not_started =
+        xTaskGetSchedulerState() == taskSCHEDULER_NOT_STARTED;
+    if (!scheduler_not_started)
+    {
+        vTaskSuspendAll();
+    }
     vTaskDelete(static_cast<TaskHandle_t>(handle_));
     handle_ = nullptr;
     prepared_ = false;
-    (void)xTaskResumeAll();
+    if (!scheduler_not_started)
+    {
+        (void)xTaskResumeAll();
+    }
 }
 
 core::Status StaticTask::start() noexcept

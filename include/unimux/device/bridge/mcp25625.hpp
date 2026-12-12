@@ -13,7 +13,7 @@
  * @brief 提供 MCP25625 SPI-CAN 控制器的驱动。
  * @date 2026-12-06
  * @details SPI-CAN 控制器走 SPI 访问寄存器,对上层表现为普通的 pal::CANPort。
- *          实现是阻塞收发,只使用 TXB0 与 RXB0/RXB1,不做中断队列:
+ *          实现是阻塞收发,使用 TXB0/TXB1/TXB2 与 RXB0/RXB1,不做软件队列:
  *          需要中断队列的板子用片上 CAN 外设。
  */
 #pragma once
@@ -53,6 +53,17 @@ struct MCP25625Config
 };
 
 /**
+ * @brief MCP25625 总线错误诊断快照
+ */
+struct MCP25625Diagnostics
+{
+    std::uint8_t error_flags{0U};       ///< EFLG, bit 5 为 Bus-Off
+    std::uint8_t transmit_errors{0U};   ///< TEC
+    std::uint8_t receive_errors{0U};    ///< REC
+    std::uint8_t transmit_requests{0U}; ///< TXB0/TXB1/TXB2 的 TXREQ 位
+};
+
+/**
  * @brief MCP25625 SPI-CAN 控制器
  * @details 通过 SPI 访问寄存器,对外提供与片上 CAN 相同的端口契约。
  */
@@ -83,9 +94,21 @@ public:
     [[nodiscard]] core::Status init() noexcept;
 
     /**
-     * @brief 从 TXB0 发送一帧
+     * @brief 使能 RXB0/RXB1 接收中断
+     * @return 写入 CANINTE 成功返回 Ok;设备未初始化或 SPI 失败时返回错误
+     */
+    [[nodiscard]] core::Status enable_receive_interrupts() noexcept;
+
+    /**
+     * @brief 读取总线错误计数与发送邮箱状态
+     * @return 成功时返回诊断快照
+     */
+    [[nodiscard]] core::Result<MCP25625Diagnostics> diagnostics() const noexcept;
+
+    /**
+     * @brief 从任一空闲发送邮箱提交一帧
      * @param frame 要发送的帧
-     * @param timeout 等待 TXB0 空闲的时长
+     * @param timeout 等待 TXB0/TXB1/TXB2 任一邮箱空闲的时长
      * @return 成功表示控制器已接受发送请求
      */
     core::Status send(const pal::CANFrame &frame, core::Duration timeout) noexcept override;

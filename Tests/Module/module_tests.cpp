@@ -572,6 +572,60 @@ void test_actuator_repeat_frame()
     CHECK(near(actuator.command().torque.nm, 0.01f));
 }
 
+void test_actuator_reduction_and_mit_nan()
+{
+    TEST_SECTION("actuator/reduction+mit_nan");
+
+    const core::TimePoint now{std::chrono::milliseconds{100}};
+
+    // 位置减速比换算: 转子侧单圈角按 reduction_ratio 折算到输出轴(如 DJI 电机速度/力矩已是输出轴,位置为转子单圈角)
+    {
+        module::ActuatorParams params;
+        params.mode = module::ActuatorMode::Position;
+        params.position_gains = {1.0f, 0.0f, 0.0f};
+        params.velocity_gains = {2.0f, 0.0f, 0.0f};
+        params.torque_limit = core::Nm{10.0f};
+        params.velocity_limit = core::Radps{20.0f};
+        params.reduction_ratio = 19.0f;
+        module::Actuator actuator{params};
+
+        module::ActuatorTarget target{};
+        target.position = core::Rad{1.0f};
+        CHECK(actuator.update(target, make_feedback(1.9f, 0.0f, now), now, core::ms{1}).is_ok());
+        CHECK(near(actuator.position_multi_turn().rad, 0.1f, 1e-4f));
+        // 转子再前进 1.9 rad => 输出轴累加 0.1 rad => 0.2 rad
+        CHECK(actuator.update(target, make_feedback(3.8f, 0.0f, now + core::ms{1}),
+                              now + core::ms{1}, core::ms{1})
+                  .is_ok());
+        CHECK(near(actuator.position_multi_turn().rad, 0.2f, 1e-4f));
+    }
+
+    // MIT 模式下任意字段为 NaN 均必须拒绝
+    {
+        module::ActuatorParams params;
+        params.mode = module::ActuatorMode::MIT;
+        params.torque_limit = core::Nm{10.0f};
+        params.velocity_limit = core::Radps{20.0f};
+        module::Actuator actuator{params};
+
+        const float nan = std::numeric_limits<float>::quiet_NaN();
+        module::ActuatorTarget t_pos{};
+        t_pos.position = core::Rad{nan};
+        CHECK_EQ(actuator.update(t_pos, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).code,
+                 core::StatusCode::OutOfRange);
+
+        module::ActuatorTarget t_kp{};
+        t_kp.kp = nan;
+        CHECK_EQ(actuator.update(t_kp, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).code,
+                 core::StatusCode::OutOfRange);
+
+        module::ActuatorTarget t_kd{};
+        t_kd.kd = nan;
+        CHECK_EQ(actuator.update(t_kd, make_feedback(0.0f, 0.0f, now), now, core::ms{1}).code,
+                 core::StatusCode::OutOfRange);
+    }
+}
+
 int main()
 {
     test_step();
@@ -583,5 +637,6 @@ int main()
     test_actuator_torque_and_mit();
     test_actuator_guards();
     test_actuator_repeat_frame();
+    test_actuator_reduction_and_mit_nan();
     return thmtest::summary();
 }

@@ -13,6 +13,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #include "unimux/pal/platform/stm32/hal1/stm32_usb_cdc.hpp"
+#include "unimux/pal/platform/stm32/stm32_dcache.hpp"
 #include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include "unimux/pal/platform/stm32/hal1/stm32_usb_cdc_hook.h"
 #include <cstring>
@@ -28,8 +29,15 @@ using unimux::pal::stm32::STM32USBCDC;
 STM32USBCDC *registry[MAX_INSTANCES]{};
 
 // 发送暂存区的生命周期独立于 C++ 包装对象:实例销毁时,在途传输仍需要一个有效缓冲。
+// 放进 .dma_buffer 段保证 H7/F7 USB OTG HS 内置 DMA 可访问。
+#if defined(UNIMUX_DMA_BUFFER_SECTION)
+alignas(32) std::uint8_t
+    tx_stage[MAX_INSTANCES][STM32USBCDC::TX_SLOTS][STM32USBCDC::TX_SLOT_SIZE]
+    UNIMUX_DMA_BUFFER_SECTION{};
+#else
 alignas(32) std::uint8_t
     tx_stage[MAX_INSTANCES][STM32USBCDC::TX_SLOTS][STM32USBCDC::TX_SLOT_SIZE]{};
+#endif
 
 USBD_CDC_HandleTypeDef *cdc_state(const USBD_HandleTypeDef &handle) noexcept
 {
@@ -124,7 +132,7 @@ core::Status STM32USBCDC::write_blocking(const std::uint8_t *data, std::size_t s
     const std::uint32_t timeout_ms = core::to_ms(timeout);
     const std::uint32_t start = HAL_GetTick();
     // 先等队列排空,避免和异步队列抢同一个 IN 端点
-    while (tx_count_ != 0U)
+    while (tx_pending() != 0U)
     {
         if ((HAL_GetTick() - start) >= timeout_ms)
         {
@@ -138,7 +146,7 @@ core::Status STM32USBCDC::write_blocking(const std::uint8_t *data, std::size_t s
         return status;    // timeout 为 0 表示只提交,不等主机取走
     }
 
-    while (tx_count_ != 0U)
+    while (tx_pending() != 0U)
     {
         if ((HAL_GetTick() - start) >= timeout_ms)
         {
@@ -164,6 +172,10 @@ core::Status STM32USBCDC::send_packet(std::uint8_t *buffer, std::size_t size) no
     using core::Source;
     using core::StatusCode;
 
+    if (size > 0U)
+    {
+        clean_dcache(buffer, size);
+    }
     // detail 记录失败阶段:0x01 设置发送缓冲,0x02 启动发送。
     if (USBD_CDC_SetTxBuffer(&handle_, buffer, static_cast<std::uint16_t>(size)) != USBD_OK)
     {
@@ -227,9 +239,12 @@ void STM32USBCDC::on_transmit_cplt() noexcept
         advance_head();
     }
 
-    if (tx_count_ != 0U)
+    while (tx_count_ != 0U)
     {
-        (void)start_tx();
+        if (start_tx().is_ok())
+        {
+            break;
+        }
     }
 }
 

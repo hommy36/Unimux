@@ -79,6 +79,9 @@ struct AttitudeESKF
         UNIMUX_ASSERT(params_.accel_direction_noise_rad > 0.0f);
         UNIMUX_ASSERT(params_.mag_heading_noise_rad > 0.0f);
         UNIMUX_ASSERT(params_.gravity > 0.0f);
+        const float g_len = params_.gravity_direction.length();
+        UNIMUX_ASSERT(std::isfinite(g_len) && g_len > 1.0e-6f);
+        params_.gravity_direction = params_.gravity_direction * (1.0f / g_len);
         reset_covariance();
     }
 
@@ -236,22 +239,27 @@ struct AttitudeESKF
             return false;
         }
 
-        // m_nav = q ⊗ m_body,用水平分量算航向
+        // m_nav = q ⊗ m_body,投影到与 gravity_direction 正交的水平面,
+        // 按绕 gravity_direction 右手定则算有符号航向角残差,统一兼容 ENU 与 NED。
+        const Vec3 u = params_.gravity_direction;
         const Vec3 m_nav = q_.rotate(mag * (1.0f / mag_norm));
-        const float measured = std::atan2(m_nav.y, m_nav.x);
-        const float reference =
-            std::atan2(params_.mag_direction.y, params_.mag_direction.x);
+        const Vec3 m_h = m_nav - u * m_nav.dot(u);
+        const Vec3 r_h = params_.mag_direction - u * params_.mag_direction.dot(u);
+        if (!(m_h.length() > 1.0e-6f) || !(r_h.length() > 1.0e-6f))
+        {
+            return false;
+        }
 
-        // 航向残差 y = wrap(ψ_meas - ψ_ref)
-        const float y = wrap_pi(measured - reference);
+        // 航向残差 y = signed angle(r_h -> m_h) around u
+        const float y = std::atan2(u.dot(r_h.cross(m_h)), r_h.dot(m_h));
         if (!std::isfinite(y))
         {
             return false;
         }
 
         // H = [-ĝᵀ, 0, 0, 0]:航向残差对 δθ 的雅可比。
-        // 航向是绕导航 z 轴的量,转到机体系就是 -ĝ 方向。
-        const Vec3 g_hat = q_.conjugate().rotate(params_.gravity_direction);
+        // 绕导航重力轴 u 的微小旋转转到机体系即 ĝ 方向,与 ENU/NED 一致。
+        const Vec3 g_hat = q_.conjugate().rotate(u);
         Matrix<1, ERROR_DIM> H;
         H(0, 0) = -g_hat.x;
         H(0, 1) = -g_hat.y;
@@ -285,6 +293,11 @@ struct AttitudeESKF
             }
             K(i, 0) = sum / S;
         }
+        // 将姿态增益投影到 ĝ 方向,确保存在倾角-偏航互协方差时磁力计也不会污染俯仰和横滚
+        const float k_proj = K(0, 0) * g_hat.x + K(1, 0) * g_hat.y + K(2, 0) * g_hat.z;
+        K(0, 0) = k_proj * g_hat.x;
+        K(1, 0) = k_proj * g_hat.y;
+        K(2, 0) = k_proj * g_hat.z;
 
         // δx = K y
         const ErrorVector dx = K * y;

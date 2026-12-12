@@ -48,18 +48,15 @@ core::Status DaMiaoMotor::enable() noexcept
 
 core::Status DaMiaoMotor::disable() noexcept
 {
-    const core::Status status = send_special(CMD_DISABLE);
-    if (status.is_ok())
-    {
-        is_enabled_ = false;
-        has_requested_enable_ = false;
-        target_position_rad_ = 0.0f;
-        target_velocity_radps_ = 0.0f;
-        target_torque_nm_ = 0.0f;
-        target_kp_ = 0.0f;
-        target_kd_ = 0.0f;
-    }
-    return status;
+    // 无论 CAN 帧是否立即发成功,先清除本地使能和目标,避免总线瞬时满载导致急停失效
+    is_enabled_ = false;
+    has_requested_enable_ = false;
+    target_position_rad_ = 0.0f;
+    target_velocity_radps_ = 0.0f;
+    target_torque_nm_ = 0.0f;
+    target_kp_ = 0.0f;
+    target_kd_ = 0.0f;
+    return send_special(CMD_DISABLE);
 }
 
 core::Status DaMiaoMotor::clear_fault() noexcept
@@ -112,8 +109,9 @@ core::Status DaMiaoMotor::send(core::TimePoint now) noexcept
 
 bool DaMiaoMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
 {
-    if (config_.master_id == 0U || frame.id.is_extended ||
-        frame.id.value != config_.master_id || frame.size < 8U)
+    // 按达妙手册:反馈帧 ID 为 master_id(允许默认值 0x00),且 D[0] 低 4 位为电机 ID 低 4 位
+    if (frame.id.is_extended || frame.id.value != config_.master_id || frame.size < 8U ||
+        (frame.data[0] & 0x0FU) != (config_.device_id & 0x0FU))
     {
         return false;
     }
@@ -148,25 +146,24 @@ bool DaMiaoMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
     sample.timestamp = now;
     sample.is_valid = true;
 
-    state_ = sample;
-
-    ++feedback_version_;
+    state_.publish(sample);
     return true;
 }
 
 DaMiaoMotorFeedback DaMiaoMotor::feedback() const noexcept
 {
-    return state_;
+    return state_.read();
 }
 
 std::uint32_t DaMiaoMotor::feedback_version() const noexcept
 {
-    return feedback_version_;
+    return static_cast<std::uint32_t>(state_.version());
 }
 
 bool DaMiaoMotor::is_online(core::TimePoint now) const noexcept
 {
-    return state_.is_valid && !core::is_stale(state_.timestamp, now, config_.online_timeout);
+    const DaMiaoMotorFeedback current = state_.read();
+    return current.is_valid && !core::is_stale(current.timestamp, now, config_.online_timeout);
 }
 
 bool DaMiaoMotor::is_enabled() const noexcept

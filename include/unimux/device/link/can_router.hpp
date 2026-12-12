@@ -22,6 +22,7 @@
 #include "unimux/core/result.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/pal/ports/can.hpp"
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 
@@ -172,7 +173,7 @@ private:
     FDRoute fd_routes_[MAX_FD_ROUTES]{};  ///< FD 帧路由表
     std::size_t count_{0U};               ///< 已注册经典路由数
     std::size_t fd_count_{0U};            ///< 已注册 FD 路由数
-    std::uint32_t dropped_{0U};           ///< 未命中的经典帧数
-    std::uint32_t fd_dropped_{0U};        ///< 未命中的 FD 帧数
+    std::atomic<std::uint32_t> dropped_{0U};           ///< 未命中的经典帧数
+    std::atomic<std::uint32_t> fd_dropped_{0U};        ///< 未命中的 FD 帧数
 };
 }    // namespace unimux::device

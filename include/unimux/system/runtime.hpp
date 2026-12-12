@@ -402,6 +402,14 @@ public:
     }
 
     /**
+     * @brief 请求清除全部锁存故障(由监督任务在下一拍单写者上下文内执行)
+     */
+    void clear_latched_faults() noexcept
+    {
+        clear_latched_requested_.store(true, std::memory_order_release);
+    }
+
+    /**
      * @brief 读取看门狗监督
      * @return 只读引用,任何时刻都可用
      */
@@ -569,13 +577,15 @@ private:
             if (!baselined_)
             {
                 // 基线必须在监督任务真正跑起来之后取:start() 拿到的时刻调度器还没启动,
-                // 拿它报到会让第一拍把全员判成超期,进而拒绝喂狗。
+                // 拿它起算会让第一拍把全员判成超期。只设置 WatchdogSupervisor 基线,
+                // 不并发写业务任务的 TaskMonitor 槽位,保持单写者不变量。
                 baselined_ = true;
                 samples_.start(now);
-                for (std::size_t index = 0U; index < count_; ++index)
-                {
-                    watchdog_.heartbeat(index, now);
-                }
+                watchdog_.set_baseline(now);
+            }
+            if (clear_latched_requested_.exchange(false, std::memory_order_acq_rel))
+            {
+                health_.clear_latched(now);
             }
             samples_.step(now);
             health_.update(now);
@@ -662,6 +672,7 @@ private:
     bool baselined_{false};                             ///< 是否已取过首拍基线
     std::atomic<std::uint32_t> pending_faults_{0U};     ///< 待处理的故障位
     std::atomic<std::uint32_t> pending_missed_{0U};     ///< 待处理的超期位图
+    std::atomic<bool> clear_latched_requested_{false};  ///< 清除锁存故障请求标志
     std::atomic<bool> stop_requested_{false};           ///< 停止标志
     Signal safe_signal_;                                ///< 唤醒安全任务的信号
     Slot slots_[MAX_TASKS]{};                           ///< 业务任务表

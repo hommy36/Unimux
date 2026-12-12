@@ -101,6 +101,18 @@ core::Result<TimedAxis<core::uT>> MotionCollector::SourceAdapter::read_mag(
     return TimedAxis<core::uT>{cached_.mag, cached_.timestamp};
 }
 
+bool MotionCollector::SourceAdapter::read_temperature(core::Cel &out_temp,
+                                                      core::TimePoint &out_stamp) const noexcept
+{
+    if (!ready_ || !cached_.is_valid)
+    {
+        return false;
+    }
+    out_temp = cached_.temperature;
+    out_stamp = cached_.timestamp;
+    return true;
+}
+
 // ---------- MotionCollector ----------
 
 MotionCollector::MotionCollector(const Config &config) noexcept : config_{config} {}
@@ -197,6 +209,22 @@ core::Status MotionCollector::poll(core::TimePoint now) noexcept
         if (reading.is_ok() && take(mag_, has_mag_, reading.value()))
         {
             fresh = fresh | MotionChannels::Mag;
+        }
+    }
+
+    // ---- 温度(从一体式源透传最新温度) ----
+    bool has_temp = false;
+    core::TimePoint temp_stamp{};
+    for (std::size_t index = 0U; index < adapter_count_; ++index)
+    {
+        core::Cel candidate_temp{};
+        core::TimePoint candidate_stamp{};
+        if (adapters_[index].read_temperature(candidate_temp, candidate_stamp) &&
+            (!has_temp || candidate_stamp > temp_stamp))
+        {
+            sample_.temperature = candidate_temp;
+            temp_stamp = candidate_stamp;
+            has_temp = true;
         }
     }
 

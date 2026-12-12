@@ -77,13 +77,6 @@ core::Status STM32EXTI::attach(Pin pin, Edge edge, PinPull pull, EXTICallback ca
         return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
 
-    // 同一序号的引脚只能绑定一个中断
-    Slot &slot = g_slots[pin_number(pin)];
-    if (slot.is_occupied)
-    {
-        return {core::StatusCode::Busy, core::Source::Pal};
-    }
-
     GPIO_TypeDef *port = detail::to_port(pin);
     if (port == nullptr)
     {
@@ -102,7 +95,13 @@ core::Status STM32EXTI::attach(Pin pin, Edge edge, PinPull pull, EXTICallback ca
     init.Pull = detail::to_hal_pull(pull);    // 配置引脚上下拉
     init.Speed = GPIO_SPEED_FREQ_LOW;         // 配置引脚速度（此处无用，仅为了显式给保守值）
 
+    // 同一序号的引脚只能绑定一个中断:查重与占位放在同一临界区内
     const InterruptMask lock;
+    Slot &slot = g_slots[pin_number(pin)];
+    if (slot.is_occupied)
+    {
+        return {core::StatusCode::Busy, core::Source::Pal};
+    }
     slot.callback = callback;
     slot.pin = pin;
     slot.is_occupied = true;
@@ -126,13 +125,12 @@ core::Status STM32EXTI::detach(Pin pin) noexcept
         return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
 
+    const InterruptMask lock;
     Slot &slot = g_slots[pin_number(pin)];
     if (!slot.is_occupied || slot.pin != pin)
     {
         return {core::StatusCode::InvalidArgument, core::Source::Pal};
     }
-
-    const InterruptMask lock;
     slot = Slot{};
 
     GPIO_TypeDef *port = detail::to_port(pin);
@@ -177,6 +175,17 @@ void dispatch_exti(std::uint16_t pin_mask) noexcept
  * @param pin_mask 引脚掩码
  */
 extern "C" void HAL_GPIO_EXTI_Callback(std::uint16_t pin_mask)
+{
+    unimux::pal::stm32::dispatch_exti(pin_mask);
+}
+
+// STM32G0 / U0 / L5 / U5 / H5 系列 HAL1 使用分离的上升沿/下降沿回调而非 HAL_GPIO_EXTI_Callback
+extern "C" void HAL_GPIO_EXTI_Rising_Callback(std::uint16_t pin_mask)
+{
+    unimux::pal::stm32::dispatch_exti(pin_mask);
+}
+
+extern "C" void HAL_GPIO_EXTI_Falling_Callback(std::uint16_t pin_mask)
 {
     unimux::pal::stm32::dispatch_exti(pin_mask);
 }

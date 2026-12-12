@@ -301,6 +301,26 @@ void join_all() noexcept
 
 namespace unimux::system
 {
+namespace
+{
+core::TimePoint saturating_add(core::TimePoint base, core::Duration delta) noexcept
+{
+    const std::int64_t b = base.time_since_epoch().count();
+    const std::int64_t d = delta.count();
+    constexpr std::int64_t MAX_V = std::numeric_limits<std::int64_t>::max();
+    constexpr std::int64_t MIN_V = std::numeric_limits<std::int64_t>::min();
+    if (d > 0 && b > MAX_V - d)
+    {
+        return core::TimePoint{core::Duration{MAX_V}};
+    }
+    if (d < 0 && b < MIN_V - d)
+    {
+        return core::TimePoint{core::Duration{MIN_V}};
+    }
+    return core::TimePoint{core::Duration{b + d}};
+}
+}    // namespace
+
 core::TimePoint now() noexcept
 {
     std::lock_guard lock(g_mutex);
@@ -310,7 +330,7 @@ core::TimePoint now() noexcept
 void os_delay(core::Duration duration) noexcept
 {
     std::unique_lock lock(g_mutex);
-    const core::TimePoint deadline = now_locked() + duration;
+    const core::TimePoint deadline = saturating_add(now_locked(), duration);
     (void)wait_until_locked(lock, deadline, []
                             { return false; });
 }
@@ -371,7 +391,7 @@ bool Signal::wait(core::Duration timeout) noexcept
         return false;
     }
     std::unique_lock lock(g_mutex);
-    const core::TimePoint deadline = now_locked() + timeout;
+    const core::TimePoint deadline = saturating_add(now_locked(), timeout);
     if (!wait_until_locked(lock, deadline, [signal]
                             { return signal->pending; }))
     {
@@ -413,7 +433,7 @@ bool Mutex::lock(core::Duration timeout) noexcept
         return false;
     }
     std::unique_lock lock(g_mutex);
-    const core::TimePoint deadline = now_locked() + timeout;
+    const core::TimePoint deadline = saturating_add(now_locked(), timeout);
     if (!wait_until_locked(lock, deadline, [mutex]
                             { return !mutex->locked; }))
     {
@@ -576,7 +596,18 @@ void StaticTask::trampoline(void *context) noexcept
     std::lock_guard lock(g_mutex);
     if (task->handle_ != nullptr)
     {
-        static_cast<HostTask *>(task->handle_)->finished = true;
+        auto *record = static_cast<HostTask *>(task->handle_);
+        record->finished = true;
+        // 正常退出后立即从全局表摘除,避免 StaticTask 析构后留悬空指针或耗尽 32 槽上限
+        for (std::size_t index = 0U; index < g_task_count; ++index)
+        {
+            if (g_tasks[index] == record)
+            {
+                g_tasks[index] = g_tasks[--g_task_count];
+                g_tasks[g_task_count] = nullptr;
+                break;
+            }
+        }
     }
     task->handle_ = nullptr;
     --g_busy_tasks;

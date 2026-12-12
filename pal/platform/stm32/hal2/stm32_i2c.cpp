@@ -13,6 +13,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #include "unimux/pal/platform/stm32/hal2/stm32_i2c.hpp"
+#include "unimux/pal/platform/stm32/stm32_dcache.hpp"
 #include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <algorithm>
 #include <array>
@@ -101,14 +102,16 @@ STM32I2C::STM32I2C(hal_i2c_handle_t &bus, Reinitialize reinitialize) noexcept
 
 STM32I2C::~STM32I2C()
 {
+    {
+        const InterruptMask lock;
+        if (slot_ < MAX_INSTANCES)
+        {
+            registry[slot_] = nullptr;
+        }
+    }
     if (state_ == State::Pending || state_ == State::Aborting)
     {
         (void)HAL_I2C_MASTER_Abort_IT(&bus_, address_ << 1U);
-    }
-    const InterruptMask lock;
-    if (slot_ < MAX_INSTANCES)
-    {
-        registry[slot_] = nullptr;
     }
 }
 
@@ -372,6 +375,7 @@ core::Status STM32I2C::submit(const I2CRequest &request, I2CCompletion callback)
     }
     else if (request.rx_size == 0U)
     {
+        clean_dcache(dma_tx[slot_], request.tx_size);
         status = HAL_I2C_MASTER_Transmit_DMA(&bus_, address, dma_tx[slot_],
                                              static_cast<std::uint32_t>(request.tx_size));
     }
@@ -432,7 +436,10 @@ core::Status STM32I2C::abort() noexcept
 #endif
     {
         const InterruptMask lock;
-        state_ = State::Pending;
+        if (state_ == State::Aborting)
+        {
+            state_ = State::Pending;
+        }
     }
     return {StatusCode::PlatformError, Source::Pal};
 }
@@ -454,6 +461,7 @@ void STM32I2C::finish(core::Status status, bool notify) noexcept
         }
         if (notify && status.is_ok() && active_.rx != nullptr && slot_ < MAX_INSTANCES)
         {
+            invalidate_dcache(dma_rx[slot_], active_.rx_size);
             std::copy_n(dma_rx[slot_], active_.rx_size, active_.rx);
         }
         if (notify)

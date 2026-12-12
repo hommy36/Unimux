@@ -55,13 +55,21 @@ struct WindowStatistics
         else
         {
             // 写位置在窗口满时就是最老样本的位置
-            remove(buffer_[write_index_]);
+            const float removed = buffer_[write_index_];
             buffer_[write_index_] = sample;
+            remove(removed);
             ++count_;
             accumulate(sample);
         }
         write_index_ = (write_index_ + 1U) % Capacity;
-        return true;
+        // 反向 Welford 在大脉冲离开或溢出时可能产生不可逆漂移/NaN:定期或在非有限时从 buffer_ 精确重算
+        ++ops_since_recompute_;
+        if (!std::isfinite(average_) || !std::isfinite(squared_deviation_sum_) ||
+            ops_since_recompute_ >= Capacity)
+        {
+            recompute();
+        }
+        return std::isfinite(average_) && std::isfinite(squared_deviation_sum_);
     }
 
     /**
@@ -71,6 +79,7 @@ struct WindowStatistics
     {
         count_ = 0U;
         write_index_ = 0U;
+        ops_since_recompute_ = 0U;
         average_ = 0.0f;
         squared_deviation_sum_ = 0.0f;
     }
@@ -220,9 +229,33 @@ private:
         }
     }
 
+    void recompute()
+    {
+        ops_since_recompute_ = 0U;
+        if (count_ == 0U)
+        {
+            average_ = 0.0f;
+            squared_deviation_sum_ = 0.0f;
+            return;
+        }
+        // 使用 double 累加精确重算,彻底消除单精度反向 Welford 漂移和大脉冲残留误差
+        double mean = 0.0;
+        double m2 = 0.0;
+        for (std::size_t i = 0U; i < count_; ++i)
+        {
+            const double x = static_cast<double>(buffer_[i]);
+            const double delta = x - mean;
+            mean += delta / static_cast<double>(i + 1U);
+            m2 += delta * (x - mean);
+        }
+        average_ = static_cast<float>(mean);
+        squared_deviation_sum_ = static_cast<float>(m2 > 0.0 ? m2 : 0.0);
+    }
+
     static constexpr float NaN = std::numeric_limits<float>::quiet_NaN();    ///< 无样本时的返回值
 
     std::array<float, Capacity> buffer_{};    ///< 环形缓冲
+    std::size_t ops_since_recompute_{0U};     ///< 距上次精确重算经过的更新步数
     std::size_t count_{0U};                   ///< 当前窗口内的样本数
     std::size_t write_index_{0U};             ///< 下一个写入位置
     float average_{0.0f};                     ///< 窗口均值

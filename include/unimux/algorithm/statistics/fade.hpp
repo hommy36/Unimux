@@ -67,9 +67,10 @@ struct FadeStatistics
             return true;
         }
 
-        // 可变 dt 下保持固定物理时间常数:1-alpha = exp(-dt/tau)
-        const float retained_weight = std::exp(-dt_s / time_constant_s_);
-        const float alpha = 1.0f - retained_weight;
+        // 可变 dt 下保持固定物理时间常数:用 -expm1(-dt/tau) 避免小步长下 1 - exp 舍入为 0
+        const float ratio = dt_s / time_constant_s_;
+        const float alpha = -std::expm1(-ratio);
+        const float retained_weight = std::exp(-ratio);
         const float deviation = sample - average_;
         const float next_average = average_ + alpha * deviation;
         // 指数加权中心二阶矩的稳定递推式

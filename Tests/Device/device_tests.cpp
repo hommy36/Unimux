@@ -272,10 +272,15 @@ public:
             case 0xA0:    // READ STATUS
                 if (segment.rx == nullptr)
                     return {StatusCode::InvalidArgument, Source::Pal};
-                segment.rx[1] = static_cast<std::uint8_t>((regs[0x2C] & 3U) | (tx_busy ? 4U : 0U));
+                segment.rx[1] = static_cast<std::uint8_t>(
+                    (regs[0x2C] & 3U) | ((tx_busy_mask & 1U) != 0U ? 0x04U : 0U) |
+                    ((tx_busy_mask & 2U) != 0U ? 0x10U : 0U) |
+                    ((tx_busy_mask & 4U) != 0U ? 0x40U : 0U));
                 return core::Ok;
             case 0x81:    // RTS TXB0
-                tx_busy = true;
+            case 0x82:    // RTS TXB1
+            case 0x84:    // RTS TXB2
+                tx_busy_mask = static_cast<std::uint8_t>(tx_busy_mask | (bytes[0] & 0x07U));
                 return core::Ok;
             case 0x03:    // READ
                 if (segment.rx == nullptr)
@@ -295,7 +300,7 @@ public:
         }
     }
     std::array<std::uint8_t, 256> regs{};
-    bool tx_busy{};
+    std::uint8_t tx_busy_mask{};
     bool fail{};
 };
 
@@ -309,7 +314,19 @@ void test_mcp25625()
     pal::CANFrame frame{{0x1FFFABCDU, true}, {0xA5U}, 1U};
     CHECK_EQ(can.send(frame, core::Duration{0}).code, NotInitialized);
     CHECK(can.init().is_ok());
+    // 按 MCP25625 手册:RXB0CTRL=0x64(RXM=11 全接收 + BUKT=1), RXB1CTRL=0x60(RXM=11 全接收)
+    CHECK_EQ(spi.regs[0x60], 0x64U);
+    CHECK_EQ(spi.regs[0x70], 0x60U);
+    // rst == NO_PIN 允许仅靠软件 RESET 完成初始化
+    {
+        MCPRegisters no_rst_spi;
+        device::MCP25625 no_rst_can{no_rst_spi, gpio, clock, {1U, pal::NO_PIN}};
+        CHECK(no_rst_can.init().is_ok());
+        CHECK_EQ(no_rst_spi.regs[0x60], 0x64U);
+    }
     CHECK_EQ(can.send(frame, core::Duration{-1}).code, InvalidArgument);
+    CHECK(can.send(frame, core::Duration{0}).is_ok());
+    CHECK(can.send(frame, core::Duration{0}).is_ok());
     CHECK(can.send(frame, core::Duration{0}).is_ok());
     CHECK_EQ(can.send(frame, core::Duration{0}).code, Busy);
     CHECK_EQ(can.send(frame, core::Duration{200}).code, Timeout);
@@ -359,7 +376,7 @@ public:
         std::copy_n(segment.tx, length, bytes.begin());
         return core::Ok;
     }
-    std::array<std::uint8_t, 352> bytes{};
+    std::array<std::uint8_t, 512> bytes{};
     std::size_t length{};
 };
 
@@ -370,7 +387,8 @@ void test_ws2812_spi()
     CHECK_EQ(strip.init().code, core::StatusCode::Ok);
     strip.set_pixel(7U, 0U, 0x80U, 0U);
     CHECK_EQ(strip.show().code, core::StatusCode::Ok);
-    CHECK_EQ(spi.length, 286U);
+    // WS2812B-V5 复位脉宽 >= 280 us (取 300 us): 192 + ceil(300e-6 * 6e6 / 8) + 1 = 418
+    CHECK_EQ(spi.length, 418U);
     CHECK_EQ(spi.bytes[168], 0x7CU);
     CHECK_EQ(spi.bytes[169], 0x60U);
     CHECK(std::all_of(spi.bytes.begin() + 192, spi.bytes.begin() + spi.length,
@@ -393,7 +411,7 @@ public:
         std::copy(ratios.begin(), ratios.end(), values.begin());
         return core::Ok;
     }
-    std::array<float, 352> values{};
+    std::array<float, 512> values{};
     std::size_t length{};
 };
 
@@ -404,7 +422,8 @@ void test_ws2812_pwm()
     CHECK_EQ(strip.init().code, core::StatusCode::Ok);
     strip.set_pixel(7U, 0U, 0x80U, 0U);
     CHECK_EQ(strip.show().code, core::StatusCode::Ok);
-    CHECK_EQ(pwm.length, 272U);
+    // WS2812B-V5 复位脉宽 300 us @ 800 kHz: 192 + 240 = 432
+    CHECK_EQ(pwm.length, 432U);
     CHECK_EQ(pwm.values[168], 0.6f);
     CHECK_EQ(pwm.values[169], 0.3f);
     CHECK(std::all_of(pwm.values.begin() + 192, pwm.values.begin() + pwm.length,
@@ -494,13 +513,16 @@ void test_tof_uart()
     config.device_id = 0x01U;
     device::TOFSense tof{uart, config};
 
+    // NLink_TOFSense_Frame0: [0]=0x57, [1]=0x00, [2]=reserved, [3]=ID,
+    // [8..10]=dis(mm, int24 LE), [11]=status, [12..13]=signal(uint16 LE), [15]=sum
     std::array<std::uint8_t, 16> frame{};
     frame[0] = 0x57U;
     frame[1] = 0x00U;
-    frame[2] = 0x01U;
+    frame[3] = 0x01U;    // ID = 1
     frame[8] = 0xD0U;    // 2000 mm
     frame[9] = 0x07U;
-    frame[13] = 0x10U;    // 信号 16
+    frame[11] = 0x00U;   // status = 0
+    frame[12] = 0x10U;   // signal = 16
     std::uint8_t sum = 0U;
     for (std::size_t i = 0U; i < 15U; ++i)
     {
@@ -518,7 +540,7 @@ void test_tof_uart()
     CHECK_EQ(tof.sample().signal_strength, 16U);
     CHECK(tof.is_online(now));
 
-    // 校验错:拒绝,并计入坏帧
+    // 校验错:拒绝,并计入坏帧,且不会在残留坏字节上活锁
     uart.position_reset();
     uart.data[15] = static_cast<std::uint8_t>(sum + 1U);
     uart.length = 16U;
@@ -526,9 +548,19 @@ void test_tof_uart()
     CHECK_EQ(tof.bad_frame_count(), 1U);
     CHECK_EQ(tof.sample_version(), 1U);
 
+    // 坏帧头紧跟合法帧:必须能跳过坏字节并同步解析后续合法帧
+    uart.position_reset();
+    uart.data[0] = 0x57U;
+    uart.data[1] = 0x00U;
+    uart.data[2] = 0xFFU;
+    std::copy(frame.begin(), frame.end(), uart.data.begin() + 3);
+    uart.length = 3U + frame.size();
+    CHECK(tof.poll(now));
+    CHECK(std::fabs(tof.sample().distance_m - 2.0f) < 1e-5f);
+
     // 超出量程:收到帧但数据无效
     uart.position_reset();
-    uart.data[15] = sum;
+    std::copy(frame.begin(), frame.end(), uart.data.begin());
     uart.data[8] = 0x41U;    // 0x1F41 = 8001 mm,超出量程
     uart.data[9] = 0x1FU;
     uart.data[15] = 0U;
@@ -1216,6 +1248,7 @@ void test_icm45686_async()
     CHECK(builtin.init().is_ok());
     CHECK(builtin.start().is_ok());
     CHECK_EQ(regs[0x16], 0x04U);    // INT1_CONFIG0: DRDY 使能
+    CHECK_EQ(regs[0x18], 0x01U);    // INT1_CONFIG2: 高有效 + 脉冲 + 推挽
     CHECK(builtin.stop().is_ok());
     CHECK_EQ(regs[0x16], 0x00U);
 }
@@ -1351,10 +1384,17 @@ void test_bmi088_async()
     CHECK(!hook.accel_on);
     CHECK(!hook.gyro_on);
 
-    // 没接 DRDY:start() 返回 Unsupported
+    // 没接 DRDY:start() 返回 Unsupported,但阻塞读单轴能返回正确时间戳并递增 frame_count
     device::BMI088 blocking{spi, gpio, clock, config};
     CHECK(blocking.init().is_ok());
     CHECK_EQ(blocking.start().code, core::StatusCode::Unsupported);
+    const auto blk_accel = blocking.read_accel(at(42));
+    CHECK(blk_accel.is_ok());
+    CHECK_EQ(blk_accel.value().timestamp, at(42));
+    const auto blk_gyro = blocking.read_gyro(at(43));
+    CHECK(blk_gyro.is_ok());
+    CHECK_EQ(blk_gyro.value().timestamp, at(43));
+    CHECK(blocking.frame_count() >= 2U);
 
     // 板级不给回调时,驱动自己按手册写两片各自的 DRDY 寄存器
     accel_regs[0x53U] = 0U;
@@ -1624,21 +1664,39 @@ void test_motor_enable_contract()
         pal::CANFrame feedback{};
         feedback.id = {0x11U, false};
         feedback.size = 8U;
+        // 低 4 位为电机 ID (0x01),不同 ID 的反馈帧必须拒绝
+        feedback.data[0] = 0x02U;
+        CHECK(!motor.feed(feedback, now));
+
+        feedback.data[0] = 0x01U;
         CHECK(motor.feed(feedback, now));
         CHECK_EQ(static_cast<unsigned>(motor.feedback().state), 0U);
         CHECK_EQ(static_cast<unsigned>(motor.feedback().fault), 0U);
 
         // 高 4 位是状态字:1 表示使能,不是故障
-        feedback.data[0] = 0x10U;
+        feedback.data[0] = 0x11U;
         CHECK(motor.feed(feedback, now));
         CHECK_EQ(static_cast<unsigned>(motor.feedback().state), 1U);
         CHECK_EQ(static_cast<unsigned>(motor.feedback().fault), 0U);
 
         // 8 起才是真故障(超压)
-        feedback.data[0] = 0x80U;
+        feedback.data[0] = 0x81U;
         CHECK(motor.feed(feedback, now));
         CHECK_EQ(static_cast<unsigned>(motor.feedback().state), 0U);
         CHECK_EQ(static_cast<unsigned>(motor.feedback().fault), 8U);
+
+        // master_id == 0 是达妙默认合法配置
+        {
+            device::DaMiaoMotorConfig cfg0{};
+            cfg0.device_id = 1U;
+            cfg0.master_id = 0U;
+            device::DaMiaoMotor motor0{can, cfg0};
+            pal::CANFrame fb0{};
+            fb0.id = {0U, false};
+            fb0.size = 8U;
+            fb0.data[0] = 0x11U;
+            CHECK(motor0.feed(fb0, now));
+        }
 
         motor.set_mit(core::Rad{0.0f}, core::Radps{0.0f}, core::Nm{1.0f}, 0.0f, 0.0f);
         CHECK(motor.send(now).is_ok());
@@ -1724,6 +1782,41 @@ void test_unitree_protection()
     CHECK(servo.send().is_ok());
     CHECK_EQ(static_cast<unsigned>(uart.tx_count), 3U);
     CHECK_EQ(static_cast<unsigned>(uart.tx[2][2]), 0x90U);
+
+    // 无符号 kp/kd 编码: kp=0.04 (0.04*1280000 = 51200 > 32767),
+    // kd=0.0004 (0.0004*128000000 = 51200 > 32767), 满量程高半区不符号翻转
+    uart.tx_count = 0U;
+    servo.set_mit(core::Rad{0.0f}, core::Radps{0.0f}, core::Nm{0.0f}, 0.04f, 0.0004f);
+    CHECK(servo.send().is_ok());
+    const std::uint16_t raw_kp = static_cast<std::uint16_t>(
+        static_cast<std::uint16_t>(uart.tx[0][12]) |
+        (static_cast<std::uint16_t>(uart.tx[0][13]) << 8U));
+    const std::uint16_t raw_kd = static_cast<std::uint16_t>(
+        static_cast<std::uint16_t>(uart.tx[0][14]) |
+        (static_cast<std::uint16_t>(uart.tx[0][15]) << 8U));
+    CHECK_EQ(raw_kp, 51200U);
+    CHECK_EQ(raw_kd, 51200U);
+
+    // disable() 后再调 set_mit() 不得暗中重新置起使能状态
+    servo.disable();
+    servo.set_mit(core::Rad{1.0f}, core::Radps{0.0f}, core::Nm{0.0f}, 0.01f, 0.0001f);
+    CHECK(servo.send().is_ok());
+    CHECK_EQ(static_cast<unsigned>(uart.tx[1][2]), 0x80U);
+
+    // 总线上先出现其他电机的应答帧再出现本电机帧:poll() 跳过非本机帧并解析本机帧
+    uart.position_reset();
+    std::array<std::uint8_t, 26> other_frame = frame;
+    other_frame[2] = 0x05U;    // 其他电机 ID = 5
+    const std::uint32_t other_crc = unitree_crc32(&other_frame[2], 20U);
+    other_frame[22] = static_cast<std::uint8_t>(other_crc & 0xFFU);
+    other_frame[23] = static_cast<std::uint8_t>((other_crc >> 8U) & 0xFFU);
+    other_frame[24] = static_cast<std::uint8_t>((other_crc >> 16U) & 0xFFU);
+    other_frame[25] = static_cast<std::uint8_t>((other_crc >> 24U) & 0xFFU);
+    std::copy(other_frame.begin(), other_frame.end(), uart.data.begin());
+    std::copy(frame.begin(), frame.end(), uart.data.begin() + 26);
+    uart.length = 52U;
+    CHECK(servo.poll(core::TimePoint{}));
+    CHECK(servo.feedback().is_protect_triggered);
 }
 
 int main()

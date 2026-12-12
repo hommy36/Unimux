@@ -15,6 +15,7 @@ last update: 2026-12-06
 #include "unimux/device/actuator/motor/dji_motor.hpp"
 #include "unimux/core/units.hpp"
 
+#include <cmath>
 #include <cstring>
 
 namespace unimux::device
@@ -85,8 +86,6 @@ bool DJIMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
     sample.version = feedback_version_ + 1U;
     sample.is_valid = true;
 
-    state_ = sample;
-
     // 单圈编码器不会自己跨圈,这里按最短角差累加成多圈
     if (!has_position_)
     {
@@ -100,6 +99,7 @@ bool DJIMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noexcept
     last_position_rad_ = sample.position.rad;
 
     ++feedback_version_;
+    snapshot_.publish(Snapshot{sample, position_multi_turn_rad_, true});
     return true;
 }
 
@@ -118,7 +118,7 @@ bool DJIMotor::disable() noexcept
 
 void DJIMotor::set_current_a(float current_a) noexcept
 {
-    if (!is_enabled_)
+    if (!is_enabled_ || !std::isfinite(current_a))
     {
         target_current_a_ = 0.0f;
         return;
@@ -151,7 +151,16 @@ void DJIMotor::set_mit(core::Rad position, core::Radps velocity, core::Nm torque
                        float kp, float kd) noexcept
 {
     if (!(config_.type.torque_constant_nm_per_a > 0.0f) ||
-        !(config_.type.reduction_ratio > 0.0f))
+        !(config_.type.reduction_ratio > 0.0f) ||
+        !std::isfinite(position.rad) || !std::isfinite(velocity.radps) ||
+        !std::isfinite(torque.nm) || !std::isfinite(kp) || !std::isfinite(kd))
+    {
+        target_current_a_ = 0.0f;
+        return;
+    }
+
+    const Snapshot snap = snapshot_.read();
+    if (!snap.has_position)
     {
         target_current_a_ = 0.0f;
         return;
@@ -159,9 +168,9 @@ void DJIMotor::set_mit(core::Rad position, core::Radps velocity, core::Nm torque
 
     // 转子多圈角换算到输出轴,与速度和力矩同一坐标系
     const float position_output_rad =
-        position_multi_turn_rad_ / config_.type.reduction_ratio;
+        snap.position_multi_turn_rad / config_.type.reduction_ratio;
     const float position_error_rad = position.rad - position_output_rad;
-    const float velocity_error_radps = velocity.radps - state_.velocity.radps;
+    const float velocity_error_radps = velocity.radps - snap.feedback.velocity.radps;
     const float torque_output_nm =
         kp * position_error_rad + kd * velocity_error_radps + torque.nm;
 
@@ -170,22 +179,23 @@ void DJIMotor::set_mit(core::Rad position, core::Radps velocity, core::Nm torque
 
 core::Rad DJIMotor::position_multi_turn() const noexcept
 {
-    return core::Rad{position_multi_turn_rad_};
+    return core::Rad{snapshot_.read().position_multi_turn_rad};
 }
 
 MotorFeedback DJIMotor::feedback() const noexcept
 {
-    return state_;
+    return snapshot_.read().feedback;
 }
 
 std::uint32_t DJIMotor::feedback_version() const noexcept
 {
-    return feedback_version_;
+    return static_cast<std::uint32_t>(snapshot_.version());
 }
 
 bool DJIMotor::is_online(core::TimePoint now) const noexcept
 {
-    return state_.is_valid && !core::is_stale(state_.timestamp, now, config_.online_timeout);
+    const MotorFeedback state = snapshot_.read().feedback;
+    return state.is_valid && !core::is_stale(state.timestamp, now, config_.online_timeout);
 }
 
 bool DJIMotor::is_enabled() const noexcept
@@ -215,7 +225,7 @@ std::uint8_t DJIMotor::slot() const noexcept
 
 std::int16_t DJIMotor::command_raw() const noexcept
 {
-    if (!is_enabled_ || config_.type.current_max_a <= 0.0f)
+    if (!is_enabled_ || config_.type.current_max_a <= 0.0f || !std::isfinite(target_current_a_))
     {
         return 0;
     }

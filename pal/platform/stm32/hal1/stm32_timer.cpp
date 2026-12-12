@@ -43,6 +43,10 @@ STM32Timer::STM32Timer(TIM_HandleTypeDef &handle, std::uint32_t counter_hz) noex
       counter_hz_{counter_hz}
 {
     const InterruptMask lock;
+    if (find(&handle_) != nullptr)
+    {
+        return;
+    }
     for (std::size_t index = 0U; index < MAX_INSTANCES; ++index)
     {
         if (registry[index] == nullptr)
@@ -56,17 +60,20 @@ STM32Timer::STM32Timer(TIM_HandleTypeDef &handle, std::uint32_t counter_hz) noex
 
 STM32Timer::~STM32Timer() noexcept
 {
+    // 先在关中断下从注册表摘除,防止停止外设期间触发更新中断访问析构中的实例
+    {
+        const InterruptMask lock;
+        if (slot_ < MAX_INSTANCES)
+        {
+            registry[slot_] = nullptr;
+            slot_ = 0xFFU;
+        }
+    }
+
     if (is_running_)
     {
         (void)HAL_TIM_Base_Stop_IT(&handle_);
         is_running_ = false;
-    }
-
-    const InterruptMask lock;
-    if (slot_ < MAX_INSTANCES)
-    {
-        registry[slot_] = nullptr;
-        slot_ = 0xFFU;
     }
 }
 
@@ -87,6 +94,10 @@ core::Status STM32Timer::start(core::Duration period) noexcept
     using core::Source;
     using core::StatusCode;
 
+    if (handle_.Instance == nullptr || slot_ >= MAX_INSTANCES)
+    {
+        return {StatusCode::NotInitialized, Source::Pal};
+    }
     if (counter_hz_ == 0U || period <= core::Duration::zero())
     {
         return {StatusCode::InvalidArgument, Source::Pal};

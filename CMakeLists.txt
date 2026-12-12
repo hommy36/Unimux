@@ -178,7 +178,6 @@ add_library(unimux_module STATIC
 )
 target_link_libraries(unimux_module PUBLIC unimux_algorithm unimux_device)
 target_include_directories(unimux_module PUBLIC ${UNIMUX_INCLUDE_ROOT})
-target_compile_features(unimux_module PUBLIC cxx_std_20)
 add_library(unimux::module ALIAS unimux_module)
 set_target_properties(unimux_module PROPERTIES EXPORT_NAME module)
 
@@ -321,7 +320,7 @@ else()
     target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_HAL1)
     # USB CDC 后端依赖工程的 USB 设备栈(usbd_cdc.h),没启用就不编、不暴露别名。
     if(UNIMUX_STM32_USB_CDC)
-        target_sources(unimux_pal_stm32_hal1 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/pal/platform/stm32/hal1/stm32_usb_cdc.cpp)
+        target_sources(unimux_pal_stm32_hal1 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/pal/platform/stm32/hal1/stm32_usb_cdc.cpp)
         target_compile_definitions(unimux_pal_stm32_hal1 PUBLIC UNIMUX_STM32_USB_CDC)
     endif()
 

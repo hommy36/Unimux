@@ -22,6 +22,7 @@
  */
 #pragma once
 #include "unimux/algorithm/math/math.hpp"
+#include "unimux/algorithm/signal/filter/biquad.hpp"
 #include "unimux/core/assert.hpp"
 #include <cmath>
 
@@ -64,26 +65,11 @@ struct Notch
      */
     float update(float input)
     {
-        if (!std::isfinite(input))
+        const float output = biquad_.update(input);
+        if (std::isfinite(output))
         {
-            return input;
+            last_output_ = output;
         }
-
-        // Direct Form II Transposed
-        const float output = b0_ * input + s1_;
-        const float next_s1 = b1_ * input - a1_ * output + s2_;
-        const float next_s2 = b2_ * input - a2_ * output;
-
-        if (!std::isfinite(output) || !std::isfinite(next_s1) || !std::isfinite(next_s2))
-        {
-            // 状态发散时按当前输入复位,本样本直通
-            reset(input);
-            return input;
-        }
-
-        s1_ = next_s1;
-        s2_ = next_s2;
-        last_output_ = output;
         return output;
     }
 
@@ -94,9 +80,8 @@ struct Notch
      */
     void reset(float value)
     {
-        UNIMUX_ASSERT(std::isfinite(value));
-        s2_ = value * (b2_ - a2_);
-        s1_ = value * (b1_ - a1_) + s2_;
+        // 二阶陷波器解析直流增益恒为 1,直接用解析稳态避免极低频(如 1 Hz/1 kHz)下 0/0 舍入误差
+        biquad_.reset_steady(value, value);
         last_output_ = value;
     }
 
@@ -138,30 +123,24 @@ private:
      */
     void configure()
     {
-        // 系数设计用 double,避免低频时 1 - cos(omega) 在 float 下被舍入成 0
+        // 系数设计用 double,避免低频时 1 - cos(omega) 在 float 下被舍入成 0;
+        // 通过 Biquad::set_coefficients 复用 Jury 极点稳定性校验。
         constexpr double kPi = 3.14159265358979323846;
         const double omega = 2.0 * kPi * static_cast<double>(center_hz_) /
                              static_cast<double>(sample_rate_hz_);
         const double alpha = std::sin(omega) / (2.0 * static_cast<double>(quality_));
         const double denominator = 1.0 + alpha;
 
-        b0_ = static_cast<float>(1.0 / denominator);
-        b1_ = static_cast<float>(-2.0 * std::cos(omega) / denominator);
-        b2_ = b0_;
-        a1_ = b1_;
-        a2_ = static_cast<float>((1.0 - alpha) / denominator);
+        const float b0 = static_cast<float>(1.0 / denominator);
+        const float b1 = static_cast<float>(-2.0 * std::cos(omega) / denominator);
+        const float a2 = static_cast<float>((1.0 - alpha) / denominator);
+        biquad_.set_coefficients(b0, b1, b0, b1, a2);
     }
 
     float sample_rate_hz_;    ///< 采样率,单位赫兹
     float center_hz_;         ///< 中心频率,单位赫兹
     float quality_;           ///< 品质因数
-    float b0_{1.0f};          ///< 前馈系数 b0
-    float b1_{0.0f};          ///< 前馈系数 b1
-    float b2_{0.0f};          ///< 前馈系数 b2
-    float a1_{0.0f};          ///< 反馈系数 a1
-    float a2_{0.0f};          ///< 反馈系数 a2
-    float s1_{0.0f};          ///< 转置结构状态 1
-    float s2_{0.0f};          ///< 转置结构状态 2
+    Biquad biquad_;           ///< 承载滤波与极点稳定性校验的二阶节
     float last_output_{0.0f};    ///< 上一次输出,用于重配时重建稳态
 };
 }    // namespace unimux::algorithm

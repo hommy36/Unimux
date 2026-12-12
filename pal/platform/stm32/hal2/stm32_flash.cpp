@@ -13,6 +13,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #include "unimux/pal/platform/stm32/hal2/stm32_flash.hpp"
+#include "unimux/pal/platform/stm32/stm32_dcache.hpp"
 #include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <array>
 #include <cstring>
@@ -77,9 +78,11 @@ core::Status STM32Flash::erase(std::size_t offset, std::size_t size) noexcept
             HAL_FLASH_EraseByAddr(&flash_, target, FLASH_PAGE_SIZE, 1000U);
         if (status != HAL_OK)
         {
+            invalidate_dcache_addr(address, static_cast<std::size_t>(pages) * FLASH_PAGE_SIZE);
             return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
         }
     }
+    invalidate_dcache_addr(address, static_cast<std::size_t>(pages) * FLASH_PAGE_SIZE);
     return core::Ok;
 }
 
@@ -109,7 +112,8 @@ core::Status STM32Flash::write(std::size_t offset, const std::uint8_t *data,
     // 偏移换算成绝对地址。
     const std::uint32_t address = start_ + static_cast<std::uint32_t>(offset);
 
-    // 往非 0xFF 的区域写会出问题，先确认目标已经擦除。
+    // 往非 0xFF 的区域写会出问题，先清缓存再确认目标已经擦除。
+    invalidate_dcache_addr(address, size);
     const auto *current = reinterpret_cast<const std::uint8_t *>(address);
     for (std::size_t index = 0U; index < size; ++index)
     {
@@ -135,9 +139,11 @@ core::Status STM32Flash::write(std::size_t offset, const std::uint8_t *data,
                                     words.data(), 16U, 1000U);
         if (status != HAL_OK)
         {
+            invalidate_dcache_addr(address, size);
             return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
         }
     }
+    invalidate_dcache_addr(address, size);
     return core::Ok;
 }
 

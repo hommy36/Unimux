@@ -79,12 +79,20 @@ public:
             return PlanStatus::NumericalFailure;
         }
 
-        // 终点一致性只用于发现公式错误或浮点失效,不验证运动限制。
+        // 终点一致性只用于发现公式错误或浮点失效,容差需同时按起止量纲和位移/时长尺度缩放。
         const MotionState end = candidate.evaluate(1.0f).state;
-        const float position_tolerance = 1.0e-4f * std::fmax(1.0f, std::fabs(goal.position));
-        const float velocity_tolerance = 1.0e-3f * std::fmax(1.0f, std::fabs(goal.velocity));
-        const float acceleration_tolerance =
-            1.0e-3f * std::fmax(1.0f, std::fabs(goal.acceleration));
+        const float disp = std::fabs(goal.position - start.position);
+        const float pos_scale =
+            std::fmax(1.0f, std::fmax(std::fabs(start.position), std::fabs(goal.position)));
+        const float vel_scale = std::fmax(
+            1.0f, std::fmax(std::fmax(std::fabs(start.velocity), std::fabs(goal.velocity)),
+                            disp / duration));
+        const float acc_scale = std::fmax(
+            1.0f, std::fmax(std::fmax(std::fabs(start.acceleration), std::fabs(goal.acceleration)),
+                            vel_scale / duration));
+        const float position_tolerance = 1.0e-4f * pos_scale;
+        const float velocity_tolerance = 1.0e-3f * vel_scale;
+        const float acceleration_tolerance = 1.0e-3f * acc_scale;
         if (!std::isfinite(end.position) || !std::isfinite(end.velocity) ||
             !std::isfinite(end.acceleration) ||
             std::fabs(end.position - goal.position) > position_tolerance ||

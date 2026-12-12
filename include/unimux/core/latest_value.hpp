@@ -36,10 +36,20 @@ class LatestValue
 {
     static_assert(std::is_trivially_copyable_v<T>,
                   "LatestValue 只支持可平凡复制的类型");
+#if !(defined(__ARM_ARCH) && (__ARM_ARCH == 6) && defined(__ARM_ARCH_PROFILE) && \
+      (__ARM_ARCH_PROFILE == 'M'))
     static_assert(std::atomic<std::uint8_t>::is_always_lock_free,
                   "LatestValue 需要 lock-free 的字节原子操作");
     static_assert(std::atomic<std::uint32_t>::is_always_lock_free,
                   "LatestValue 需要 lock-free 的序号原子操作");
+#else
+    // ARMv6-M (Cortex-M0/M0+) 无 LDREX/STREX, GCC 把 is_always_lock_free 置 false;
+    // 实际上单核 M0/M0+ 的 1/4 字节读写由硬件天然原子并由 stm32_atomic_shim.cpp 提供 __atomic_load/store。
+    static_assert(sizeof(std::atomic<std::uint8_t>) == sizeof(std::uint8_t),
+                  "ARMv6-M 字节原子对象不得含内嵌锁");
+    static_assert(sizeof(std::atomic<std::uint32_t>) == sizeof(std::uint32_t),
+                  "ARMv6-M 序号原子对象不得含内嵌锁");
+#endif
 
 public:
     /**

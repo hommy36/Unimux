@@ -33,29 +33,56 @@ last update: 2026-12-06
 extern "C"
 {
 
-std::uint8_t __atomic_exchange_1(volatile void *ptr, std::uint8_t val, int)
+__attribute__((weak, used)) std::uint8_t __atomic_load_1(const volatile void *ptr, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
+    const std::uint8_t value = *static_cast<const volatile std::uint8_t *>(ptr);
+    __DMB();
+    return value;
+}
+
+__attribute__((weak, used)) void __atomic_store_1(volatile void *ptr, std::uint8_t val, int)
+{
+    const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
+    *static_cast<volatile std::uint8_t *>(ptr) = val;
+    __DMB();
+}
+
+__attribute__((weak, used)) std::uint8_t __atomic_exchange_1(volatile void *ptr, std::uint8_t val, int)
+{
+    const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile std::uint8_t *target = static_cast<volatile std::uint8_t *>(ptr);
     const std::uint8_t old = *target;
     *target = val;
+    __DMB();
     return old;
 }
 
-bool __atomic_compare_exchange_1(volatile void *ptr, void *expected, std::uint8_t desired,
-                                 bool, int, int)
+// GCC libatomic 定长运行时接口为 5 参 ABI(不带 weak 参数),用 __asm__ 避开 6 参内建声明冲突
+__attribute__((weak, used)) bool unimux_atomic_compare_exchange_1(
+    volatile void *ptr, void *expected, std::uint8_t desired, int, int)
+    __asm__("__atomic_compare_exchange_1");
+
+__attribute__((weak, used)) bool unimux_atomic_compare_exchange_1(
+    volatile void *ptr, void *expected, std::uint8_t desired, int, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile std::uint8_t *target = static_cast<volatile std::uint8_t *>(ptr);
     std::uint8_t *want = static_cast<std::uint8_t *>(expected);
     const std::uint8_t old = *target;
     if (old == *want)
     {
         *target = desired;
+        __DMB();
         return true;
     }
     // 失败时必须把实际值写回 expected,compare_exchange 的调用方依赖这个结果。
     *want = old;
+    __DMB();
     return false;
 }
 
@@ -104,28 +131,54 @@ std::uint8_t __atomic_fetch_xor_1(volatile void *ptr, std::uint8_t val, int)
     return old;
 }
 
-unsigned int __atomic_exchange_4(volatile void *ptr, unsigned int val, int)
+__attribute__((weak, used)) unsigned int __atomic_load_4(const volatile void *ptr, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
+    const unsigned int value = *static_cast<const volatile unsigned int *>(ptr);
+    __DMB();
+    return value;
+}
+
+__attribute__((weak, used)) void __atomic_store_4(volatile void *ptr, unsigned int val, int)
+{
+    const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
+    *static_cast<volatile unsigned int *>(ptr) = val;
+    __DMB();
+}
+
+__attribute__((weak, used)) unsigned int __atomic_exchange_4(volatile void *ptr, unsigned int val, int)
+{
+    const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile unsigned int *target = static_cast<volatile unsigned int *>(ptr);
     const unsigned int old = *target;
     *target = val;
+    __DMB();
     return old;
 }
 
-bool __atomic_compare_exchange_4(volatile void *ptr, void *expected, unsigned int desired,
-                                 bool, int, int)
+__attribute__((weak, used)) bool unimux_atomic_compare_exchange_4(
+    volatile void *ptr, void *expected, unsigned int desired, int, int)
+    __asm__("__atomic_compare_exchange_4");
+
+__attribute__((weak, used)) bool unimux_atomic_compare_exchange_4(
+    volatile void *ptr, void *expected, unsigned int desired, int, int)
 {
     const unimux::pal::stm32::InterruptMask mask;
+    __DMB();
     volatile unsigned int *target = static_cast<volatile unsigned int *>(ptr);
     unsigned int *want = static_cast<unsigned int *>(expected);
     const unsigned int old = *target;
     if (old == *want)
     {
         *target = desired;
+        __DMB();
         return true;
     }
     *want = old;
+    __DMB();
     return false;
 }
 

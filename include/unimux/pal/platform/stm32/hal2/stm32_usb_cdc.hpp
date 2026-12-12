@@ -38,6 +38,7 @@ public:
     static constexpr std::size_t RX_CAPACITY = 512U;      ///< 接收环形缓冲容量
 
     STM32USBCDC() = default;
+    ~STM32USBCDC() noexcept;
     STM32USBCDC(const STM32USBCDC &) = delete;
     STM32USBCDC &operator=(const STM32USBCDC &) = delete;
 

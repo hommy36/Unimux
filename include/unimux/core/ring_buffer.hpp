@@ -46,6 +46,7 @@ template <typename T, std::size_t Capacity>
 class RingBuffer
 {
     static_assert(Capacity >= 2U, "容量至少为 2");
+    static_assert((Capacity & (Capacity - 1U)) == 0U, "容量必须是 2 的幂以保证 32 位索引回绕连续");
     static_assert(std::is_trivially_copyable_v<T>, "元素必须可平凡复制");
     static_assert(std::is_default_constructible_v<T>, "元素必须可默认构造");
     // M0/M0+ 没有 LDREX/STREX，is_always_lock_free 为假，于是使用原子量是否与 32 位整数同宽为判断标准；
@@ -220,8 +221,10 @@ public:
      */
     [[nodiscard]] std::size_t size() const noexcept
     {
-        const std::uint32_t tail = tail_.load(std::memory_order_acquire);
+        // 必须先读 head_ 再读 tail_:并发消费推进 head_ 不会影响已读快照,
+        // 从而避免 tail - head 无符号下溢导致空队列被钳位误报为满。
         const std::uint32_t head = head_.load(std::memory_order_acquire);
+        const std::uint32_t tail = tail_.load(std::memory_order_acquire);
         const auto pending = static_cast<std::size_t>(tail - head);
         return pending > Capacity ? Capacity : pending;
     }

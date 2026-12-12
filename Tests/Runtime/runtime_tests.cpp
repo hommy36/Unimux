@@ -538,8 +538,8 @@ void test_runtime_periodic()
     CHECK(fast.is_ok());
     if (fast.is_ok())
     {
-        // 启动时先按注册时刻报到一次,所以比实际执行多一次
-        CHECK_EQ(fast.value().runs, 5U);
+        // 启动基线单独记录在 WatchdogSupervisor 中,runs 严格等于实际执行次数
+        CHECK_EQ(fast.value().runs, 4U);
         CHECK_EQ(fast.value().overruns, 0U);
         CHECK(fast.value().max_interval == milliseconds{10});
         CHECK(fast.value().max_duration == unimux::core::Duration::zero());
@@ -719,6 +719,16 @@ void test_runtime_watchdog_arm_failure()
     CHECK(log.calls.load() >= 1);
     CHECK_EQ(log.faults.load(), Runtime<8192U>::WATCHDOG_FAULT);
     CHECK_EQ(watchdog.kicks.load(), 0);
+
+    // clear_latched_faults() 可清除锁存故障掩码
+    runtime.clear_latched_faults();
+    step_clock(milliseconds{1});
+    const auto cleared_health = runtime.health();
+    CHECK(cleared_health.is_ok());
+    if (cleared_health.is_ok())
+    {
+        CHECK(cleared_health.value().is_ok());
+    }
 
     stop_runtime(runtime);
     CHECK_EQ(host::running_tasks(), 0U);

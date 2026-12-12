@@ -60,6 +60,9 @@ std::uint32_t to_hal_speed(PinSpeed speed) noexcept
 #if defined(GPIO_SPEED_FREQ_VERY_HIGH)
         case PinSpeed::VeryHigh:
             return GPIO_SPEED_FREQ_VERY_HIGH;
+#else
+        case PinSpeed::VeryHigh:
+            return GPIO_SPEED_FREQ_HIGH;
 #endif
         default:
             return GPIO_SPEED_FREQ_LOW;

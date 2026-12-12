@@ -44,7 +44,7 @@ inline float wrap_pi(float rad)
     {
         return std::numeric_limits<float>::quiet_NaN();
     }
-    if (rad > -PI && rad <= PI)
+    if (rad > -PI + ANGLE_TOLERANCE && rad <= PI)
     {
         return rad;
     }

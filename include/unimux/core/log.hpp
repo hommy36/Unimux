@@ -74,11 +74,11 @@ void log_write(LogLevel level, const char *module, std::string_view text) noexce
  * @note 等级门控靠 if constexpr 在编译期裁掉整条语句；不引入 printf / fmt，
  *       格式化通常要堆分配或大栈缓冲，这里只传字面量
  */
-#define UNIMUX_LOG(level, module, text)                                  \
-    do                                                                   \
-    {                                                                    \
-        if constexpr (static_cast<int>(level) <= UNIMUX_LOG_LEVEL)       \
-        {                                                                \
-            ::unimux::core::log_write(level, module, text);              \
-        }                                                                \
+#define UNIMUX_LOG(level, module, text)                                                         \
+    do                                                                                          \
+    {                                                                                           \
+        if constexpr (static_cast<int>(level) > 0 && static_cast<int>(level) <= UNIMUX_LOG_LEVEL) \
+        {                                                                                       \
+            ::unimux::core::log_write(level, module, text);                                     \
+        }                                                                                       \
     } while (0)

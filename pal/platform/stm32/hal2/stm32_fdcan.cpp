@@ -78,13 +78,16 @@ core::Status transmit(hal_fdcan_handle_t &can, const hal_fdcan_tx_header_t &head
     const std::uint32_t start = HAL_GetTick();
     for (;;)
     {
-        if (HAL_FDCAN_GetTxFifoFreeLevel(&can) != HAL_FDCAN_TX_FIFO_FREE_LEVEL_0)
         {
-            const hal_status_t status = HAL_FDCAN_ReqTransmitMsgFromFIFOQ(&can, &header, data);
-            return status == HAL_OK
-                       ? core::Ok
-                       : core::Status{StatusCode::PlatformError, Source::Pal,
-                                      static_cast<std::uint16_t>(status)};
+            const InterruptMask lock;
+            if (HAL_FDCAN_GetTxFifoFreeLevel(&can) != HAL_FDCAN_TX_FIFO_FREE_LEVEL_0)
+            {
+                const hal_status_t status = HAL_FDCAN_ReqTransmitMsgFromFIFOQ(&can, &header, data);
+                return status == HAL_OK
+                           ? core::Ok
+                           : core::Status{StatusCode::PlatformError, Source::Pal,
+                                          static_cast<std::uint16_t>(status)};
+            }
         }
         if (HAL_GetTick() - start >= timeout_ms)
         {
@@ -423,13 +426,20 @@ void STM32FDCAN::dispatch_error(hal_fdcan_handle_t *handle) noexcept
     if (auto *instance = find(handle))
     {
         instance->error_events_ = instance->error_events_ + 1U;
+        // 钩子副本在临界区内取,调用在临界区外,避免与 set_event_hook 并发产生撕裂读
+        core::EventHook hook{};
+        {
+            const InterruptMask lock;
+            hook = instance->event_hook_;
+        }
         // 错误、bus-off 这类不带数据的事件走钩子。
-        instance->event_hook_.fire(in_interrupt_context());
+        hook.fire(in_interrupt_context());
     }
 }
 
 void STM32FDCAN::push(const CANFrame &frame) noexcept
 {
+    const InterruptMask lock;
     if (!queue_.push(frame))
     {
         dropped_ = dropped_ + 1U;
@@ -438,6 +448,7 @@ void STM32FDCAN::push(const CANFrame &frame) noexcept
 
 void STM32FDCAN::push(const CANFDFrame &frame) noexcept
 {
+    const InterruptMask lock;
     if (!fd_queue_.push(frame))
     {
         dropped_ = dropped_ + 1U;

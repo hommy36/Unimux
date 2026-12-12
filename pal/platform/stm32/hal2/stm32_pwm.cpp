@@ -13,6 +13,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #include "unimux/pal/platform/stm32/hal2/stm32_pwm.hpp"
+#include "unimux/pal/platform/stm32/stm32_dcache.hpp"
 #include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <algorithm>
 #include <cmath>
@@ -194,6 +195,7 @@ core::Status STM32PWM::write_stream(std::span<const float> ratios, core::Duratio
     }
 
     const auto size_bytes = static_cast<std::uint32_t>(ratios.size() * sizeof(std::uint32_t));
+    clean_dcache(compares_, size_bytes);
     hal_status_t status = HAL_TIM_OC_StartChannel_DMA(
         &tim_, channel_, reinterpret_cast<const std::uint8_t *>(compares_), size_bytes);
     if (status != HAL_OK)

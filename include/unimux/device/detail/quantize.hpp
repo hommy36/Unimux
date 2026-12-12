@@ -37,6 +37,10 @@ namespace unimux::device::detail
 [[nodiscard]] inline std::uint16_t float_to_uint(float value, float min_value, float max_value,
                                                  std::uint8_t bits) noexcept
 {
+    if (!std::isfinite(value))
+    {
+        value = (min_value <= 0.0f && max_value >= 0.0f) ? 0.0f : min_value;
+    }
     if (value > max_value)
     {
         value = max_value;

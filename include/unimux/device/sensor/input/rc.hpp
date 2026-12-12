@@ -37,7 +37,7 @@ enum class RCProtocol : std::uint8_t
  */
 struct RCConfig
 {
-    RCProtocol protocol{RCProtocol::DBUS};                            ///< 协议类型
+    RCProtocol protocol{RCProtocol::DBUS};           ///< 协议类型
     core::Duration online_timeout{core::ms{100}};    ///< 超过此时长没有新帧判为离线
 };
 
@@ -46,20 +46,20 @@ struct RCConfig
  */
 struct RCState
 {
-    float channel[16]{};                ///< 归一化通道值,范围 -1 到 1;DBUS 只填前 4 个
-    float wheel{0.0f};                  ///< DBUS 滚轮,归一化到 -1 到 1
-    float s1{0.0f};                     ///< 三档开关位置,取 1、2 或 3
-    float s2{0.0f};                     ///< 第二个三档开关位置
-    std::int16_t mouse_x{0};            ///< 鼠标横向位移
-    std::int16_t mouse_y{0};            ///< 鼠标纵向位移
-    std::int16_t mouse_z{0};            ///< 滚轮位移
-    bool is_left_clicked{false};        ///< 左键是否按下
-    bool is_right_clicked{false};       ///< 右键是否按下
-    std::uint16_t keyboard{0U};         ///< 16 位键盘位图
-    bool is_frame_lost{false};          ///< 接收机上报的丢帧标志
-    bool is_fail_safe{false};           ///< 接收机上报的失控保护标志
-    core::TimePoint timestamp{};        ///< 这一帧对应的接收时刻
-    bool is_valid{false};               ///< 本帧是否有效
+    float channel[16]{};             ///< 归一化通道值,范围 -1 到 1;DBUS 只填前 4 个
+    float wheel{0.0f};               ///< DBUS 滚轮,归一化到 -1 到 1
+    float s1{0.0f};                  ///< 三档开关位置,取 1、2 或 3
+    float s2{0.0f};                  ///< 第二个三档开关位置
+    std::int16_t mouse_x{0};         ///< 鼠标横向位移
+    std::int16_t mouse_y{0};         ///< 鼠标纵向位移
+    std::int16_t mouse_z{0};         ///< 滚轮位移
+    bool is_left_clicked{false};     ///< 左键是否按下
+    bool is_right_clicked{false};    ///< 右键是否按下
+    std::uint16_t keyboard{0U};      ///< 16 位键盘位图
+    bool is_frame_lost{false};       ///< 接收机上报的丢帧标志
+    bool is_fail_safe{false};        ///< 接收机上报的失控保护标志
+    core::TimePoint timestamp{};     ///< 这一帧对应的接收时刻
+    bool is_valid{false};            ///< 本帧是否有效
 };
 
 /**
@@ -147,13 +147,13 @@ private:
      */
     bool parse_sbus(const std::uint8_t *frame, core::TimePoint now) noexcept;
 
-    pal::UARTPort &uart_;              ///< 接收机所在的串口端口
-    RCConfig config_;                  ///< 配置副本
+    pal::UARTPort &uart_;    ///< 接收机所在的串口端口
+    RCConfig config_;        ///< 配置副本
 
-    RCState state_{};                       ///< 最近一帧状态
-    std::uint8_t frame_lost_count_{0U};     ///< 连续丢帧计数
-    std::uint8_t fail_safe_count_{0U};      ///< 连续失控保护计数
-    std::uint32_t checksum_errors_{0U};     ///< 累计丢弃的候选帧数
-    bool is_synced_{false};                 ///< 是否已与帧头同步
+    RCState state_{};                      ///< 最近一帧状态
+    std::uint8_t frame_lost_count_{0U};    ///< 连续丢帧计数
+    std::uint8_t fail_safe_count_{0U};     ///< 连续失控保护计数
+    std::uint32_t checksum_errors_{0U};    ///< 累计丢弃的候选帧数
+    bool is_synced_{false};                ///< 是否已与帧头同步
 };
 }    // namespace unimux::device

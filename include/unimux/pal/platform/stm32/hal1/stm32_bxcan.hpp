@@ -21,8 +21,8 @@
 #include <cstddef>
 #include <cstdint>
 
-// bxCAN 使用 CANx 定义外设；有 FDCAN 的系列不编译本实现。
-#if defined(CAN1) && !defined(FDCAN1)
+// bxCAN 使用 CAN1 或 CAN(F0/F3 单 CAN)定义外设；有 FDCAN 的系列不编译本实现。
+#if (defined(CAN1) || defined(CAN)) && !defined(FDCAN1)
 
 #ifndef UNIMUX_CAN_RX_CAPACITY
 #define UNIMUX_CAN_RX_CAPACITY 32U

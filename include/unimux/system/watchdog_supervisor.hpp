@@ -74,7 +74,15 @@ public:
         {
             return {core::StatusCode::InvalidArgument, core::Source::System};
         }
-        return monitor_.add(name, period, deadline);
+        const core::Result<std::size_t> added = monitor_.add(name, period, deadline);
+        if (added.is_ok())
+        {
+            const std::size_t idx = added.value();
+            deadlines_[idx] = deadline;
+            has_seen_[idx] = false;
+            last_seen_start_[idx] = core::TimePoint{};
+        }
+        return added;
     }
 
     /**
@@ -98,6 +106,18 @@ public:
     }
 
     /**
+     * @brief 记录监督起始基线时刻
+     * @param baseline 监督启动时刻
+     * @note 仅由监督任务在启动首拍调用;未完成首次报到的任务以该基线起算期限,
+     *       避免监督任务直接写业务任务的 TaskMonitor 槽位造成多写者竞争。
+     */
+    void set_baseline(core::TimePoint baseline) noexcept
+    {
+        baseline_ = baseline;
+        has_baseline_ = true;
+    }
+
+    /**
      * @brief 检查期限并在全部按时的情况下喂狗
      * @param now 当前时刻
      * @param watchdog 看门狗端口
@@ -114,6 +134,10 @@ public:
         last_missed_.store(missed);
         if (missed != 0U)
         {
+            if (kick_status != nullptr)
+            {
+                *kick_status = core::Ok;
+            }
             if (on_miss.is_valid())
             {
                 on_miss(missed);
@@ -142,11 +166,27 @@ public:
             const core::Result<TaskHealth> health = monitor_.health(index);
             if (!health.is_ok())
             {
-                // 写者正在发布这一帧:该任务此刻正在报到,不算超期。
+                // 写者正处于 publish 中途:回退检查上次已确认的报到时刻或启动基线。
+                // 若上次确认时刻已超过期限(如低优先级任务写到一半被饿死),必须判为超期。
+                const core::TimePoint ref = has_seen_[index] ? last_seen_start_[index] : baseline_;
+                if ((!has_seen_[index] && !has_baseline_) || (now - ref > deadlines_[index]))
+                {
+                    missed |= std::uint32_t{1U} << index;
+                }
                 continue;
             }
             const TaskHealth &task = health.value();
-            if (task.runs == 0U || now - task.last_start > task.deadline)
+            if (task.runs == 0U)
+            {
+                if (!has_baseline_ || (now - baseline_ > task.deadline))
+                {
+                    missed |= std::uint32_t{1U} << index;
+                }
+                continue;
+            }
+            last_seen_start_[index] = task.last_start;
+            has_seen_[index] = true;
+            if (now - task.last_start > task.deadline)
             {
                 missed |= std::uint32_t{1U} << index;
             }
@@ -188,10 +228,23 @@ public:
     {
         monitor_.reset();
         last_missed_.store(0U);
+        has_baseline_ = false;
+        baseline_ = core::TimePoint{};
+        for (std::size_t index = 0U; index < MAX_TASKS; ++index)
+        {
+            deadlines_[index] = core::Duration{};
+            last_seen_start_[index] = core::TimePoint{};
+            has_seen_[index] = false;
+        }
     }
 
 private:
-    TaskMonitor monitor_{};           ///< 期限与执行统计的唯一来源
-    std::atomic<std::uint32_t> last_missed_{0U};    ///< 最近一次判定的超期位图
+    TaskMonitor monitor_{};                                      ///< 期限与执行统计的唯一来源
+    std::atomic<std::uint32_t> last_missed_{0U};                 ///< 最近一次判定的超期位图
+    core::Duration deadlines_[MAX_TASKS]{};                      ///< 登记期限副本(供 Busy 回退判定)
+    mutable core::TimePoint last_seen_start_[MAX_TASKS]{};       ///< 最近一次读到的合法报到时刻
+    mutable bool has_seen_[MAX_TASKS]{};                         ///< 是否成功读到过合法报到
+    core::TimePoint baseline_{};                                 ///< 监督起始基线时刻
+    bool has_baseline_{false};                                   ///< 是否已设置启动基线
 };
 }    // namespace unimux::system

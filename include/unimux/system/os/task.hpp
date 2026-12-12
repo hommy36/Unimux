@@ -127,7 +127,8 @@ inline Task::~Task() noexcept
 inline core::Status Task::start(const char *name, TaskFunction function,
                                 std::uint32_t stack_bytes, std::uint32_t priority) noexcept
 {
-    if (running_.load())
+    // 上一次启动尚未 join() 之前禁止再次启动,避免旧线程的 done_signal_.notify() 误唤醒新任务
+    if (running_.load() || (started_.load() && !joined_.load()))
     {
         return {core::StatusCode::Busy, core::Source::System};
     }
@@ -140,6 +141,7 @@ inline core::Status Task::start(const char *name, TaskFunction function,
         return {core::StatusCode::OutOfRange, core::Source::System};
     }
 
+    const bool prev_joined = joined_.load();
     name_ = name;
     function_ = function;
     stack_bytes_ = stack_bytes;
@@ -155,6 +157,7 @@ inline core::Status Task::start(const char *name, TaskFunction function,
     if (!status.is_ok())
     {
         running_.store(false);
+        joined_.store(prev_joined);
         return status;
     }
     handle_ = handle;

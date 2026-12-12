@@ -13,6 +13,7 @@ last update: 2026-12-03
 ================================================================================
  */
 #include "unimux/pal/platform/stm32/hal1/stm32_pwm.hpp"
+#include "unimux/pal/platform/stm32/stm32_dcache.hpp"
 #include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <cmath>
 
@@ -115,6 +116,10 @@ core::Status STM32PWM::set_duty_ratio(float ratio) noexcept
  */
 float STM32PWM::duty_ratio() const noexcept
 {
+    if (handle_.Instance == nullptr)
+    {
+        return 0.0f;
+    }
     const std::uint32_t period_count = __HAL_TIM_GET_AUTORELOAD(&handle_) + 1U;
     if (period_count == 0U)
     {
@@ -272,10 +277,17 @@ core::Status STM32PWM::write_stream(std::span<const float> ratios, core::Duratio
         compares_[index] = compare_from_ratio(clamped);
     }
 
-    // 启动 DMA 传输
+    // 清理 D-Cache 确保 H7/F7 DMA 读到刚写入的新比较值
+    clean_dcache(compares_, ratios.size() * sizeof(compares_[0]));
+
+    // 启动 DMA 传输:H5/U5 GPDMA 的 DataLength 按字节计数,传统 DMA 按数据项计数
+#if defined(UNIMUX_STM32_H5) || defined(UNIMUX_STM32_U5)
+    const auto dma_length = static_cast<std::uint32_t>(ratios.size() * sizeof(compares_[0]));
+#else
+    const auto dma_length = static_cast<std::uint32_t>(ratios.size());
+#endif
     HAL_StatusTypeDef status = HAL_DMA_Start_IT(dma, reinterpret_cast<std::uint32_t>(compares_),
-                                                reinterpret_cast<std::uint32_t>(ccr),
-                                                static_cast<std::uint32_t>(ratios.size()));
+                                                reinterpret_cast<std::uint32_t>(ccr), dma_length);
     if (status != HAL_OK)
     {
         result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};

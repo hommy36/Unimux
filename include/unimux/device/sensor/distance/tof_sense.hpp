@@ -19,9 +19,11 @@
  */
 #pragma once
 
+#include "unimux/core/latest_value.hpp"
 #include "unimux/core/time.hpp"
 #include "unimux/pal/ports/can.hpp"
 #include "unimux/pal/ports/uart.hpp"
+#include <atomic>
 #include <cstdint>
 
 namespace unimux::device
@@ -99,7 +101,7 @@ public:
      */
     [[nodiscard]] TOFSenseSample sample() const noexcept
     {
-        return sample_;
+        return sample_.read();
     }
 
     /**
@@ -108,7 +110,7 @@ public:
      */
     [[nodiscard]] std::uint32_t sample_version() const noexcept
     {
-        return sample_version_;
+        return sample_version_.load(std::memory_order_acquire);
     }
 
     /**
@@ -124,7 +126,7 @@ public:
      */
     [[nodiscard]] std::uint32_t bad_frame_count() const noexcept
     {
-        return bad_frame_count_;
+        return bad_frame_count_.load(std::memory_order_relaxed);
     }
 
 private:
@@ -143,8 +145,8 @@ private:
     pal::CANPort *can_{nullptr};      ///< CAN 端口,未绑定时为空
     TOFSenseConfig config_;           ///< 配置副本
 
-    TOFSenseSample sample_{};            ///< 最近一次测距结果
-    std::uint32_t sample_version_{0U};    ///< 结果版本号
-    std::uint32_t bad_frame_count_{0U};    ///< 累计无效帧数
+    core::LatestValue<TOFSenseSample> sample_{};    ///< 最近一次测距结果(ISR 写安全)
+    std::atomic<std::uint32_t> sample_version_{0U};    ///< 结果版本号
+    std::atomic<std::uint32_t> bad_frame_count_{0U};   ///< 累计无效帧数
 };
 }    // namespace unimux::device

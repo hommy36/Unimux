@@ -290,9 +290,10 @@ struct VQF
         quat_rotate(state_.accQuat, state_.lastAccLp, acc_earth);
         normalize(acc_earth, 3);
 
-        // 倾角修正四元数:把 acc_earth 转到 +z
+        // 倾角修正四元数:把 acc_earth 转到 +z;对 acc_earth[2] 钳位防 1 ULP 误差产生 NaN
+        const float acc_z = clamp(acc_earth[2], -1.0f, 1.0f);
         float acc_corr_quat[4];
-        const float q_w = std::sqrt((acc_earth[2] + 1.0f) / 2.0f);
+        const float q_w = std::sqrt((acc_z + 1.0f) / 2.0f);
         if (q_w > vqf_real_t(1e-6))
         {
             acc_corr_quat[0] = q_w;
@@ -311,7 +312,7 @@ struct VQF
         quat_multiply(acc_corr_quat, state_.accQuat, state_.accQuat);
         normalize(state_.accQuat, 4);
 
-        state_.lastAccCorrAngularRate = std::acos(acc_earth[2]) / coeffs_.accTs;
+        state_.lastAccCorrAngularRate = std::acos(acc_z) / coeffs_.accTs;
 
         // 零偏估计
 #ifndef VQF_NO_MOTION_BIAS_ESTIMATION
@@ -434,7 +435,8 @@ struct VQF
                 e[2] = state_.restLastGyrLp[2] - state_.bias[2];
                 clip(e, 3, -bias_clip, bias_clip);
 
-                const float k = state_.biasP / (coeffs_.biasRestW + state_.biasP);
+                const float denom = coeffs_.biasRestW + state_.biasP;
+                const float k = denom > 0.0f ? (state_.biasP / denom) : 0.0f;
                 state_.bias[0] += k * e[0];
                 state_.bias[1] += k * e[1];
                 state_.bias[2] += k * e[2];
@@ -480,7 +482,7 @@ struct VQF
         if (params_.magDistRejectionEnabled)
         {
             state_.magNormDip[0] = mag_norm;
-            state_.magNormDip[1] = -std::asin(mag_earth[2] / state_.magNormDip[0]);
+            state_.magNormDip[1] = -std::asin(clamp(mag_earth[2] / state_.magNormDip[0], -1.0f, 1.0f));
 
             if (params_.magCurrentTau > 0.0f)
             {
@@ -697,7 +699,8 @@ private:
         UNIMUX_ASSERT(std::isfinite(params.restFilterTau) && params.restFilterTau > 0.0f);
         UNIMUX_ASSERT(std::isfinite(params.restThGyr) && params.restThGyr >= 0.0f);
         UNIMUX_ASSERT(std::isfinite(params.restThAcc) && params.restThAcc >= 0.0f);
-        // magCurrentTau <= 0 是上游支持的关闭方式,不判非法
+        // magCurrentTau <= 0 是上游支持的关闭方式,但仍须有限
+        UNIMUX_ASSERT(std::isfinite(params.magCurrentTau));
         UNIMUX_ASSERT(std::isfinite(params.magRefTau) && params.magRefTau > 0.0f);
         UNIMUX_ASSERT(std::isfinite(params.magNormTh) && params.magNormTh >= 0.0f);
         UNIMUX_ASSERT(std::isfinite(params.magDipTh) && params.magDipTh >= 0.0f);

@@ -13,6 +13,7 @@ last update: 2026-12-07
 ================================================================================
  */
 #include "unimux/pal/platform/stm32/hal2/stm32_uart.hpp"
+#include "unimux/pal/platform/stm32/stm32_dcache.hpp"
 #include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <algorithm>
 #include <array>
@@ -61,6 +62,13 @@ STM32UART::STM32UART(hal_uart_handle_t &uart, UARTMode mode) noexcept : uart_{ua
 
 STM32UART::~STM32UART()
 {
+    {
+        const InterruptMask lock;
+        if (slot_ < MAX_INSTANCES)
+        {
+            instances[slot_] = nullptr;
+        }
+    }
     (void)stop_rx();
     // 在途发送不会再有完成回调，必须停掉，否则外设停在 TX ACTIVE。
     if (HAL_UART_GetTxState(&uart_) == HAL_UART_TX_STATE_ACTIVE)
@@ -72,10 +80,42 @@ STM32UART::~STM32UART()
     tx_head_ = 0U;
     tx_tail_ = 0U;
     tx_count_ = 0U;
-    if (slot_ < MAX_INSTANCES)
+}
+
+core::Status STM32UART::ensure_callbacks_registered() noexcept
+{
+#if defined(USE_HAL_UART_REGISTER_CALLBACKS) && (USE_HAL_UART_REGISTER_CALLBACKS == 1)
+    if (!callbacks_registered_)
     {
-        instances[slot_] = nullptr;
+        hal_status_t callback_status = HAL_OK;
+        if (HAL_UART_RegisterRxHalfCpltCallback(&uart_, rx_half) != HAL_OK)
+        {
+            callback_status = HAL_ERROR;
+        }
+        else if (HAL_UART_RegisterRxCpltCallback(
+                     &uart_, [](hal_uart_handle_t *handle, std::uint32_t size,
+                                hal_uart_rx_event_types_t event)
+                             { rx_complete(handle, size, event); }) != HAL_OK)
+        {
+            callback_status = HAL_ERROR;
+        }
+        else if (HAL_UART_RegisterErrorCallback(&uart_, rx_error) != HAL_OK)
+        {
+            callback_status = HAL_ERROR;
+        }
+        else if (HAL_UART_RegisterTxCpltCallback(&uart_, tx_event) != HAL_OK)
+        {
+            callback_status = HAL_ERROR;
+        }
+        if (callback_status != HAL_OK)
+        {
+            return {core::StatusCode::PlatformError, core::Source::Pal,
+                    static_cast<std::uint16_t>(callback_status)};
+        }
+        callbacks_registered_ = true;
     }
+#endif
+    return core::Ok;
 }
 
 /**
@@ -129,37 +169,11 @@ core::Status STM32UART::start_rx() noexcept
 #endif
     }
 
-#if defined(USE_HAL_UART_REGISTER_CALLBACKS) && (USE_HAL_UART_REGISTER_CALLBACKS == 1)
-    if (!callbacks_registered_)
+    const core::Status cb_status = ensure_callbacks_registered();
+    if (!cb_status.is_ok())
     {
-        hal_status_t callback_status = HAL_OK;
-        if (HAL_UART_RegisterRxHalfCpltCallback(&uart_, rx_half) != HAL_OK)
-        {
-            callback_status = HAL_ERROR;
-        }
-        else if (HAL_UART_RegisterRxCpltCallback(
-                     &uart_, [](hal_uart_handle_t *handle, std::uint32_t size,
-                                hal_uart_rx_event_types_t event)
-                             { rx_complete(handle, size, event); }) != HAL_OK)
-        {
-            callback_status = HAL_ERROR;
-        }
-        else if (HAL_UART_RegisterErrorCallback(&uart_, rx_error) != HAL_OK)
-        {
-            callback_status = HAL_ERROR;
-        }
-        else if (HAL_UART_RegisterTxCpltCallback(&uart_, tx_event) != HAL_OK)
-        {
-            callback_status = HAL_ERROR;
-        }
-        if (callback_status != HAL_OK)
-        {
-            return {StatusCode::PlatformError, Source::Pal,
-                    static_cast<std::uint16_t>(callback_status)};
-        }
-        callbacks_registered_ = true;
+        return cb_status;
     }
-#endif
 
     queue_.clear();
     is_started_ = true;
@@ -295,6 +309,7 @@ void STM32UART::rx_complete(hal_uart_handle_t *uart, std::uint32_t size,
             // direct DMA：TC/IDLE 回调给出本次收到的字节数，拷走后重新挂载。
             (void)event;
             const std::size_t received = size < DMA_RX_SIZE ? size : DMA_RX_SIZE;
+            invalidate_dcache(self->dma_rx_.data(), received);
             for (std::size_t index = 0U; index < received; ++index)
             {
                 (void)self->queue_.push(self->dma_rx_[index]);
@@ -385,6 +400,7 @@ core::Status STM32UART::start_tx() noexcept
 #if USE_HAL_UART_DMA
     if (use_dma)
     {
+        clean_dcache(buffer.data(), size);
         status = HAL_UART_Transmit_DMA(&uart_, buffer.data(),
                                        static_cast<std::uint32_t>(size));
     }
@@ -423,6 +439,12 @@ core::Status STM32UART::write(const std::uint8_t *data, std::size_t size) noexce
     }
 
     const InterruptMask lock;
+    // 只发不收(未调 start_rx)时也必须确保 TxCpltCallback 已注册,否则发满 TX_SLOTS 后永久卡死
+    const core::Status cb_status = ensure_callbacks_registered();
+    if (!cb_status.is_ok())
+    {
+        return cb_status;
+    }
     if (tx_count_ >= TX_SLOTS)
     {
         return {StatusCode::Busy, Source::Pal};
@@ -458,7 +480,7 @@ core::Status STM32UART::write_blocking(const std::uint8_t *data, std::size_t siz
     const std::uint32_t timeout_ms = core::to_ms(timeout);
     const std::uint32_t start = HAL_GetTick();
     // 先等在队帧发完，否则和异步队列抢同一个外设。
-    while (tx_count_ != 0U)
+    while (tx_pending() != 0U)
     {
         if ((HAL_GetTick() - start) >= timeout_ms)
         {
@@ -469,10 +491,16 @@ core::Status STM32UART::write_blocking(const std::uint8_t *data, std::size_t siz
     std::size_t offset = 0U;
     while (offset < size)
     {
+        const std::uint32_t elapsed = HAL_GetTick() - start;
+        if (timeout_ms > 0U && elapsed >= timeout_ms)
+        {
+            return {StatusCode::Timeout, Source::Pal};
+        }
+        const std::uint32_t left_ms = timeout_ms > elapsed ? (timeout_ms - elapsed) : 0U;
         const std::size_t remaining = size - offset;
         const auto chunk = static_cast<std::uint32_t>(
             remaining > MAX_HAL_SIZE ? MAX_HAL_SIZE : remaining);
-        if (HAL_UART_Transmit(&uart_, data + offset, chunk, timeout_ms) != HAL_OK)
+        if (HAL_UART_Transmit(&uart_, data + offset, chunk, left_ms) != HAL_OK)
         {
             return {StatusCode::PlatformError, Source::Pal};
         }

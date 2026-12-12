@@ -74,6 +74,7 @@ struct ActuatorParams
     ActuatorGains position_gains{};            ///< 位置环增益
     core::Nm torque_limit{10.0f};              ///< 速度环输出限幅,也是力矩模式的手动限幅
     core::Radps velocity_limit{30.0f};         ///< 位置环输出限幅
+    float reduction_ratio{1.0f};               ///< 位置反馈减速比(>0):位置为转子端单圈角时传入电机减速比折算到输出轴,输出轴反馈保持 1.0
     core::Duration online_timeout{core::ms{100}};    ///< 超过此时长没有新反馈判为离线
 };
 
@@ -85,7 +86,7 @@ struct ActuatorTarget
 {
     core::Nm torque{};        ///< 目标力矩
     core::Radps velocity{};   ///< 目标速度
-    core::Rad position{};     ///< 目标多圈位置,0 为上电位置,可正可负
+    core::Rad position{};     ///< 目标多圈位置(输出轴),首帧为初始角展开,可正可负
     float kp{0.0f};           ///< MIT 位置增益,裸 float:标度取决于电机内部 PD
     float kd{0.0f};           ///< MIT 速度增益,裸 float
 };
@@ -165,8 +166,8 @@ public:
     }
 
     /**
-     * @brief 读取展开后的多圈位置
-     * @return 多圈位置,0 为上电位置,可正可负
+     * @brief 读取展开后的多圈位置(已按 reduction_ratio 折算到输出轴)
+     * @return 多圈位置,首帧取初始单圈角折算值并按最短角差累计,可正可负
      */
     [[nodiscard]] core::Rad position_multi_turn() const noexcept
     {

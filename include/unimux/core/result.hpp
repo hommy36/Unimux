@@ -153,11 +153,14 @@ private:
  * @brief 取值并传播失败：失败时从当前函数返回 Status，成功时把值赋给 var
  * @note 用在代码块内（宏展开是语句序列，不是表达式）
  */
-#define UNIMUX_TRY_ASSIGN(var, expr)      \
-    const auto unimux_try_##var = (expr); \
-    if (!unimux_try_##var.is_ok())        \
-    {                                     \
-        return unimux_try_##var.status(); \
-    }                                     \
-    var = unimux_try_##var.value()
+#define UNIMUX_TRY_ASSIGN(var, expr)                  \
+    do                                                \
+    {                                                 \
+        const auto unimux_try_result_ = (expr);       \
+        if (!unimux_try_result_.is_ok())              \
+        {                                             \
+            return unimux_try_result_.status();       \
+        }                                             \
+        (var) = unimux_try_result_.value();           \
+    } while (0)
 }    // namespace unimux::core

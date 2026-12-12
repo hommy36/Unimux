@@ -120,12 +120,19 @@ std::uint32_t prescaler_code(std::uint32_t prescaler) noexcept
  */
 void wait_update_flags() noexcept
 {
-    constexpr std::uint32_t WAIT_LIMIT = 1000U;
-    for (std::uint32_t i = 0U; i < WAIT_LIMIT; ++i)
+    // PR/RLR/WINR 同步需 3~5 个 LSI 周期(32 kHz 下约 100~160 us),高速 MCU 下 1000 次空循环仅约数微秒。
+    // 使用毫秒 tick 做兜底超时(最多 2 ms),LSI 未起振时同样不会死等。
+    const std::uint32_t start = HAL_GetTick();
+    constexpr std::uint32_t MAX_SPINS = 200'000U;
+    for (std::uint32_t i = 0U; i < MAX_SPINS; ++i)
     {
         if (LL_IWDG_IsActiveFlag_PVU(IWDG) == 0U &&
             LL_IWDG_IsActiveFlag_RVU(IWDG) == 0U &&
             LL_IWDG_IsActiveFlag_WVU(IWDG) == 0U)
+        {
+            return;
+        }
+        if ((HAL_GetTick() - start) >= 2U)
         {
             return;
         }

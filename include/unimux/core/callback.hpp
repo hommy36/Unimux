@@ -113,6 +113,15 @@ public:
         static_assert(!Noexcept || std::is_nothrow_invocable_v<const Decayed &, Args...>,
                       "可能从中断触发的回调目标必须声明 noexcept");
 
+        if constexpr (std::is_pointer_v<Decayed>)
+        {
+            if (callable == nullptr)
+            {
+                invoke_ = nullptr;
+                return;
+            }
+        }
+
         ::new (static_cast<void *>(payload_)) Decayed(std::forward<F>(callable));
         invoke_ = &invoke_stored<Decayed>;
     }
@@ -155,7 +164,7 @@ public:
     {
         if (invoke_ != nullptr)
         {
-            return invoke_(payload_, args...);
+            return invoke_(payload_, std::forward<Args>(args)...);
         }
         if constexpr (!std::is_void_v<R>)
         {
@@ -183,14 +192,14 @@ private:
     template <class F>
     static R invoke_stored(const std::byte *payload, Args... args) noexcept(Noexcept)
     {
-        return (*std::launder(reinterpret_cast<const F *>(payload)))(args...);
+        return (*std::launder(reinterpret_cast<const F *>(payload)))(std::forward<Args>(args)...);
     }
 
     static R invoke_plain(const std::byte *payload, Args... args) noexcept(Noexcept)
     {
         Plain plain;
         std::memcpy(&plain, payload, sizeof(plain));
-        return plain.function(plain.context, args...);
+        return plain.function(plain.context, std::forward<Args>(args)...);
     }
 
     Invoke invoke_{nullptr};                       // 分发入口,空回调为 nullptr

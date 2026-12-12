@@ -120,8 +120,20 @@ struct Biquad
             steady_output = 0.0f;
         }
 
-        s2_ = value * b2_ - a2_ * steady_output;
-        s1_ = value * b1_ - a1_ * steady_output + s2_;
+        reset_steady(value, steady_output);
+    }
+
+    /**
+     * @brief 以已知的输入与稳态输出直接初始化滤波器状态
+     * @param input 稳态输入值
+     * @param steady_output 已知的稳态输出值(例如陷波器直流增益恒为 1,直接传 input 避免浮点消去误差)
+     */
+    void reset_steady(float input, float steady_output)
+    {
+        UNIMUX_ASSERT(std::isfinite(input));
+        UNIMUX_ASSERT(std::isfinite(steady_output));
+        s2_ = input * b2_ - a2_ * steady_output;
+        s1_ = input * b1_ - a1_ * steady_output + s2_;
     }
 
 private:

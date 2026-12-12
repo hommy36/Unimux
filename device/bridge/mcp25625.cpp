@@ -25,7 +25,7 @@ constexpr std::uint8_t CMD_READ = 0x03U;
 constexpr std::uint8_t CMD_WRITE = 0x02U;
 constexpr std::uint8_t CMD_BIT_MODIFY = 0x05U;
 constexpr std::uint8_t CMD_READ_STATUS = 0xA0U;
-constexpr std::uint8_t CMD_RTS_TXB0 = 0x81U;
+constexpr std::uint8_t CMD_RTS_TXB_BASE = 0x80U;
 
 constexpr std::uint8_t REG_CANSTAT = 0x0EU;
 constexpr std::uint8_t REG_CANCTRL = 0x0FU;
@@ -33,8 +33,10 @@ constexpr std::uint8_t REG_CNF3 = 0x28U;    // 连续写 CNF3、CNF2、CNF1 三�
 constexpr std::uint8_t REG_CANINTE = 0x2BU;
 constexpr std::uint8_t REG_CANINTF = 0x2CU;
 constexpr std::uint8_t REG_EFLG = 0x2DU;
+constexpr std::uint8_t REG_TEC = 0x1CU;
 constexpr std::uint8_t REG_TXB0CTRL = 0x30U;
 constexpr std::uint8_t REG_TXB0SIDH = 0x31U;
+constexpr std::uint8_t REG_TXB_STRIDE = 0x10U;
 constexpr std::uint8_t REG_RXB0CTRL = 0x60U;
 constexpr std::uint8_t REG_RXB1CTRL = 0x70U;
 constexpr std::uint8_t REG_RXB0SIDH = 0x61U;
@@ -45,14 +47,17 @@ constexpr std::uint8_t REG_TXRTSCTRL = 0x0DU;
 // 状态寄存器里的中断标志与发送请求位
 constexpr std::uint8_t STATUS_RX0IF = 0x01U;
 constexpr std::uint8_t STATUS_RX1IF = 0x02U;
-constexpr std::uint8_t STATUS_TX0REQ = 0x04U;
+constexpr std::uint8_t STATUS_TXREQ_MASKS[] = {0x04U, 0x10U, 0x40U};
+constexpr std::uint8_t CANINTE_RX_ENABLE = STATUS_RX0IF | STATUS_RX1IF;
 
 // 接收滤波器与屏蔽寄存器的起始地址:每组 4 字节,最后两组是屏蔽寄存器
 constexpr std::uint8_t FILTER_ADDRESSES[] = {0x00U, 0x04U, 0x08U, 0x10U, 0x14U, 0x18U, 0x20U, 0x24U};
 constexpr std::size_t FILTER_REGISTER_BYTES = 4U;
 
-// 寄存器位值
-constexpr std::uint8_t RXB0CTRL_RECEIVE_ALL = 0x04U;    // 接收所有 ID,允许溢出到 RXB1
+// 寄存器位值(MCP25625 数据手册 RXB0CTRL=0x60 / RXB1CTRL=0x70):
+// RXM[1:0] = 11(bit6:5) 关闭滤波接收全部标准+扩展帧; BUKT(bit2) = 1 允许 RXB0 溢出到 RXB1
+constexpr std::uint8_t RXB0CTRL_RECEIVE_ALL = 0x64U;    // RXM=11, BUKT=1
+constexpr std::uint8_t RXB1CTRL_RECEIVE_ALL = 0x60U;    // RXM=11
 constexpr std::uint8_t TXB0CTRL_SEND_HIGH_PRIORITY = 0x03U;    // 请求发送并选高优先级
 constexpr std::uint8_t CANCTRL_CONFIG_MODE = 0x80U;
 constexpr std::uint8_t CANCTRL_ONE_SHOT = 0x08U;
@@ -66,7 +71,7 @@ constexpr std::uint8_t CNF1_250K = 0x01U;
 
 // 缓冲尺寸:发送是 命令 + 地址 + 4 字节 ID + 1 字节 DLC + 8 字节数据;
 // 接收是 4 字节 ID + 1 字节 DLC + 8 字节数据;寄存器读写是 命令 + 地址 + 数据
-constexpr std::size_t TX_BUFFER_SIZE = 15U;
+constexpr std::size_t TX_BUFFER_SIZE = 16U;
 constexpr std::size_t RX_BUFFER_SIZE = 13U;
 constexpr std::size_t REGISTER_DATA_MAX = 14U;
 constexpr std::size_t REGISTER_BUFFER_SIZE = 16U;
@@ -74,7 +79,7 @@ constexpr std::size_t REGISTER_BUFFER_SIZE = 16U;
 // PlatformError 的 detail:记录 SPI 操作失败在哪一步。
 constexpr std::uint8_t STEP_READ_STATUS = 0x01U;      // 读状态寄存器
 constexpr std::uint8_t STEP_LOAD_BUFFER = 0x02U;      // 写发送缓冲
-constexpr std::uint8_t STEP_WRITE_CONTROL = 0x03U;    // 写 TXB0CTRL
+constexpr std::uint8_t STEP_WRITE_CONTROL = 0x03U;    // 写发送控制与缓冲
 constexpr std::uint8_t STEP_REQUEST_TX = 0x04U;       // 请求发送
 constexpr std::uint8_t STEP_READ_BUFFER = 0x05U;      // 读接收缓冲
 constexpr std::uint8_t STEP_CLEAR_FLAG = 0x06U;       // 清接收中断标志
@@ -101,8 +106,8 @@ core::Status MCP25625::init() noexcept
     using core::StatusCode;
 
     is_initialized_ = false;
-    if (!config_.cs.is_valid() || !config_.rst.is_valid() ||
-        config_.oscillator_hz != 20'000'000U)
+    // rst 允许为 NO_PIN(硬件拉高不控制),仅 cs 必须有效
+    if (!config_.cs.is_valid() || config_.oscillator_hz != 20'000'000U)
     {
         return {StatusCode::InvalidArgument, Source::Device};
     }
@@ -112,14 +117,17 @@ core::Status MCP25625::init() noexcept
         return {StatusCode::InvalidArgument, Source::Device};
     }
 
-    // 片选初始为高、复位初始为低,配置成输出的瞬间即为目标电平。
+    // 片选初始为高;若配置了复位脚则执行硬复位脉冲
     UNIMUX_TRY(gpio_.set_output(config_.cs, pal::PinOutputType::PushPull, true,
                                 pal::PinSpeed::VeryHigh));
-    UNIMUX_TRY(gpio_.set_output(config_.rst, pal::PinOutputType::PushPull, false,
-                                pal::PinSpeed::VeryHigh));
-    clock_.delay(core::us{1'000U});
-    gpio_.write(config_.rst, true);
-    clock_.delay(core::us{10'000U});
+    if (config_.rst.is_valid())
+    {
+        UNIMUX_TRY(gpio_.set_output(config_.rst, pal::PinOutputType::PushPull, false,
+                                    pal::PinSpeed::VeryHigh));
+        clock_.delay(core::us{1'000U});
+        gpio_.write(config_.rst, true);
+        clock_.delay(core::us{10'000U});
+    }
 
     const std::uint8_t reset_command = CMD_RESET;
     std::uint8_t response = 0U;
@@ -148,17 +156,14 @@ core::Status MCP25625::init() noexcept
     }
 
     const std::uint8_t value_zero = 0U;
+    const std::uint8_t rx0_control = RXB0CTRL_RECEIVE_ALL;
+    const std::uint8_t rx1_control = RXB1CTRL_RECEIVE_ALL;
     if (!write_regs(REG_BFPCTRL, &value_zero, 1U) ||
         !write_regs(REG_TXRTSCTRL, &value_zero, 1U) ||
-        !write_regs(REG_RXB1CTRL, &value_zero, 1U) ||
+        !write_regs(REG_RXB0CTRL, &rx0_control, 1U) ||
+        !write_regs(REG_RXB1CTRL, &rx1_control, 1U) ||
         !write_regs(REG_CANINTE, &value_zero, 1U) ||
         !write_regs(REG_CANINTF, &value_zero, 1U))
-    {
-        return {StatusCode::PlatformError, Source::Device, STEP_INIT_CONTROL};
-    }
-
-    const std::uint8_t rx_control = RXB0CTRL_RECEIVE_ALL;
-    if (!write_regs(REG_RXB0CTRL, &rx_control, 1U))
     {
         return {StatusCode::PlatformError, Source::Device, STEP_INIT_CONTROL};
     }
@@ -189,6 +194,7 @@ core::Status MCP25625::send(const pal::CANFrame &frame, core::Duration timeout) 
     }
 
     const auto start = clock_.now();
+    std::uint8_t tx_buffer = 0U;
     for (;;)
     {
         std::uint8_t status = 0U;
@@ -197,7 +203,17 @@ core::Status MCP25625::send(const pal::CANFrame &frame, core::Duration timeout) 
             ++error_count_;
             return {StatusCode::PlatformError, Source::Device, STEP_READ_STATUS};
         }
-        if ((status & STATUS_TX0REQ) == 0U)
+        bool buffer_available = false;
+        for (std::uint8_t index = 0U; index < 3U; ++index)
+        {
+            if ((status & STATUS_TXREQ_MASKS[index]) == 0U)
+            {
+                tx_buffer = index;
+                buffer_available = true;
+                break;
+            }
+        }
+        if (buffer_available)
         {
             break;
         }
@@ -210,25 +226,28 @@ core::Status MCP25625::send(const pal::CANFrame &frame, core::Duration timeout) 
         clock_.delay(core::us{SEND_POLL_US});
     }
 
-    std::uint8_t buffer[TX_BUFFER_SIZE] = {CMD_WRITE, REG_TXB0SIDH};
+    const std::uint8_t tx_control_address =
+        static_cast<std::uint8_t>(REG_TXB0CTRL + tx_buffer * REG_TXB_STRIDE);
+    std::uint8_t buffer[TX_BUFFER_SIZE] = {CMD_WRITE, tx_control_address,
+                                           TXB0CTRL_SEND_HIGH_PRIORITY};
     if (frame.id.is_extended)
     {
         const std::uint32_t id = frame.id.value;
-        buffer[2] = static_cast<std::uint8_t>(id >> 21U);
-        buffer[3] = static_cast<std::uint8_t>(((id >> 18U) & 0x07U) << 5U | 0x08U |
+        buffer[3] = static_cast<std::uint8_t>(id >> 21U);
+        buffer[4] = static_cast<std::uint8_t>(((id >> 18U) & 0x07U) << 5U | 0x08U |
                                               ((id >> 16U) & 0x03U));
-        buffer[4] = static_cast<std::uint8_t>(id >> 8U);
-        buffer[5] = static_cast<std::uint8_t>(id & 0xFFU);
+        buffer[5] = static_cast<std::uint8_t>(id >> 8U);
+        buffer[6] = static_cast<std::uint8_t>(id & 0xFFU);
     }
     else
     {
-        buffer[2] = static_cast<std::uint8_t>(frame.id.value >> 3U);
-        buffer[3] = static_cast<std::uint8_t>((frame.id.value & 0x07U) << 5U);
-        buffer[4] = 0U;
+        buffer[3] = static_cast<std::uint8_t>(frame.id.value >> 3U);
+        buffer[4] = static_cast<std::uint8_t>((frame.id.value & 0x07U) << 5U);
         buffer[5] = 0U;
+        buffer[6] = 0U;
     }
-    buffer[6] = frame.size;
-    std::memcpy(&buffer[7], frame.data, frame.size);
+    buffer[7] = frame.size;
+    std::memcpy(&buffer[8], frame.data, frame.size);
 
     if (!transfer(buffer, nullptr, sizeof(buffer)))
     {
@@ -236,14 +255,7 @@ core::Status MCP25625::send(const pal::CANFrame &frame, core::Duration timeout) 
         return {StatusCode::PlatformError, Source::Device, STEP_LOAD_BUFFER};
     }
 
-    const std::uint8_t tx_control = TXB0CTRL_SEND_HIGH_PRIORITY;
-    if (!write_regs(REG_TXB0CTRL, &tx_control, 1U))
-    {
-        ++error_count_;
-        return {StatusCode::PlatformError, Source::Device, STEP_WRITE_CONTROL};
-    }
-
-    const std::uint8_t rts = CMD_RTS_TXB0;
+    const std::uint8_t rts = static_cast<std::uint8_t>(CMD_RTS_TXB_BASE | (1U << tx_buffer));
     std::uint8_t response = 0U;
     if (!transfer(&rts, &response, 1U))
     {
@@ -252,6 +264,50 @@ core::Status MCP25625::send(const pal::CANFrame &frame, core::Duration timeout) 
     }
 
     return core::Ok;
+}
+
+core::Status MCP25625::enable_receive_interrupts() noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (!is_initialized_)
+    {
+        return {StatusCode::NotInitialized, Source::Device};
+    }
+    if (!write_regs(REG_CANINTE, &CANINTE_RX_ENABLE, 1U))
+    {
+        ++error_count_;
+        return {StatusCode::PlatformError, Source::Device, STEP_INIT_CONTROL};
+    }
+    return core::Ok;
+}
+
+core::Result<MCP25625Diagnostics> MCP25625::diagnostics() const noexcept
+{
+    using core::Source;
+    using core::StatusCode;
+
+    if (!is_initialized_)
+    {
+        return {StatusCode::NotInitialized, Source::Device};
+    }
+
+    std::uint8_t counters[2]{};
+    MCP25625Diagnostics snapshot{};
+    if (!read_regs(REG_TEC, counters, sizeof(counters)) ||
+        !read_regs(REG_EFLG, &snapshot.error_flags, 1U) ||
+        !read_status(snapshot.transmit_requests))
+    {
+        return {StatusCode::PlatformError, Source::Device, STEP_READ_STATUS};
+    }
+    snapshot.transmit_errors = counters[0];
+    snapshot.receive_errors = counters[1];
+    snapshot.transmit_requests = static_cast<std::uint8_t>(
+        ((snapshot.transmit_requests & STATUS_TXREQ_MASKS[0]) != 0U ? 0x01U : 0U) |
+        ((snapshot.transmit_requests & STATUS_TXREQ_MASKS[1]) != 0U ? 0x02U : 0U) |
+        ((snapshot.transmit_requests & STATUS_TXREQ_MASKS[2]) != 0U ? 0x04U : 0U));
+    return snapshot;
 }
 
 core::Result<pal::CANFrame> MCP25625::receive() noexcept

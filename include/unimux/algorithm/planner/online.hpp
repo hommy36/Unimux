@@ -269,7 +269,15 @@ public:
         }
 
         const float remaining = trajectory_.duration() - elapsed_;
-        elapsed_ += dt < remaining ? dt : remaining;
+        if (dt < remaining)
+        {
+            elapsed_ += dt;
+        }
+        else
+        {
+            // 直接贴齐终点,避免 float32 累加 elapsed_ + (duration - elapsed_) 差 1 ULP 多停一拍
+            elapsed_ = trajectory_.duration();
+        }
         sample_ = trajectory_.sample(elapsed_);
         out = sample_;
 

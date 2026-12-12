@@ -47,23 +47,24 @@ bool XDPowerMeter::feed(const pal::CANFrame &frame, core::TimePoint now) noexcep
     sample.timestamp = now;
     sample.is_valid = true;
 
-    state_ = sample;
-    ++frame_count_;
+    state_.publish(sample);
+    frame_count_.fetch_add(1U, std::memory_order_relaxed);
     return true;
 }
 
 PowerMeterState XDPowerMeter::state() const noexcept
 {
-    return state_;
+    return state_.read();
 }
 
 bool XDPowerMeter::is_online(core::TimePoint now) const noexcept
 {
-    return state_.is_valid && !core::is_stale(state_.timestamp, now, config_.online_timeout);
+    const PowerMeterState current = state_.read();
+    return current.is_valid && !core::is_stale(current.timestamp, now, config_.online_timeout);
 }
 
 std::uint32_t XDPowerMeter::frame_count() const noexcept
 {
-    return frame_count_;
+    return frame_count_.load(std::memory_order_relaxed);
 }
 }    // namespace unimux::device

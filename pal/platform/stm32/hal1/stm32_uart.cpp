@@ -120,6 +120,14 @@ STM32UART::STM32UART(UART_HandleTypeDef &handle, UARTMode mode) noexcept
  */
 STM32UART::~STM32UART()
 {
+    // 先在关中断下从注册表摘除,避免停止外设期间中断访问析构中的实例
+    {
+        const InterruptMask mask;
+        if (slot_ < MAX_INSTANCES)
+        {
+            g_instances[slot_] = nullptr;
+        }
+    }
     (void)stop_rx();
     // 在途发送不会再有完成回调,必须停掉,否则外设停在 BUSY_TX
     if (handle_.Instance != nullptr)
@@ -130,10 +138,6 @@ STM32UART::~STM32UART()
     tx_head_ = 0U;
     tx_tail_ = 0U;
     tx_count_ = 0U;
-    if (slot_ < MAX_INSTANCES)
-    {
-        g_instances[slot_] = nullptr;
-    }
 }
 
 /**
@@ -300,16 +304,21 @@ std::uint32_t STM32UART::rx_restart_fail_count() const noexcept
 
 void STM32UART::on_rx() noexcept
 {
-    if (is_started_ && mode_ == UARTMode::Interrupt)
+    core::EventHook hook{};
+    bool notify = false;
     {
-        (void)queue_.push(rx_byte_);
-        track_rearm(rearm_rx());
-        // 钩子副本在临界区内取,调用在临界区外
-        core::EventHook hook{};
+        // RingBuffer::push() 覆写模式修改 head_ 与 tail_,必须在临界区内执行
+        const InterruptMask mask;
+        if (is_started_ && mode_ == UARTMode::Interrupt)
         {
-            const InterruptMask mask;
+            (void)queue_.push(rx_byte_);
+            track_rearm(rearm_rx());
             hook = event_hook_;
+            notify = true;
         }
+    }
+    if (notify)
+    {
         // 接收缓冲有新字节:钩子只负责「来读了」,字节仍留在缓冲里
         hook.fire(in_interrupt_context());
     }
@@ -416,7 +425,7 @@ core::Status STM32UART::write_blocking(const std::uint8_t *data, std::size_t siz
     const std::uint32_t timeout_ms = core::to_ms(timeout);
     const std::uint32_t start = HAL_GetTick();
     // 先等在队帧发完,否则和异步队列抢同一个外设
-    while (tx_count_ != 0U)
+    while (tx_pending() != 0U)
     {
         if ((HAL_GetTick() - start) >= timeout_ms)
         {
@@ -427,12 +436,18 @@ core::Status STM32UART::write_blocking(const std::uint8_t *data, std::size_t siz
     std::size_t offset = 0U;
     while (offset < size)
     {
+        const std::uint32_t elapsed = HAL_GetTick() - start;
+        if (timeout_ms > 0U && elapsed >= timeout_ms)
+        {
+            return {StatusCode::Timeout, Source::Pal};
+        }
+        const std::uint32_t left_ms = timeout_ms > elapsed ? (timeout_ms - elapsed) : 0U;
         const std::size_t remaining = size - offset;
         const std::uint16_t chunk = remaining > 0xFFFFU
                                         ? static_cast<std::uint16_t>(0xFFFFU)
                                         : static_cast<std::uint16_t>(remaining);
         if (HAL_UART_Transmit(&handle_, const_cast<std::uint8_t *>(data + offset),
-                              chunk, timeout_ms) != HAL_OK)
+                              chunk, left_ms) != HAL_OK)
         {
             return {StatusCode::PlatformError, Source::Pal};
         }

@@ -336,7 +336,7 @@ private:
     std::atomic<std::uint32_t> error_count_{0U};    ///< SPI 事务失败次数
     core::TimePoint last_sample_{};                 ///< 最近一帧的时刻
     bool has_sample_{false};                        ///< 是否拿到过样本
-    float last_temperature_c_{0.0f};                ///< 最近一次温度读数
+    std::atomic<float> last_temperature_c_{0.0f};   ///< 最近一次温度读数(DMA 回调与任务共享)
 
     pal::EXTIPort *exti_{nullptr};              ///< 外部中断端口
     BMI088DrdyControl accel_drdy_control_{};    ///< 加速度计数据就绪的使能回调
@@ -353,8 +353,9 @@ private:
     core::LatestValue<ChannelSlot> gyro_latest_{};     ///< 陀螺仪最近一帧
     core::EventHook event_hook_{};                     ///< 采集链路的事件钩子
 
-    core::TimePoint accel_stamp_{};         ///< 加速度计边沿时刻,只在中断链路里读写
-    core::TimePoint gyro_stamp_{};          ///< 陀螺仪边沿时刻,只在中断链路里读写
+    core::LatestValue<core::TimePoint> accel_stamp_{};    ///< 加速度计边沿时刻(ISR 写安全)
+    core::LatestValue<core::TimePoint> gyro_stamp_{};     ///< 陀螺仪边沿时刻(ISR 写安全)
+    core::TimePoint active_stamp_{};                      ///< 当前在途 DMA 对应的采样边沿时刻
     std::uint64_t accel_read_version_{0U};    ///< 加速度计读取版本
     std::uint64_t gyro_read_version_{0U};     ///< 陀螺仪读取版本
     std::atomic<bool> accel_wanted_{false};    ///< 加速度计是否有挂起的请求

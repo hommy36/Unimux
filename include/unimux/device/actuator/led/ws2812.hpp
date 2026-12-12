@@ -121,7 +121,8 @@ public:
     template <typename Emit>
     void visit_bits(Emit emit) const noexcept
     {
-        for (std::uint8_t led = 0U; led < led_count_; ++led)
+        const std::uint8_t count = led_count_ <= LED_MAX ? led_count_ : LED_MAX;
+        for (std::uint8_t led = 0U; led < count; ++led)
         {
             const std::uint8_t grb[3] = {colors_[led][1], colors_[led][0], colors_[led][2]};
             for (std::uint8_t byte = 0U; byte < 3U; ++byte)
@@ -149,7 +150,7 @@ class WS2812SPI
 public:
     static constexpr std::uint8_t LED_MAX = WS2812Pattern::LED_MAX;            ///< 灯珠数上限
     static constexpr std::uint8_t BITS_PER_LED = WS2812Pattern::BITS_PER_LED;    ///< 每颗灯珠的位数
-    static constexpr std::uint16_t RESET_SLOTS = 160U;                          ///< 帧尾复位低电平的槽位上限
+    static constexpr std::uint16_t RESET_SLOTS = 280U;                          ///< 帧尾复位低电平的槽位上限(兼容 WS2812B-V5 >=280 us)
 
     /**
      * @brief 绑定 SPI 端口
@@ -203,11 +204,13 @@ public:
         zero_frame_ = encode_high_bits(zero_bits);
         one_frame_ = encode_high_bits(one_bits);
 
-        spi_length_ = static_cast<std::uint16_t>(pattern_.bit_count() + reset_bytes);
-        if (spi_length_ > sizeof(buffer_))
+        const auto total_length = static_cast<std::size_t>(pattern_.bit_count()) + reset_bytes;
+        if (total_length > sizeof(buffer_))
         {
+            spi_length_ = 0U;
             return {StatusCode::Overflow, Source::Device};
         }
+        spi_length_ = static_cast<std::uint16_t>(total_length);
         for (std::uint16_t index = 0U; index < spi_length_; ++index)
         {
             buffer_[index] = 0U;
@@ -267,7 +270,7 @@ public:
 private:
     static constexpr float T0H_SECONDS = 0.4e-6f;      ///< 0 码的高电平时长
     static constexpr float T1H_SECONDS = 0.8e-6f;      ///< 1 码的高电平时长
-    static constexpr float RESET_SECONDS = 125.0e-6f;  ///< 复位低电平的最短时长
+    static constexpr float RESET_SECONDS = 300.0e-6f;  ///< 复位低电平的最短时长(WS2812B-V5 要求 >280 us)
 
     /**
      * @brief 生成高电平占前若干位的字节模板
@@ -317,7 +320,7 @@ class WS2812PWM
 public:
     static constexpr std::uint8_t LED_MAX = WS2812Pattern::LED_MAX;            ///< 灯珠数上限
     static constexpr std::uint8_t BITS_PER_LED = WS2812Pattern::BITS_PER_LED;    ///< 每颗灯珠的位数
-    static constexpr std::uint16_t RESET_PULSES = 80U;                          ///< 帧尾复位脉冲数
+    static constexpr std::uint16_t RESET_PULSES = 240U;                          ///< 帧尾复位脉冲数(800 kHz 下 300 us,兼容 WS2812B-V5)
 
     /**
      * @brief 绑定 PWM 流

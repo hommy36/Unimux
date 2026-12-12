@@ -59,21 +59,20 @@ core::Status RoboStrideMotor::enable() noexcept
 
 core::Status RoboStrideMotor::disable() noexcept
 {
-    const core::Status status = send_special(TYPE_STOP, nullptr);
-    if (status.is_ok())
-    {
-        is_enabled_ = false;
-        target_position_rad_ = 0.0f;
-        target_velocity_radps_ = 0.0f;
-        target_torque_nm_ = 0.0f;
-        target_kp_ = 0.0f;
-        target_kd_ = 0.0f;
-    }
-    return status;
+    // 无论 CAN 发送成功与否,先清本地使能和目标,避免总线瞬时满载导致急停失效
+    is_enabled_ = false;
+    target_position_rad_ = 0.0f;
+    target_velocity_radps_ = 0.0f;
+    target_torque_nm_ = 0.0f;
+    target_kp_ = 0.0f;
+    target_kd_ = 0.0f;
+    return send_special(TYPE_STOP, nullptr);
 }
 
 core::Status RoboStrideMotor::clear_fault() noexcept
 {
+    // 灵足通信类型 4(TYPE_STOP)带 data[0]=1 清故障同时在硬件侧停机失能,同步清本地 is_enabled_
+    is_enabled_ = false;
     const std::uint8_t data[8] = {0x01U, 0U, 0U, 0U, 0U, 0U, 0U, 0U};
     return send_special(TYPE_STOP, data);
 }
@@ -188,25 +187,24 @@ bool RoboStrideMotor::feed(const pal::CANFrame &frame, core::TimePoint now) noex
     sample.timestamp = now;
     sample.is_valid = true;
 
-    state_ = sample;
-
-    ++feedback_version_;
+    state_.publish(sample);
     return true;
 }
 
 RoboStrideMotorFeedback RoboStrideMotor::feedback() const noexcept
 {
-    return state_;
+    return state_.read();
 }
 
 std::uint32_t RoboStrideMotor::feedback_version() const noexcept
 {
-    return feedback_version_;
+    return static_cast<std::uint32_t>(state_.version());
 }
 
 bool RoboStrideMotor::is_online(core::TimePoint now) const noexcept
 {
-    return state_.is_valid && !core::is_stale(state_.timestamp, now, config_.online_timeout);
+    const RoboStrideMotorFeedback current = state_.read();
+    return current.is_valid && !core::is_stale(current.timestamp, now, config_.online_timeout);
 }
 
 bool RoboStrideMotor::is_enabled() const noexcept

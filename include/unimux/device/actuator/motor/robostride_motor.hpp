@@ -18,6 +18,7 @@
  * @note 灵足 EL05 与 RS 系列的力矩前馈在帧 ID 里而不是数据区,这与其它厂商相反。
  */
 #pragma once
+#include "unimux/core/latest_value.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
 #include "unimux/core/units.hpp"
@@ -205,8 +206,7 @@ private:
     pal::CANPort &can_;                   ///< CAN 端口
     RoboStrideMotorConfig config_;        ///< 配置副本
 
-    RoboStrideMotorFeedback state_{};       ///< 最近一帧反馈
-    std::uint32_t feedback_version_{0U};    ///< 反馈版本号
+    core::LatestValue<RoboStrideMotorFeedback> state_{};    ///< 最近一帧反馈(ISR 写安全)
 
     float target_position_rad_{0.0f};      ///< 目标位置
     float target_velocity_radps_{0.0f};    ///< 目标速度

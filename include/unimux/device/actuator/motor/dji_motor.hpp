@@ -17,6 +17,7 @@
  * @note 大疆没有板载 PD,set_mit 用反馈现算软件 PD;没有使能帧,enable 只改本地标志。
  */
 #pragma once
+#include "unimux/core/latest_value.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/core/time.hpp"
 #include "unimux/device/actuator/motor/motor.hpp"
@@ -198,16 +199,23 @@ public:
     [[nodiscard]] float target_current_a() const noexcept;
 
 private:
+    struct Snapshot
+    {
+        MotorFeedback feedback{};
+        float position_multi_turn_rad{0.0f};
+        bool has_position{false};
+    };
+
     DJIMotorConfig config_;           ///< 配置副本
     std::uint16_t feedback_id_{0U};    ///< 反馈帧 ID
     std::uint16_t command_id_{0U};     ///< 命令帧 ID
     std::uint8_t slot_{0U};            ///< 组内槽位,1 到 4
 
-    MotorFeedback state_{};                 ///< 最近一帧反馈
-    std::uint32_t feedback_version_{0U};    ///< 反馈版本号
-    float target_current_a_{0.0f};          ///< 目标电流
+    core::LatestValue<Snapshot> snapshot_{};    ///< ISR 写、任务读的无锁反馈快照
+    std::uint32_t feedback_version_{0U};        ///< 反馈版本号(仅在 feed 侧递增)
+    float target_current_a_{0.0f};              ///< 目标电流
 
-    float position_multi_turn_rad_{0.0f};    ///< 累计多圈位置
+    float position_multi_turn_rad_{0.0f};    ///< 累计多圈位置(仅在 feed 侧更新)
     float last_position_rad_{0.0f};          ///< 上一帧单圈位置,用于展开
     bool has_position_{false};               ///< 是否收到过反馈
 

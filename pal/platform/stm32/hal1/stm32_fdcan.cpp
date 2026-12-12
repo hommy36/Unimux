@@ -128,14 +128,20 @@ STM32FDCAN::STM32FDCAN(FDCAN_HandleTypeDef &handle) noexcept
  */
 STM32FDCAN::~STM32FDCAN() noexcept
 {
-    const InterruptMask mask;
-    for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
     {
-        if (g_instances[i] == this)
+        const InterruptMask mask;
+        for (std::size_t i = 0U; i < MAX_INSTANCES; i++)
         {
-            g_instances[i] = nullptr;
-            g_handles[i] = nullptr;
+            if (g_instances[i] == this)
+            {
+                g_instances[i] = nullptr;
+                g_handles[i] = nullptr;
+            }
         }
+    }
+    if (is_started_)
+    {
+        (void)stop();
     }
 }
 
@@ -250,15 +256,18 @@ core::Status STM32FDCAN::send(const CANFrame &frame, core::Duration timeout) noe
     const std::uint32_t start = HAL_GetTick();
     while (true)
     {
-        // 等待发送 FIFO 有空间
-        if (HAL_FDCAN_GetTxFifoFreeLevel(&handle_) > 0U)
+        // 在临界区内原子检查空位并提交,消除多线程/中断并发 TOCTOU 竞争
         {
-            const HAL_StatusTypeDef status = HAL_FDCAN_AddMessageToTxFifoQ(
-                &handle_, &header, const_cast<std::uint8_t *>(frame.data));
+            const InterruptMask mask;
+            if (HAL_FDCAN_GetTxFifoFreeLevel(&handle_) > 0U)
+            {
+                const HAL_StatusTypeDef status = HAL_FDCAN_AddMessageToTxFifoQ(
+                    &handle_, &header, const_cast<std::uint8_t *>(frame.data));
 
-            return status == HAL_OK ? core::Ok
-                                    : core::Status{StatusCode::PlatformError, Source::Pal,
-                                                   static_cast<std::uint16_t>(status)};
+                return status == HAL_OK ? core::Ok
+                                        : core::Status{StatusCode::PlatformError, Source::Pal,
+                                                       static_cast<std::uint16_t>(status)};
+            }
         }
         // 发送超时时，非阻塞调用(timeout=0)时返回 Busy;阻塞等待模式耗尽预算后返回 Timeout
         if (HAL_GetTick() - start >= timeout_ms)
@@ -319,14 +328,17 @@ core::Status STM32FDCAN::send(const CANFDFrame &frame, core::Duration timeout) n
     const std::uint32_t start = HAL_GetTick();
     while (true)
     {
-        // 等待发送 FIFO 有空间
-        if (HAL_FDCAN_GetTxFifoFreeLevel(&handle_) > 0U)
+        // 在临界区内原子检查空位并提交,消除多线程/中断并发 TOCTOU 竞争
         {
-            const HAL_StatusTypeDef status = HAL_FDCAN_AddMessageToTxFifoQ(
-                &handle_, &header, const_cast<std::uint8_t *>(frame.data));
-            return status == HAL_OK ? core::Ok
-                                    : core::Status{StatusCode::PlatformError, Source::Pal,
-                                                   static_cast<std::uint16_t>(status)};
+            const InterruptMask mask;
+            if (HAL_FDCAN_GetTxFifoFreeLevel(&handle_) > 0U)
+            {
+                const HAL_StatusTypeDef status = HAL_FDCAN_AddMessageToTxFifoQ(
+                    &handle_, &header, const_cast<std::uint8_t *>(frame.data));
+                return status == HAL_OK ? core::Ok
+                                        : core::Status{StatusCode::PlatformError, Source::Pal,
+                                                       static_cast<std::uint16_t>(status)};
+            }
         }
         // 发送超时时，非阻塞调用(timeout=0)时返回 Busy;阻塞等待模式耗尽预算后返回 Timeout
         if (HAL_GetTick() - start >= timeout_ms)
@@ -483,6 +495,15 @@ void STM32FDCAN::dispatch_error(FDCAN_HandleTypeDef *handle) noexcept
     }
     // 对应实例的错误状态中断次数加一
     instance->error_events_ = instance->error_events_ + 1U;
+    // FDCAN 进入 Bus-Off 后硬件会置位 CCCR.INIT 并冻结外设,需软件清 INIT 启动恢复序列
+    if (handle != nullptr && handle->Instance != nullptr)
+    {
+        FDCAN_ProtocolStatusTypeDef protocol{};
+        if (HAL_FDCAN_GetProtocolStatus(handle, &protocol) == HAL_OK && protocol.BusOff != 0U)
+        {
+            CLEAR_BIT(handle->Instance->CCCR, FDCAN_CCCR_INIT);
+        }
+    }
     // 钩子副本在临界区内取,调用在临界区外
     core::EventHook hook{};
     {
@@ -499,6 +520,7 @@ void STM32FDCAN::dispatch_error(FDCAN_HandleTypeDef *handle) noexcept
  */
 void STM32FDCAN::push(const CANFrame &frame) noexcept
 {
+    const InterruptMask mask;
     if (!queue_.push(frame))    // 写入失败，丢帧计数加一
     {
         dropped_ = dropped_ + 1U;
@@ -511,6 +533,7 @@ void STM32FDCAN::push(const CANFrame &frame) noexcept
  */
 void STM32FDCAN::push(const CANFDFrame &frame) noexcept
 {
+    const InterruptMask mask;
     if (!fd_queue_.push(frame))    // 写入失败，丢帧计数加一
     {
         dropped_ = dropped_ + 1U;

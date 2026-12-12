@@ -18,7 +18,7 @@ set(UNIMUX_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../include)
 
 function(unimux_test target)
     target_include_directories(${target} PRIVATE ${UNIMUX_SUPPORT_DIR} ${UNIMUX_INCLUDE_DIR})
-    target_compile_options(${target} PRIVATE -Wall -Wextra -Werror)
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -fno-exceptions -fno-rtti)
     add_test(NAME ${target} COMMAND ${target})
 endfunction()
 

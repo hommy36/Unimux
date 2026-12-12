@@ -16,6 +16,7 @@ last update: 2026-12-06
 #include "unimux/core/units.hpp"
 #include "unimux/core/codec.hpp"
 
+#include <cmath>
 #include <cstddef>
 
 namespace unimux::device
@@ -45,6 +46,10 @@ std::uint32_t crc32_core(const std::uint8_t *data, std::size_t length) noexcept
 
 std::int16_t to_int16(float value) noexcept
 {
+    if (!std::isfinite(value))
+    {
+        return 0;
+    }
     if (value > 32767.0f)
     {
         value = 32767.0f;
@@ -56,8 +61,25 @@ std::int16_t to_int16(float value) noexcept
     return static_cast<std::int16_t>(value);
 }
 
+std::uint16_t to_uint16(float value) noexcept
+{
+    if (!std::isfinite(value) || value <= 0.0f)
+    {
+        return 0U;
+    }
+    if (value > 65535.0f)
+    {
+        value = 65535.0f;
+    }
+    return static_cast<std::uint16_t>(value);
+}
+
 std::int32_t to_int32(float value) noexcept
 {
+    if (!std::isfinite(value))
+    {
+        return 0;
+    }
     if (value > 2147483000.0f)
     {
         value = 2147483000.0f;
@@ -80,12 +102,12 @@ UnitreeServo::UnitreeServo(pal::UARTPort &uart, const UnitreeServoConfig &config
 void UnitreeServo::set_mit(core::Rad position, core::Radps velocity, core::Nm torque,
                            float kp, float kd) noexcept
 {
-    target_torque_nm_ = torque.nm;
-    target_velocity_radps_ = velocity.radps;
-    target_position_rad_ = position.rad;
-    target_kp_ = kp;
-    target_kd_ = kd;
-    status_ = 1U;
+    // 仅缓存目标,不改变使能状态:disable() 后调用 set_mit() 不得擅自重新使能
+    target_torque_nm_ = std::isfinite(torque.nm) ? torque.nm : 0.0f;
+    target_velocity_radps_ = std::isfinite(velocity.radps) ? velocity.radps : 0.0f;
+    target_position_rad_ = std::isfinite(position.rad) ? position.rad : 0.0f;
+    target_kp_ = std::isfinite(kp) ? kp : 0.0f;
+    target_kd_ = std::isfinite(kd) ? kd : 0.0f;
 }
 
 bool UnitreeServo::set_torque(core::Nm torque) noexcept
@@ -129,10 +151,8 @@ core::Status UnitreeServo::write_command(std::uint8_t status) noexcept
     core::encode_u32_le(&buffer[8],
             static_cast<std::uint32_t>(to_int32(target_position_rad_ * direction *
                                                 config_.type.position_raw_per_rad)));
-    core::encode_u16_le(&buffer[12],
-            static_cast<std::uint16_t>(to_int16(target_kp_ * config_.type.kp_raw_per_unit)));
-    core::encode_u16_le(&buffer[14],
-            static_cast<std::uint16_t>(to_int16(target_kd_ * config_.type.kd_raw_per_unit)));
+    core::encode_u16_le(&buffer[12], to_uint16(target_kp_ * config_.type.kp_raw_per_unit));
+    core::encode_u16_le(&buffer[14], to_uint16(target_kd_ * config_.type.kd_raw_per_unit));
 
     core::encode_u32_le(&buffer[16], crc32_core(buffer, 16U));
     // 单总线半双工:必须确认这一帧发完才能转向接收
@@ -148,7 +168,10 @@ core::Status UnitreeServo::send() noexcept
     if (state_.is_protect_triggered && status_ != 0U)
     {
         first_error = write_command(0U);
-        state_.is_protect_triggered = false;
+        if (first_error.is_ok())
+        {
+            state_.is_protect_triggered = false;
+        }
     }
 
     const core::Status status = write_command(status_);
@@ -157,7 +180,7 @@ core::Status UnitreeServo::send() noexcept
 
 bool UnitreeServo::poll(core::TimePoint now) noexcept
 {
-    std::uint8_t buffer[FEEDBACK_SIZE]{};
+    std::uint8_t buffer[FEEDBACK_SIZE * 2U]{};
     const std::size_t count = uart_.peek(buffer, sizeof(buffer)).value_or(0U);
     if (count < FEEDBACK_SIZE)
     {
@@ -174,6 +197,11 @@ bool UnitreeServo::poll(core::TimePoint now) noexcept
         const std::uint8_t *frame = &buffer[offset];
         const std::uint32_t expected = core::decode_u32_le(&frame[22]);
         if (crc32_core(&frame[2], 20U) != expected)
+        {
+            continue;
+        }
+        // 非广播配置(0..14)时校验应答帧所属舵机 ID,避免多机总线误收其他舵机应答
+        if (config_.device_id < 15U && (frame[2] & 0x0FU) != config_.device_id)
         {
             continue;
         }

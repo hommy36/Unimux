@@ -40,8 +40,10 @@ namespace task_backend
 core::Status create(void **handle, void *context, const char *name,
                     std::uint32_t stack_bytes, std::uint32_t priority) noexcept
 {
-    // task.hpp 的契约是字节;xTaskCreate 收的是 StackType_t 个数。
-    const std::uint32_t depth = (stack_bytes + sizeof(StackType_t) - 1U) / sizeof(StackType_t);
+    // task.hpp 的契约是字节;xTaskCreate 收的是 StackType_t 个数,先防 uint32 加法回绕。
+    constexpr std::uint32_t word_bytes = static_cast<std::uint32_t>(sizeof(StackType_t));
+    const std::uint32_t depth =
+        (stack_bytes / word_bytes) + ((stack_bytes % word_bytes) != 0U ? 1U : 0U);
     // xTaskCreate 的深度类型默认是 uint16_t,超出就会被静默截断成更小的栈。
     if (depth > static_cast<std::uint32_t>(std::numeric_limits<configSTACK_DEPTH_TYPE>::max()))
     {

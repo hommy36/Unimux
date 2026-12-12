@@ -13,6 +13,7 @@ last update: 2026-12-1
 ================================================================================
  */
 #include "unimux/pal/platform/stm32/hal1/stm32_flash.hpp"
+#include "unimux/pal/platform/stm32/stm32_dcache.hpp"
 #include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include <cstdint>
 #include <cstring>
@@ -67,6 +68,7 @@ constexpr EraseUnitEntry ERASE_LAYOUT_BANK1[] = {
 #endif
 
 #if defined(FLASH_SECTOR_23)
+#define UNIMUX_STM32_FLASH_HAS_BANK2 1
 // Bank 2: 扇区 12 ~ 23，布局与 Bank 1 完全对称
 constexpr EraseUnitEntry ERASE_LAYOUT_BANK2[] = {
     {0x00000000U, 16U * 1024U, FLASH_SECTOR_12},
@@ -109,8 +111,26 @@ constexpr std::uint32_t HAL_PROGRAM_TYPE = FLASH_TYPEPROGRAM_WORD;
 constexpr std::size_t WRITE_UNIT_SIZE = 4U;
 
 #if (FLASH_END == 0x081FFFFFUL)
-// 2 MB 型号(F765/F767/F769/F777/F779)出厂为双 Bank，每 Bank 1 MB
-// Bank 1: 扇区 0 ~ 11；Bank 2: 扇区 12 ~ 23，布局与 Bank 1 对称
+#define UNIMUX_STM32_FLASH_HAS_BANK2 1
+#define UNIMUX_STM32_FLASH_F7_DUAL_SELECT 1
+// 2 MB 型号(F765/F767/F769/F777/F779)可通过选项字节 nDBANK 选择单 Bank(出厂默认)或双 Bank:
+// 单 Bank: 4×32 KB + 1×128 KB + 7×256 KB(扇区 0 ~ 11)
+constexpr EraseUnitEntry ERASE_LAYOUT_SINGLE_BANK[] = {
+    {0x00000000U, 32U * 1024U, FLASH_SECTOR_0},
+    {0x00008000U, 32U * 1024U, FLASH_SECTOR_1},
+    {0x00010000U, 32U * 1024U, FLASH_SECTOR_2},
+    {0x00018000U, 32U * 1024U, FLASH_SECTOR_3},
+    {0x00020000U, 128U * 1024U, FLASH_SECTOR_4},
+    {0x00040000U, 256U * 1024U, FLASH_SECTOR_5},
+    {0x00080000U, 256U * 1024U, FLASH_SECTOR_6},
+    {0x000C0000U, 256U * 1024U, FLASH_SECTOR_7},
+    {0x00100000U, 256U * 1024U, FLASH_SECTOR_8},
+    {0x00140000U, 256U * 1024U, FLASH_SECTOR_9},
+    {0x00180000U, 256U * 1024U, FLASH_SECTOR_10},
+    {0x001C0000U, 256U * 1024U, FLASH_SECTOR_11},
+};
+
+// 双 Bank(nDBANK == 0): Bank 1 为扇区 0 ~ 11，Bank 2 为扇区 12 ~ 23，每 Bank 1 MB
 constexpr EraseUnitEntry ERASE_LAYOUT_BANK1[] = {
     {0x00000000U, 16U * 1024U, FLASH_SECTOR_0},
     {0x00004000U, 16U * 1024U, FLASH_SECTOR_1},
@@ -195,7 +215,9 @@ constexpr std::size_t ERASE_UNIT_SIZE = FLASH_PAGE_SIZE;
  */
 std::uint32_t bank_size() noexcept
 {
-#if defined(UNIMUX_STM32_F4) || defined(UNIMUX_STM32_F2) || defined(UNIMUX_STM32_F7)
+#if defined(UNIMUX_STM32_FLASH_F7_DUAL_SELECT) && defined(FLASH_OPTCR_nDBANK)
+    return ((FLASH->OPTCR & FLASH_OPTCR_nDBANK) == 0U) ? 0x00100000UL : 0U;
+#elif defined(UNIMUX_STM32_F4) || defined(UNIMUX_STM32_F2) || defined(UNIMUX_STM32_F7)
     return (FLASH_END == 0x081FFFFFUL) ? 0x00100000UL : 0U;
 #elif defined(FLASH_BANK_SIZE) && defined(FLASH_SIZE)
     return (FLASH_BANK_SIZE < FLASH_SIZE) ? FLASH_BANK_SIZE : 0U;
@@ -208,26 +230,13 @@ std::uint32_t bank_size() noexcept
 
 /**
  * @brief 失效指定区间对应的数据缓存
- * @note 没有 dcache 的时候该函数不会执行任何行为
+ * @note 没有 dcache 或未开启时不会执行任何行为
  * @param address 起始地址
  * @param size 长度
  */
-void invalidate_dcache(std::uint32_t address, std::size_t size) noexcept
+void invalidate_dcache_region(std::uint32_t address, std::size_t size) noexcept
 {
-#if defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
-    constexpr std::uint32_t LINE = 32U;    // Cortex-M7 缓存行大小
-    const std::uint32_t start = address & ~(LINE - 1U);
-    const std::uint32_t end =
-        (address + static_cast<std::uint32_t>(size) + LINE - 1U) & ~(LINE - 1U);
-    if (end > start)
-    {
-        SCB_InvalidateDCache_by_Addr(reinterpret_cast<void *>(start),
-                                     static_cast<std::int32_t>(end - start));
-    }
-#else
-    (void)address;
-    (void)size;
-#endif
+    invalidate_dcache_addr(static_cast<std::uintptr_t>(address), size);
 }
 
 /**
@@ -250,7 +259,14 @@ EraseUnitLocation locate_erase_unit(std::uint32_t address) noexcept
     // 按 Bank 选择布局表: Bank 2 的扇区编号从 12 起,与 Bank 1 不同
     const EraseUnitEntry *units = ERASE_LAYOUT_BANK1;
     std::size_t count = sizeof(ERASE_LAYOUT_BANK1) / sizeof(ERASE_LAYOUT_BANK1[0]);
-#if defined(ERASE_LAYOUT_BANK2)
+#if defined(UNIMUX_STM32_FLASH_F7_DUAL_SELECT)
+    if (bank_bytes == 0U)
+    {
+        units = ERASE_LAYOUT_SINGLE_BANK;
+        count = sizeof(ERASE_LAYOUT_SINGLE_BANK) / sizeof(ERASE_LAYOUT_SINGLE_BANK[0]);
+    }
+#endif
+#if defined(UNIMUX_STM32_FLASH_HAS_BANK2)
     if (bank == 2U)
     {
         units = ERASE_LAYOUT_BANK2;
@@ -378,14 +394,6 @@ core::Status STM32Flash::erase(std::size_t offset, std::size_t size) noexcept
     init.Sector = first_unit.code;
     init.NbSectors = count;
     init.VoltageRange = FLASH_VOLTAGE_RANGE_3;
-#if defined(UNIMUX_STM32_H7)
-    // H7 的扇区号跨 Bank 连续(Bank 2 从 FLASH_SECTOR_8 起)，
-    // 而 locate_erase_unit 给出的是 Bank 内编号，这里换算成全局编号
-    if (first_unit.bank == 2U)
-    {
-        init.Sector += static_cast<std::uint32_t>(bank_size() / ERASE_UNIT_SIZE);
-    }
-#endif
 #endif
 #if !defined(UNIMUX_STM32_F1) && !defined(UNIMUX_STM32_L1) && !defined(UNIMUX_STM32_F0) && !defined(UNIMUX_STM32_L0) && \
         defined(FLASH_BANK_2)
@@ -395,7 +403,10 @@ core::Status STM32Flash::erase(std::size_t offset, std::size_t size) noexcept
     std::uint32_t unit_error = 0xFFFFFFFFU;
     status = HAL_FLASHEx_Erase(&init, &unit_error);
     (void)HAL_FLASH_Lock();
-    invalidate_dcache(address, size);    // 擦除后清缓存,避免读到擦除前的旧行
+    // 硬件擦除按整扇区生效,需失效全部被擦除扇区的缓存行而非仅 [address, address + size)
+    const std::size_t erased_bytes =
+        static_cast<std::size_t>(last_unit.start - first_unit.start) + last_unit.size;
+    invalidate_dcache_region(first_unit.start, erased_bytes);
 
     if (status != HAL_OK)
     {
@@ -440,7 +451,7 @@ core::Status STM32Flash::write(std::size_t offset, const std::uint8_t *data,
     const std::uint32_t address = start_ + static_cast<std::uint32_t>(offset);
 
     // 写入前先清缓存再确认目标已擦除，往非 0xFF 的区域写会出问题
-    invalidate_dcache(address, size);
+    invalidate_dcache_region(address, size);
     const auto *current = reinterpret_cast<const std::uint8_t *>(address);
     for (std::size_t num = 0U; num < size; num++)
     {
@@ -468,12 +479,12 @@ core::Status STM32Flash::write(std::size_t offset, const std::uint8_t *data,
 #elif defined(UNIMUX_STM32_L1) || defined(UNIMUX_STM32_L0)
         // L0/L1 的第三个参数是 32 位数据本身
         std::uint32_t word = 0U;
-        std::memcpy(&word, buffer, sizeof(word));
+        std::memcpy(&word, buffer, WRITE_UNIT_SIZE);
         status = HAL_FLASH_Program(HAL_PROGRAM_TYPE, target, word);
 #else
-        // 其余系列的第三个参数是数据本身，最宽 64 位
+        // 其余系列的第三个参数是数据本身，最宽 64 位;按实际 WRITE_UNIT_SIZE 拷贝避免栈越界读
         std::uint64_t word = 0U;
-        std::memcpy(&word, buffer, sizeof(word));
+        std::memcpy(&word, buffer, WRITE_UNIT_SIZE);
         status = HAL_FLASH_Program(HAL_PROGRAM_TYPE, target, word);
 #endif
         if (status != HAL_OK)
@@ -483,7 +494,7 @@ core::Status STM32Flash::write(std::size_t offset, const std::uint8_t *data,
     }
 
     (void)HAL_FLASH_Lock();              // 不管成没成功，先把 flash 锁上
-    invalidate_dcache(address, size);    // 写入后清缓存，保证读回的是新数据
+    invalidate_dcache_region(address, size);    // 写入后清缓存，保证读回的是新数据
 
     if (status != HAL_OK)
     {

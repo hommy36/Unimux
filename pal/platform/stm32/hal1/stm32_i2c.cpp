@@ -14,6 +14,7 @@ last update: 2026-12-03
 ================================================================================
  */
 #include "unimux/pal/platform/stm32/hal1/stm32_i2c.hpp"
+#include "unimux/pal/platform/stm32/stm32_dcache.hpp"
 #include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include "unimux/core/time.hpp"
 #include "unimux/core/status.hpp"
@@ -45,52 +46,14 @@ alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][STM32I2C::DMA_STAGE_SIZE]
 // 实例注册表
 STM32I2C *registry[MAX_INSTANCES]{};
 
-/**
- * @brief 计算缓存行对齐后的大小
- * @param size 原始大小
- * @return std::size_t 缓存行对齐后的大小
- */
-std::size_t cache_length(std::size_t size) noexcept
-{
-    return (size + CACHE_LINE - 1U) & ~(CACHE_LINE - 1U);
-}
-
-/**
- * @brief 清除缓存行
- * @param address 缓存行地址
- * @param size 缓存行大小
- */
 void cache_clean(const void *address, std::size_t size) noexcept
 {
-#if defined(UNIMUX_DMA_BUFFER_SECTION)
-    if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U)
-    {
-        SCB_CleanDCache_by_Addr(reinterpret_cast<std::uint32_t *>(const_cast<void *>(address)),
-                                static_cast<std::int32_t>(cache_length(size)));
-    }
-#else
-    static_cast<void>(address);
-    static_cast<void>(size);
-#endif
+    clean_dcache(address, size);
 }
 
-/**
- * @brief 使缓存行无效
- * @param address 缓存行地址
- * @param size 缓存行大小
- */
 void cache_invalidate(const void *address, std::size_t size) noexcept
 {
-#if defined(UNIMUX_DMA_BUFFER_SECTION)
-    if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U)
-    {
-        SCB_InvalidateDCache_by_Addr(reinterpret_cast<std::uint32_t *>(const_cast<void *>(address)),
-                                     static_cast<std::int32_t>(cache_length(size)));
-    }
-#else
-    static_cast<void>(address);
-    static_cast<void>(size);
-#endif
+    invalidate_dcache(address, size);
 }
 
 /**
@@ -153,17 +116,19 @@ STM32I2C::STM32I2C(I2C_HandleTypeDef &handle) noexcept
  */
 STM32I2C::~STM32I2C() noexcept
 {
-    // 先关中断再析构
+    // 先在关中断下从注册表摘除,防止 DeInit 期间触发中断访问析构中的实例
+    {
+        const InterruptMask mask;
+        if (slot_ < MAX_INSTANCES)
+        {
+            registry[slot_] = nullptr;
+        }
+    }
+
     if (handle_.Instance != nullptr &&
         (state_ != State::Idle || handle_.State != HAL_I2C_STATE_READY))
     {
         (void)HAL_I2C_DeInit(&handle_);
-    }
-
-    const InterruptMask mask;
-    if (slot_ < MAX_INSTANCES)
-    {
-        registry[slot_] = nullptr;
     }
 }
 
@@ -449,9 +414,9 @@ core::Status STM32I2C::recover() noexcept
     bool was_busy = false;
     {
         const InterruptMask mask;
-        if (state_ == State::Recovering)
+        if (state_ == State::Recovering || state_ == State::Blocking || state_ == State::Completing)
         {
-            return {StatusCode::Busy, Source::Pal};    // 已有一条恢复在跑
+            return {StatusCode::Busy, Source::Pal};    // 阻塞轮询/恢复/收尾期间不可强行 DeInit
         }
         was_busy = state_ != State::Idle;
         state_ = State::Recovering;
@@ -677,36 +642,37 @@ core::Status STM32I2C::abort() noexcept
  */
 void STM32I2C::finish(core::Status status) noexcept
 {
-    State state = State::Idle;
+    State prev_state = State::Idle;
+    I2CRequest request{};
+    I2CCompletion done_callback{};
     {
+        // 在关中断内原子切换为 Completing 并摘取上下文,防止 EV/ER/DMA 中断嵌套双次收尾
         const InterruptMask mask;
-        state = state_;
-    }
-    // 只有异步 DMA(Pending)和正在中止(Aborting)才归回调收尾
-    // 阻塞轮询(Blocking)与恢复流程(Recovering)由各自路径自己结束
-    if (state != State::Pending && state != State::Aborting)
-    {
-        return;
+        if (state_ != State::Pending && state_ != State::Aborting)
+        {
+            return;
+        }
+        prev_state = state_;
+        state_ = State::Completing;
+        request = active_;
+        done_callback = done_callback_;
+        done_callback_ = nullptr;
     }
 
-    const I2CRequest request = active_;
     if (status && request.rx != nullptr && request.rx_size > 0U && slot_ < MAX_INSTANCES)
     {
         cache_invalidate(dma_rx[slot_], request.rx_size);
         std::memcpy(request.rx, dma_rx[slot_], request.rx_size);
     }
 
-    I2CCompletion done_callback{};
     {
         const InterruptMask mask;
-        done_callback = done_callback_;
-        done_callback_ = nullptr;
         __DMB();
         state_ = State::Idle;
     }
 
     // 中止流程不通知调用方,与 SPIPort::abort 一致。
-    if (state != State::Aborting && done_callback.is_valid())
+    if (prev_state != State::Aborting && done_callback.is_valid())
     {
         done_callback(in_interrupt_context(), status);
     }

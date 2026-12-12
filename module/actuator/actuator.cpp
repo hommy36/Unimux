@@ -81,17 +81,21 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
     // 下一拍拿到同一帧仍然按超时或 dt 非法上报,不会变成重复帧。
     last_feedback_version_ = feedback.version;
 
+    const float ratio = (std::isfinite(params_.reduction_ratio) && params_.reduction_ratio > 0.0f)
+                            ? params_.reduction_ratio
+                            : 1.0f;
+
     // 单圈角展开成多圈。DJI 给 0~2π,其余多为 -π~π,
-    // 一律按最短角差累加,跨零点时不会跳一圈。
+    // 一律按最短角差累加,跨零点时不会跳一圈,再按 reduction_ratio 折算到输出轴。
     if (!has_feedback_)
     {
-        position_multi_turn_rad_ = feedback.position.rad;
+        position_multi_turn_rad_ = feedback.position.rad / ratio;
         has_feedback_ = true;
     }
     else
     {
         position_multi_turn_rad_ +=
-            algorithm::wrap_pi(feedback.position.rad - last_single_turn_rad_);
+            algorithm::wrap_pi(feedback.position.rad - last_single_turn_rad_) / ratio;
     }
     last_single_turn_rad_ = feedback.position.rad;
 
@@ -124,6 +128,13 @@ core::Status Actuator::update(const ActuatorTarget &target, const device::MotorF
         }
 
         case ActuatorMode::MIT:
+            if (!std::isfinite(target.position.rad) || !std::isfinite(target.velocity.radps) ||
+                !std::isfinite(target.torque.nm) || !std::isfinite(target.kp) ||
+                !std::isfinite(target.kd))
+            {
+                command_ = ActuatorCommand{};
+                return {core::StatusCode::OutOfRange, core::Source::Module};
+            }
             command.torque = core::Nm{algorithm::clamp(target.torque.nm, -params_.torque_limit.nm,
                                                        params_.torque_limit.nm)};
             command.position = target.position;

@@ -193,15 +193,15 @@ inline EulerZYX quat_to_euler(Quaternion quaternion)
 
     if (sin_pitch >= 1.0f - 1e-6f)
     {
-        // pitch = +pi/2:yaw - roll 是唯一可辨识的组合
-        euler.yaw_rad = -2.0f * std::atan2(unit.x, unit.w);
+        // pitch = +pi/2:yaw - roll 是唯一可辨识的组合,套 wrap_pi 保证 -q 也落在 (-pi, pi]
+        euler.yaw_rad = wrap_pi(-2.0f * std::atan2(unit.x, unit.w));
         euler.roll_rad = 0.0f;
         return euler;
     }
     if (sin_pitch <= -1.0f + 1e-6f)
     {
-        // pitch = -pi/2:此时组合为 yaw + roll
-        euler.yaw_rad = 2.0f * std::atan2(unit.x, unit.w);
+        // pitch = -pi/2:此时组合为 yaw + roll,套 wrap_pi 保证 -q 也落在 (-pi, pi]
+        euler.yaw_rad = wrap_pi(2.0f * std::atan2(unit.x, unit.w));
         euler.roll_rad = 0.0f;
         return euler;
     }

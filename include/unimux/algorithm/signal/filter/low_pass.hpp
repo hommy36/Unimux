@@ -344,14 +344,18 @@ private:
             std::sqrt(std::pow(10.0, static_cast<double>(ripple_db_) / 10.0) - 1.0);
         const double phi = 0.5 * std::asinh(1.0 / epsilon);
         const double sinh_phi = std::sinh(phi);
+        // 二阶 Chebyshev I 型归一化原型的极点半径 omega0 = sqrt((1 + 2*sinh^2(phi)) / 2),
+        // 必须乘到预畸变频率 k 上,才能把通带波纹边界精确落在 cutoff_hz_ 处。
+        const double omega0 = std::sqrt(0.5 * (1.0 + 2.0 * sinh_phi * sinh_phi));
+        const double k_eff = k * omega0;
         const double q = std::sqrt(1.0 + 2.0 * sinh_phi * sinh_phi) / (2.0 * sinh_phi);
-        const double denominator = 1.0 + k / q + k * k;
-        const double b0 = k * k / denominator;
+        const double denominator = 1.0 + k_eff / q + k_eff * k_eff;
+        const double b0 = (k_eff * k_eff) / denominator;
 
         biquad_.set_coefficients(static_cast<float>(b0), static_cast<float>(2.0 * b0),
                                  static_cast<float>(b0),
-                                 static_cast<float>(2.0 * (k * k - 1.0) / denominator),
-                                 static_cast<float>((1.0 - k / q + k * k) / denominator));
+                                 static_cast<float>(2.0 * (k_eff * k_eff - 1.0) / denominator),
+                                 static_cast<float>((1.0 - k_eff / q + k_eff * k_eff) / denominator));
     }
 
     float sample_rate_hz_;        ///< 采样率,单位赫兹

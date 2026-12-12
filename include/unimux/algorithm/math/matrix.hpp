@@ -384,6 +384,10 @@ struct Matrix
     float determinant() const
         requires(Rows == Cols)
     {
+        if (!is_finite())
+        {
+            return std::numeric_limits<float>::quiet_NaN();
+        }
         std::array<float, Rows * Cols> work = data;
         float result = 1.0f;
 
@@ -599,8 +603,11 @@ private:
         const float c = data[2];
         const float d = data[3];
 
+        const float max_abs = std::fmax(std::fmax(std::fabs(a), std::fabs(b)),
+                                        std::fmax(std::fabs(c), std::fabs(d)));
         const float det = a * d - b * c;
-        if (!std::isfinite(det) || det == 0.0f)
+        if (!std::isfinite(det) || !(max_abs > 0.0f) ||
+            std::fabs(det) <= (max_abs * max_abs) * MATRIX_SINGULAR_TOLERANCE)
         {
             return singular_matrix();
         }
@@ -611,7 +618,7 @@ private:
         result.data[1] = -b * inverse_det;
         result.data[2] = -c * inverse_det;
         result.data[3] = a * inverse_det;
-        return result;
+        return result.is_finite() ? result : singular_matrix();
     }
 
     // 3×3 闭式逆:伴随矩阵除以行列式
@@ -628,11 +635,28 @@ private:
         const float h = data[7];
         const float i = data[8];
 
+        float max_abs = 0.0f;
+        for (float v : data)
+        {
+            max_abs = std::fmax(max_abs, std::fabs(v));
+        }
         const float c00 = e * i - f * h;
-        const float c10 = d * i - f * g;
+        const float c01 = c * h - b * i;
+        const float c02 = b * f - c * e;
+        const float c10 = -(d * i - f * g);
+        const float c11 = a * i - c * g;
+        const float c12 = c * d - a * f;
         const float c20 = d * h - e * g;
-        const float det = a * c00 - b * c10 + c * c20;
-        if (!std::isfinite(det) || det == 0.0f)
+        const float c21 = b * g - a * h;
+        const float c22 = a * e - b * d;
+        const float det = a * c00 + b * c10 + c * c20;
+        const float adj_max = std::fmax(
+            std::fmax(std::fmax(std::fabs(c00), std::fabs(c01)),
+                      std::fmax(std::fabs(c02), std::fabs(c10))),
+            std::fmax(std::fmax(std::fabs(c11), std::fabs(c12)),
+                      std::fmax(std::fabs(c20), std::fmax(std::fabs(c21), std::fabs(c22)))));
+        if (!std::isfinite(det) || !(max_abs > 0.0f) ||
+            std::fabs(det) <= (max_abs * MATRIX_SINGULAR_TOLERANCE) * adj_max)
         {
             return singular_matrix();
         }
@@ -640,15 +664,15 @@ private:
         Matrix result;
         const float inverse_det = 1.0f / det;
         result.data[0] = c00 * inverse_det;
-        result.data[1] = (c * h - b * i) * inverse_det;
-        result.data[2] = (b * f - c * e) * inverse_det;
-        result.data[3] = -c10 * inverse_det;
-        result.data[4] = (a * i - c * g) * inverse_det;
-        result.data[5] = (c * d - a * f) * inverse_det;
+        result.data[1] = c01 * inverse_det;
+        result.data[2] = c02 * inverse_det;
+        result.data[3] = c10 * inverse_det;
+        result.data[4] = c11 * inverse_det;
+        result.data[5] = c12 * inverse_det;
         result.data[6] = c20 * inverse_det;
-        result.data[7] = (b * g - a * h) * inverse_det;
-        result.data[8] = (a * e - b * d) * inverse_det;
-        return result;
+        result.data[7] = c21 * inverse_det;
+        result.data[8] = c22 * inverse_det;
+        return result.is_finite() ? result : singular_matrix();
     }
 
     // 4×4 闭式逆:复用上下两对行的 2×2 子式,构造伴随矩阵
@@ -684,8 +708,13 @@ private:
         const float c02 = a10 * lower13 - a11 * lower03 + a13 * lower01;
         const float c03 = -(a10 * lower12 - a11 * lower02 + a12 * lower01);
 
+        float max_abs = 0.0f;
+        for (float v : data)
+        {
+            max_abs = std::fmax(max_abs, std::fabs(v));
+        }
         const float det = a00 * c00 + a01 * c01 + a02 * c02 + a03 * c03;
-        if (!std::isfinite(det) || det == 0.0f)
+        if (!std::isfinite(det) || det == 0.0f || !(max_abs > 0.0f))
         {
             return singular_matrix();
         }
@@ -711,6 +740,20 @@ private:
         const float c32 = -(a20 * upper13 - a21 * upper03 + a23 * upper01);
         const float c33 = a20 * upper12 - a21 * upper02 + a22 * upper01;
 
+        const float adj_max0 = std::fmax(std::fmax(std::fabs(c00), std::fabs(c01)),
+                                         std::fmax(std::fabs(c02), std::fabs(c03)));
+        const float adj_max1 = std::fmax(std::fmax(std::fabs(c10), std::fabs(c11)),
+                                         std::fmax(std::fabs(c12), std::fabs(c13)));
+        const float adj_max2 = std::fmax(std::fmax(std::fabs(c20), std::fabs(c21)),
+                                         std::fmax(std::fabs(c22), std::fabs(c23)));
+        const float adj_max3 = std::fmax(std::fmax(std::fabs(c30), std::fabs(c31)),
+                                         std::fmax(std::fabs(c32), std::fabs(c33)));
+        const float adj_max = std::fmax(std::fmax(adj_max0, adj_max1), std::fmax(adj_max2, adj_max3));
+        if (std::fabs(det) <= (max_abs * MATRIX_SINGULAR_TOLERANCE) * adj_max)
+        {
+            return singular_matrix();
+        }
+
         const float inverse_det = 1.0f / det;
         Matrix result;
         result.data[0] = c00 * inverse_det;
@@ -729,7 +772,7 @@ private:
         result.data[13] = c13 * inverse_det;
         result.data[14] = c23 * inverse_det;
         result.data[15] = c33 * inverse_det;
-        return result;
+        return result.is_finite() ? result : singular_matrix();
     }
 
     // 通用路径:带部分主元的高斯-约当消元
@@ -827,7 +870,7 @@ private:
                 }
             }
         }
-        return result;
+        return result.is_finite() ? result : singular_matrix();
     }
 };
 

@@ -13,6 +13,7 @@ last update: 2026-12-04
 ================================================================================
  */
 #include "unimux/pal/platform/stm32/hal1/stm32_spi.hpp"
+#include "unimux/pal/platform/stm32/stm32_dcache.hpp"
 #include "unimux/pal/platform/stm32/stm32_interrupt.hpp"
 #include "unimux/pal/platform/stm32/hal1/stm32_pin_map.hpp"
 #include <cstring>
@@ -46,52 +47,14 @@ alignas(CACHE_LINE) std::uint8_t dma_rx[MAX_INSTANCES][STM32SPI::DMA_STAGE_SIZE]
 // HAL 回调只给句柄,靠这张表反查实例
 STM32SPI *registry[MAX_INSTANCES]{};
 
-/**
- * @brief 计算缓存对齐后的大小
- * @param size 原始大小
- * @return 缓存对齐后的大小
-*/
-std::size_t cache_length(std::size_t size) noexcept
-{
-    return (size + CACHE_LINE - 1U) & ~(CACHE_LINE - 1U);
-}
-
-/**
- * @brief 清除缓存
- * @param address 缓存地址
- * @param size 缓存大小
-*/
 void cache_clean(const void *address, std::size_t size) noexcept
 {
-#if defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1)
-    if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U)
-    {
-        SCB_CleanDCache_by_Addr(reinterpret_cast<std::uint32_t *>(const_cast<void *>(address)),
-                                static_cast<std::int32_t>(cache_length(size)));
-    }
-#else
-    static_cast<void>(address);
-    static_cast<void>(size);
-#endif
+    clean_dcache(address, size);
 }
 
-/**
- * @brief 使缓存无效
- * @param address 缓存地址
- * @param size 缓存大小
-*/
 void cache_invalidate(const void *address, std::size_t size) noexcept
 {
-#if defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1)
-    if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U)
-    {
-        SCB_InvalidateDCache_by_Addr(reinterpret_cast<std::uint32_t *>(const_cast<void *>(address)),
-                                     static_cast<std::int32_t>(cache_length(size)));
-    }
-#else
-    static_cast<void>(address);
-    static_cast<void>(size);
-#endif
+    invalidate_dcache(address, size);
 }
 
 /**
@@ -155,17 +118,20 @@ STM32SPI::STM32SPI(SPI_HandleTypeDef &handle) noexcept
 */
 STM32SPI::~STM32SPI() noexcept
 {
+    // 先在关中断下从注册表摘除,避免 HAL_SPI_Abort 期间触发回调访问析构中的实例
+    {
+        const InterruptMask mask;
+        if (slot_ < MAX_INSTANCES)
+        {
+            registry[slot_] = nullptr;    // 释放实例注册表
+        }
+    }
+
     // 在途事务先停掉,否则片选停在低电平、外设卡在 BUSY
     if (handle_.Instance != nullptr && state_ != State::Idle)
     {
         (void)HAL_SPI_Abort(&handle_);
         deselect_cs();
-    }
-
-    const InterruptMask mask;
-    if (slot_ < MAX_INSTANCES)
-    {
-        registry[slot_] = nullptr;    // 释放实例注册表
     }
 }
 
@@ -268,84 +234,96 @@ core::Status STM32SPI::transfer(const SPIRequest &request, core::Duration timeou
     // 抢占成功后再写共享成员,否则失败的调用会覆盖在途异步事务的片选
     cs_ = request.cs;
     const std::uint32_t timeout_ms = core::to_ms(timeout);
-    const ChipSelectGuard chip_select{cs_};
 
-    // 只接收时充当发送源;发送缓冲不足时也用它补齐。
-    std::uint8_t fill[READ_CHUNK];
-    for (std::size_t i = 0U; i < READ_CHUNK; i++)
+    core::Status result = core::Ok;
     {
-        fill[i] = READ_FILL;
-    }
-    // 接收缓冲不足时,多余的字节省进这里丢掉。
-    std::uint8_t discard[READ_CHUNK];
+        // 片选守卫必须放在 release_idle() 之前析构,防止释放总线后被 DRDY ISR 抢占并被旧守卫中途拉高 CS
+        const ChipSelectGuard chip_select{cs_};
 
-    for (const SPISegment &segment : request.segments)    // 遍历发送每个段
-    {
-        // 时钟数取两个方向的较大值,短的一方补齐或丢弃。
-        const std::size_t clock =
-            segment.tx_size > segment.rx_size ? segment.tx_size : segment.rx_size;
-        std::size_t offset = 0U;
-
-        while (offset < clock)
+        // 只接收时充当发送源;发送缓冲不足时也用它补齐。
+        std::uint8_t fill[READ_CHUNK];
+        for (std::size_t i = 0U; i < READ_CHUNK; i++)
         {
-            const std::size_t remaining = clock - offset;
-            const std::size_t tx_left = segment.tx_size > offset ? segment.tx_size - offset : 0U;
-            const std::size_t rx_left = segment.rx_size > offset ? segment.rx_size - offset : 0U;
+            fill[i] = READ_FILL;
+        }
+        // 接收缓冲不足时,多余的字节省进这里丢掉。
+        std::uint8_t discard[READ_CHUNK];
 
-            // 判断剩下的这段能不能整段直接交给 HAL ，能就用大块一次搬完，不能就把块大小限制在 32 字节
-            const bool direct = (tx_left >= remaining) &&
-                                (segment.rx == nullptr || rx_left >= remaining);
-            const std::size_t limit = direct ? MAX_HAL_SIZE : READ_CHUNK;
+        for (const SPISegment &segment : request.segments)    // 遍历发送每个段
+        {
+            // 时钟数取两个方向的较大值,短的一方补齐或丢弃。
+            const std::size_t clock =
+                segment.tx_size > segment.rx_size ? segment.tx_size : segment.rx_size;
+            std::size_t offset = 0U;
 
-            std::size_t chunk = remaining < limit ? remaining : limit;
-            // 不跨越发送或接收缓冲边界,保证每块要么整块直传,要么整块补齐。
-            if (tx_left > 0U && tx_left < chunk)
+            while (offset < clock)
             {
-                chunk = tx_left;
-            }
-            if (rx_left > 0U && rx_left < chunk)
-            {
-                chunk = rx_left;
-            }
+                const std::size_t remaining = clock - offset;
+                const std::size_t tx_left = segment.tx_size > offset ? segment.tx_size - offset : 0U;
+                const std::size_t rx_left = segment.rx_size > offset ? segment.rx_size - offset : 0U;
 
-            const bool tx_full = tx_left >= chunk;
-            const bool rx_full = rx_left >= chunk;
-            const std::uint8_t *tx_ptr = tx_full ? segment.tx + offset : fill;
-            std::uint8_t *rx_ptr = rx_full ? segment.rx + offset : discard;
-            const auto hal_size = static_cast<std::uint16_t>(chunk);
+                // 判断剩下的这段能不能整段直接交给 HAL ，能就用大块一次搬完，不能就把块大小限制在 32 字节
+                const bool direct = (tx_left >= remaining) &&
+                                    (segment.rx == nullptr || rx_left >= remaining);
+                const std::size_t limit = direct ? MAX_HAL_SIZE : READ_CHUNK;
 
-            HAL_StatusTypeDef status = HAL_ERROR;
-            if (rx_full)
-            {
-                status = HAL_SPI_TransmitReceive(&handle_, const_cast<std::uint8_t *>(tx_ptr),
-                                                 rx_ptr, hal_size, timeout_ms);
-            }
-            else if (tx_full)
-            {
-                status = HAL_SPI_Transmit(&handle_, const_cast<std::uint8_t *>(tx_ptr),
-                                          hal_size, timeout_ms);
-            }
-            else
-            {
-                // 两个方向都不保留数据,时钟仍然要打满。
-                status = HAL_SPI_Transmit(&handle_, fill, hal_size, timeout_ms);
-            }
-
-            if (status != HAL_OK)
-            {
-                release_idle();
-                // 总线忙:按 Ports 契约返回 Busy,调用方可以退避重试。
-                if (status == HAL_BUSY)
+                std::size_t chunk = remaining < limit ? remaining : limit;
+                // 不跨越发送或接收缓冲边界,保证每块要么整块直传,要么整块补齐。
+                if (tx_left > 0U && tx_left < chunk)
                 {
-                    return {StatusCode::Busy, Source::Pal, static_cast<std::uint16_t>(status)};
+                    chunk = tx_left;
                 }
-                return {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
+                if (rx_left > 0U && rx_left < chunk)
+                {
+                    chunk = rx_left;
+                }
+
+                const bool tx_full = tx_left >= chunk;
+                const bool rx_full = rx_left >= chunk;
+                const std::uint8_t *tx_ptr = tx_full ? segment.tx + offset : fill;
+                std::uint8_t *rx_ptr = rx_full ? segment.rx + offset : discard;
+                const auto hal_size = static_cast<std::uint16_t>(chunk);
+
+                HAL_StatusTypeDef status = HAL_ERROR;
+                if (rx_full)
+                {
+                    status = HAL_SPI_TransmitReceive(&handle_, const_cast<std::uint8_t *>(tx_ptr),
+                                                     rx_ptr, hal_size, timeout_ms);
+                }
+                else if (tx_full)
+                {
+                    status = HAL_SPI_Transmit(&handle_, const_cast<std::uint8_t *>(tx_ptr),
+                                              hal_size, timeout_ms);
+                }
+                else
+                {
+                    // 两个方向都不保留数据,时钟仍然要打满。
+                    status = HAL_SPI_Transmit(&handle_, fill, hal_size, timeout_ms);
+                }
+
+                if (status != HAL_OK)
+                {
+                    // 总线忙:按 Ports 契约返回 Busy,调用方可以退避重试。
+                    if (status == HAL_BUSY)
+                    {
+                        result = {StatusCode::Busy, Source::Pal, static_cast<std::uint16_t>(status)};
+                    }
+                    else
+                    {
+                        result = {StatusCode::PlatformError, Source::Pal, static_cast<std::uint16_t>(status)};
+                    }
+                    break;
+                }
+                offset += chunk;
             }
-            offset += chunk;
+            if (!result.is_ok())
+            {
+                break;
+            }
         }
     }
-    release_idle();    // 退出前记得释放状态！！！
-    return core::Ok;
+    release_idle();    // 片选已拉高,此时才释放总线状态
+    return result;
 }
 
 /**
@@ -376,7 +354,9 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
-    if (segment.tx == nullptr && segment.rx == nullptr)
+    if ((segment.tx == nullptr && segment.rx == nullptr) ||
+        (segment.tx == nullptr && segment.tx_size > 0U) ||
+        (segment.rx == nullptr && segment.rx_size > 0U))
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
@@ -464,8 +444,8 @@ core::Status STM32SPI::abort() noexcept
         {
             return core::Ok;
         }
-        // 阻塞轮询没有可中止的 DMA，强行 Abort 会撕掉正在进行的传输
-        if (state_ == State::Blocking)
+        // 阻塞轮询与正在中止/收尾时不可并发 Abort
+        if (state_ == State::Blocking || state_ == State::Aborting || state_ == State::Completing)
         {
             return {StatusCode::Busy, Source::Pal};
         }
@@ -509,31 +489,34 @@ core::Status STM32SPI::abort() noexcept
  */
 void STM32SPI::finish_dma(core::Status status) noexcept
 {
-    {    // 限制作用范围
+    SPISegment segment{};
+    std::size_t active_size = 0U;
+    SPICompletion done_callback{};
+    {
+        // 在关中断内原子从 Pending 切换到 Completing 并摘取上下文,防止错误中断与 DMA 中断嵌套双次收尾
         const InterruptMask mask;
         if (state_ != State::Pending)
         {
             return;
         }
+        state_ = State::Completing;
+        segment = active_segment_;
+        active_size = active_size_;
+        done_callback = done_callback_;
+        done_callback_ = nullptr;
     }
 
     // 复制接收缓冲区数据到用户缓冲区
-    if (status.is_ok() && active_segment_.rx != nullptr && slot_ < MAX_INSTANCES)
+    if (status.is_ok() && segment.rx != nullptr && slot_ < MAX_INSTANCES)
     {
-        const std::size_t copy = active_segment_.rx_size < active_size_
-                                     ? active_segment_.rx_size
-                                     : active_size_;
-        cache_invalidate(dma_rx[slot_], active_size_);
-        std::memcpy(active_segment_.rx, dma_rx[slot_], copy);
+        const std::size_t copy = segment.rx_size < active_size ? segment.rx_size : active_size;
+        cache_invalidate(dma_rx[slot_], active_size);
+        std::memcpy(segment.rx, dma_rx[slot_], copy);
     }
     deselect_cs();
 
-    // 调用用户回调
-    SPICompletion done_callback{};
     {
         const InterruptMask mask;
-        done_callback = done_callback_;
-        done_callback_ = nullptr;
         __DMB();
         state_ = State::Idle;
     }

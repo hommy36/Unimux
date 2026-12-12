@@ -67,6 +67,8 @@ constexpr std::uint8_t GYRO_DRDY_IO_INT3 = 0x01U;     // 把 DRDY 映到 INT3
 constexpr std::uint32_t ACCEL_RESET_US = 80'000U;
 constexpr std::uint32_t GYRO_RESET_US = 30'000U;
 constexpr std::uint32_t POWER_UP_US = 5'000U;
+// BMI088 手册:退出 suspend(ACC_PWR_CONF=0x00)后需等待 >= 450 us 才能正常写配置寄存器
+constexpr std::uint32_t SUSPEND_EXIT_US = 500U;
 // 连续寄存器访问之间的最小间隔。手册要求 2 微秒,取 150 微秒与已验证的驱动一致。
 constexpr std::uint32_t REGISTER_WAIT_US = 150U;
 
@@ -226,7 +228,7 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
             sample.fresh = sample.fresh | MotionChannels::Gyro;
             gyro_read_version_ = gyro_reading.version;
         }
-        sample.temperature = core::Cel{last_temperature_c_};
+        sample.temperature = core::Cel{last_temperature_c_.load(std::memory_order_relaxed)};
         sample.is_valid = true;
         last_sample_ = sample.timestamp;
         has_sample_ = true;
@@ -260,7 +262,8 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
             {
                 raw = static_cast<std::int16_t>(raw - 2048);
             }
-            last_temperature_c_ = static_cast<float>(raw) * TEMP_FACTOR + TEMP_OFFSET;
+            last_temperature_c_.store(static_cast<float>(raw) * TEMP_FACTOR + TEMP_OFFSET,
+                                      std::memory_order_relaxed);
         }
         else
         {
@@ -276,7 +279,7 @@ core::Result<MotionSample> BMI088::read(core::TimePoint now) noexcept
         sample.gyro[axis] =
             core::Radps{static_cast<float>(core::decode_i16_le(&gyro_raw[axis * 2U])) * gyro_sensitivity_};
     }
-    sample.temperature = core::Cel{last_temperature_c_};
+    sample.temperature = core::Cel{last_temperature_c_.load(std::memory_order_relaxed)};
     sample.timestamp = now;
     sample.is_valid = true;
 
@@ -302,7 +305,7 @@ bool BMI088::is_initialized() const noexcept
 
 core::Cel BMI088::temperature() const noexcept
 {
-    return core::Cel{last_temperature_c_};
+    return core::Cel{last_temperature_c_.load(std::memory_order_relaxed)};
 }
 
 std::uint32_t BMI088::frame_count() const noexcept
@@ -419,7 +422,7 @@ bool BMI088::init_accel() noexcept
     {
         return false;
     }
-    clock_.delay(core::us{REGISTER_WAIT_US});
+    clock_.delay(core::us{SUSPEND_EXIT_US});
 
     const std::uint8_t config = static_cast<std::uint8_t>(
         ACC_CONF_MUST_SET | ACC_CONF_NORMAL | static_cast<std::uint8_t>(config_.accel_odr));
@@ -498,6 +501,10 @@ bool BMI088::submit_locked(InFlight which) noexcept
 
 void BMI088::service() noexcept
 {
+    if (!started_.load(std::memory_order_acquire))
+    {
+        return;
+    }
     // 总线一次只允许一个异步事务;两路都想要时先发加速度计,陀螺仪挂起等回调补发。
     if (in_flight_.load(std::memory_order_acquire) != InFlight::None)
     {
@@ -526,8 +533,22 @@ void BMI088::service() noexcept
     InFlight expected = InFlight::None;
     if (!in_flight_.compare_exchange_strong(expected, target, std::memory_order_acq_rel))
     {
+        // 抢占总线失败(被高优先级中断抢先):恢复对应的挂起请求标志,不丢本次采样
+        if (target == InFlight::Accel)
+        {
+            accel_wanted_.store(true, std::memory_order_release);
+        }
+        else if (target == InFlight::Gyro)
+        {
+            gyro_wanted_.store(true, std::memory_order_release);
+        }
+        else if (target == InFlight::Temp)
+        {
+            temp_wanted_.store(true, std::memory_order_release);
+        }
         return;
     }
+    active_stamp_ = target == InFlight::Accel ? accel_stamp_.read() : gyro_stamp_.read();
     if (!submit_locked(target))
     {
         in_flight_.store(InFlight::None, std::memory_order_release);
@@ -600,12 +621,21 @@ core::Status BMI088::start() noexcept
     const bool want_accel = config_.accel_drdy.is_valid();
     const bool want_gyro = config_.gyro_drdy.is_valid();
 
+    // 在打开芯片 DRDY 和挂 EXTI 之前先清状态,避免首个边沿立刻触发后被 start() 末尾覆盖
+    accel_wanted_.store(false, std::memory_order_release);
+    gyro_wanted_.store(false, std::memory_order_release);
+    temp_wanted_.store(false, std::memory_order_release);
+    in_flight_.store(InFlight::None, std::memory_order_release);
+    temp_divider_ = 0U;
+    started_.store(true, std::memory_order_release);
+
     // 先让芯片开始拉 DRDY,再挂中断
     if (want_accel)
     {
         const core::Status enabled = enable_accel_drdy(true);
         if (!enabled.is_ok())
         {
+            started_.store(false, std::memory_order_release);
             return enabled;
         }
     }
@@ -618,6 +648,7 @@ core::Status BMI088::start() noexcept
             {
                 (void)enable_accel_drdy(false);
             }
+            started_.store(false, std::memory_order_release);
             return enabled;
         }
     }
@@ -635,6 +666,7 @@ core::Status BMI088::start() noexcept
                 (void)enable_gyro_drdy(false);
             }
             (void)enable_accel_drdy(false);
+            started_.store(false, std::memory_order_release);
             return attached;
         }
     }
@@ -651,15 +683,11 @@ core::Status BMI088::start() noexcept
                 (void)enable_accel_drdy(false);
             }
             (void)enable_gyro_drdy(false);
+            started_.store(false, std::memory_order_release);
             return attached;
         }
     }
 
-    in_flight_.store(InFlight::None, std::memory_order_release);
-    // 温度不立即取:等满 TEMP_DIV 个加速度帧再插一帧,
-    // 避免 start() 之后凭空多出一次总线事务,打断两路 DRDY 的节奏。
-    temp_divider_ = 0U;
-    started_.store(true, std::memory_order_release);
     return core::Ok;
 }
 
@@ -682,6 +710,15 @@ core::Status BMI088::stop() noexcept
             (void)exti_->detach(config_.gyro_drdy);
         }
     }
+    // 如有在途异步 DMA,先中止再阻塞写寄存器关闭 DRDY,避免 SPI 冲突
+    if (in_flight_.exchange(InFlight::None, std::memory_order_acq_rel) != InFlight::None)
+    {
+        (void)spi_.abort();
+    }
+    accel_wanted_.store(false, std::memory_order_release);
+    gyro_wanted_.store(false, std::memory_order_release);
+    temp_wanted_.store(false, std::memory_order_release);
+
     if (config_.accel_drdy.is_valid())
     {
         (void)enable_accel_drdy(false);
@@ -695,7 +732,7 @@ core::Status BMI088::stop() noexcept
 
 void BMI088::on_accel_drdy(bool) noexcept
 {
-    accel_stamp_ = clock_.now();
+    accel_stamp_.publish(clock_.now());
     if (accel_wanted_.exchange(true, std::memory_order_acq_rel))
     {
         // 上一次挂起的还没发出去,这次的边沿信息被覆盖
@@ -706,7 +743,7 @@ void BMI088::on_accel_drdy(bool) noexcept
 
 void BMI088::on_gyro_drdy(bool) noexcept
 {
-    gyro_stamp_ = clock_.now();
+    gyro_stamp_.publish(clock_.now());
     if (gyro_wanted_.exchange(true, std::memory_order_acq_rel))
     {
         dropped_count_.fetch_add(1U);
@@ -717,6 +754,7 @@ void BMI088::on_gyro_drdy(bool) noexcept
 void BMI088::on_complete(bool in_isr, core::Status status) noexcept
 {
     const InFlight which = in_flight_.exchange(InFlight::None, std::memory_order_acq_rel);
+    const core::TimePoint completed_stamp = active_stamp_;
 
     if (status.is_ok())
     {
@@ -725,7 +763,7 @@ void BMI088::on_complete(bool in_isr, core::Status status) noexcept
             ChannelSlot slot{};
             // 加速度计读事务有两个填充字节:命令 + 等待
             std::copy_n(accel_rx_.begin() + 2, slot.raw.size(), slot.raw.begin());
-            slot.stamp = accel_stamp_;
+            slot.stamp = completed_stamp;
             accel_latest_.publish(slot);
             frame_count_.fetch_add(1U);
             // 温度按加速度帧分频,不额外占节拍
@@ -745,14 +783,15 @@ void BMI088::on_complete(bool in_isr, core::Status status) noexcept
             {
                 raw = static_cast<std::int16_t>(raw - 2048);
             }
-            last_temperature_c_ = static_cast<float>(raw) * TEMP_FACTOR + TEMP_OFFSET;
+            last_temperature_c_.store(static_cast<float>(raw) * TEMP_FACTOR + TEMP_OFFSET,
+                                      std::memory_order_relaxed);
         }
         else if (which == InFlight::Gyro)
         {
             ChannelSlot slot{};
             // 陀螺仪读事务只有一个填充字节:命令
             std::copy_n(gyro_rx_.begin() + 1, slot.raw.size(), slot.raw.begin());
-            slot.stamp = gyro_stamp_;
+            slot.stamp = completed_stamp;
             gyro_latest_.publish(slot);
             frame_count_.fetch_add(1U);
         }
@@ -769,9 +808,13 @@ void BMI088::on_complete(bool in_isr, core::Status status) noexcept
 
 core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noexcept
 {
-    (void)now;
     using core::Source;
     using core::StatusCode;
+
+    if (!is_initialized_)
+    {
+        return {StatusCode::NotInitialized, Source::Device};
+    }
 
     if (is_async())
     {
@@ -792,7 +835,7 @@ core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noex
         return reading;
     }
 
-    // 阻塞模式:现场读一次
+    // 阻塞模式:现场读一次并更新在线时间戳与帧计数
     std::uint8_t raw[6]{};
     if (!read_accel_regs(REG_ACC_DATA, raw, sizeof(raw)))
     {
@@ -805,15 +848,22 @@ core::Result<TimedAxis<core::Mps2>> BMI088::read_accel(core::TimePoint now) noex
         reading.value[axis] =
             core::Mps2{static_cast<float>(core::decode_i16_le(&raw[axis * 2U])) * accel_sensitivity_};
     }
-    reading.timestamp = last_sample_;
+    reading.timestamp = now;
+    last_sample_ = now;
+    has_sample_ = true;
+    frame_count_.fetch_add(1U);
     return reading;
 }
 
 core::Result<TimedAxis<core::Radps>> BMI088::read_gyro(core::TimePoint now) noexcept
 {
-    (void)now;
     using core::Source;
     using core::StatusCode;
+
+    if (!is_initialized_)
+    {
+        return {StatusCode::NotInitialized, Source::Device};
+    }
 
     if (is_async())
     {
@@ -846,7 +896,10 @@ core::Result<TimedAxis<core::Radps>> BMI088::read_gyro(core::TimePoint now) noex
         reading.value[axis] =
             core::Radps{static_cast<float>(core::decode_i16_le(&raw[axis * 2U])) * gyro_sensitivity_};
     }
-    reading.timestamp = last_sample_;
+    reading.timestamp = now;
+    last_sample_ = now;
+    has_sample_ = true;
+    frame_count_.fetch_add(1U);
     return reading;
 }
 

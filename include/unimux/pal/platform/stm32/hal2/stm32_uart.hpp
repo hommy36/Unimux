@@ -96,6 +96,7 @@ public:
 
 private:
     [[nodiscard]] static STM32UART *find(hal_uart_handle_t *uart) noexcept;
+    core::Status ensure_callbacks_registered() noexcept;
     core::Status rearm_rx() noexcept;
     void track_rearm(core::Status status) noexcept;
     core::Status start_tx() noexcept;
@@ -107,7 +108,7 @@ private:
     bool callbacks_registered_{false};
     std::uint32_t rx_restart_fail_count_{0U};
 
-    std::array<std::uint8_t, DMA_RX_SIZE> dma_rx_{};
+    alignas(32) std::array<std::uint8_t, DMA_RX_SIZE> dma_rx_{};
     std::uint8_t byte_{0U};
     core::RingBuffer<std::uint8_t, RX_CAPACITY> queue_{};
 
@@ -121,7 +122,7 @@ private:
     std::uint8_t tx_count_{0U};
     std::uint32_t tx_drop_count_{0U};
     std::uint16_t tx_size_[TX_SLOTS]{};
-    std::array<std::array<std::uint8_t, TX_SLOT_SIZE>, TX_SLOTS> tx_stage_{};
+    alignas(32) std::array<std::array<std::uint8_t, TX_SLOT_SIZE>, TX_SLOTS> tx_stage_{};
 };
 }    // namespace unimux::pal::stm32
 #endif

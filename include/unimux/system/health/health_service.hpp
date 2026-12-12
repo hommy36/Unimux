@@ -265,12 +265,15 @@ public:
         for (std::size_t index = 0U; index < count_; ++index)
         {
             Slot &slot = slots_[index];
-            slot.is_pending = false;
-            if (slot.config.latch && slot.state.is_faulty)
+            if (slot.config.latch)
             {
-                slot.state.is_faulty = false;
-                slot.state.since = now;
-                faults_ &= ~bit(index);
+                slot.is_pending = false;
+                if (slot.state.is_faulty)
+                {
+                    slot.state.is_faulty = false;
+                    slot.state.since = now;
+                    faults_ &= ~bit(index);
+                }
             }
         }
         publish_snapshot();

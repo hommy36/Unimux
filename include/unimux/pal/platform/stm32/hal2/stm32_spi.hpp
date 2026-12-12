@@ -52,6 +52,7 @@ private:
     {
         Idle,
         Pending,
+        Completing,
         Blocking,
         Aborting,
     };

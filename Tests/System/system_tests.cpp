@@ -860,17 +860,140 @@ void test_param_store()
     CHECK(fewer.load(flash, 0U).code == StatusCode::InvalidArgument);
     CHECK_EQ(other, 0.0F);
 
-    // 镜像里含 NaN:整幅拒绝,不能把 NaN 写进真实变量
+    // 参数含 NaN:save() 在擦除 Flash 前直接拒绝
     float poisoned = std::numeric_limits<float>::quiet_NaN();
     ParamStore poisoner;
     CHECK(poisoner.add(Param<float>{"kp", &poisoned, 0.0F, 5.0F}).is_ok());
-    CHECK(poisoner.save(flash, 0U).is_ok());
+    CHECK(poisoner.save(flash, 0U).code == StatusCode::InvalidArgument);
+
+    // 即使外部把含 NaN 的合法 CRC 镜像直接写进 Flash,load() 也要整幅拒绝
+    float valid_kp = 2.0F;
+    ParamStore writer;
+    CHECK(writer.add(Param<float>{"kp", &valid_kp, 0.0F, 5.0F}).is_ok());
+    CHECK(writer.save(flash, 0U).is_ok());
+    {
+        // Header(16B: magic, version, count, crc32) + Entry(8B: name_hash, float) = 24B
+        constexpr std::size_t PADDED = ParamStore::HEADER_BYTES + ParamStore::ENTRY_BYTES;
+        constexpr std::size_t VALUE_OFFSET = ParamStore::HEADER_BYTES + 4U;
+        const std::uint32_t nan_bits = 0x7FC0'0000U;
+        std::memcpy(flash.storage_ + VALUE_OFFSET, &nan_bits, sizeof(nan_bits));
+        std::memset(flash.storage_ + 12U, 0, 4U);
+        std::uint32_t crc = 0xFFFF'FFFFU;
+        for (std::size_t i = 0U; i < PADDED; ++i)
+        {
+            crc ^= flash.storage_[i];
+            for (int bit = 0; bit < 8; ++bit)
+            {
+                crc = (crc >> 1U) ^ (0xEDB8'8320U & (0U - (crc & 1U)));
+            }
+        }
+        crc = ~crc;
+        std::memcpy(flash.storage_ + 12U, &crc, sizeof(crc));
+    }
 
     float target = 1.0F;
     ParamStore victim;
     CHECK(victim.add(Param<float>{"kp", &target, 0.0F, 5.0F}).is_ok());
     CHECK(victim.load(flash, 0U).code == StatusCode::InvalidArgument);
     CHECK_EQ(target, 1.0F);
+
+    // 双槽掉电安全保存/加载:交替写入、高序号优先、新槽损坏时回退旧槽
+    {
+        FakeFlash dual_flash;
+        float a = 1.5F;
+        float b = -2.5F;
+        ParamStore dual;
+        CHECK(dual.add(Param<float>{"a", &a, -10.0F, 10.0F}).is_ok());
+        CHECK(dual.add(Param<float>{"b", &b, -10.0F, 10.0F}).is_ok());
+        constexpr std::size_t SLOT_A = 0U;
+        constexpr std::size_t SLOT_B = FakeFlash::ERASE_UNIT;
+
+        CHECK(dual.save_redundant(dual_flash, SLOT_A, SLOT_B).is_ok());
+        a = 3.25F;
+        b = 4.75F;
+        CHECK(dual.save_redundant(dual_flash, SLOT_A, SLOT_B).is_ok());
+
+        a = 0.0F;
+        b = 0.0F;
+        CHECK(dual.load_redundant(dual_flash, SLOT_A, SLOT_B).is_ok());
+        CHECK_EQ(a, 3.25F);
+        CHECK_EQ(b, 4.75F);
+
+        // 模拟第二次写入(SLOT_B)掉电半写损坏:应自动回退到 SLOT_A 的旧版本
+        dual_flash.storage_[SLOT_B + 24U] ^= 0x5AU;
+        a = 0.0F;
+        b = 0.0F;
+        CHECK(dual.load_redundant(dual_flash, SLOT_A, SLOT_B).is_ok());
+        CHECK_EQ(a, 1.5F);
+        CHECK_EQ(b, -2.5F);
+    }
+
+    // HealthService::clear_latched() 只清 latch=true 的槽位,不破坏非锁存槽位的去抖计时
+    {
+        using unimux::core::TimePoint;
+        using std::chrono::milliseconds;
+        HealthProbe p_latch{true};
+        HealthProbe p_debounce{true};
+        HealthService health;
+        const auto latched = health.add({"latched", milliseconds{0}, true}, {&health_check, &p_latch});
+        const auto transient =
+            health.add({"transient", milliseconds{10}, false}, {&health_check, &p_debounce});
+        CHECK(latched.is_ok());
+        CHECK(transient.is_ok());
+        health.update(TimePoint{milliseconds{0}});
+        CHECK_EQ(health.faults(), (1U << latched.value()));
+        health.update(TimePoint{milliseconds{5}});
+        p_latch.faulty = false;
+        health.clear_latched(TimePoint{milliseconds{5}});
+        CHECK_EQ(health.faults(), 0U);
+        // transient 从 t=0 就开始去抖,到 t=10 ms 应直接置位,而不是被 clear_latched() 打断重算
+        health.update(TimePoint{milliseconds{10}});
+        CHECK_EQ(health.faults(), (1U << transient.value()));
+    }
+
+    // WatchdogSupervisor: 业务任务一直 Busy 饿死时按基线/上次启动时间判超时,且 missed 时清 kick_status
+    {
+        using unimux::core::TimePoint;
+        using std::chrono::milliseconds;
+        WatchdogSupervisor sup;
+        const auto slot = sup.add("starved", milliseconds{5});
+        CHECK(slot.is_ok());
+        struct DummyWatchdog final : unimux::pal::WatchdogPort
+        {
+            unimux::core::Status init(unimux::core::Duration) noexcept override { return unimux::core::Ok; }
+            unimux::core::Status kick() noexcept override
+            {
+                return {unimux::core::StatusCode::PlatformError, unimux::core::Source::Pal};
+            }
+            bool is_running() const noexcept override { return true; }
+        } wd;
+        sup.set_baseline(TimePoint{milliseconds{10}});
+        // 标记任务进入 Busy(heartbeat) 但永不完成
+        sup.heartbeat(slot.value(), TimePoint{milliseconds{10}});
+        unimux::core::Status kick_status{unimux::core::StatusCode::PlatformError,
+                                         unimux::core::Source::Pal};
+        const bool kicked = sup.update(TimePoint{milliseconds{20}}, wd, {}, &kick_status);
+        CHECK(!kicked);
+        CHECK_EQ(sup.last_missed(), (1U << slot.value()));
+        CHECK(kick_status.is_ok());
+    }
+
+    // SampleService::reset() 应连同已发布的健康状态一起重置
+    {
+        using unimux::core::TimePoint;
+        using std::chrono::milliseconds;
+        SampleProbe sp;
+        SampleService svc;
+        const auto id = svc.add({"imu", milliseconds{1}, milliseconds{10}}, {&sample_imu, &sp});
+        CHECK(id.is_ok());
+        svc.start(TimePoint{milliseconds{1}});
+        svc.step(TimePoint{milliseconds{1}});
+        CHECK(svc.snapshot().is_ok());
+        CHECK(svc.snapshot().value().is_online(id.value(), TimePoint{milliseconds{2}}));
+        svc.reset();
+        CHECK(svc.snapshot().is_ok());
+        CHECK(!svc.snapshot().value().is_online(id.value(), TimePoint{milliseconds{2}}));
+    }
 
     // 表满
     ParamStore full;

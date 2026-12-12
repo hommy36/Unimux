@@ -125,8 +125,9 @@ private:
     enum class State : std::uint8_t
     {
         Idle,
-        Pending,     // 正在异步 DMA 传输
-        Blocking,    // 正在阻塞轮询
+        Pending,       // 正在异步 DMA 传输
+        Completing,    // 正在收尾 DMA 回调,防止中断嵌套重入
+        Blocking,      // 正在阻塞轮询
         Aborting,
         Recovering,    // 正在做 DeInit/Init,期间独占总线
     };

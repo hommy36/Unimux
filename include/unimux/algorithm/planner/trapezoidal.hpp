@@ -358,7 +358,7 @@ private:
         {
             return PlanStatus::Infeasible;
         }
-        const float accel_time = (velocity - along) / acceleration;
+        const float accel_time = along < velocity ? (velocity - along) / acceleration : 0.0f;
         const float accel_distance = 0.5f * (along + velocity) * accel_time;
         const float decel_distance = velocity * velocity / (2.0f * acceleration);
         const float cruise_distance = length - accel_distance - decel_distance;

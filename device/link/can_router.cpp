@@ -61,7 +61,7 @@ bool CANRouter::dispatch(const pal::CANFrame &frame) noexcept
         }
     }
 
-    ++dropped_;
+    dropped_.fetch_add(1U, std::memory_order_relaxed);
     return false;
 }
 
@@ -73,10 +73,16 @@ core::Result<std::size_t> CANRouter::poll(pal::CANPort &can, std::size_t budget)
         const core::Result<pal::CANFrame> frame = can.receive();
         if (!frame.is_ok())
         {
-            // 队列空是正常的收工条件;其他状态码说明后端出了问题,原样向上传
+            // 队列空是正常的收工条件;Unsupported(如远程帧)跳过继续排空,其余后端错误向上传
             if (frame.status().code == core::StatusCode::NotReady)
             {
                 return handled;
+            }
+            if (frame.status().code == core::StatusCode::Unsupported)
+            {
+                dropped_.fetch_add(1U, std::memory_order_relaxed);
+                ++handled;
+                continue;
             }
             return frame.status();
         }
@@ -93,7 +99,7 @@ std::size_t CANRouter::count() const noexcept
 
 std::uint32_t CANRouter::dropped() const noexcept
 {
-    return dropped_;
+    return dropped_.load(std::memory_order_relaxed);
 }
 
 core::Status CANRouter::add_fd(pal::CANId id, FDHandler handler) noexcept
@@ -141,7 +147,7 @@ bool CANRouter::dispatch(const pal::CANFDFrame &frame) noexcept
         }
     }
 
-    ++fd_dropped_;
+    fd_dropped_.fetch_add(1U, std::memory_order_relaxed);
     return false;
 }
 
@@ -156,6 +162,12 @@ core::Result<std::size_t> CANRouter::poll_fd(pal::CANPort &can, std::size_t budg
             if (frame.status().code == core::StatusCode::NotReady)
             {
                 return handled;
+            }
+            if (frame.status().code == core::StatusCode::Unsupported)
+            {
+                fd_dropped_.fetch_add(1U, std::memory_order_relaxed);
+                ++handled;
+                continue;
             }
             return frame.status();
         }
@@ -172,6 +184,6 @@ std::size_t CANRouter::fd_count() const noexcept
 
 std::uint32_t CANRouter::fd_dropped() const noexcept
 {
-    return fd_dropped_;
+    return fd_dropped_.load(std::memory_order_relaxed);
 }
 }    // namespace unimux::device

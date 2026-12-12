@@ -145,6 +145,10 @@ private:
          */
         [[nodiscard]] core::Result<TimedAxis<core::uT>> read_mag(core::TimePoint now) noexcept override;
 
+        /// 若本拍读到了有效一体式样本,输出温度与采样时刻
+        [[nodiscard]] bool read_temperature(core::Cel &out_temp,
+                                            core::TimePoint &out_stamp) const noexcept;
+
     private:
         /**
          * @brief 判断缓存里的某个通道是否可用

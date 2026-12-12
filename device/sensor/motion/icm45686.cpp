@@ -98,10 +98,10 @@ ICM45686::ICM45686(pal::SPIPort &spi, pal::GPIO &gpio, pal::Clock &clock,
       clock_{clock},
       config_{config},
       cs_{gpio, config.cs},
-      exti_{exti},
-      drdy_control_{drdy_control},
       accel_sensitivity_{accel_sensitivity(config.accel_range)},
-      gyro_sensitivity_{gyro_sensitivity(config.gyro_range)}
+      gyro_sensitivity_{gyro_sensitivity(config.gyro_range)},
+      exti_{exti},
+      drdy_control_{drdy_control}
 {
     // 突发读的请求:首字节是寄存器号加读位,其余补 0 产生时钟。
     tx_[0] = static_cast<std::uint8_t>(REG_ACCEL_DATA_X | SPI_READ);
@@ -293,9 +293,12 @@ core::Status ICM45686::enable_drdy(bool enable) noexcept
         return drdy_control_(enable);
     }
 
-    // INT1_CONFIG0 的 DRDY 使能位;CONFIG1/2 保持 0(推挽、锁存、高有效)
+    // ICM-45686 手册 INT1_CONFIG2(0x18): bit2 DRIVE=0(推挽), bit1 MODE=0(脉冲), bit0 POLARITY=1(高有效)
+    // 与下方 pal::Edge::Rising 保持一致;注意写 0x00 会配成低有效。
+    constexpr std::uint8_t INT1_PUSH_PULL_PULSE_HIGH = 0x01U;
     if (!write_reg(REG_INT1_CONFIG0, enable ? INT_DRDY_ENABLE : 0x00U) ||
-        !write_reg(REG_INT1_CONFIG1, 0x00U) || !write_reg(REG_INT1_CONFIG2, 0x00U))
+        !write_reg(REG_INT1_CONFIG1, 0x00U) ||
+        !write_reg(REG_INT1_CONFIG2, INT1_PUSH_PULL_PULSE_HIGH))
     {
         return {StatusCode::PlatformError, Source::Device};
     }
@@ -321,6 +324,9 @@ core::Status ICM45686::start() noexcept
         return core::Ok;
     }
 
+    // 在打开芯片 DRDY 和挂 EXTI 之前先清状态,避免首个边沿立刻触发后被 start() 末尾覆盖
+    in_flight_.store(false, std::memory_order_release);
+
     // 先让传感器开始拉 DRDY,再挂中断:反过来的话挂上到使能之间那段没有任何边沿,
     // 而上电初期少一帧比收到一个还没配置好的中断安全。
     const core::Status enabled = enable_drdy(true);
@@ -338,7 +344,6 @@ core::Status ICM45686::start() noexcept
         return attached;
     }
 
-    in_flight_.store(false, std::memory_order_release);
     started_.store(true, std::memory_order_release);
     return core::Ok;
 }
@@ -362,14 +367,19 @@ core::Status ICM45686::stop() noexcept
             return detached;
         }
     }
+    // 如有在途异步 DMA,先中止再阻塞写寄存器关闭 DRDY,避免 SPI 报 Busy
+    if (in_flight_.exchange(false, std::memory_order_acq_rel))
+    {
+        (void)spi_.abort();
+    }
     (void)enable_drdy(false);
     return core::Ok;
 }
 
 void ICM45686::on_drdy(bool) noexcept
 {
-    // 采样时刻取 DRDY 边沿,不是 DMA 完成时刻:完成时刻含传输时长和中断排队抖动。
-    drdy_stamp_ = clock_.now();
+    // 采样时刻取 DRDY 边沿,但必须先成功占位再写入 drdy_stamp_,避免覆盖在途帧的时间戳产生 64 位数据竞争
+    const core::TimePoint stamp = clock_.now();
 
     // 上一帧还在途:这次 DRDY 的数据只能丢,但计数,便于判断总线是否过载
     if (in_flight_.exchange(true, std::memory_order_acq_rel))
@@ -377,6 +387,7 @@ void ICM45686::on_drdy(bool) noexcept
         dropped_count_.fetch_add(1U);
         return;
     }
+    drdy_stamp_ = stamp;
     if (!submit_locked())
     {
         in_flight_.store(false, std::memory_order_release);

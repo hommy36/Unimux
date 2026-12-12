@@ -296,6 +296,7 @@ public:
         for (std::size_t index = 0U; index < MAX_CHANNELS; ++index)
         {
             slots_[index] = Slot{};
+            published_health_[index].publish(SampleHealth{});
         }
         count_ = 0U;
         is_started_ = false;

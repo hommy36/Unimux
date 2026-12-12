@@ -2447,6 +2447,118 @@ void test_invalid_dt_fallback()
     }
 }
 
+void test_algorithm_regressions()
+{
+    // 1. ChebyshevLowPass: 通带边缘频率增益应接近 1/sqrt(1+eps^2) (~0.944 for 0.5 dB),
+    // 不应被额外缩放因子压塌
+    {
+        ChebyshevLowPass cheby{1000.0f, 100.0f, 0.5f};
+        float peak = 0.0f;
+        for (int i = 0; i < 400; ++i)
+        {
+            const float x = std::sin(2.0f * PI * 100.0f * static_cast<float>(i) / 1000.0f);
+            const float y = cheby.update(x);
+            if (i >= 200)
+            {
+                peak = std::fmax(peak, std::fabs(y));
+            }
+        }
+        CHECK(peak > 0.85f && peak < 1.05f);
+    }
+
+    // 2. Matrix: 3x3 浮点舍入近奇异矩阵必须被拒, determinant(NaN) 返回 NaN
+    {
+        Matrix<3, 3> rank2{{0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f}};
+        CHECK(!rank2.inverse().is_finite());
+
+        Matrix<3, 3> bad = Matrix<3, 3>::identity();
+        bad(1, 1) = std::numeric_limits<float>::quiet_NaN();
+        CHECK(std::isnan(bad.determinant()));
+    }
+
+    // 3. WindowStatistics: 经历极大离群值(1e20 触发方差溢出 + 1e6 触发舍入消去)滑出窗口后均能精确恢复
+    {
+        WindowStatistics<8> win{};
+        CHECK(win.update(1.0e20f));
+        // 1e20 仍在窗口内时方差超过 FLT_MAX,返回 false 告知溢出;滑出窗口(第 8 次更新起)立即恢复
+        for (int i = 0; i < 7; ++i)
+        {
+            CHECK(!win.update(2.0f));
+        }
+        for (int i = 0; i < 16; ++i)
+        {
+            CHECK(win.update(2.0f));
+        }
+        CHECK(near(win.average(), 2.0f, 1e-3f));
+        CHECK(near(win.variance(), 0.0f, 1e-3f));
+
+        // 不溢出但会令普通反向 Welford 丢失精度的离群脉冲(1e6)
+        CHECK(win.update(1.0e6f));
+        for (int i = 0; i < 16; ++i)
+        {
+            CHECK(win.update(2.0f));
+        }
+        CHECK(near(win.average(), 2.0f, 1e-4f));
+        CHECK(near(win.variance(), 0.0f, 1e-4f));
+    }
+
+    // 4. QuinticTrajectory: 大位置偏置 + 短时长也能通过缩放后的端点容差检验
+    {
+        QuinticTrajectory traj;
+        const MotionState start{1000.0f, 0.0f, 0.0f};
+        const MotionState goal{1000.001f, 0.0f, 0.0f};
+        CHECK(QuinticTrajectory::plan(start, goal, 0.05f, traj) == PlanStatus::Ok);
+        CHECK(near(traj.sample(0.05f).state.position, 1000.001f, 1e-3f));
+    }
+
+    // 5. quat_to_euler: 万向锁下的 -q 仍返回 [-pi, pi] 内的欧拉角
+    {
+        const Quaternion q_gimbal = euler_to_quat(EulerZYX{0.3f, PI * 0.5f, 0.5f});
+        const Quaternion q_neg{-q_gimbal.w, -q_gimbal.x, -q_gimbal.y, -q_gimbal.z};
+        const EulerZYX e = quat_to_euler(q_neg);
+        CHECK(e.roll_rad >= -PI - 1e-4f && e.roll_rad <= PI + 1e-4f);
+        CHECK(e.yaw_rad >= -PI - 1e-4f && e.yaw_rad <= PI + 1e-4f);
+    }
+
+    // 6. wrap_pi: 边界一致性
+    {
+        CHECK(near(wrap_pi(PI), -PI, 1e-5f) || near(wrap_pi(PI), PI, 1e-5f));
+        CHECK(std::fabs(wrap_pi(-PI)) <= PI + 1e-6f);
+        CHECK(std::fabs(wrap_pi(PI)) <= PI + 1e-6f);
+    }
+
+    // 7. FadeStatistics: 极小 dt/tau 下 expm1 仍保持平滑演进
+    {
+        FadeStatistics fade{1000.0f};
+        CHECK(fade.update(0.0f, 1.0e-4f));
+        CHECK(fade.update(100.0f, 1.0e-4f));
+        // alpha = -expm1(-1e-7) ≈ 1e-7 => average ≈ 1e-5
+        CHECK(fade.average() > 5.0e-6f && fade.average() < 2.0e-5f);
+    }
+
+    // 8. AttitudeESKF: NED (gravity_direction = (0,0,-1)) 磁力计收敛且不破坏倾斜角
+    {
+        AttitudeESKFParams cfg{};
+        cfg.gravity_direction = Vec3{0.0f, 0.0f, -1.0f};
+        cfg.mag_direction = Vec3{1.0f, 0.0f, 0.4f};
+        AttitudeESKF eskf{cfg, Quaternion{}};
+        // 真实姿态: 偏航 60° (绕 Z 轴), 滚转/俯仰为 0
+        const Quaternion truth = euler_to_quat(EulerZYX{1.04719755f, 0.0f, 0.0f});
+        const Vec3 accel_body = truth.conjugate().rotate(Vec3{0.0f, 0.0f, -cfg.gravity});
+        const Vec3 mag_body = truth.conjugate().rotate(cfg.mag_direction);
+        for (int i = 0; i < 400; ++i)
+        {
+            CHECK(eskf.predict(Vec3{0.0f, 0.0f, 0.0f}, 0.01f));
+            CHECK(eskf.correct_accel(accel_body));
+            CHECK(eskf.correct_mag(mag_body));
+        }
+        const EulerZYX est = quat_to_euler(eskf.q_);
+        CHECK(near(est.roll_rad, 0.0f, 0.05f));
+        CHECK(near(est.pitch_rad, 0.0f, 0.05f));
+        CHECK(near(wrap_pi(est.yaw_rad - 1.04719755f), 0.0f, 0.1f));
+    }
+}
+
 int main()
 {
     TEST_SECTION("scalar");
@@ -2485,6 +2597,8 @@ int main()
     test_accel_gate();
     TEST_SECTION("invalid_dt");
     test_invalid_dt_fallback();
+    TEST_SECTION("regressions");
+    test_algorithm_regressions();
     TEST_SECTION("crc");
     test_crc();
     return thmtest::summary();
