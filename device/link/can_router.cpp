@@ -48,6 +48,37 @@ core::Status CANRouter::add_masked(pal::CANId id, std::uint32_t mask, Handler ha
     return core::Ok;
 }
 
+core::Status CANRouter::add_device(
+    pal::CANId id,
+    void *context,
+    DeviceFeed feed) noexcept
+{
+    const auto max_mask = id.is_extended ? pal::CANId::extended_max : pal::CANId::standard_max;
+    if (context == nullptr || feed == nullptr || !id.is_valid())
+    {
+        return {core::StatusCode::InvalidArgument, core::Source::Device};
+    }
+    if (count_ >= MAX_ROUTES)
+    {
+        return {core::StatusCode::Overflow, core::Source::Device};
+    }
+
+    for (std::size_t index = 0U; index < count_; ++index)
+    {
+        if (routes_[index].id == id && routes_[index].mask == max_mask)
+        {
+            return {core::StatusCode::Busy, core::Source::Device};
+        }
+    }
+
+    Route &route = routes_[count_++];
+    route.id = id;
+    route.mask = max_mask;
+    route.device_context = context;
+    route.device_feed = feed;
+    return core::Ok;
+}
+
 bool CANRouter::dispatch(const pal::CANFrame &frame) noexcept
 {
     for (std::size_t index = 0U; index < count_; ++index)
@@ -56,7 +87,15 @@ bool CANRouter::dispatch(const pal::CANFrame &frame) noexcept
         if (route.id.is_extended == frame.id.is_extended &&
             route.id.value == (frame.id.value & route.mask))
         {
-            routes_[index].handler(frame);
+            const Route &route = routes_[index];
+            if (route.device_feed != nullptr)
+            {
+                route.device_feed(route.device_context, frame, time_source_());
+            }
+            else
+            {
+                route.handler(frame);
+            }
             return true;
         }
     }

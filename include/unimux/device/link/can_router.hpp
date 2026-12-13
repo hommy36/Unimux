@@ -45,6 +45,15 @@ public:
     /// 构造空路由表
     CANRouter() noexcept = default;
 
+    /**
+     * @brief 构造绑定单调时钟的路由表
+     * @param now 用于给设备反馈解析提供接收时刻的时间源
+     */
+    explicit CANRouter(core::Callback<core::TimePoint() noexcept> now) noexcept
+        : time_source_{now}
+    {
+    }
+
     /// 不可拷贝:内部持有处理器回调
     CANRouter(const CANRouter &) = delete;
     CANRouter &operator=(const CANRouter &) = delete;
@@ -57,6 +66,27 @@ public:
      *         ID 已注册返回 Busy;表满返回 Overflow
      */
     [[nodiscard]] core::Status add(pal::CANId id, Handler handler) noexcept;
+
+    /**
+     * @brief 注册由设备自身解析的经典 CAN 反馈帧
+     * @param id 帧标识
+     * @param target 实现 feed(frame, now) 的设备,生命周期须覆盖路由表
+     * @return 注册状态;未绑定时间源返回 InvalidArgument
+     * @note 路由表会用绑定时间源生成反馈时间戳。目标的 feed() 必须 noexcept。
+     */
+    template <class Device>
+        requires requires(Device &device, const pal::CANFrame &frame, core::TimePoint now)
+        {
+            { device.feed(frame, now) } noexcept;
+        }
+    [[nodiscard]] core::Status add(pal::CANId id, Device &target) noexcept
+    {
+        if (!time_source_.is_valid())
+        {
+            return {core::StatusCode::InvalidArgument, core::Source::Device};
+        }
+        return add_device(id, &target, &feed_device<Device>);
+    }
 
     /**
      * @brief 注册一条掩码匹配的经典帧路由
@@ -149,6 +179,23 @@ public:
     [[nodiscard]] std::uint32_t fd_dropped() const noexcept;
 
 private:
+    using DeviceFeed = void (*)(void *, const pal::CANFrame &, core::TimePoint) noexcept;
+    using TimeSource = core::Callback<core::TimePoint() noexcept>;
+
+    template <class Device>
+    static void feed_device(
+        void *context,
+        const pal::CANFrame &frame,
+        core::TimePoint now) noexcept
+    {
+        (void)static_cast<Device *>(context)->feed(frame, now);
+    }
+
+    [[nodiscard]] core::Status add_device(
+        pal::CANId id,
+        void *context,
+        DeviceFeed feed) noexcept;
+
     /**
      * @brief 一条经典帧路由
      */
@@ -157,6 +204,8 @@ private:
         pal::CANId id{};         ///< 帧标识
         std::uint32_t mask{0U};    ///< 掩码,为 1 的位参与比较
         Handler handler{};       ///< 处理器
+        void *device_context{nullptr};    ///< 设备反馈解析上下文
+        DeviceFeed device_feed{nullptr};  ///< 设备反馈解析入口
     };
 
     /**
@@ -175,5 +224,6 @@ private:
     std::size_t fd_count_{0U};            ///< 已注册 FD 路由数
     std::atomic<std::uint32_t> dropped_{0U};           ///< 未命中的经典帧数
     std::atomic<std::uint32_t> fd_dropped_{0U};        ///< 未命中的 FD 帧数
+    TimeSource time_source_{};                         ///< 设备反馈使用的时间源
 };
 }    // namespace unimux::device
