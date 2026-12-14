@@ -110,9 +110,9 @@ public:
     explicit Runtime(const RuntimeConfig &config = RuntimeConfig{}) noexcept
         : config_{config},
           on_miss_{[this](std::uint32_t missed) noexcept
-                  {
-                      raise_miss(missed);
-                  }}
+                   {
+                       raise_miss(missed);
+                   }}
     {
         health_.set_on_fault([this](std::uint32_t faults) noexcept
                              {
@@ -120,8 +120,7 @@ public:
                                  if (health_fault_handler_.is_valid())
                                  {
                                      health_fault_handler_(faults);
-                                 }
-                             });
+                                 } });
     }
 
     /// 不可拷贝:运行时持有任务与栈池
@@ -313,17 +312,15 @@ private:
             contexts_[index] = TaskContext{this, index};
             ::new (static_cast<void *>(task_storage_[index]))
                 StaticTask{slots_[index].config.name,
-                     {&Runtime::task_trampoline, &contexts_[index]},
-                     slots_[index].stack,
-                     slots_[index].config.stack_bytes,
-                     slots_[index].config.priority};
+                           {&Runtime::task_trampoline, &contexts_[index]},
+                           slots_[index].stack,
+                           slots_[index].config.stack_bytes,
+                           slots_[index].config.priority};
         }
         ::new (static_cast<void *>(task_storage_[SUPERVISOR_INDEX]))
-            StaticTask{"supervisor", {&Runtime::supervisor_trampoline, this},
-                 supervisor_stack, config_.supervisor_stack_bytes, config_.supervisor_priority};
+            StaticTask{"supervisor", {&Runtime::supervisor_trampoline, this}, supervisor_stack, config_.supervisor_stack_bytes, config_.supervisor_priority};
         ::new (static_cast<void *>(task_storage_[SAFE_INDEX]))
-            StaticTask{"safe_state", {&Runtime::safe_trampoline, this},
-                 safe_stack, config_.safe_stack_bytes, config_.safe_priority};
+            StaticTask{"safe_state", {&Runtime::safe_trampoline, this}, safe_stack, config_.safe_stack_bytes, config_.safe_priority};
 
         // 上一次失败留下的停止标志必须清掉,否则重试启动的任务会立刻退出;
         // 同步在此处完成 safe_signal_ 延迟初始化,确保安全任务和中断通知就绪。
@@ -486,13 +483,13 @@ private:
      */
     struct TaskContext
     {
-        Runtime *owner{nullptr};      ///< 所属 Runtime
-        std::size_t index{0U};        ///< 业务任务下标
+        Runtime *owner{nullptr};    ///< 所属 Runtime
+        std::size_t index{0U};      ///< 业务任务下标
     };
 
-    static constexpr std::size_t SUPERVISOR_INDEX = MAX_TASKS;           ///< 监督任务在任务表中的下标
-    static constexpr std::size_t SAFE_INDEX = MAX_TASKS + 1U;            ///< 安全任务在任务表中的下标
-    static constexpr std::size_t TASK_SLOTS = MAX_TASKS + 2U;            ///< 任务表总槽数
+    static constexpr std::size_t SUPERVISOR_INDEX = MAX_TASKS;               ///< 监督任务在任务表中的下标
+    static constexpr std::size_t SAFE_INDEX = MAX_TASKS + 1U;                ///< 安全任务在任务表中的下标
+    static constexpr std::size_t TASK_SLOTS = MAX_TASKS + 2U;                ///< 任务表总槽数
     static constexpr std::size_t STACK_ALIGN = alignof(std::max_align_t);    ///< 栈区对齐要求
 
     /**
@@ -683,28 +680,28 @@ private:
         safe_signal_.notify();
     }
 
-    RuntimeConfig config_;                              ///< 内置任务配置
-    WatchdogSupervisor::FaultHandler on_miss_;          ///< 超期回调,内部转发到 raise_miss
-    SafeStateHandler safe_handler_;                     ///< 安全动作
-    HealthFaultHandler health_fault_handler_{};         ///< 用户故障通知
-    SampleService samples_;                             ///< 采样调度
-    HealthService health_;                              ///< 故障汇总
-    WatchdogSupervisor watchdog_;                       ///< 看门狗监督
-    pal::WatchdogPort *watchdog_port_{nullptr};         ///< 看门狗端口
-    core::Duration watchdog_timeout_{};                 ///< 看门狗超时
-    bool watchdog_armed_{false};                        ///< 看门狗是否已武装
-    bool baselined_{false};                             ///< 是否已取过首拍基线
-    std::atomic<std::uint32_t> pending_faults_{0U};     ///< 待处理的故障位
-    std::atomic<std::uint32_t> pending_missed_{0U};     ///< 待处理的超期位图
-    std::atomic<bool> clear_latched_requested_{false};  ///< 清除锁存故障请求标志
-    std::atomic<bool> stop_requested_{false};           ///< 停止标志
-    Signal safe_signal_;                                ///< 唤醒安全任务的信号
-    Slot slots_[MAX_TASKS]{};                           ///< 业务任务表
-    TaskContext contexts_[MAX_TASKS]{};                 ///< 业务任务上下文
-    std::size_t count_{0U};                             ///< 已登记业务任务数
-    std::size_t pool_used_{0U};                         ///< 栈池已用字节数
-    bool is_started_{false};                            ///< 是否已启动
+    RuntimeConfig config_;                                                          ///< 内置任务配置
+    WatchdogSupervisor::FaultHandler on_miss_;                                      ///< 超期回调,内部转发到 raise_miss
+    SafeStateHandler safe_handler_;                                                 ///< 安全动作
+    HealthFaultHandler health_fault_handler_{};                                     ///< 用户故障通知
+    SampleService samples_;                                                         ///< 采样调度
+    HealthService health_;                                                          ///< 故障汇总
+    WatchdogSupervisor watchdog_;                                                   ///< 看门狗监督
+    pal::WatchdogPort *watchdog_port_{nullptr};                                     ///< 看门狗端口
+    core::Duration watchdog_timeout_{};                                             ///< 看门狗超时
+    bool watchdog_armed_{false};                                                    ///< 看门狗是否已武装
+    bool baselined_{false};                                                         ///< 是否已取过首拍基线
+    std::atomic<std::uint32_t> pending_faults_{0U};                                 ///< 待处理的故障位
+    std::atomic<std::uint32_t> pending_missed_{0U};                                 ///< 待处理的超期位图
+    std::atomic<bool> clear_latched_requested_{false};                              ///< 清除锁存故障请求标志
+    std::atomic<bool> stop_requested_{false};                                       ///< 停止标志
+    Signal safe_signal_;                                                            ///< 唤醒安全任务的信号
+    Slot slots_[MAX_TASKS]{};                                                       ///< 业务任务表
+    TaskContext contexts_[MAX_TASKS]{};                                             ///< 业务任务上下文
+    std::size_t count_{0U};                                                         ///< 已登记业务任务数
+    std::size_t pool_used_{0U};                                                     ///< 栈池已用字节数
+    bool is_started_{false};                                                        ///< 是否已启动
     alignas(StaticTask) std::byte task_storage_[TASK_SLOTS][sizeof(StaticTask)];    ///< 任务对象存储
-    alignas(STACK_ALIGN) std::byte pool_[StackPoolBytes];               ///< 栈池
+    alignas(STACK_ALIGN) std::byte pool_[StackPoolBytes];                           ///< 栈池
 };
 }    // namespace unimux::system

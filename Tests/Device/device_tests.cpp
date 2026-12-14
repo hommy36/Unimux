@@ -24,7 +24,10 @@ last update: 2026-12-01
 #include "unimux/pal/ports/exti.hpp"
 #include "unimux/pal/ports/flash.hpp"
 #include "unimux/device/sensor/distance/tof_sense.hpp"
+#include "unimux/device/display/font_6x8.hpp"
+#include "unimux/device/display/mono_oled.hpp"
 #include "unimux/device/power/hkust_power_board.hpp"
+#include "unimux/device/sensor/power/ina226.hpp"
 #include "unimux/device/sensor/motion/bmi088.hpp"
 #include "unimux/device/sensor/motion/icm45686.hpp"
 #include "unimux/device/sensor/motion/motion.hpp"
@@ -2015,6 +2018,1005 @@ void test_hkust_power_board()
     CHECK(board.state().timestamp == router_now);
 }
 
+class TestDisplayClock final : public pal::Clock
+{
+public:
+    bool is_ready() const noexcept override
+    {
+        return true;
+    }
+    core::TimePoint now() noexcept override
+    {
+        return current;
+    }
+    void delay(core::Duration duration) noexcept override
+    {
+        current += duration;
+    }
+    core::TimePoint current{};
+};
+
+class TestDisplayGPIO final : public pal::GPIO
+{
+public:
+    core::Status set_input(pal::Pin, pal::PinPull) noexcept override
+    {
+        return core::Ok;
+    }
+    core::Status set_output(pal::Pin pin, pal::PinOutputType, bool initial_high,
+                            pal::PinSpeed) noexcept override
+    {
+        write(pin, initial_high);
+        return core::Ok;
+    }
+    void write(pal::Pin pin, bool high) noexcept override
+    {
+        if (pin.raw < states.size())
+        {
+            states[pin.raw] = high;
+        }
+        if (event_count < events.size())
+        {
+            events[event_count++] = Event{pin.raw, high};
+        }
+    }
+    core::Result<bool> read(pal::Pin pin) const noexcept override
+    {
+        if (pin.raw < states.size())
+        {
+            return states[pin.raw];
+        }
+        return {core::StatusCode::InvalidArgument, core::Source::Pal};
+    }
+
+    struct Event
+    {
+        std::uint16_t pin{0xFFFFU};
+        bool high{false};
+    };
+
+    std::array<bool, 16> states{};
+    std::array<Event, 128> events{};
+    std::size_t event_count{0U};
+};
+
+class TestI2C final : public pal::I2CPort
+{
+public:
+    struct Transfer
+    {
+        std::uint8_t address{0U};
+        bool is_async{false};
+        std::array<std::uint8_t, 130> bytes{};
+        std::size_t size{0U};
+    };
+
+    core::Status write(std::uint8_t address, const std::uint8_t *data,
+                       std::size_t size, core::Duration) noexcept override
+    {
+        if (next_sync_status != core::Ok)
+        {
+            const core::Status err = next_sync_status;
+            next_sync_status = core::Ok;
+            return err;
+        }
+        record(address, false, data, size);
+        return core::Ok;
+    }
+    core::Status read(std::uint8_t, std::uint8_t *, std::size_t, core::Duration) noexcept override
+    {
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
+    core::Status write_read(std::uint8_t, const std::uint8_t *, std::size_t,
+                            std::uint8_t *, std::size_t, core::Duration) noexcept override
+    {
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
+    core::Status recover() noexcept override
+    {
+        return core::Ok;
+    }
+    core::Status submit(const pal::I2CRequest &request,
+                        pal::I2CCompletion callback) noexcept override
+    {
+        if (!support_async)
+        {
+            return {core::StatusCode::Unsupported, core::Source::Pal};
+        }
+        if (busy)
+        {
+            return {core::StatusCode::Busy, core::Source::Pal};
+        }
+        if (request.tx == nullptr || request.tx_size == 0U)
+        {
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
+        }
+        busy = true;
+        pending_req = request;
+        pending_cb = callback;
+        return core::Ok;
+    }
+
+    bool complete_one(bool in_isr = true, core::Status status = core::Ok) noexcept
+    {
+        if (!busy)
+        {
+            return false;
+        }
+        if (status.is_ok())
+        {
+            record(pending_req.address, true, pending_req.tx, pending_req.tx_size);
+        }
+        const pal::I2CCompletion cb = pending_cb;
+        pending_req = {};
+        pending_cb = {};
+        busy = false;
+        if (cb.is_valid())
+        {
+            cb(in_isr, status);
+        }
+        return true;
+    }
+
+    std::array<Transfer, 64> transfers{};
+    std::size_t transfer_count{0U};
+    bool support_async{true};
+    bool busy{false};
+    core::Status next_sync_status{core::Ok};
+    pal::I2CRequest pending_req{};
+    pal::I2CCompletion pending_cb{};
+
+private:
+    void record(std::uint8_t address, bool is_async,
+                const std::uint8_t *data, std::size_t size) noexcept
+    {
+        if (transfer_count >= transfers.size())
+        {
+            return;
+        }
+        Transfer &entry = transfers[transfer_count++];
+        entry.address = address;
+        entry.is_async = is_async;
+        entry.size = std::min(size, entry.bytes.size());
+        std::copy_n(data, entry.size, entry.bytes.begin());
+    }
+};
+
+class TestDisplaySPI final : public pal::SPIPort
+{
+public:
+    struct Transfer
+    {
+        bool dc_high{false};
+        bool had_cs{false};
+        bool is_async{false};
+        std::array<std::uint8_t, 128> bytes{};
+        std::size_t size{0U};
+    };
+
+    explicit TestDisplaySPI(const TestDisplayGPIO &gpio, pal::Pin dc_pin) noexcept
+        : gpio_{gpio}, dc_pin_{dc_pin}
+    {
+    }
+
+    core::Status transfer(const pal::SPIRequest &request, core::Duration) noexcept override
+    {
+        if (request.segments.empty())
+        {
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
+        }
+        const pal::SPISegment &seg = request.segments.front();
+        record(false, request.cs != nullptr, seg.tx, seg.tx_size);
+        return core::Ok;
+    }
+
+    core::Status submit(const pal::SPIRequest &request,
+                        pal::SPICompletion callback) noexcept override
+    {
+        if (busy || request.segments.empty())
+        {
+            return {core::StatusCode::Busy, core::Source::Pal};
+        }
+        busy = true;
+        pending_seg = request.segments.front();
+        pending_had_cs = request.cs != nullptr;
+        pending_dc_high = gpio_.read(dc_pin_).value();
+        pending_cb = callback;
+        return core::Ok;
+    }
+
+    bool complete_one(bool in_isr = true, core::Status status = core::Ok) noexcept
+    {
+        if (!busy)
+        {
+            return false;
+        }
+        if (status.is_ok())
+        {
+            record_with_dc(pending_dc_high, true, pending_had_cs,
+                           pending_seg.tx, pending_seg.tx_size);
+        }
+        const pal::SPICompletion cb = pending_cb;
+        pending_seg = {};
+        pending_cb = {};
+        busy = false;
+        if (cb.is_valid())
+        {
+            cb(in_isr, status);
+        }
+        return true;
+    }
+
+    std::array<Transfer, 64> transfers{};
+    std::size_t transfer_count{0U};
+    bool busy{false};
+
+private:
+    void record(bool is_async, bool had_cs, const std::uint8_t *data, std::size_t size) noexcept
+    {
+        record_with_dc(gpio_.read(dc_pin_).value(), is_async, had_cs, data, size);
+    }
+
+    void record_with_dc(bool dc_high, bool is_async, bool had_cs,
+                        const std::uint8_t *data, std::size_t size) noexcept
+    {
+        if (transfer_count >= transfers.size())
+        {
+            return;
+        }
+        Transfer &entry = transfers[transfer_count++];
+        entry.dc_high = dc_high;
+        entry.had_cs = had_cs;
+        entry.is_async = is_async;
+        entry.size = std::min(size, entry.bytes.size());
+        std::copy_n(data, entry.size, entry.bytes.begin());
+    }
+
+    const TestDisplayGPIO &gpio_;
+    pal::Pin dc_pin_;
+    pal::SPISegment pending_seg{};
+    bool pending_had_cs{false};
+    bool pending_dc_high{false};
+    pal::SPICompletion pending_cb{};
+};
+
+void test_mono_oled()
+{
+    // 1. SSD1306 128x64 I2C 初始化与控制命令
+    {
+        TestI2C i2c;
+        device::MonoOLEDI2C oled{i2c, {device::MONO_OLED_SSD1306_128X64, 0x3CU, pal::NO_PIN}};
+
+        CHECK(!oled.is_initialized());
+        CHECK_EQ(static_cast<unsigned>(oled.flush().code),
+                 static_cast<unsigned>(core::StatusCode::NotInitialized));
+        CHECK(oled.init().is_ok());
+        CHECK(oled.is_initialized());
+        CHECK_EQ(static_cast<unsigned>(oled.width()), 128U);
+        CHECK_EQ(static_cast<unsigned>(oled.height()), 64U);
+        CHECK_EQ(static_cast<unsigned>(oled.page_count()), 8U);
+        CHECK_EQ(static_cast<unsigned>(oled.dirty_mask()), 0U);
+
+        // 1 次初始化命令序列 + 8 页(页地址命令 + 128 字节页数据) = 17 次 I2C 写
+        CHECK_EQ(i2c.transfer_count, 17U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].address), 0x3CU);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[0]), 0x00U);    // 命令流前缀
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[1]), 0xAEU);
+        // 检查电荷泵 0x8D 0x14、页寻址 0x20 0x02、开启 0xAF
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[9]), 0x8DU);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[10]), 0x14U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[11]), 0x20U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[12]), 0x02U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[25]), 0xAFU);
+
+        // 第一页清屏传输: 页地址 [0x00, 0xB0, 0x00, 0x10], 页数据 [0x40, 0x00...]
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[1]), 0xB0U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[2]), 0x00U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[3]), 0x10U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[2].size), 129U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[2].bytes[0]), 0x40U);
+
+        // 显示控制命令: 息屏 / 对比度 / 反色
+        i2c.transfer_count = 0U;
+        CHECK(oled.display_on(false).is_ok());
+        CHECK(oled.set_contrast(0x7FU).is_ok());
+        CHECK(oled.set_inverted(true).is_ok());
+        CHECK_EQ(i2c.transfer_count, 3U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[1]), 0xAEU);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[1]), 0x81U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[2]), 0x7FU);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[2].bytes[1]), 0xA7U);
+
+        // 局部脏页刷新: 仅修改 page 0 和 page 3
+        i2c.transfer_count = 0U;
+        oled.set_pixel(10, 2, true);     // page 0
+        oled.set_pixel(20, 27, true);    // page 3
+        CHECK_EQ(static_cast<unsigned>(oled.dirty_mask()), 0x09U);
+        CHECK(oled.flush().is_ok());
+        CHECK_EQ(static_cast<unsigned>(oled.dirty_mask()), 0U);
+        CHECK_EQ(i2c.transfer_count, 4U);    // 2 页 * (页地址 + 页数据)
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[1]), 0xB0U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[1 + 10]), 0x04U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[2].bytes[1]), 0xB3U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[3].bytes[1 + 20]), 0x08U);
+    }
+
+    // 2. SH1106 128x64 预设: DC-DC 初始化与列偏移 2
+    {
+        TestI2C i2c;
+        device::MonoOLEDI2C oled{i2c, {device::MONO_OLED_SH1106_128X64, 0x3DU, pal::NO_PIN}};
+        CHECK(oled.init().is_ok());
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].address), 0x3DU);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[9]), 0xADU);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[10]), 0x8BU);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[11]), 0x32U);
+        // SH1106 第 0 页列偏移 2 -> 0xB0, 0x02, 0x10
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[1]), 0xB0U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[2]), 0x02U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[3]), 0x10U);
+    }
+
+    // 3. SSD1306 128x32 预设与边界裁剪
+    {
+        TestI2C i2c;
+        device::MonoOLEDI2C oled{i2c, {device::MONO_OLED_SSD1306_128X32, 0x3CU, pal::NO_PIN}};
+        CHECK(oled.init().is_ok());
+        CHECK_EQ(static_cast<unsigned>(oled.height()), 32U);
+        CHECK_EQ(static_cast<unsigned>(oled.page_count()), 4U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[5]), 0x1FU);     // MUX = 31
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[0].bytes[16]), 0x02U);    // COM pins = 0x02
+        CHECK_EQ(i2c.transfer_count, 9U);                                      // 1 + 4 * 2
+
+        oled.set_pixel(5, 31, true);
+        oled.set_pixel(5, 32, true);    // 越界裁剪
+        CHECK(oled.get_pixel(5, 31));
+        CHECK(!oled.get_pixel(5, 32));
+        CHECK_EQ(static_cast<unsigned>(oled.dirty_mask()), 0x08U);
+    }
+
+    // 4. 双缓冲异步 DMA 刷屏: 发送期间重绘不撕裂 + 回调通知 + 错误回退
+    {
+        TestI2C i2c;
+        device::MonoOLEDI2C oled{i2c, {device::MONO_OLED_SSD1306_128X64, 0x3CU, pal::NO_PIN}};
+        CHECK(oled.init().is_ok());
+        i2c.transfer_count = 0U;
+
+        oled.set_pixel(0, 0, true);    // page 0 bit0 = 0x01
+        oled.set_pixel(1, 8, true);    // page 1 bit0 = 0x01
+
+        bool cb_called = false;
+        bool cb_in_isr = false;
+        core::Status cb_status{core::StatusCode::Unknown, core::Source::Device};
+        struct AsyncState
+        {
+            bool *called;
+            bool *in_isr;
+            core::Status *status;
+        } async_ctx{&cb_called, &cb_in_isr, &cb_status};
+
+        CHECK(oled.flush_async(device::MonoOLEDFlushCompletion{
+            [&async_ctx](bool in_isr, core::Status st) noexcept
+            {
+                *async_ctx.called = true;
+                *async_ctx.in_isr = in_isr;
+                *async_ctx.status = st;
+            }}).is_ok());
+
+        CHECK(oled.is_flushing());
+        CHECK_EQ(static_cast<unsigned>(oled.dirty_mask()), 0U);
+        CHECK_EQ(static_cast<unsigned>(oled.flush().code),
+                 static_cast<unsigned>(core::StatusCode::Busy));
+        CHECK_EQ(static_cast<unsigned>(oled.flush_async().code),
+                 static_cast<unsigned>(core::StatusCode::Busy));
+
+        // DMA 在途期间立刻清屏并绘制新内容(不应污染本次正在发送的快照)
+        oled.clear();
+        oled.set_pixel(0, 0, false);
+        oled.set_pixel(2, 0, true);
+        CHECK_EQ(static_cast<unsigned>(oled.dirty_mask()), 0xFFU);
+
+        // 逐拍推进 4 次完成回调: p0 addr -> p0 data -> p1 addr -> p1 data
+        CHECK(i2c.complete_one());
+        CHECK(oled.is_flushing());
+        CHECK(i2c.complete_one());
+        CHECK(oled.is_flushing());
+        CHECK(i2c.complete_one());
+        CHECK(oled.is_flushing());
+        CHECK(i2c.complete_one());
+        CHECK(!oled.is_flushing());
+        CHECK(!i2c.busy);
+        CHECK(cb_called);
+        CHECK(cb_in_isr);
+        CHECK(cb_status.is_ok());
+        CHECK(oled.last_async_status().is_ok());
+
+        // 校验实际发到总线上的还是快照旧帧，而非在途修改的新帧
+        CHECK_EQ(i2c.transfer_count, 4U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[1 + 0]), 0x01U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[1].bytes[1 + 2]), 0x00U);
+        CHECK_EQ(static_cast<unsigned>(i2c.transfers[3].bytes[1 + 1]), 0x01U);
+        // 主循环新改的内容依然保留待刷状态
+        CHECK_EQ(static_cast<unsigned>(oled.dirty_mask()), 0xFFU);
+
+        // 不支持异步的总线返回 Unsupported 并恢复脏页掩码
+        i2c.support_async = false;
+        CHECK_EQ(static_cast<unsigned>(oled.flush_async().code),
+                 static_cast<unsigned>(core::StatusCode::Unsupported));
+        CHECK(!oled.is_flushing());
+        CHECK_EQ(static_cast<unsigned>(oled.dirty_mask()), 0xFFU);
+    }
+
+    // 5. 4 线 SPI 接口: DC 引脚高低切换、CS 片选、RST 复位脉冲与 SPI 异步链式完成
+    {
+        TestDisplayClock clock;
+        TestDisplayGPIO gpio;
+        constexpr pal::Pin PIN_CS{0U};
+        constexpr pal::Pin PIN_DC{1U};
+        constexpr pal::Pin PIN_RST{2U};
+        TestDisplaySPI spi{gpio, PIN_DC};
+
+        // 缺少 DC 引脚返回 InvalidArgument
+        device::MonoOLEDSPI invalid_spi{spi, gpio, {device::MONO_OLED_SSD1306_128X64, PIN_CS, pal::NO_PIN, PIN_RST}};
+        CHECK_EQ(static_cast<unsigned>(invalid_spi.init().code),
+                 static_cast<unsigned>(core::StatusCode::InvalidArgument));
+
+        device::MonoOLEDSPI oled{spi, gpio, {device::MONO_OLED_SH1106_128X64, PIN_CS, PIN_DC, PIN_RST}, &clock};
+        CHECK(oled.init().is_ok());
+        // 复位消耗了 2ms + 2ms = 4ms
+        CHECK(clock.current == core::TimePoint{core::ms{4}});
+        CHECK(gpio.states[PIN_RST.raw]);
+        // 初始化发了 1 次命令(dc_high=false) + 8 页 * (命令 + 数据)
+        CHECK_EQ(spi.transfer_count, 17U);
+        CHECK(!spi.transfers[0].dc_high);
+        CHECK(spi.transfers[0].had_cs);
+        CHECK(!spi.transfers[1].dc_high);
+        CHECK(spi.transfers[2].dc_high);
+        CHECK_EQ(spi.transfers[2].size, 128U);
+
+        spi.transfer_count = 0U;
+        oled.set_pixel(127, 63, true);
+        CHECK(oled.flush_async().is_ok());
+        CHECK(spi.complete_one());    // page 7 addr (DC=0)
+        CHECK(spi.complete_one());    // page 7 data (DC=1)
+        CHECK(!oled.is_flushing());
+        CHECK_EQ(spi.transfer_count, 2U);
+        CHECK(!spi.transfers[0].dc_high);
+        CHECK(spi.transfers[1].dc_high);
+        CHECK_EQ(static_cast<unsigned>(spi.transfers[1].bytes[127]), 0x80U);
+    }
+
+    // 6. 绘图原语、位图布局、公用 BitmapFont (FONT_6X8) 与原始页接口
+    {
+        TestI2C i2c;
+        device::MonoOLEDI2C oled{i2c, {device::MONO_OLED_SSD1306_128X64, 0x3CU, pal::NO_PIN}};
+        CHECK(oled.init().is_ok());
+
+        // 直线与矩形
+        oled.draw_line(0, 0, 7, 7, true);
+        for (std::int16_t k = 0; k < 8; ++k)
+        {
+            CHECK(oled.get_pixel(k, k));
+        }
+        oled.clear();
+        oled.draw_rect(10, 10, 6, 5, true);
+        CHECK(oled.get_pixel(10, 10));
+        CHECK(oled.get_pixel(15, 14));
+        CHECK(!oled.get_pixel(12, 12));
+        oled.fill_rect(11, 11, 4, 3, true);
+        CHECK(oled.get_pixel(12, 12));
+
+        // 进度条 50%
+        oled.clear();
+        oled.draw_progress_bar(0, 0, 24, 6, 0.5f);
+        CHECK(oled.get_pixel(0, 0));
+        CHECK(oled.get_pixel(2, 2));     // 内部已填充区域
+        CHECK(!oled.get_pixel(20, 2));   // 内部未填充区域
+
+        // 圆
+        oled.clear();
+        oled.draw_circle(30, 30, 5, true);
+        CHECK(oled.get_pixel(35, 30));
+        CHECK(oled.get_pixel(30, 25));
+        CHECK(!oled.get_pixel(30, 30));
+
+        // 位图 RowMajorMSB
+        oled.clear();
+        const std::array<std::uint8_t, 2> row_bmp{0x80U, 0x40U};    // (0,0) 与 (1,1)
+        oled.draw_bitmap(40, 20, 2, 2, row_bmp, device::BitmapFontLayout::RowMajorMSB, true);
+        CHECK(oled.get_pixel(40, 20));
+        CHECK(!oled.get_pixel(41, 20));
+        CHECK(!oled.get_pixel(40, 21));
+        CHECK(oled.get_pixel(41, 21));
+
+        // 公用 BitmapFont 解耦渲染 + 换行
+        oled.clear();
+        CHECK(device::FONT_6X8.is_valid());
+        oled.draw_text(0, 0, "A\n!", device::FONT_6X8);
+        // 'A' 第一列字模为 0x7E -> y=1..6 亮, y=0/7 灭
+        CHECK(!oled.get_pixel(0, 0));
+        CHECK(oled.get_pixel(0, 1));
+        CHECK(oled.get_pixel(0, 6));
+        CHECK(!oled.get_pixel(0, 7));
+        // 换行后 '!' 在 y=8..15, 第 2 列字模为 0x5F
+        CHECK(oled.get_pixel(2, 8));
+        CHECK(!oled.get_pixel(2, 13));
+        CHECK(oled.get_pixel(2, 14));
+
+        // 原始页读写接口
+        const std::array<std::uint8_t, 3> raw_cols{0xAAU, 0x55U, 0xF0U};
+        oled.write_page(5U, raw_cols, 10U);
+        const std::span<const std::uint8_t> page5 = oled.page_data(5U);
+        CHECK_EQ(page5.size(), 128U);
+        CHECK_EQ(static_cast<unsigned>(page5[10]), 0xAAU);
+        CHECK_EQ(static_cast<unsigned>(page5[11]), 0x55U);
+        CHECK_EQ(static_cast<unsigned>(page5[12]), 0xF0U);
+    }
+}
+
+class TestINA226I2C final : public pal::I2CPort
+{
+public:
+    struct WriteOp
+    {
+        std::uint8_t address{0U};
+        std::uint8_t reg{0U};
+        std::uint16_t value{0U};
+    };
+
+    TestINA226I2C() noexcept
+    {
+        regs[0x00] = 0x4127U;    // POR 默认配置
+        regs[0xFE] = 0x5449U;    // TI
+        regs[0xFF] = 0x2260U;    // INA226
+    }
+
+    core::Status write(std::uint8_t address, const std::uint8_t *data,
+                       std::size_t size, core::Duration) noexcept override
+    {
+        if (next_write_status != core::Ok)
+        {
+            const core::Status err = next_write_status;
+            next_write_status = core::Ok;
+            return err;
+        }
+        if (address != device_address)
+        {
+            return {core::StatusCode::NotReady, core::Source::Pal};
+        }
+        if (data == nullptr || size != 3U)
+        {
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
+        }
+
+        const std::uint8_t reg = data[0];
+        const std::uint16_t val = core::decode_u16_be(&data[1]);
+        if (write_count < write_ops.size())
+        {
+            write_ops[write_count++] = WriteOp{address, reg, val};
+        }
+
+        if (reg == 0x00U && (val & 0x8000U) != 0U)
+        {
+            regs[0x00] = 0x4127U;
+            regs[0x05] = 0U;
+            regs[0x06] = 0U;
+            regs[0x07] = 0U;
+        }
+        else
+        {
+            regs[reg] = val;
+        }
+        return core::Ok;
+    }
+
+    core::Status read(std::uint8_t, std::uint8_t *, std::size_t, core::Duration) noexcept override
+    {
+        return {core::StatusCode::Unsupported, core::Source::Pal};
+    }
+
+    core::Status write_read(std::uint8_t address, const std::uint8_t *tx,
+                            std::size_t tx_size, std::uint8_t *rx,
+                            std::size_t rx_size, core::Duration) noexcept override
+    {
+        if (next_read_status != core::Ok)
+        {
+            const core::Status err = next_read_status;
+            next_read_status = core::Ok;
+            return err;
+        }
+        if (address != device_address)
+        {
+            return {core::StatusCode::NotReady, core::Source::Pal};
+        }
+        if (tx == nullptr || tx_size != 1U || rx == nullptr || rx_size != 2U)
+        {
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
+        }
+        const std::uint8_t reg = tx[0];
+        core::encode_u16_be(rx, regs[reg]);
+        if (reg == 0x06U)
+        {
+            // AFF (bit 4) 与 CVRF (bit 3) 读后清零
+            regs[0x06] = static_cast<std::uint16_t>(regs[0x06] & ~0x0018U);
+        }
+        return core::Ok;
+    }
+
+    core::Status recover() noexcept override
+    {
+        return core::Ok;
+    }
+
+    core::Status submit(const pal::I2CRequest &request,
+                        pal::I2CCompletion callback) noexcept override
+    {
+        if (!support_async)
+        {
+            return {core::StatusCode::Unsupported, core::Source::Pal};
+        }
+        if (fail_submit_after >= 0)
+        {
+            if (fail_submit_after == 0)
+            {
+                fail_submit_after = -1;
+                return {core::StatusCode::Busy, core::Source::Pal};
+            }
+            --fail_submit_after;
+        }
+        if (busy)
+        {
+            return {core::StatusCode::Busy, core::Source::Pal};
+        }
+        if (request.tx == nullptr || request.tx_size != 1U ||
+            request.rx == nullptr || request.rx_size != 2U)
+        {
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
+        }
+        busy = true;
+        pending_req = request;
+        pending_cb = callback;
+        return core::Ok;
+    }
+
+    bool complete_one(bool in_isr = true, core::Status status = core::Ok) noexcept
+    {
+        if (!busy)
+        {
+            return false;
+        }
+        core::Status effective_status = status;
+        if (effective_status.is_ok())
+        {
+            if (pending_req.address != device_address)
+            {
+                effective_status = {core::StatusCode::NotReady, core::Source::Pal};
+            }
+            else
+            {
+                core::encode_u16_be(pending_req.rx, regs[pending_req.tx[0]]);
+            }
+        }
+        const pal::I2CCompletion cb = pending_cb;
+        pending_req = {};
+        pending_cb = {};
+        busy = false;
+        if (cb.is_valid())
+        {
+            cb(in_isr, effective_status);
+        }
+        return true;
+    }
+
+    std::uint8_t device_address{0x40U};
+    std::array<std::uint16_t, 256> regs{};
+    std::array<WriteOp, 64> write_ops{};
+    std::size_t write_count{0U};
+    core::Status next_write_status{core::Ok};
+    core::Status next_read_status{core::Ok};
+    bool support_async{true};
+    int fail_submit_after{-1};
+    bool busy{false};
+    pal::I2CRequest pending_req{};
+    pal::I2CCompletion pending_cb{};
+};
+
+void test_ina226()
+{
+    // 1. 非法配置与未初始化保护、芯片 ID 校验
+    {
+        TestINA226I2C i2c;
+        device::INA226 bad_addr_low{i2c, {0x3FU, 0.01f}};
+        CHECK_EQ(static_cast<unsigned>(bad_addr_low.init().code),
+                 static_cast<unsigned>(core::StatusCode::InvalidArgument));
+
+        device::INA226 bad_addr_high{i2c, {0x50U, 0.01f}};
+        CHECK_EQ(static_cast<unsigned>(bad_addr_high.init().code),
+                 static_cast<unsigned>(core::StatusCode::InvalidArgument));
+
+        device::INA226 bad_shunt{i2c, {0x40U, 0.0f}};
+        CHECK_EQ(static_cast<unsigned>(bad_shunt.init().code),
+                 static_cast<unsigned>(core::StatusCode::InvalidArgument));
+
+        device::INA226 not_ready{i2c, {0x40U, 0.01f}};
+        CHECK(!not_ready.is_initialized());
+        CHECK_EQ(static_cast<unsigned>(not_ready.sample(core::TimePoint{core::ms{1}}).status().code),
+                 static_cast<unsigned>(core::StatusCode::NotInitialized));
+
+        i2c.regs[0xFF] = 0x2190U;    // 非 INA226 芯片 ID
+        CHECK_EQ(static_cast<unsigned>(not_ready.init().code),
+                 static_cast<unsigned>(core::StatusCode::PlatformError));
+        CHECK(!not_ready.is_initialized());
+    }
+
+    // 2. 初始化序列、默认不写 CAL、以及显式配置 max_expected_current_a 时写 CAL
+    {
+        TestINA226I2C i2c;
+        device::INA226Config cfg{};
+        cfg.address = 0x40U;
+        cfg.shunt_ohms = 0.005f;    // 5 mOhm
+        cfg.average = device::INA226Average::Samples16;
+        cfg.bus_conversion_time = device::INA226ConversionTime::Us588;
+        cfg.shunt_conversion_time = device::INA226ConversionTime::Us332;
+        cfg.mode = device::INA226Mode::ShuntAndBusContinuous;
+
+        device::INA226 ina{i2c, cfg};
+        CHECK(ina.init().is_ok());
+        CHECK(ina.is_initialized());
+        CHECK_EQ(ina.calibration_value(), 0U);
+        // 第 1 次写 0x00=0x8000 复位, 第 2 次写 0x00 配置字, 不写 0x05
+        CHECK_EQ(i2c.write_count, 2U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[0].reg), 0x00U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[0].value), 0x8000U);
+        // 0x4000 | (2 << 9) | (3 << 6) | (2 << 3) | 7 = 0x44D7
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[1].reg), 0x00U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[1].value), 0x44D7U);
+
+        // 显式配置 max_expected_current_a = 20A, R = 0.005:
+        // Current_LSB = 20 / 32768 = 0.00061035156 A -> CAL = trunc(0.00512 / (Current_LSB * 0.005)) = 1677
+        i2c.write_count = 0U;
+        cfg.max_expected_current_a = 20.0f;
+        device::INA226 ina_cal{i2c, cfg};
+        CHECK(ina_cal.init().is_ok());
+        CHECK_EQ(i2c.write_count, 3U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[2].reg), 0x05U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[2].value), 1677U);
+        CHECK_EQ(static_cast<unsigned>(ina_cal.calibration_value()), 1677U);
+    }
+
+    // 3. 同步采样: 正向电流、负向回馈电流、功率计算、样本计数与在线超时
+    {
+        TestINA226I2C i2c;
+        device::INA226Config cfg{};
+        cfg.address = 0x40U;
+        cfg.shunt_ohms = 0.01f;    // 10 mOhm
+        cfg.online_timeout = core::ms{50};
+        device::INA226 ina{i2c, cfg};
+        CHECK(ina.init().is_ok());
+
+        // Shunt = +10000 LSB * 2.5uV = +25 mV -> I = +2.5 A; Bus = 19200 LSB * 1.25mV = 24.0 V -> P = +60.0 W
+        i2c.regs[0x01] = 10000U;
+        i2c.regs[0x02] = 19200U;
+        const core::TimePoint t1{core::ms{100}};
+        const auto s1 = ina.sample(t1);
+        CHECK(s1.is_ok());
+        CHECK(s1.value().is_valid);
+        CHECK(std::fabs(s1.value().shunt_voltage_v - 0.025f) < 1.0e-5f);
+        CHECK(std::fabs(s1.value().bus_voltage_v - 24.0f) < 1.0e-4f);
+        CHECK(std::fabs(s1.value().current_a - 2.5f) < 1.0e-4f);
+        CHECK(std::fabs(s1.value().power_w - 60.0f) < 1.0e-3f);
+        CHECK(s1.value().timestamp == t1);
+        CHECK_EQ(ina.sample_count(), 1U);
+        CHECK(ina.is_online(core::TimePoint{core::ms{149}}));
+        CHECK(!ina.is_online(core::TimePoint{core::ms{151}}));
+
+        // 负向电流(补码 -4000 LSB = 0xF060 -> -10 mV -> -1.0 A), Vbus = 12.0 V (9600) -> P = -12.0 W
+        i2c.regs[0x01] = static_cast<std::uint16_t>(static_cast<std::int16_t>(-4000));
+        i2c.regs[0x02] = 9600U;
+        const core::TimePoint t2{core::ms{200}};
+        const auto s2 = ina.sample(t2);
+        CHECK(s2.is_ok());
+        CHECK(std::fabs(s2.value().shunt_voltage_v - (-0.01f)) < 1.0e-5f);
+        CHECK(std::fabs(s2.value().bus_voltage_v - 12.0f) < 1.0e-4f);
+        CHECK(std::fabs(s2.value().current_a - (-1.0f)) < 1.0e-4f);
+        CHECK(std::fabs(s2.value().power_w - (-12.0f)) < 1.0e-3f);
+        CHECK_EQ(ina.sample_count(), 2U);
+    }
+
+    // 4. 异步 DMA 链式采样: 2 步完成、Busy 互斥、失败不破坏旧状态、Unsupported 回退
+    {
+        TestINA226I2C i2c;
+        device::INA226 ina{i2c, {0x40U, 0.01f}};
+        CHECK(ina.init().is_ok());
+
+        i2c.regs[0x01] = 2000U;    // +5 mV -> +0.5 A
+        i2c.regs[0x02] = 8000U;    // 10.0 V -> 5.0 W
+        CHECK(ina.sample(core::TimePoint{core::ms{10}}).is_ok());
+
+        // 更新寄存器准备异步采样: +8000 LSB (20 mV -> +2.0 A), 16000 LSB (20.0 V) -> 40.0 W
+        i2c.regs[0x01] = 8000U;
+        i2c.regs[0x02] = 16000U;
+
+        bool cb_called = false;
+        bool cb_in_isr = false;
+        core::Status cb_status{core::StatusCode::Unknown, core::Source::Device};
+        struct AsyncCtx
+        {
+            bool *called;
+            bool *in_isr;
+            core::Status *status;
+        } ctx{&cb_called, &cb_in_isr, &cb_status};
+
+        const core::TimePoint t_async{core::ms{250}};
+        CHECK(ina.sample_async(t_async, device::INA226SampleCompletion{
+            [&ctx](bool in_isr, core::Status st) noexcept
+            {
+                *ctx.called = true;
+                *ctx.in_isr = in_isr;
+                *ctx.status = st;
+            }}).is_ok());
+        CHECK(ina.is_sampling());
+
+        // 异步期间所有互斥操作返回 Busy
+        CHECK_EQ(static_cast<unsigned>(ina.sample(t_async).status().code),
+                 static_cast<unsigned>(core::StatusCode::Busy));
+        CHECK_EQ(static_cast<unsigned>(ina.sample_async(t_async).code),
+                 static_cast<unsigned>(core::StatusCode::Busy));
+        CHECK_EQ(static_cast<unsigned>(ina.set_power_down(true).code),
+                 static_cast<unsigned>(core::StatusCode::Busy));
+        CHECK_EQ(static_cast<unsigned>(ina.configure_alert({}).code),
+                 static_cast<unsigned>(core::StatusCode::Busy));
+
+        // 第一拍完成 Shunt(0x01) 后自动提交 Bus(0x02)
+        CHECK(i2c.complete_one(true, core::Ok));
+        CHECK(ina.is_sampling());
+        CHECK(!cb_called);
+
+        // 第二拍完成 Bus(0x02) 后发布状态并回调
+        CHECK(i2c.complete_one(true, core::Ok));
+        CHECK(!ina.is_sampling());
+        CHECK(cb_called);
+        CHECK(cb_in_isr);
+        CHECK(cb_status.is_ok());
+        CHECK(ina.last_async_status().is_ok());
+        CHECK_EQ(ina.sample_count(), 2U);
+
+        const device::INA226State st = ina.state();
+        CHECK(st.timestamp == t_async);
+        CHECK(std::fabs(st.current_a - 2.0f) < 1.0e-4f);
+        CHECK(std::fabs(st.bus_voltage_v - 20.0f) < 1.0e-4f);
+        CHECK(std::fabs(st.power_w - 40.0f) < 1.0e-3f);
+
+        // 第二步传输失败时不能覆盖上次有效状态
+        cb_called = false;
+        CHECK(ina.sample_async(core::TimePoint{core::ms{300}}, device::INA226SampleCompletion{
+            [&ctx](bool in_isr, core::Status st_err) noexcept
+            {
+                *ctx.called = true;
+                *ctx.in_isr = in_isr;
+                *ctx.status = st_err;
+            }}).is_ok());
+        CHECK(i2c.complete_one(true, core::Ok));
+        CHECK(i2c.complete_one(true, {core::StatusCode::NotReady, core::Source::Pal}));
+        CHECK(!ina.is_sampling());
+        CHECK(cb_called);
+        CHECK(!cb_status.is_ok());
+        CHECK(ina.state().timestamp == t_async);
+        CHECK_EQ(ina.sample_count(), 2U);
+
+        // 总线不支持异步返回 Unsupported
+        i2c.support_async = false;
+        CHECK_EQ(static_cast<unsigned>(ina.sample_async(core::TimePoint{core::ms{400}}).code),
+                 static_cast<unsigned>(core::StatusCode::Unsupported));
+        CHECK(!ina.is_sampling());
+    }
+
+    // 5. 模式控制、单次触发与掉电恢复
+    {
+        TestINA226I2C i2c;
+        device::INA226Config cfg{};
+        cfg.address = 0x41U;
+        cfg.shunt_ohms = 0.01f;
+        cfg.mode = device::INA226Mode::BusContinuous;
+        i2c.device_address = 0x41U;
+
+        device::INA226 ina{i2c, cfg};
+        CHECK(ina.init().is_ok());
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x00] & 0x07U), 6U);
+
+        CHECK(ina.set_power_down(true).is_ok());
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x00] & 0x07U), 0U);
+        CHECK(ina.set_power_down(false).is_ok());
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x00] & 0x07U), 6U);
+
+        CHECK(ina.trigger_single().is_ok());
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x00] & 0x07U), 3U);
+
+        CHECK(ina.set_mode(device::INA226Mode::ShuntContinuous).is_ok());
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x00] & 0x07U), 5U);
+    }
+
+    // 6. Alert 告警配置(过流/欠流/过压/欠压/过功率 POL/CNVR)与标志读清
+    {
+        TestINA226I2C i2c;
+        device::INA226 ina{i2c, {0x40U, 0.01f}};
+        CHECK(ina.init().is_ok());
+        i2c.write_count = 0U;
+
+        // ShuntOverCurrent: +5.0 A * 0.01 Ohm = 50 mV -> 50mV / 2.5uV = 20000; 必须先写 0x07 再写 0x06
+        device::INA226AlertConfig sol{};
+        sol.type = device::INA226AlertType::ShuntOverCurrent;
+        sol.limit = 5.0f;
+        sol.active_high = true;
+        sol.latch = true;
+        CHECK(ina.configure_alert(sol).is_ok());
+        CHECK_EQ(i2c.write_count, 2U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[0].reg), 0x07U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[0].value), 20000U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[1].reg), 0x06U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[1].value), 0x8003U);    // SOL | APOL | LEN
+
+        // ShuntUnderCurrent 支持负向电流: -2.0 A -> -20 mV -> -8000 (0xE0C0)
+        device::INA226AlertConfig sul{};
+        sul.type = device::INA226AlertType::ShuntUnderCurrent;
+        sul.limit = -2.0f;
+        CHECK(ina.configure_alert(sul).is_ok());
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x07]),
+                 static_cast<unsigned>(static_cast<std::uint16_t>(static_cast<std::int16_t>(-8000))));
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x06]), 0x4000U);
+
+        // BusOverVoltage 28.0 V -> 28.0 / 0.00125 = 22400
+        device::INA226AlertConfig bol{};
+        bol.type = device::INA226AlertType::BusOverVoltage;
+        bol.limit = 28.0f;
+        CHECK(ina.configure_alert(bol).is_ok());
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x07]), 22400U);
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x06]), 0x2000U);
+
+        // BusUnderVoltage 18.0 V -> 14400
+        device::INA226AlertConfig bul{};
+        bul.type = device::INA226AlertType::BusUnderVoltage;
+        bul.limit = 18.0f;
+        CHECK(ina.configure_alert(bul).is_ok());
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x07]), 14400U);
+        CHECK_EQ(static_cast<unsigned>(i2c.regs[0x06]), 0x1000U);
+
+        // PowerOverLimit 125.0 W(未配 max_expected_current_a 时自动写 CAL=2048 -> Power_LSB=0.00625 W -> 20000)
+        i2c.write_count = 0U;
+        device::INA226AlertConfig pol{};
+        pol.type = device::INA226AlertType::PowerOverLimit;
+        pol.limit = 125.0f;
+        pol.conversion_ready = true;
+        CHECK(ina.configure_alert(pol).is_ok());
+        CHECK_EQ(static_cast<unsigned>(ina.calibration_value()), 2048U);
+        CHECK_EQ(i2c.write_count, 3U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[0].reg), 0x05U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[0].value), 2048U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[1].reg), 0x07U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[1].value), 20000U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[2].reg), 0x06U);
+        CHECK_EQ(static_cast<unsigned>(i2c.write_ops[2].value), 0x0C00U);    // POL | CNVR
+
+        // 越界阈值拒收
+        CHECK_EQ(static_cast<unsigned>(ina.configure_alert({device::INA226AlertType::ShuntOverCurrent, 10.0f}).code),
+                 static_cast<unsigned>(core::StatusCode::InvalidArgument));
+        CHECK_EQ(static_cast<unsigned>(ina.configure_alert({device::INA226AlertType::BusOverVoltage, 50.0f}).code),
+                 static_cast<unsigned>(core::StatusCode::InvalidArgument));
+
+        // 读清告警标志
+        i2c.regs[0x06] = static_cast<std::uint16_t>(0x0800U | 0x001CU);    // AFF | CVRF | OVF
+        const auto f1 = ina.read_alert_flags();
+        CHECK(f1.is_ok());
+        CHECK(f1.value().alert_triggered);
+        CHECK(f1.value().conversion_ready);
+        CHECK(f1.value().math_overflow);
+        const auto f2 = ina.read_alert_flags();
+        CHECK(f2.is_ok());
+        CHECK(!f2.value().alert_triggered);
+        CHECK(!f2.value().conversion_ready);
+        CHECK(f2.value().math_overflow);
+    }
+}
+
 int main()
 {
     TEST_SECTION("DBUS");
@@ -2050,5 +3052,9 @@ int main()
     test_unitree_protection();
     TEST_SECTION("HKUSTPowerBoard");
     test_hkust_power_board();
+    TEST_SECTION("MonoOLED");
+    test_mono_oled();
+    TEST_SECTION("INA226");
+    test_ina226();
     return thmtest::summary();
 }

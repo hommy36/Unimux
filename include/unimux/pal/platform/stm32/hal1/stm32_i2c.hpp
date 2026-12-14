@@ -31,7 +31,7 @@ namespace unimux::pal::stm32
 class STM32I2C final : public I2CPort
 {
 public:
-    static constexpr std::size_t DMA_STAGE_SIZE = 128U;    ///< DMA 分块上限,超过就拆成多块独立传输
+    static constexpr std::size_t DMA_STAGE_SIZE = 256U;    ///< DMA 单次传输上限,与 HAL2 对齐,覆盖 OLED 129 字节页传输
 
     /**
      * @brief 构造函数

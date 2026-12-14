@@ -156,8 +156,10 @@ add_library(unimux_device STATIC
         device/sensor/motion/bmi088.cpp
         device/sensor/motion/icm45686.cpp
         device/sensor/distance/tof_sense.cpp
+        device/sensor/power/ina226.cpp
         device/sensor/power/xd_power_meter.cpp
         device/power/hkust_power_board.cpp
+        device/display/mono_oled.cpp
         device/sensor/input/rc.cpp
         device/actuator/motor/dji_motor.cpp
         device/actuator/motor/damiao_motor.cpp
