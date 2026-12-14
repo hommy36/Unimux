@@ -24,7 +24,14 @@ last update: 2026-12-01
 #include "unimux/pal/ports/exti.hpp"
 #include "unimux/pal/ports/flash.hpp"
 #include "unimux/device/sensor/distance/tof_sense.hpp"
+#include "unimux/device/display/font_4x6.hpp"
 #include "unimux/device/display/font_6x8.hpp"
+#include "unimux/device/display/font_6x12.hpp"
+#include "unimux/device/display/font_8x16.hpp"
+#include "unimux/device/display/font_12x24.hpp"
+#include "unimux/device/display/font_16x32.hpp"
+#include "unimux/device/display/font_cn_12x12.hpp"
+#include "unimux/device/display/font_cn_16x16.hpp"
 #include "unimux/device/display/mono_oled.hpp"
 #include "unimux/device/power/hkust_power_board.hpp"
 #include "unimux/device/sensor/power/ina226.hpp"
@@ -3017,6 +3024,171 @@ void test_ina226()
     }
 }
 
+void test_fonts_and_utf8()
+{
+    auto has_lit_pixel = [](const device::MonoOLED &oled,
+                            std::int16_t x0, std::int16_t y0,
+                            std::int16_t w, std::int16_t h) noexcept -> bool
+    {
+        for (std::int16_t y = y0; y < static_cast<std::int16_t>(y0 + h); ++y)
+        {
+            for (std::int16_t x = x0; x < static_cast<std::int16_t>(x0 + w); ++x)
+            {
+                if (oled.get_pixel(x, y))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    };
+
+    auto has_nonzero = [](std::span<const std::uint8_t> bytes) noexcept -> bool
+    {
+        for (const std::uint8_t b : bytes)
+        {
+            if (b != 0U)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    // 1. UTF-8 解码器: 1/2/3/4 字节合法序列及非法/过长/代理/截断容错
+    {
+        const std::string_view valid{"A\xC2\xB0\xCE\xA9\xE7\x94\xB5\xE2\x84\x83\xF0\x9F\x98\x80"};
+        std::size_t idx = 0U;
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(valid, idx)), 0x41U);
+        CHECK_EQ(idx, 1U);
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(valid, idx)), 0x00B0U);    // °
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(valid, idx)), 0x03A9U);    // Ω
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(valid, idx)), 0x7535U);    // 电
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(valid, idx)), 0x2103U);    // ℃
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(valid, idx)), 0x1F600U);   // U+1F600
+        CHECK_EQ(idx, valid.size());
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(valid, idx)), 0U);
+
+        // 非法首字节 0x80、过长编码 0xC0 0xAF、截断 0xE7 0x94 后面跟 'Z'
+        const std::string_view invalid{"\x80\xC0\xAF\xE7\x94Z"};
+        idx = 0U;
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(invalid, idx)),
+                 static_cast<std::uint32_t>(device::UTF8_REPLACEMENT_CHAR));
+        CHECK_EQ(idx, 1U);
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(invalid, idx)),
+                 static_cast<std::uint32_t>(device::UTF8_REPLACEMENT_CHAR));
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(invalid, idx)),
+                 static_cast<std::uint32_t>(device::UTF8_REPLACEMENT_CHAR));
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(invalid, idx)),
+                 static_cast<std::uint32_t>(device::UTF8_REPLACEMENT_CHAR));
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(invalid, idx)),
+                 static_cast<std::uint32_t>(device::UTF8_REPLACEMENT_CHAR));
+        CHECK_EQ(static_cast<std::uint32_t>(device::decode_utf8_next(invalid, idx)), 0x5AU);    // 'Z'
+    }
+
+    // 2. 全尺寸英文字库校验 (4x6[3x5] / 6x8 / 6x12 / 8x16 / 12x24 / 16x32)
+    {
+        const device::BitmapFont *ascii_fonts[] = {
+            &device::FONT_4X6,
+            &device::FONT_6X8,
+            &device::FONT_6X12,
+            &device::FONT_8X16,
+            &device::FONT_12X24,
+            &device::FONT_16X32,
+        };
+        const std::uint8_t expected_w[] = {4U, 6U, 6U, 8U, 12U, 16U};
+        const std::uint8_t expected_h[] = {6U, 8U, 12U, 16U, 24U, 32U};
+        for (std::size_t i = 0U; i < 6U; ++i)
+        {
+            const device::BitmapFont &f = *ascii_fonts[i];
+            CHECK(f.is_valid());
+            CHECK_EQ(static_cast<unsigned>(f.width), static_cast<unsigned>(expected_w[i]));
+            CHECK_EQ(static_cast<unsigned>(f.height), static_cast<unsigned>(expected_h[i]));
+            CHECK(has_nonzero(f.glyph('A')));
+            CHECK(has_nonzero(f.glyph('0')));
+            CHECK(!has_nonzero(f.glyph(' ')));
+            CHECK(f.glyph('\x01').empty());
+        }
+
+        // 3x5 (4x6 单元) 字模规范校验: 全可打印字符非空, 第 4 列恒为 0 间距, 仅占用 0..4 行
+        for (std::uint8_t code = 0x21U; code <= 0x7EU; ++code)
+        {
+            const auto g = device::FONT_4X6.glyph(static_cast<char>(code));
+            CHECK_EQ(g.size(), 4U);
+            CHECK(has_nonzero(g));
+            CHECK_EQ(static_cast<unsigned>(g[3]), 0x00U);
+            CHECK_EQ(static_cast<unsigned>(g[0] & 0xE0U), 0U);
+            CHECK_EQ(static_cast<unsigned>(g[1] & 0xE0U), 0U);
+            CHECK_EQ(static_cast<unsigned>(g[2] & 0xE0U), 0U);
+        }
+    }
+
+    // 3. 内置 GB2312 一级汉字字库校验 (12x12 与 16x16)
+    {
+        CHECK(device::FONT_CN_12X12.is_valid());
+        CHECK(device::FONT_CN_16X16.is_valid());
+        CHECK_EQ(static_cast<unsigned>(device::FONT_CN_12X12.width), 12U);
+        CHECK_EQ(static_cast<unsigned>(device::FONT_CN_12X12.height), 12U);
+        CHECK_EQ(static_cast<unsigned>(device::FONT_CN_12X12.bytes_per_glyph), 24U);
+        CHECK(device::FONT_CN_12X12.ascii_fallback == &device::FONT_6X12);
+        CHECK(device::FONT_CN_12X12.glyph_count >= 3755U);
+
+        CHECK_EQ(static_cast<unsigned>(device::FONT_CN_16X16.width), 16U);
+        CHECK_EQ(static_cast<unsigned>(device::FONT_CN_16X16.height), 16U);
+        CHECK_EQ(static_cast<unsigned>(device::FONT_CN_16X16.bytes_per_glyph), 32U);
+        CHECK(device::FONT_CN_16X16.ascii_fallback == &device::FONT_8X16);
+        CHECK(device::FONT_CN_16X16.glyph_count == device::FONT_CN_12X12.glyph_count);
+
+        for (std::size_t i = 1U; i < device::FONT_CN_12X12.glyph_count; ++i)
+        {
+            CHECK(device::FONT_CN_12X12.codepoints[i - 1U] < device::FONT_CN_12X12.codepoints[i]);
+        }
+
+        const char32_t sample_cps[] = {0x7535U, 0x538BU, 0x529FU, 0x7387U, 0x2103U, 0xFF0CU};
+        for (const char32_t cp : sample_cps)
+        {
+            CHECK(has_nonzero(device::FONT_CN_12X12.glyph(cp)));
+            CHECK(has_nonzero(device::FONT_CN_16X16.glyph(cp)));
+        }
+        CHECK(device::FONT_CN_12X12.glyph(0x1F600U).empty());
+        CHECK(device::FONT_CN_16X16.glyph(0x2603U).empty());
+    }
+
+    // 4. MonoOLED 中英文混排渲染、换行、背景擦除与缺字占位框
+    {
+        TestI2C i2c;
+        device::MonoOLEDI2C oled{i2c, {device::MONO_OLED_SSD1306_128X64, 0x3CU, pal::NO_PIN}};
+        CHECK(oled.init().is_ok());
+
+        // "电压:24V\n功率" -> 第一行: 电(0..11) 压(12..23) :(24..29) 2(30..35) 4(36..41) V(42..47)
+        //                   第二行 y=12..23: 功(0..11) 率(12..23)
+        oled.draw_text(0, 0, "\xE7\x94\xB5\xE5\x8E\x8B:24V\n\xE5\x8A\x9F\xE7\x8E\x87",
+                       device::FONT_CN_12X12);
+        CHECK(has_lit_pixel(oled, 0, 0, 12, 12));     // 电
+        CHECK(has_lit_pixel(oled, 12, 0, 12, 12));    // 压
+        CHECK(has_lit_pixel(oled, 24, 0, 6, 12));     // :
+        CHECK(has_lit_pixel(oled, 30, 0, 6, 12));     // 2
+        CHECK(has_lit_pixel(oled, 42, 0, 6, 12));     // V
+        CHECK(!has_lit_pixel(oled, 48, 0, 12, 12));   // 右侧空白
+        CHECK(has_lit_pixel(oled, 0, 12, 12, 12));    // 功
+        CHECK(has_lit_pixel(oled, 12, 12, 12, 12));   // 率
+
+        // draw_bg = true 覆盖重绘
+        oled.fill(true);
+        oled.draw_text(0, 0, " ", device::FONT_CN_16X16, true, true);
+        CHECK(!has_lit_pixel(oled, 0, 0, 8, 16));
+        CHECK(has_lit_pixel(oled, 8, 0, 8, 16));
+
+        // 缺字(U+2603)画空心占位框 (x=1..14, y=1..14)
+        oled.clear();
+        const std::uint8_t adv = oled.draw_codepoint(0, 0, 0x2603U, device::FONT_CN_16X16);
+        CHECK_EQ(static_cast<unsigned>(adv), 16U);
+        CHECK(oled.get_pixel(1, 1));
+        CHECK(oled.get_pixel(14, 14));
+        CHECK(!oled.get_pixel(8, 8));
+    }
+}
+
 int main()
 {
     TEST_SECTION("DBUS");
@@ -3056,5 +3228,7 @@ int main()
     test_mono_oled();
     TEST_SECTION("INA226");
     test_ina226();
+    TEST_SECTION("Fonts & UTF-8");
+    test_fonts_and_utf8();
     return thmtest::summary();
 }

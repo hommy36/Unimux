@@ -710,34 +710,20 @@ void MonoOLED::draw_bitmap(std::int16_t x, std::int16_t y, std::int16_t w, std::
     }
 }
 
-void MonoOLED::draw_char(std::int16_t x, std::int16_t y, char ch,
-                         const BitmapFont &font, bool on, bool draw_bg) noexcept
+void MonoOLED::draw_glyph_bits(std::int16_t x, std::int16_t y, std::uint8_t w, std::uint8_t h,
+                               std::span<const std::uint8_t> glyph_bits,
+                               BitmapFontLayout layout, bool on, bool draw_bg) noexcept
 {
-    if (!font.is_valid())
+    if (layout == BitmapFontLayout::ColumnMajorLSB)
     {
-        return;
-    }
-
-    const std::span<const std::uint8_t> glyph_bits = font.glyph(ch);
-    if (glyph_bits.empty())
-    {
-        if (draw_bg)
-        {
-            fill_rect(x, y, font.width, font.height, !on);
-        }
-        return;
-    }
-
-    if (font.layout == BitmapFontLayout::ColumnMajorLSB)
-    {
-        const std::size_t pages_per_col = (static_cast<std::size_t>(font.height) + 7U) / 8U;
-        if (glyph_bits.size() < static_cast<std::size_t>(font.width) * pages_per_col)
+        const std::size_t pages_per_col = (static_cast<std::size_t>(h) + 7U) / 8U;
+        if (glyph_bits.size() < static_cast<std::size_t>(w) * pages_per_col)
         {
             return;
         }
-        for (std::uint8_t col = 0U; col < font.width; ++col)
+        for (std::uint8_t col = 0U; col < w; ++col)
         {
-            for (std::uint8_t row = 0U; row < font.height; ++row)
+            for (std::uint8_t row = 0U; row < h; ++row)
             {
                 const std::size_t byte_index =
                     static_cast<std::size_t>(col) * pages_per_col +
@@ -758,14 +744,14 @@ void MonoOLED::draw_char(std::int16_t x, std::int16_t y, char ch,
     }
     else
     {
-        const std::size_t bytes_per_row = (static_cast<std::size_t>(font.width) + 7U) / 8U;
-        if (glyph_bits.size() < static_cast<std::size_t>(font.height) * bytes_per_row)
+        const std::size_t bytes_per_row = (static_cast<std::size_t>(w) + 7U) / 8U;
+        if (glyph_bits.size() < static_cast<std::size_t>(h) * bytes_per_row)
         {
             return;
         }
-        for (std::uint8_t row = 0U; row < font.height; ++row)
+        for (std::uint8_t row = 0U; row < h; ++row)
         {
-            for (std::uint8_t col = 0U; col < font.width; ++col)
+            for (std::uint8_t col = 0U; col < w; ++col)
             {
                 const std::size_t byte_index =
                     static_cast<std::size_t>(row) * bytes_per_row +
@@ -784,6 +770,26 @@ void MonoOLED::draw_char(std::int16_t x, std::int16_t y, char ch,
             }
         }
     }
+}
+
+void MonoOLED::draw_char(std::int16_t x, std::int16_t y, char ch,
+                         const BitmapFont &font, bool on, bool draw_bg) noexcept
+{
+    if (!font.is_valid())
+    {
+        return;
+    }
+
+    const std::span<const std::uint8_t> glyph_bits = font.glyph(ch);
+    if (glyph_bits.empty())
+    {
+        if (draw_bg)
+        {
+            fill_rect(x, y, font.width, font.height, !on);
+        }
+        return;
+    }
+    draw_glyph_bits(x, y, font.width, font.height, glyph_bits, font.layout, on, draw_bg);
 }
 
 void MonoOLED::draw_text(std::int16_t x, std::int16_t y, std::string_view text,
@@ -810,6 +816,92 @@ void MonoOLED::draw_text(std::int16_t x, std::int16_t y, std::string_view text,
         }
         draw_char(cursor_x, cursor_y, ch, font, on, draw_bg);
         cursor_x = static_cast<std::int16_t>(cursor_x + font.width);
+    }
+}
+
+std::uint8_t MonoOLED::draw_codepoint(std::int16_t x, std::int16_t y, char32_t codepoint,
+                                      const UnicodeBitmapFont &font,
+                                      bool on, bool draw_bg) noexcept
+{
+    if (!font.is_valid())
+    {
+        return 0U;
+    }
+
+    if (codepoint < 0x80U && font.ascii_fallback != nullptr && font.ascii_fallback->is_valid())
+    {
+        const BitmapFont &ascii = *font.ascii_fallback;
+        const std::uint8_t line_h = std::max(font.height, ascii.height);
+        const std::int16_t y_offset =
+            static_cast<std::int16_t>((static_cast<int>(line_h) - static_cast<int>(ascii.height)) / 2);
+        if (draw_bg && line_h > ascii.height)
+        {
+            fill_rect(x, y, ascii.width, line_h, !on);
+        }
+        draw_char(x, static_cast<std::int16_t>(y + y_offset),
+                  static_cast<char>(codepoint), ascii, on, draw_bg);
+        return ascii.width;
+    }
+
+    const std::span<const std::uint8_t> glyph_bits = font.glyph(codepoint);
+    if (!glyph_bits.empty())
+    {
+        draw_glyph_bits(x, y, font.width, font.height, glyph_bits, font.layout, on, draw_bg);
+        return font.width;
+    }
+
+    // 缺字占位方框(tofu box),便于快速定位未收录字符
+    if (draw_bg)
+    {
+        fill_rect(x, y, font.width, font.height, !on);
+    }
+    if (font.width >= 4U && font.height >= 4U)
+    {
+        draw_rect(static_cast<std::int16_t>(x + 1),
+                  static_cast<std::int16_t>(y + 1),
+                  static_cast<std::int16_t>(font.width - 2),
+                  static_cast<std::int16_t>(font.height - 2),
+                  on);
+    }
+    else
+    {
+        draw_rect(x, y, font.width, font.height, on);
+    }
+    return font.width;
+}
+
+void MonoOLED::draw_text(std::int16_t x, std::int16_t y, std::string_view utf8_text,
+                         const UnicodeBitmapFont &font, bool on, bool draw_bg) noexcept
+{
+    if (!font.is_valid())
+    {
+        return;
+    }
+
+    const std::uint8_t line_h =
+        (font.ascii_fallback != nullptr && font.ascii_fallback->is_valid())
+            ? std::max(font.height, font.ascii_fallback->height)
+            : font.height;
+
+    std::int16_t cursor_x = x;
+    std::int16_t cursor_y = y;
+    std::size_t index = 0U;
+    while (index < utf8_text.size())
+    {
+        const char32_t codepoint = decode_utf8_next(utf8_text, index);
+        if (codepoint == U'\r')
+        {
+            continue;
+        }
+        if (codepoint == U'\n')
+        {
+            cursor_x = x;
+            cursor_y = static_cast<std::int16_t>(cursor_y + line_h);
+            continue;
+        }
+        const std::uint8_t advance =
+            draw_codepoint(cursor_x, cursor_y, codepoint, font, on, draw_bg);
+        cursor_x = static_cast<std::int16_t>(cursor_x + advance);
     }
 }
 

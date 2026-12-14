@@ -323,6 +323,33 @@ public:
     void draw_text(std::int16_t x, std::int16_t y, std::string_view text, const BitmapFont &font,
                    bool on = true, bool draw_bg = false) noexcept;
 
+    /**
+     * @brief 使用 UnicodeBitmapFont 绘制单个 Unicode 码点(支持半角 ASCII 回退与缺字框)
+     * @param x 左上角 X
+     * @param y 左上角 Y
+     * @param codepoint Unicode 码点
+     * @param font 外部传入的 Unicode 字库描述符
+     * @param on 前景色
+     * @param draw_bg true 时同时擦除背景像素
+     * @return 本字符占用的水平步进宽度(像素);字体非法返回 0
+     */
+    std::uint8_t draw_codepoint(std::int16_t x, std::int16_t y, char32_t codepoint,
+                                const UnicodeBitmapFont &font,
+                                bool on = true, bool draw_bg = false) noexcept;
+
+    /**
+     * @brief 使用 UnicodeBitmapFont 绘制 UTF-8 混合字符串(支持中英混排、'\n' 换行与缺字框)
+     * @param x 起始 X
+     * @param y 起始 Y
+     * @param utf8_text UTF-8 文本视图
+     * @param font 外部传入的 Unicode 字库描述符
+     * @param on 前景色
+     * @param draw_bg true 时同时擦除背景像素
+     */
+    void draw_text(std::int16_t x, std::int16_t y, std::string_view utf8_text,
+                   const UnicodeBitmapFont &font,
+                   bool on = true, bool draw_bg = false) noexcept;
+
     // ---- 原始显存页访问(便于对接 u8g2 / LVGL 等外部渲染器) ----
 
     /**
@@ -417,6 +444,9 @@ private:
     void build_page_addr_commands(std::uint8_t page, std::uint8_t (&out)[3]) const noexcept;
     [[nodiscard]] std::uint8_t find_next_dirty_page(std::uint8_t mask,
                                                     std::uint8_t start_page) const noexcept;
+    void draw_glyph_bits(std::int16_t x, std::int16_t y, std::uint8_t w, std::uint8_t h,
+                         std::span<const std::uint8_t> glyph_bits, BitmapFontLayout layout,
+                         bool on, bool draw_bg) noexcept;
     void finish_async(bool in_isr, core::Status status) noexcept;
 
     MonoOLEDConfig config_;                                          ///< 面板配置
