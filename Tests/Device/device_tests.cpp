@@ -24,14 +24,17 @@ last update: 2026-12-01
 #include "unimux/pal/ports/exti.hpp"
 #include "unimux/pal/ports/flash.hpp"
 #include "unimux/device/sensor/distance/tof_sense.hpp"
+#include "unimux/device/power/hkust_power_board.hpp"
 #include "unimux/device/sensor/motion/bmi088.hpp"
 #include "unimux/device/sensor/motion/icm45686.hpp"
 #include "unimux/device/sensor/motion/motion.hpp"
 #include "unimux/device/sensor/motion/motion_collector.hpp"
+#include "unimux/core/codec.hpp"
 #include "unimux/core/event_hook.hpp"
 #include "test_check.hpp"
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <span>
@@ -1876,6 +1879,142 @@ void test_unitree_protection()
     CHECK(servo.feedback().is_protect_triggered);
 }
 
+void test_hkust_power_board()
+{
+    TestCAN can;
+    device::HKUSTPowerBoard board{can};
+
+    // 初始状态未收到帧，不在线
+    CHECK(!board.state().is_valid);
+    CHECK(!board.is_online(core::TimePoint{core::ms{10}}));
+    CHECK_EQ(board.frame_count(), 0U);
+    CHECK_EQ(board.tx_id(), 0x061U);
+    CHECK_EQ(board.rx_id_legacy(), 0x051U);
+    CHECK_EQ(board.rx_id_new(), 0x052U);
+
+    // 1. 下发控制帧 (0x061) 字节与位域排布校验
+    device::HKUSTPowerBoardCommand cmd{};
+    cmd.enable_dcdc = true;
+    cmd.system_restart = true;
+    cmd.clear_error = true;
+    cmd.enable_active_charging_limit = true;
+    cmd.use_new_feedback = true;
+    cmd.referee_power_limit_w = 120U;
+    cmd.referee_energy_buffer_j = 57U;
+    cmd.active_charging_limit_ratio = 200U;
+    CHECK(board.send(cmd).is_ok());
+    CHECK(can.has_last);
+    CHECK_EQ(can.last.id.value, 0x061U);
+    CHECK(!can.last.id.is_extended);
+    CHECK_EQ(static_cast<unsigned>(can.last.size), 8U);
+    // bit0=1 | bit1=1 | bit5=1 | bit6=1 | bit7=1 -> 0xE3
+    CHECK_EQ(static_cast<unsigned>(can.last.data[0]), 0xE3U);
+    CHECK_EQ(core::decode_u16_le(&can.last.data[1]), 120U);
+    CHECK_EQ(core::decode_u16_le(&can.last.data[3]), 57U);
+    CHECK_EQ(static_cast<unsigned>(can.last.data[5]), 200U);
+    CHECK_EQ(static_cast<unsigned>(can.last.data[6]), 0U);
+    CHECK_EQ(static_cast<unsigned>(can.last.data[7]), 0U);
+
+    // 非法 tx_id 返回 InvalidArgument
+    device::HKUSTPowerBoardConfig bad_cfg{};
+    bad_cfg.tx_id = 0x800U;
+    device::HKUSTPowerBoard bad_board{can, bad_cfg};
+    CHECK_EQ(static_cast<unsigned>(bad_board.send(cmd).code),
+             static_cast<unsigned>(core::StatusCode::InvalidArgument));
+
+    // 2. 0x052 新格式反馈解析: 显式位域 + 正/负功率 + 能量比例(满量程 250)
+    pal::CANFrame new_frame{};
+    new_frame.id = {0x052U, false};
+    new_frame.size = 8U;
+    // bit7(output=1) | bit6(new=1) | bits5..4(Charging=2) | bits3..2(CapCurrentLimit=3) | bits1..0(ManualRecover=2)
+    new_frame.data[0] = 0xEEU;
+    // chassisPower = 123.5 W -> 123.5 * 64 + 16384 = 24288
+    core::encode_u16_le(&new_frame.data[1], 24288U);
+    // refereePower = -12.25 W -> -12.25 * 64 + 16384 = 15600
+    core::encode_u16_le(&new_frame.data[3], 15600U);
+    core::encode_u16_le(&new_frame.data[5], 240U);
+    new_frame.data[7] = 125U;    // 125 / 250 = 0.5f
+
+    const core::TimePoint t1{core::ms{100}};
+    CHECK(board.feed(new_frame, t1));
+    const device::HKUSTPowerBoardState st1 = board.state();
+    CHECK(st1.is_valid);
+    CHECK(st1.is_output_enabled);
+    CHECK(st1.is_new_feedback);
+    CHECK(st1.has_referee_power);
+    CHECK_EQ(static_cast<unsigned>(st1.wpt_status),
+             static_cast<unsigned>(device::PowerBoardWPTStatus::Charging));
+    CHECK_EQ(static_cast<unsigned>(st1.limit_factor),
+             static_cast<unsigned>(device::PowerBoardLimitFactor::CapCurrentLimit));
+    CHECK_EQ(static_cast<unsigned>(st1.error_level),
+             static_cast<unsigned>(device::PowerBoardErrorLevel::ManualRecover));
+    CHECK(std::fabs(st1.chassis_power_w - 123.5f) < 1.0e-4f);
+    CHECK(std::fabs(st1.referee_power_w - (-12.25f)) < 1.0e-4f);
+    CHECK_EQ(st1.chassis_power_limit_w, 240U);
+    CHECK_EQ(static_cast<unsigned>(st1.cap_energy_raw), 125U);
+    CHECK(std::fabs(st1.cap_energy_ratio - 0.5f) < 1.0e-5f);
+    CHECK(board.is_online(core::TimePoint{core::ms{150}}));
+    CHECK(!board.is_online(core::TimePoint{core::ms{250}}));
+    CHECK_EQ(board.frame_count(), 1U);
+
+    // capEnergy 略高于 250 时限幅到 1.0f
+    new_frame.data[7] = 254U;
+    CHECK(board.feed(new_frame, core::TimePoint{core::ms{160}}));
+    CHECK_EQ(static_cast<unsigned>(board.state().cap_energy_raw), 254U);
+    CHECK(std::fabs(board.state().cap_energy_ratio - 1.0f) < 1.0e-6f);
+
+    // 3. 0x051 旧格式反馈解析: 未对齐 float + 无裁判系统功率
+    pal::CANFrame legacy_frame{};
+    legacy_frame.id = {0x051U, false};
+    legacy_frame.size = 8U;
+    legacy_frame.data[0] = 0x95U;    // output=1, new=0, wpt=Off(1), limit=CapVoltageMax(1), error=AutoRecover(1)
+    core::encode_u32_le(&legacy_frame.data[1], std::bit_cast<std::uint32_t>(85.25f));
+    core::encode_u16_le(&legacy_frame.data[5], 180U);
+    legacy_frame.data[7] = 250U;
+    CHECK(board.feed(legacy_frame, core::TimePoint{core::ms{170}}));
+    const device::HKUSTPowerBoardState st2 = board.state();
+    CHECK(st2.is_output_enabled);
+    CHECK(!st2.is_new_feedback);
+    CHECK(!st2.has_referee_power);
+    CHECK_EQ(static_cast<unsigned>(st2.wpt_status),
+             static_cast<unsigned>(device::PowerBoardWPTStatus::Off));
+    CHECK_EQ(static_cast<unsigned>(st2.limit_factor),
+             static_cast<unsigned>(device::PowerBoardLimitFactor::CapVoltageMax));
+    CHECK_EQ(static_cast<unsigned>(st2.error_level),
+             static_cast<unsigned>(device::PowerBoardErrorLevel::AutoRecover));
+    CHECK(std::fabs(st2.chassis_power_w - 85.25f) < 1.0e-5f);
+    CHECK(std::fabs(st2.referee_power_w) < 1.0e-6f);
+    CHECK_EQ(st2.chassis_power_limit_w, 180U);
+    CHECK(std::fabs(st2.cap_energy_ratio - 1.0f) < 1.0e-6f);
+
+    // 旧帧 float 为 NaN 时拒绝更新并保留上一帧有效值
+    pal::CANFrame nan_frame = legacy_frame;
+    core::encode_u32_le(&nan_frame.data[1], 0x7FC00000U);
+    CHECK(!board.feed(nan_frame, core::TimePoint{core::ms{180}}));
+    CHECK(std::fabs(board.state().chassis_power_w - 85.25f) < 1.0e-5f);
+
+    // 4. 非法帧拒绝: 扩展帧、错误 ID、短帧
+    pal::CANFrame bad_frame = new_frame;
+    bad_frame.id.is_extended = true;
+    CHECK(!board.feed(bad_frame, core::TimePoint{core::ms{190}}));
+    bad_frame.id = {0x053U, false};
+    CHECK(!board.feed(bad_frame, core::TimePoint{core::ms{190}}));
+    bad_frame.id = {0x052U, false};
+    bad_frame.size = 7U;
+    CHECK(!board.feed(bad_frame, core::TimePoint{core::ms{190}}));
+
+    // 5. CANRouter 直接绑定设备 feed 回调
+    core::TimePoint router_now{core::ms{210}};
+    device::CANRouter router{
+        core::Callback<core::TimePoint() noexcept>{
+            []() noexcept { return core::TimePoint{core::ms{210}}; }}};
+    CHECK(router.add({board.rx_id_new(), false}, board).is_ok());
+    core::encode_u16_le(&new_frame.data[1], 16384U);    // 0.0 W
+    CHECK(router.dispatch(new_frame));
+    CHECK(std::fabs(board.state().chassis_power_w) < 1.0e-6f);
+    CHECK(board.state().timestamp == router_now);
+}
+
 int main()
 {
     TEST_SECTION("DBUS");
@@ -1909,5 +2048,7 @@ int main()
     test_motor_enable_contract();
     TEST_SECTION("Unitree timeout protection");
     test_unitree_protection();
+    TEST_SECTION("HKUSTPowerBoard");
+    test_hkust_power_board();
     return thmtest::summary();
 }
