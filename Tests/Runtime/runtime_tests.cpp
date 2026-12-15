@@ -735,30 +735,44 @@ void test_runtime_watchdog_arm_failure()
     CHECK_EQ(host::running_tasks(), 0U);
 }
 
+namespace
+{
+std::atomic<int> g_world_zero_arg_fail_calls{0};
+
+void world_zero_arg_fail_hook() noexcept
+{
+    g_world_zero_arg_fail_calls.fetch_add(1);
+}
+}    // namespace
+
 void test_world_execute_me()
 {
-    static_assert(sizeof(World<8192U>) == sizeof(Runtime<8192U>));
-
     host::use_manual_clock(TimePoint{});
 
+    // 1. world.protect(...) + 独立语句 world.execute(task) + 裸语句 execute(me, watchdog)
     static World<8192U> world{runtime_config()};
     std::atomic<int> control_runs{0};
     FakeWatchdog watchdog;
     SafeLog log;
-    bind_safe_log(world, log);
 
-    const auto task_id = world.execute(
+    world.protect([&log](std::uint32_t faults, std::uint32_t missed) noexcept
+                  {
+                      log.faults.store(faults);
+                      log.missed.store(missed);
+                      log.calls.fetch_add(1);
+                  });
+    world.execute(
         {"control", milliseconds{10}, milliseconds{30}, 512U, 1U,
          TimerSource::Periodic,
          [&control_runs](TimePoint)
          {
              control_runs.fetch_add(1);
          }});
-    CHECK(task_id.is_ok());
-    CHECK_EQ(task_id.value(), 0U);
+    CHECK(world.status().is_ok());
     CHECK_EQ(world.task_count(), 1U);
 
-    CHECK(world.execute(me, watchdog, milliseconds{100}).is_ok());
+    world.execute(me, watchdog, milliseconds{100});
+    CHECK(world.status().is_ok());
     CHECK(world.is_started());
     host::wait_until_idle();
 
@@ -779,17 +793,19 @@ void test_world_execute_me()
     host::join_all();
     CHECK_EQ(host::running_tasks(), 0U);
 
-    // 验证不带看门狗的 world.execute(me)
+    // 2. 不带看门狗的裸语句 world.execute(me)
     static World<8192U> world_bare{runtime_config()};
     std::atomic<int> bare_runs{0};
-    CHECK(world_bare.execute(
+    world_bare.execute(
         {"bare", milliseconds{5}, milliseconds{20}, 512U, 1U,
          TimerSource::Periodic,
          [&bare_runs](TimePoint)
          {
              bare_runs.fetch_add(1);
-         }}).is_ok());
-    CHECK(world_bare.execute(me).is_ok());
+         }});
+    world_bare.execute(me);
+    CHECK(world_bare.status().is_ok());
+    CHECK(world_bare.is_started());
     host::wait_until_idle();
     for (int step = 0; step < 10; ++step)
     {
@@ -803,6 +819,44 @@ void test_world_execute_me()
     }
     host::join_all();
     CHECK_EQ(host::running_tasks(), 0U);
+
+    // 3. 带 Status 参数的 on_error: 前面 execute(task) 失败时在 execute(me) 自动触发回调并拒绝启动
+    int err_calls = 0;
+    unimux::core::Status err_status{unimux::core::Ok};
+    struct ErrCtx
+    {
+        int *calls;
+        unimux::core::Status *status;
+    } err_ctx{&err_calls, &err_status};
+
+    static World<8192U> world_err{
+        runtime_config(),
+        [&err_ctx](unimux::core::Status st) noexcept
+        {
+            ++(*err_ctx.calls);
+            *err_ctx.status = st;
+        }};
+    world_err.execute({nullptr, milliseconds{10}, milliseconds{20}, 512U, 1U,
+                       TimerSource::Periodic, [](TimePoint) {}});
+    world_err.execute({"valid", milliseconds{10}, milliseconds{20}, 512U, 1U,
+                       TimerSource::Periodic, [](TimePoint) {}});
+    world_err.execute(me);
+    CHECK_EQ(err_calls, 1);
+    CHECK_EQ(static_cast<unsigned>(err_status.code),
+             static_cast<unsigned>(unimux::core::StatusCode::InvalidArgument));
+    CHECK_EQ(static_cast<unsigned>(world_err.status().code),
+             static_cast<unsigned>(unimux::core::StatusCode::InvalidArgument));
+    CHECK_EQ(world_err.task_count(), 0U);
+    CHECK(!world_err.is_started());
+
+    // 4. 无参失败回调(&fail_stop 风格): 0 任务启动时自动调用
+    g_world_zero_arg_fail_calls.store(0);
+    static World<8192U> world_zero{runtime_config(), &world_zero_arg_fail_hook};
+    world_zero.execute(me);
+    CHECK_EQ(g_world_zero_arg_fail_calls.load(), 1);
+    CHECK_EQ(static_cast<unsigned>(world_zero.status().code),
+             static_cast<unsigned>(unimux::core::StatusCode::InvalidArgument));
+    CHECK(!world_zero.is_started());
 }
 
 int main()
