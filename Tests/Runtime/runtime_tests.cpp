@@ -5,6 +5,7 @@
 #include "unimux/system/os/os.hpp"
 #include "unimux/system/os/task.hpp"
 #include "unimux/system/runtime.hpp"
+#include "unimux/system/world.hpp"
 #include "test_check.hpp"
 
 #include <atomic>
@@ -734,6 +735,76 @@ void test_runtime_watchdog_arm_failure()
     CHECK_EQ(host::running_tasks(), 0U);
 }
 
+void test_world_execute_me()
+{
+    static_assert(sizeof(World<8192U>) == sizeof(Runtime<8192U>));
+
+    host::use_manual_clock(TimePoint{});
+
+    static World<8192U> world{runtime_config()};
+    std::atomic<int> control_runs{0};
+    FakeWatchdog watchdog;
+    SafeLog log;
+    bind_safe_log(world, log);
+
+    const auto task_id = world.execute(
+        {"control", milliseconds{10}, milliseconds{30}, 512U, 1U,
+         TimerSource::Periodic,
+         [&control_runs](TimePoint)
+         {
+             control_runs.fetch_add(1);
+         }});
+    CHECK(task_id.is_ok());
+    CHECK_EQ(task_id.value(), 0U);
+    CHECK_EQ(world.task_count(), 1U);
+
+    CHECK(world.execute(me, watchdog, milliseconds{100}).is_ok());
+    CHECK(world.is_started());
+    host::wait_until_idle();
+
+    for (int step = 0; step < 30; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+
+    CHECK_EQ(control_runs.load(), 3);
+    CHECK_EQ(log.calls.load(), 0);
+    CHECK_EQ(watchdog.kicks.load(), 30);
+
+    world.terminate(me);
+    for (int step = 0; step < 64 && host::running_tasks() > 0U; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+    host::join_all();
+    CHECK_EQ(host::running_tasks(), 0U);
+
+    // 验证不带看门狗的 world.execute(me)
+    static World<8192U> world_bare{runtime_config()};
+    std::atomic<int> bare_runs{0};
+    CHECK(world_bare.execute(
+        {"bare", milliseconds{5}, milliseconds{20}, 512U, 1U,
+         TimerSource::Periodic,
+         [&bare_runs](TimePoint)
+         {
+             bare_runs.fetch_add(1);
+         }}).is_ok());
+    CHECK(world_bare.execute(me).is_ok());
+    host::wait_until_idle();
+    for (int step = 0; step < 10; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+    CHECK_EQ(bare_runs.load(), 2);
+    world_bare.terminate(me);
+    for (int step = 0; step < 64 && host::running_tasks() > 0U; ++step)
+    {
+        step_clock(milliseconds{1});
+    }
+    host::join_all();
+    CHECK_EQ(host::running_tasks(), 0U);
+}
+
 int main()
 {
     TEST_SECTION("clock");
@@ -764,5 +835,7 @@ int main()
     test_runtime_watchdog_kick_failure();
     TEST_SECTION("runtime_watchdog_arm_failure");
     test_runtime_watchdog_arm_failure();
+    TEST_SECTION("world.execute(me)");
+    test_world_execute_me();
     return thmtest::summary();
 }
