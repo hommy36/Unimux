@@ -76,10 +76,10 @@ target_include_directories(unimux_algorithm INTERFACE ${UNIMUX_INCLUDE_ROOT})
 add_library(unimux::algorithm ALIAS unimux_algorithm)
 set_target_properties(unimux_algorithm PROPERTIES EXPORT_NAME algorithm)
 
-# 新 system 层:快照、队列、采样调度、故障汇总、诊断,只依赖 core。
+# 新 system 层:快照、队列、采样调度、故障汇总、诊断,只依赖 core 与 algorithm。
 # 数据通道不绑定 RTOS,可以在主机上验证;FreeRTOS 适配单独成库。
 add_library(unimux_system INTERFACE)
-target_link_libraries(unimux_system INTERFACE unimux_core)
+target_link_libraries(unimux_system INTERFACE unimux_core unimux_algorithm)
 target_include_directories(unimux_system INTERFACE ${UNIMUX_INCLUDE_ROOT})
 add_library(unimux::system ALIAS unimux_system)
 set_target_properties(unimux_system PROPERTIES EXPORT_NAME system)

@@ -20,6 +20,7 @@
  * @note 全部静态分配,不经过堆。
  */
 #pragma once
+#include "unimux/algorithm/checksum/checksum.hpp"
 #include "unimux/core/result.hpp"
 #include "unimux/core/status.hpp"
 #include "unimux/pal/ports/flash.hpp"
@@ -27,6 +28,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <span>
 #include <string_view>
 #include <type_traits>
 
@@ -252,7 +254,7 @@ public:
             put_u32(entry, name_hash(slots_[index].name));
             put_f32(entry + 4U, *slots_[index].value);
         }
-        put_u32(buffer_ + 12U, crc32(buffer_, padded));
+        put_u32(buffer_ + 12U, image_crc32(buffer_, padded));
 
         const core::Status erased = flash.erase(offset, erase_bytes);
         if (!erased.is_ok())
@@ -317,7 +319,7 @@ public:
 
         const std::uint32_t expected = get_u32(buffer_ + 12U);
         put_u32(buffer_ + 12U, 0U);
-        if (crc32(buffer_, padded) != expected)
+        if (image_crc32(buffer_, padded) != expected)
         {
             return {StatusCode::ChecksumError, Source::System};
         }
@@ -458,7 +460,7 @@ public:
             put_u32(entry, name_hash(slots_[index].name));
             put_f32(entry + 4U, *slots_[index].value);
         }
-        put_u32(buffer_ + 12U, crc32(buffer_, padded));
+        put_u32(buffer_ + 12U, image_crc32(buffer_, padded));
 
         const core::Status erased = flash.erase(target_offset, target_erase);
         if (!erased.is_ok())
@@ -607,7 +609,7 @@ private:
 
         const std::uint32_t expected = get_u32(buffer_ + 12U);
         put_u32(buffer_ + 12U, 0U);
-        if (crc32(buffer_, padded) != expected)
+        if (image_crc32(buffer_, padded) != expected)
         {
             return {StatusCode::ChecksumError, Source::System};
         }
@@ -669,24 +671,15 @@ private:
     }
 
     /**
-     * @brief 计算 CRC-32
+     * @brief 计算镜像 CRC-32
      * @param data 数据起始地址
      * @param size 字节数
      * @return 校验值
-     * @note 反射多项式 0xEDB88320,逐位实现,不占查找表。
+     * @note 标准 CRC-32(ISO-HDLC),算法来自 algorithm::crc32。
      */
-    [[nodiscard]] static std::uint32_t crc32(const std::uint8_t *data, std::size_t size) noexcept
+    [[nodiscard]] static std::uint32_t image_crc32(const std::uint8_t *data, std::size_t size) noexcept
     {
-        std::uint32_t crc = 0xFFFF'FFFFU;
-        for (std::size_t index = 0U; index < size; ++index)
-        {
-            crc ^= data[index];
-            for (int bit = 0; bit < 8; ++bit)
-            {
-                crc = (crc >> 1U) ^ (0xEDB8'8320U & (0U - (crc & 1U)));
-            }
-        }
-        return ~crc;
+        return algorithm::crc32(std::as_bytes(std::span<const std::uint8_t>{data, size}));
     }
 
     /**

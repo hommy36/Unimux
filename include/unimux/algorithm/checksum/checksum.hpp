@@ -10,7 +10,7 @@
 // ================================================================================
 /**
  * @file checksum.hpp
- * @brief 提供校验算法:累加和、异或校验、奇偶校验位与 CRC-8 / CRC-16。
+ * @brief 提供校验算法:累加和、异或校验、奇偶校验位与 CRC-8 / CRC-16 / CRC-32。
  * @date 2026-12-06
  * @details 和校验与奇偶校验适合短帧,实现为 constexpr 便于编译期生成查找数据;
  *          CRC 由调用方给出参数模型,常用模型在文件末尾提供具名函数。
@@ -124,6 +124,22 @@ constexpr std::uint16_t reflect16(std::uint16_t value)
     {
         result = static_cast<std::uint16_t>((result << 1) | (value & 0x0001U));
         value = static_cast<std::uint16_t>(value >> 1);
+    }
+    return result;
+}
+
+/**
+ * @brief 按位反转一个 32 位字
+ * @param value 原值
+ * @return 反转后的值
+ */
+constexpr std::uint32_t reflect32(std::uint32_t value)
+{
+    std::uint32_t result = 0;
+    for (int bit = 0; bit < 32; ++bit)
+    {
+        result = (result << 1) | (value & 0x00000001U);
+        value >>= 1;
     }
     return result;
 }
@@ -253,5 +269,78 @@ constexpr std::uint8_t crc8_dji(core::ByteView data)
 constexpr std::uint16_t crc16_modbus(core::ByteView data)
 {
     return crc16_reflected<0x8005, 0xFFFF>(data, 0xFFFF);
+}
+
+/**
+ * @brief 反射式 CRC-32
+ * @tparam Polynomial 多项式,按未反射形式给出,内部自行转换
+ * @tparam Initial 寄存器初值
+ * @tparam XorOut 结果异或值,在最后应用
+ * @param data 待校验数据
+ * @param initial 本段寄存器的起点值,用于分段累加
+ * @return 校验值
+ * @note XorOut 非零时不能把上一段的结果直接当作下一段的初值。
+ */
+template <std::uint32_t Polynomial, std::uint32_t Initial, std::uint32_t XorOut = 0x00000000U>
+constexpr std::uint32_t crc32_reflected(core::ByteView data, std::uint32_t initial = Initial)
+{
+    constexpr std::uint32_t reflected_poly = detail::reflect32(Polynomial);
+    std::uint32_t crc = initial;
+    for (const std::byte raw : data)
+    {
+        crc ^= std::to_integer<std::uint8_t>(raw);
+        for (int bit = 0; bit < 8; ++bit)
+        {
+            crc = (crc & 0x00000001U) ? ((crc >> 1) ^ reflected_poly) : (crc >> 1);
+        }
+    }
+    return crc ^ XorOut;
+}
+
+/**
+ * @brief 正向 CRC-32
+ * @tparam Polynomial 多项式
+ * @tparam Initial 寄存器初值
+ * @tparam XorOut 结果异或值
+ * @param data 待校验数据
+ * @param initial 本段寄存器的起点值
+ * @return 校验值
+ */
+template <std::uint32_t Polynomial, std::uint32_t Initial, std::uint32_t XorOut = 0x00000000U>
+constexpr std::uint32_t crc32_forward(core::ByteView data, std::uint32_t initial = Initial)
+{
+    std::uint32_t crc = initial;
+    for (const std::byte raw : data)
+    {
+        crc ^= static_cast<std::uint32_t>(std::to_integer<std::uint8_t>(raw)) << 24U;
+        for (int bit = 0; bit < 8; ++bit)
+        {
+            crc = (crc & 0x80000000U) ? ((crc << 1) ^ Polynomial) : (crc << 1);
+        }
+    }
+    return crc ^ XorOut;
+}
+
+/**
+ * @brief 标准 CRC-32(ISO-HDLC,与 zlib / 以太网一致)
+ * @param data 待校验数据
+ * @return 校验值
+ * @note 反射,多项式 0x04C11DB7(反射值 0xEDB88320),初值与结果异或均为 0xFFFFFFFF,
+ *       标准校验值 0xCBF43926。
+ */
+constexpr std::uint32_t crc32(core::ByteView data)
+{
+    return crc32_reflected<0x04C11DB7U, 0xFFFFFFFFU, 0xFFFFFFFFU>(data, 0xFFFFFFFFU);
+}
+
+/**
+ * @brief CRC-32/MPEG-2(宇树舵机协议使用)
+ * @param data 待校验数据
+ * @return 校验值
+ * @note 正向,多项式 0x04C11DB7,初值 0xFFFFFFFF,无结果异或,标准校验值 0x0376E6E7。
+ */
+constexpr std::uint32_t crc32_mpeg2(core::ByteView data)
+{
+    return crc32_forward<0x04C11DB7U, 0xFFFFFFFFU>(data, 0xFFFFFFFFU);
 }
 }    // namespace unimux::algorithm

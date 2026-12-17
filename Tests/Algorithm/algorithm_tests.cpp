@@ -970,6 +970,8 @@ constexpr std::array<std::byte, 9> kCheck{
 // 标准校验值,与实现无关
 static_assert(crc16_modbus(ByteView{kCheck}) == 0x4B37);
 static_assert(crc8_dji(ByteView{kCheck}) == 0x0B);
+static_assert(crc32(ByteView{kCheck}) == 0xCBF43926);
+static_assert(crc32_mpeg2(ByteView{kCheck}) == 0x0376E6E7);
 static_assert(sum8(ByteView{kCheck}) == 0xDD);    // 0x31 + ... + 0x39 = 0x1DD
 static_assert(xor8(ByteView{kCheck}) == 0x31);
 static_assert(count_ones(ByteView{kCheck}) == 33);
@@ -983,14 +985,20 @@ void test_crc()
     // 空输入返回初值
     CHECK_EQ(crc8_dji(ByteView{}), std::uint8_t{0xFF});
     CHECK_EQ(crc16_modbus(ByteView{}), std::uint16_t{0xFFFF});
+    CHECK_EQ(crc32(ByteView{}), std::uint32_t{0x00000000});
+    CHECK_EQ(crc32_mpeg2(ByteView{}), std::uint32_t{0xFFFFFFFF});
 
     // 分段计算与一次计算等价(模板实参含逗号,先算到变量再用宏)
     const ByteView head{kCheck.data(), 4};
     const ByteView tail{kCheck.data() + 4, 5};
     const std::uint8_t crc8_partial = crc8_reflected<0x31, 0xFF>(tail, crc8_dji(head));
     const std::uint16_t crc16_partial = crc16_reflected<0x8005, 0xFFFF>(tail, crc16_modbus(head));
+    const std::uint32_t crc32_partial =
+        crc32_forward<0x04C11DB7U, 0xFFFFFFFFU>(tail, crc32_mpeg2(head));
     CHECK_EQ(crc8_partial, crc8_dji(all));
     CHECK_EQ(crc16_partial, crc16_modbus(all));
+    CHECK_EQ(crc32_partial, crc32_mpeg2(all));
+    CHECK(crc32(all) != crc32_mpeg2(all));
 
     // 不同校验方式对同一份数据给出不同结果
     CHECK(crc8_dji(all) != sum8(all));
@@ -1000,6 +1008,8 @@ void test_crc()
     mutated[4] = std::byte{0x00};
     CHECK(crc8_dji(ByteView{mutated}) != crc8_dji(all));
     CHECK(crc16_modbus(ByteView{mutated}) != crc16_modbus(all));
+    CHECK(crc32(ByteView{mutated}) != crc32(all));
+    CHECK(crc32_mpeg2(ByteView{mutated}) != crc32_mpeg2(all));
 
     // 累加和:初值可接续,空输入为初值
     CHECK_EQ(sum8(ByteView{}), std::uint8_t{0x00});

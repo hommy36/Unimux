@@ -13,11 +13,13 @@ last update: 2026-12-06
 ================================================================================
  */
 #include "unimux/device/actuator/motor/unitree_servo.hpp"
+#include "unimux/algorithm/checksum/checksum.hpp"
 #include "unimux/core/units.hpp"
 #include "unimux/core/codec.hpp"
 
 #include <cmath>
 #include <cstddef>
+#include <span>
 
 namespace unimux::device
 {
@@ -27,23 +29,8 @@ constexpr std::uint8_t HEAD_0 = 0xFEU;
 constexpr std::uint8_t HEAD_1 = 0xEEU;
 constexpr std::uint8_t FEEDBACK_HEAD_0 = 0xFCU;
 constexpr std::uint8_t FEEDBACK_HEAD_1 = 0xEEU;
-constexpr std::uint32_t CRC_POLYNOMIAL = 0x04C11DB7U;
 
 // 协议缩放系数(手册中"xx 表示 1"的倒数,均为转子端量)已收进 UnitreeServoType
-std::uint32_t crc32_core(const std::uint8_t *data, std::size_t length) noexcept
-{
-    std::uint32_t crc = 0xFFFFFFFFU;
-    for (std::size_t index = 0U; index < length; ++index)
-    {
-        crc ^= static_cast<std::uint32_t>(data[index]) << 24U;
-        for (std::uint8_t bit = 0U; bit < 8U; ++bit)
-        {
-            crc = (crc & 0x80000000U) != 0U ? (crc << 1U) ^ CRC_POLYNOMIAL : (crc << 1U);
-        }
-    }
-    return crc;
-}
-
 std::int16_t to_int16(float value) noexcept
 {
     if (!std::isfinite(value))
@@ -154,7 +141,9 @@ core::Status UnitreeServo::write_command(std::uint8_t status) noexcept
     core::encode_u16_le(&buffer[12], to_uint16(target_kp_ * config_.type.kp_raw_per_unit));
     core::encode_u16_le(&buffer[14], to_uint16(target_kd_ * config_.type.kd_raw_per_unit));
 
-    core::encode_u32_le(&buffer[16], crc32_core(buffer, 16U));
+    const core::ByteView crc_payload =
+        std::as_bytes(std::span<const std::uint8_t>{buffer, 16U});
+    core::encode_u32_le(&buffer[16], algorithm::crc32_mpeg2(crc_payload));
     // 单总线半双工:必须确认这一帧发完才能转向接收
     return uart_.write_blocking(buffer, sizeof(buffer), core::ms{1});
 }
@@ -196,7 +185,9 @@ bool UnitreeServo::poll(core::TimePoint now) noexcept
 
         const std::uint8_t *frame = &buffer[offset];
         const std::uint32_t expected = core::decode_u32_le(&frame[22]);
-        if (crc32_core(&frame[2], 20U) != expected)
+        const core::ByteView crc_payload =
+            std::as_bytes(std::span<const std::uint8_t>{&frame[2], 20U});
+        if (algorithm::crc32_mpeg2(crc_payload) != expected)
         {
             continue;
         }
