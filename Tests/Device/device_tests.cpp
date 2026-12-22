@@ -33,6 +33,7 @@ last update: 2026-12-01
 #include "unimux/device/display/font_cn_12x12.hpp"
 #include "unimux/device/display/font_cn_16x16.hpp"
 #include "unimux/device/display/mono_oled.hpp"
+#include "unimux/device/display/st7789.hpp"
 #include "unimux/device/power/hkust_power_board.hpp"
 #include "unimux/device/sensor/power/ina226.hpp"
 #include "unimux/device/sensor/motion/bmi088.hpp"
@@ -3189,6 +3190,522 @@ void test_fonts_and_utf8()
     }
 }
 
+class TestBacklightPWM final : public pal::PWMPort
+{
+public:
+    core::Status set_duty_ratio(float ratio) noexcept override
+    {
+        duty = ratio;
+        return core::Ok;
+    }
+    [[nodiscard]] float duty_ratio() const noexcept override
+    {
+        return duty;
+    }
+    core::Status start() noexcept override
+    {
+        running = true;
+        return core::Ok;
+    }
+    core::Status stop() noexcept override
+    {
+        running = false;
+        return core::Ok;
+    }
+    [[nodiscard]] bool is_running() const noexcept override
+    {
+        return running;
+    }
+
+    float duty{0.0f};
+    bool running{false};
+};
+
+class TestST7789SPI final : public pal::SPIPort
+{
+public:
+    explicit TestST7789SPI(const TestDisplayGPIO &gpio, pal::Pin dc_pin) noexcept
+        : gpio_{gpio}, dc_pin_{dc_pin}
+    {
+    }
+
+    void reset_capture() noexcept
+    {
+        cmd_count = 0U;
+        transfer_count = 0U;
+        async_chunks = 0U;
+        data_bytes = 0U;
+    }
+
+    void clear_gram() noexcept
+    {
+        gram_.fill(0U);
+    }
+
+    [[nodiscard]] device::Color565 gram_pixel(std::uint16_t x, std::uint16_t y) const noexcept
+    {
+        return gram_[static_cast<std::size_t>(y) * 240U + x];
+    }
+
+    core::Status transfer(const pal::SPIRequest &request, core::Duration) noexcept override
+    {
+        if (request.segments.empty())
+        {
+            return {core::StatusCode::InvalidArgument, core::Source::Pal};
+        }
+        const pal::SPISegment &seg = request.segments.front();
+        had_cs_seen = had_cs_seen || (request.cs != nullptr);
+        process_bytes(gpio_.read(dc_pin_).value(), false, seg.tx, seg.tx_size);
+        return core::Ok;
+    }
+
+    core::Status submit(const pal::SPIRequest &request,
+                        pal::SPICompletion callback) noexcept override
+    {
+        if (!support_async)
+        {
+            return {core::StatusCode::Unsupported, core::Source::Pal};
+        }
+        if (busy || request.segments.empty())
+        {
+            return {core::StatusCode::Busy, core::Source::Pal};
+        }
+        busy = true;
+        pending_seg = request.segments.front();
+        pending_dc_high = gpio_.read(dc_pin_).value();
+        pending_cb = callback;
+        had_cs_seen = had_cs_seen || (request.cs != nullptr);
+        return core::Ok;
+    }
+
+    bool complete_one(bool in_isr = true, core::Status status = core::Ok) noexcept
+    {
+        if (!busy)
+        {
+            return false;
+        }
+        if (status.is_ok())
+        {
+            process_bytes(pending_dc_high, true, pending_seg.tx, pending_seg.tx_size);
+        }
+        const pal::SPICompletion cb = pending_cb;
+        pending_seg = {};
+        pending_cb = {};
+        busy = false;
+        if (cb.is_valid())
+        {
+            cb(in_isr, status);
+        }
+        return true;
+    }
+
+    std::array<std::uint8_t, 64> cmds{};
+    std::size_t cmd_count{0U};
+    std::size_t transfer_count{0U};
+    std::size_t async_chunks{0U};
+    std::size_t data_bytes{0U};
+    std::uint8_t last_cmd{0U};
+    std::array<std::uint8_t, 4> last_caset{};
+    std::array<std::uint8_t, 4> last_raset{};
+    std::uint8_t last_madctl{0U};
+    std::uint8_t last_colmod{0U};
+    bool had_cs_seen{false};
+    bool support_async{true};
+    bool busy{false};
+
+private:
+    void process_bytes(bool dc_high, bool is_async,
+                       const std::uint8_t *data, std::size_t size) noexcept
+    {
+        ++transfer_count;
+        if (is_async && dc_high && last_cmd == 0x2CU)
+        {
+            ++async_chunks;
+        }
+        if (!dc_high && size >= 1U)
+        {
+            last_cmd = data[0];
+            if (cmd_count < cmds.size())
+            {
+                cmds[cmd_count++] = data[0];
+            }
+            if (last_cmd == 0x2CU)
+            {
+                cursor_x = cur_x0;
+                cursor_y = cur_y0;
+                pixel_hi_pending = false;
+            }
+            return;
+        }
+
+        if (last_cmd == 0x2AU && size == 4U)
+        {
+            std::copy_n(data, 4U, last_caset.begin());
+            cur_x0 = core::decode_u16_be(&data[0]);
+            cur_x1 = core::decode_u16_be(&data[2]);
+        }
+        else if (last_cmd == 0x2BU && size == 4U)
+        {
+            std::copy_n(data, 4U, last_raset.begin());
+            cur_y0 = core::decode_u16_be(&data[0]);
+            cur_y1 = core::decode_u16_be(&data[2]);
+        }
+        else if (last_cmd == 0x36U && size == 1U)
+        {
+            last_madctl = data[0];
+        }
+        else if (last_cmd == 0x3AU && size == 1U)
+        {
+            last_colmod = data[0];
+        }
+        else if (last_cmd == 0x2CU)
+        {
+            data_bytes += size;
+            for (std::size_t i = 0U; i < size; ++i)
+            {
+                if (!pixel_hi_pending)
+                {
+                    pixel_hi = data[i];
+                    pixel_hi_pending = true;
+                }
+                else
+                {
+                    const auto color = static_cast<device::Color565>(
+                        (static_cast<std::uint16_t>(pixel_hi) << 8U) | data[i]);
+                    pixel_hi_pending = false;
+                    if (cursor_x < 240U && cursor_y < 320U)
+                    {
+                        gram_[static_cast<std::size_t>(cursor_y) * 240U + cursor_x] = color;
+                    }
+                    if (cursor_x < cur_x1)
+                    {
+                        ++cursor_x;
+                    }
+                    else
+                    {
+                        cursor_x = cur_x0;
+                        if (cursor_y < cur_y1)
+                        {
+                            ++cursor_y;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    const TestDisplayGPIO &gpio_;
+    pal::Pin dc_pin_;
+    pal::SPISegment pending_seg{};
+    bool pending_dc_high{false};
+    pal::SPICompletion pending_cb{};
+    std::uint16_t cur_x0{0U};
+    std::uint16_t cur_x1{0U};
+    std::uint16_t cur_y0{0U};
+    std::uint16_t cur_y1{0U};
+    std::uint16_t cursor_x{0U};
+    std::uint16_t cursor_y{0U};
+    std::uint8_t pixel_hi{0U};
+    bool pixel_hi_pending{false};
+    static inline std::array<device::Color565, 240U * 320U> gram_{};
+};
+
+void test_st7789()
+{
+    constexpr pal::Pin PIN_CS{0U};
+    constexpr pal::Pin PIN_DC{1U};
+    constexpr pal::Pin PIN_RST{2U};
+    constexpr pal::Pin PIN_BL{3U};
+
+    // 1. color565 工具与调色板
+    CHECK_EQ(static_cast<unsigned>(device::color565::BLACK), 0x0000U);
+    CHECK_EQ(static_cast<unsigned>(device::color565::WHITE), 0xFFFFU);
+    CHECK_EQ(static_cast<unsigned>(device::color565::RED), 0xF800U);
+    CHECK_EQ(static_cast<unsigned>(device::color565::GREEN), 0x07E0U);
+    CHECK_EQ(static_cast<unsigned>(device::color565::BLUE), 0x001FU);
+    CHECK_EQ(static_cast<unsigned>(device::swap_bytes_565(0x1234U)), 0x3412U);
+
+    // 2. 配置校验与未初始化拦截
+    {
+        TestDisplayGPIO gpio;
+        TestST7789SPI spi{gpio, PIN_DC};
+        device::ST7789 missing_dc{spi, gpio, {device::ST7789_240X240, device::ST7789Rotation::Deg0, PIN_CS, pal::NO_PIN}};
+        CHECK_EQ(static_cast<unsigned>(missing_dc.init().code),
+                 static_cast<unsigned>(core::StatusCode::InvalidArgument));
+
+        device::ST7789Config bad_panel_cfg{};
+        bad_panel_cfg.dc = PIN_DC;
+        bad_panel_cfg.panel = {240U, 240U, 10U, 0U, true, false};
+        device::ST7789 bad_panel{spi, gpio, bad_panel_cfg};
+        CHECK_EQ(static_cast<unsigned>(bad_panel.init().code),
+                 static_cast<unsigned>(core::StatusCode::InvalidArgument));
+
+        device::ST7789Config bad_chunk_cfg{};
+        bad_chunk_cfg.dc = PIN_DC;
+        bad_chunk_cfg.max_dma_chunk = 255U;    // 非偶数
+        device::ST7789 bad_chunk{spi, gpio, bad_chunk_cfg};
+        CHECK_EQ(static_cast<unsigned>(bad_chunk.init().code),
+                 static_cast<unsigned>(core::StatusCode::InvalidArgument));
+
+        device::ST7789 uninit{spi, gpio, {device::ST7789_240X240, device::ST7789Rotation::Deg0, PIN_CS, PIN_DC}};
+        CHECK(!uninit.is_initialized());
+        CHECK_EQ(static_cast<unsigned>(uninit.fill_screen(device::color565::BLACK).code),
+                 static_cast<unsigned>(core::StatusCode::NotInitialized));
+        CHECK_EQ(static_cast<unsigned>(uninit.set_backlight(true).code),
+                 static_cast<unsigned>(core::StatusCode::Unsupported));
+    }
+
+    // 3. 初始化序列、RST 延时、无 CS 模式与 GPIO 背光(含低有效)
+    {
+        TestDisplayClock clock;
+        TestDisplayGPIO gpio;
+        TestST7789SPI spi{gpio, PIN_DC};
+
+        device::ST7789Config cfg{};
+        cfg.panel = device::ST7789_240X240;
+        cfg.cs = pal::NO_PIN;
+        cfg.dc = PIN_DC;
+        cfg.rst = PIN_RST;
+        cfg.bl = PIN_BL;
+        cfg.bl_active_high = false;
+
+        device::ST7789 lcd{spi, gpio, cfg, &clock};
+        CHECK(lcd.init().is_ok());
+        CHECK(lcd.is_initialized());
+        CHECK(!spi.had_cs_seen);
+        // RST(10+120) + SWRESET(150) + SLPOUT(120) = 400 ms
+        CHECK(clock.current == core::TimePoint{core::ms{400}});
+        CHECK(gpio.states[PIN_RST.raw]);
+        // 低有效背光初始化完成后点亮 -> false
+        CHECK(!gpio.states[PIN_BL.raw]);
+        CHECK(lcd.set_backlight(false).is_ok());
+        CHECK(gpio.states[PIN_BL.raw]);
+
+        CHECK_EQ(static_cast<unsigned>(spi.cmds[0]), 0x01U);    // SWRESET
+        CHECK_EQ(static_cast<unsigned>(spi.cmds[1]), 0x11U);    // SLPOUT
+        CHECK_EQ(static_cast<unsigned>(spi.cmds[2]), 0x3AU);    // COLMOD
+        CHECK_EQ(static_cast<unsigned>(spi.last_colmod), 0x55U);
+        CHECK_EQ(static_cast<unsigned>(spi.cmds[3]), 0x36U);    // MADCTL
+        CHECK_EQ(static_cast<unsigned>(spi.last_madctl), 0x00U);
+        CHECK_EQ(static_cast<unsigned>(spi.cmds[4]), 0x21U);    // INVON
+        CHECK_EQ(static_cast<unsigned>(spi.cmds[5]), 0x13U);    // NORON
+        CHECK_EQ(static_cast<unsigned>(spi.cmds[6]), 0x29U);    // DISPON
+    }
+
+    // 4. 旋转与硬件偏移换算 (240x240 与 135x240) + PWM 背光
+    {
+        TestDisplayGPIO gpio;
+        TestBacklightPWM pwm;
+        TestST7789SPI spi{gpio, PIN_DC};
+
+        device::ST7789Config cfg{};
+        cfg.panel = device::ST7789_240X240;
+        cfg.cs = PIN_CS;
+        cfg.dc = PIN_DC;
+        device::ST7789 lcd240{spi, gpio, cfg, nullptr, &pwm};
+        CHECK(lcd240.init().is_ok());
+        CHECK(pwm.running);
+        CHECK(std::fabs(pwm.duty - 1.0f) < 1.0e-5f);
+        CHECK(lcd240.set_brightness(0.4f).is_ok());
+        CHECK(std::fabs(pwm.duty - 0.4f) < 1.0e-5f);
+        CHECK(lcd240.set_brightness(0.0f).is_ok());
+        CHECK(!pwm.running);
+
+        CHECK(lcd240.set_rotation(device::ST7789Rotation::Deg180).is_ok());
+        CHECK_EQ(static_cast<unsigned>(lcd240.offset_x()), 0U);
+        CHECK_EQ(static_cast<unsigned>(lcd240.offset_y()), 80U);
+        CHECK_EQ(static_cast<unsigned>(spi.last_madctl), 0xC0U);
+
+        CHECK(lcd240.set_rotation(device::ST7789Rotation::Deg270).is_ok());
+        CHECK_EQ(static_cast<unsigned>(lcd240.offset_x()), 80U);
+        CHECK_EQ(static_cast<unsigned>(lcd240.offset_y()), 0U);
+        CHECK_EQ(static_cast<unsigned>(spi.last_madctl), 0xA0U);
+
+        // 135x240 四向偏移
+        cfg.panel = device::ST7789_135X240;
+        device::ST7789 lcd135{spi, gpio, cfg};
+        CHECK(lcd135.init().is_ok());
+        CHECK_EQ(static_cast<unsigned>(lcd135.width()), 135U);
+        CHECK_EQ(static_cast<unsigned>(lcd135.height()), 240U);
+        CHECK_EQ(static_cast<unsigned>(lcd135.offset_x()), 52U);
+        CHECK_EQ(static_cast<unsigned>(lcd135.offset_y()), 40U);
+
+        CHECK(lcd135.set_rotation(device::ST7789Rotation::Deg90).is_ok());
+        CHECK_EQ(static_cast<unsigned>(lcd135.width()), 240U);
+        CHECK_EQ(static_cast<unsigned>(lcd135.height()), 135U);
+        CHECK_EQ(static_cast<unsigned>(lcd135.offset_x()), 40U);
+        CHECK_EQ(static_cast<unsigned>(lcd135.offset_y()), 53U);
+        CHECK(lcd135.set_window(0U, 0U, 9U, 4U).is_ok());
+        CHECK_EQ(static_cast<unsigned>(core::decode_u16_be(&spi.last_caset[0])), 40U);
+        CHECK_EQ(static_cast<unsigned>(core::decode_u16_be(&spi.last_caset[2])), 49U);
+        CHECK_EQ(static_cast<unsigned>(core::decode_u16_be(&spi.last_raset[0])), 53U);
+        CHECK_EQ(static_cast<unsigned>(core::decode_u16_be(&spi.last_raset[2])), 57U);
+
+        CHECK(lcd135.set_rotation(device::ST7789Rotation::Deg180).is_ok());
+        CHECK_EQ(static_cast<unsigned>(lcd135.offset_x()), 53U);
+        CHECK_EQ(static_cast<unsigned>(lcd135.offset_y()), 40U);
+
+        CHECK(lcd135.set_rotation(device::ST7789Rotation::Deg270).is_ok());
+        CHECK_EQ(static_cast<unsigned>(lcd135.offset_x()), 40U);
+        CHECK_EQ(static_cast<unsigned>(lcd135.offset_y()), 52U);
+    }
+
+    // 5. 同步像素推送、几何绘图与中英文彩字渲染
+    {
+        TestDisplayGPIO gpio;
+        TestST7789SPI spi{gpio, PIN_DC};
+        spi.clear_gram();
+
+        device::ST7789 lcd{spi, gpio, {device::ST7789_240X240, device::ST7789Rotation::Deg0, PIN_CS, PIN_DC}};
+        CHECK(lcd.init().is_ok());
+
+        // push_pixels 主机小端 -> SPI 大端校验
+        const std::array<device::Color565, 4> patch{
+            device::color565::RED, device::color565::GREEN,
+            device::color565::BLUE, device::color565::YELLOW};
+        CHECK(lcd.push_pixels(10U, 20U, 2U, 2U, patch).is_ok());
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(10U, 20U)), static_cast<unsigned>(device::color565::RED));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(11U, 20U)), static_cast<unsigned>(device::color565::GREEN));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(10U, 21U)), static_cast<unsigned>(device::color565::BLUE));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(11U, 21U)), static_cast<unsigned>(device::color565::YELLOW));
+
+        // 几何绘图: fill_rect / draw_rect / draw_circle / fill_circle / progress_bar
+        CHECK(lcd.fill_rect(0, 0, 20, 10, device::color565::CYAN).is_ok());
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(5U, 5U)), static_cast<unsigned>(device::color565::CYAN));
+        CHECK(lcd.draw_rect(30, 30, 10, 8, device::color565::WHITE).is_ok());
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(30U, 30U)), static_cast<unsigned>(device::color565::WHITE));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(39U, 37U)), static_cast<unsigned>(device::color565::WHITE));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(35U, 34U)), 0U);
+
+        CHECK(lcd.draw_circle(60, 60, 5, device::color565::ORANGE).is_ok());
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(65U, 60U)), static_cast<unsigned>(device::color565::ORANGE));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(60U, 60U)), 0U);
+
+        CHECK(lcd.fill_circle(80, 60, 4, device::color565::MAGENTA).is_ok());
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(80U, 60U)), static_cast<unsigned>(device::color565::MAGENTA));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(84U, 60U)), static_cast<unsigned>(device::color565::MAGENTA));
+
+        CHECK(lcd.draw_progress_bar(0, 80, 22, 6, 0.5f,
+                                    device::color565::GREEN, device::color565::DARK_GRAY,
+                                    device::color565::WHITE).is_ok());
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(0U, 80U)), static_cast<unsigned>(device::color565::WHITE));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(2U, 82U)), static_cast<unsigned>(device::color565::GREEN));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(19U, 82U)), static_cast<unsigned>(device::color565::DARK_GRAY));
+
+        // 英文 FONT_6X8 与中文 UTF-8 FONT_CN_12X12 混排
+        spi.clear_gram();
+        CHECK(lcd.draw_text(0, 100, "A", device::FONT_6X8,
+                            device::color565::WHITE, device::color565::NAVY, true).is_ok());
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(0U, 100U)), static_cast<unsigned>(device::color565::NAVY));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(0U, 101U)), static_cast<unsigned>(device::color565::WHITE));
+
+        // "电:5"
+        CHECK(lcd.draw_text(0, 120, "\xE7\x94\xB5:5", device::FONT_CN_12X12,
+                            device::color565::YELLOW, device::color565::BLACK, true).is_ok());
+        bool found_yellow = false;
+        for (std::uint16_t y = 120U; y < 132U; ++y)
+        {
+            for (std::uint16_t x = 0U; x < 12U; ++x)
+            {
+                if (spi.gram_pixel(x, y) == device::color565::YELLOW)
+                {
+                    found_yellow = true;
+                }
+            }
+        }
+        CHECK(found_yellow);
+
+        // 缺字 U+2603 空心框
+        spi.clear_gram();
+        std::uint8_t adv = 0U;
+        CHECK(lcd.draw_codepoint(0, 0, 0x2603U, device::FONT_CN_12X12,
+                                 device::color565::RED, device::color565::BLACK, true, &adv).is_ok());
+        CHECK_EQ(static_cast<unsigned>(adv), 12U);
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(1U, 1U)), static_cast<unsigned>(device::color565::RED));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(6U, 6U)), static_cast<unsigned>(device::color565::BLACK));
+    }
+
+    // 6. 异步分片链式 DMA (push_pixels_be_async 与 push_pixels_async)
+    {
+        TestDisplayGPIO gpio;
+        TestST7789SPI spi{gpio, PIN_DC};
+        spi.clear_gram();
+
+        device::ST7789Config cfg{};
+        cfg.panel = device::ST7789_240X240;
+        cfg.cs = PIN_CS;
+        cfg.dc = PIN_DC;
+        cfg.max_dma_chunk = 16U;    // 强制分成多片验证链式 DMA
+        device::ST7789 lcd{spi, gpio, cfg};
+        CHECK(lcd.init().is_ok());
+        spi.reset_capture();
+
+        std::array<std::uint8_t, 40U> be_buf{};    // 20 像素 = 40 字节 -> 16 + 16 + 8 三片
+        for (std::size_t i = 0U; i < 20U; ++i)
+        {
+            const device::Color565 c = (i & 1U) == 0U ? device::color565::RED : device::color565::BLUE;
+            core::encode_u16_be(&be_buf[i * 2U], c);
+        }
+
+        bool done = false;
+        bool in_isr_seen = false;
+        core::Status done_status{core::StatusCode::Unknown, core::Source::Device};
+        struct AsyncCtx
+        {
+            bool *done;
+            bool *in_isr;
+            core::Status *st;
+        } ctx{&done, &in_isr_seen, &done_status};
+
+        CHECK(lcd.push_pixels_be_async(
+            0U, 0U, 10U, 2U, be_buf,
+            device::ST7789Completion{[&ctx](bool in_isr, core::Status st) noexcept
+                                     {
+                                         *ctx.done = true;
+                                         *ctx.in_isr = in_isr;
+                                         *ctx.st = st;
+                                     }}).is_ok());
+        CHECK(lcd.is_busy());
+        // 在途期间拒绝并发同步/异步
+        CHECK_EQ(static_cast<unsigned>(lcd.fill_screen(device::color565::BLACK).code),
+                 static_cast<unsigned>(core::StatusCode::Busy));
+
+        // 5 拍窗口命令(CASET cmd/data, RASET cmd/data, RAMWR cmd) + 3 片像素数据 = 8 次完成
+        for (int step = 0; step < 8; ++step)
+        {
+            CHECK(lcd.is_busy());
+            CHECK(spi.complete_one(true, core::Ok));
+        }
+        CHECK(!lcd.is_busy());
+        CHECK(done);
+        CHECK(in_isr_seen);
+        CHECK(done_status.is_ok());
+        CHECK_EQ(spi.async_chunks, 3U);
+        CHECK_EQ(spi.data_bytes, 40U);
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(0U, 0U)), static_cast<unsigned>(device::color565::RED));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(1U, 0U)), static_cast<unsigned>(device::color565::BLUE));
+        CHECK_EQ(static_cast<unsigned>(spi.gram_pixel(9U, 1U)), static_cast<unsigned>(device::color565::BLUE));
+
+        // push_pixels_async (主机序交换 + 错误中止)
+        std::array<device::Color565, 10U> host_pixels{};
+        host_pixels.fill(device::color565::GREEN);
+        done = false;
+        CHECK(lcd.push_pixels_async(
+            0U, 2U, 10U, 1U, host_pixels,
+            device::ST7789Completion{[&ctx](bool in_isr, core::Status st) noexcept
+                                     {
+                                         *ctx.done = true;
+                                         *ctx.in_isr = in_isr;
+                                         *ctx.st = st;
+                                     }}).is_ok());
+        // 第 1 拍失败立即结束回调并清 busy
+        CHECK(spi.complete_one(true, {core::StatusCode::PlatformError, core::Source::Pal}));
+        CHECK(!lcd.is_busy());
+        CHECK(done);
+        CHECK(!done_status.is_ok());
+    }
+}
+
 int main()
 {
     TEST_SECTION("DBUS");
@@ -3230,5 +3747,7 @@ int main()
     test_ina226();
     TEST_SECTION("Fonts & UTF-8");
     test_fonts_and_utf8();
+    TEST_SECTION("ST7789");
+    test_st7789();
     return thmtest::summary();
 }

@@ -349,8 +349,11 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     }
 
     const SPISegment &segment = request.segments.front();
+    const bool is_tx_only =
+        (segment.rx == nullptr && segment.rx_size == 0U &&
+         segment.tx != nullptr && segment.tx_size > 0U);
     const std::size_t clock = segment.tx_size > segment.rx_size ? segment.tx_size : segment.rx_size;
-    if (clock == 0U || clock > DMA_STAGE_SIZE)
+    if (clock == 0U || clock > (is_tx_only ? MAX_HAL_SIZE : DMA_STAGE_SIZE))
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
@@ -360,12 +363,13 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
     {
         return {StatusCode::InvalidArgument, Source::Pal};
     }
-    if (slot_ >= MAX_INSTANCES || handle_.hdmatx == nullptr || handle_.hdmarx == nullptr)
+    if (slot_ >= MAX_INSTANCES || handle_.hdmatx == nullptr ||
+        (!is_tx_only && handle_.hdmarx == nullptr))
     {
         return {StatusCode::Unsupported, Source::Pal};
     }
     // 允许在中断里提交:这条路径没有 HAL_GetTick() 等待,只有寄存器写入与
-    // HAL_SPI_TransmitReceive_DMA(HAL 内部 __HAL_LOCK 判忙即返回,不自旋)。
+    // HAL_SPI_Transmit*_DMA(HAL 内部 __HAL_LOCK 判忙即返回,不自旋)。
     // 也允许在完成回调里再提交下一次传输——finish_dma 在 fire 用户回调之前
     // 已经把 state_ 归 Idle、done_callback_ 清空,所以链式提交是安全的。
     // 总线上已有事务时由 claim() 返回 Busy 兜底,不需要在这里按上下文拒绝。
@@ -387,34 +391,59 @@ core::Status STM32SPI::submit(const SPIRequest &request, SPICompletion callback)
         return {StatusCode::Busy, Source::Pal};
     }
 
-    std::uint8_t *tx_stage = dma_tx[slot_];
-    std::uint8_t *rx_stage = dma_rx[slot_];
-
-    // 发送缓冲不足时补 0xFF,把短缓冲拉齐到时钟长度。
-    if (segment.tx != nullptr && segment.tx_size > 0U)
-    {
-        std::memcpy(tx_stage, segment.tx, segment.tx_size);
-        if (segment.tx_size < clock)
-        {
-            std::memset(tx_stage + segment.tx_size, READ_FILL, clock - segment.tx_size);
-        }
-    }
-    else
-    {
-        std::memset(tx_stage, READ_FILL, clock);
-    }
-    cache_clean(tx_stage, clock);
-    // 接收前失效缓存,避免旧脏行在 DMA 写入后被回写覆盖。
-    cache_invalidate(rx_stage, clock);
-
     active_segment_ = segment;
     active_size_ = clock;
     done_callback_ = callback;
     cs_ = request.cs;
 
-    select_cs();
-    const HAL_StatusTypeDef dma_status = HAL_SPI_TransmitReceive_DMA(
-        &handle_, tx_stage, rx_stage, static_cast<std::uint16_t>(clock));
+    HAL_StatusTypeDef dma_status = HAL_ERROR;
+    if (is_tx_only)
+    {
+        if (segment.tx_size <= DMA_STAGE_SIZE)
+        {
+            std::uint8_t *tx_stage = dma_tx[slot_];
+            std::memcpy(tx_stage, segment.tx, segment.tx_size);
+            cache_clean(tx_stage, segment.tx_size);
+            select_cs();
+            dma_status = HAL_SPI_Transmit_DMA(
+                &handle_, tx_stage, static_cast<std::uint16_t>(segment.tx_size));
+        }
+        else
+        {
+            // 大块纯写零拷贝直推:调用方保证源缓冲区位于 DMA 可访问内存(非 DTCMRAM)
+            cache_clean(segment.tx, segment.tx_size);
+            select_cs();
+            dma_status = HAL_SPI_Transmit_DMA(
+                &handle_, const_cast<std::uint8_t *>(segment.tx),
+                static_cast<std::uint16_t>(segment.tx_size));
+        }
+    }
+    else
+    {
+        std::uint8_t *tx_stage = dma_tx[slot_];
+        std::uint8_t *rx_stage = dma_rx[slot_];
+
+        // 发送缓冲不足时补 0xFF,把短缓冲拉齐到时钟长度。
+        if (segment.tx != nullptr && segment.tx_size > 0U)
+        {
+            std::memcpy(tx_stage, segment.tx, segment.tx_size);
+            if (segment.tx_size < clock)
+            {
+                std::memset(tx_stage + segment.tx_size, READ_FILL, clock - segment.tx_size);
+            }
+        }
+        else
+        {
+            std::memset(tx_stage, READ_FILL, clock);
+        }
+        cache_clean(tx_stage, clock);
+        // 接收前失效缓存,避免旧脏行在 DMA 写入后被回写覆盖。
+        cache_invalidate(rx_stage, clock);
+
+        select_cs();
+        dma_status = HAL_SPI_TransmitReceive_DMA(
+            &handle_, tx_stage, rx_stage, static_cast<std::uint16_t>(clock));
+    }
     if (dma_status != HAL_OK)
     {
         deselect_cs();
@@ -564,6 +593,11 @@ void STM32SPI::dispatch_error(SPI_HandleTypeDef *handle) noexcept
     }
 }
 }    // namespace unimux::pal::stm32
+
+extern "C" void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)    // NOLINT
+{
+    unimux::pal::stm32::STM32SPI::dispatch_complete(hspi);
+}
 
 extern "C" void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)    // NOLINT
 {

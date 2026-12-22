@@ -25,11 +25,15 @@ namespace unimux::pal::stm32
 /**
  * @brief STM32 HAL 的 SPI 实现。
  * @note MX_SPIx_Init 和片选引脚的输出配置都必须在调用前完成。
+ * @note submit() 支持两种 DMA 路径:
+ *       - 纯写(rx == nullptr && rx_size == 0): 走 HAL_SPI_Transmit_DMA,无需配置 RX DMA;
+ *         <= DMA_STAGE_SIZE 拷入 .dma_buffer 暂存(兼容 DTCMRAM),257..65535 B 零拷贝直推(源缓冲须 DMA 可达)。
+ *       - 全双工/纯读: 走 HAL_SPI_TransmitReceive_DMA,要求 TX+RX DMA,单次上限 DMA_STAGE_SIZE。
  */
 class STM32SPI final : public SPIPort
 {
 public:
-    static constexpr std::size_t DMA_STAGE_SIZE = 256U;    ///< DMA 分块上限,超过就拆成多块独立传输
+    static constexpr std::size_t DMA_STAGE_SIZE = 256U;    ///< 全双工/纯写暂存区上限(字节)
 
     /**
      * @brief 构造函数。

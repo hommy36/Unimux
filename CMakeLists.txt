@@ -160,6 +160,7 @@ add_library(unimux_device STATIC
         device/sensor/power/xd_power_meter.cpp
         device/power/hkust_power_board.cpp
         device/display/mono_oled.cpp
+        device/display/st7789.cpp
         device/display/font_6x12.cpp
         device/display/font_8x16.cpp
         device/display/font_12x24.cpp
