@@ -1,6 +1,7 @@
 // Core 层验证:尺寸与不变量在编译期检查,行为在运行期检查。
 #include "unimux/core/bytes.hpp"
 #include "unimux/core/callback.hpp"
+#include "unimux/core/codec.hpp"
 #include "unimux/core/event_hook.hpp"
 #include "unimux/core/latest_value.hpp"
 #include "unimux/core/lockable.hpp"
@@ -11,7 +12,9 @@
 #include "unimux/core/time.hpp"
 #include "unimux/core/units.hpp"
 
+#include <array>
 #include <atomic>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
@@ -732,6 +735,107 @@ void test_latest_value()
     }
 }
 
+// ---------- codec ----------
+
+void test_codec()
+{
+    constexpr std::array<std::uint8_t, 4> kOneF32LE{0x00U, 0x00U, 0x80U, 0x3FU};
+    constexpr std::array<std::uint8_t, 4> kOneF32BE{0x3FU, 0x80U, 0x00U, 0x00U};
+    constexpr std::array<std::uint8_t, 8> kOneF64LE{0x00U, 0x00U, 0x00U, 0x00U,
+                                                    0x00U, 0x00U, 0xF0U, 0x3FU};
+    constexpr std::array<std::uint8_t, 8> kOneF64BE{0x3FU, 0xF0U, 0x00U, 0x00U,
+                                                    0x00U, 0x00U, 0x00U, 0x00U};
+    static_assert(decode_f32_le(kOneF32LE.data()) == 1.0f);
+    static_assert(decode_f32_be(kOneF32BE.data()) == 1.0f);
+    static_assert(decode_f64_le(kOneF64LE.data()) == 1.0);
+    static_assert(decode_f64_be(kOneF64BE.data()) == 1.0);
+
+    // u32_be / u64_le / u64_be
+    {
+        std::array<std::uint8_t, 4> u32_buf{};
+        encode_u32_be(u32_buf.data(), 0x12345678U);
+        CHECK_EQ(static_cast<unsigned>(u32_buf[0]), 0x12U);
+        CHECK_EQ(static_cast<unsigned>(u32_buf[1]), 0x34U);
+        CHECK_EQ(static_cast<unsigned>(u32_buf[2]), 0x56U);
+        CHECK_EQ(static_cast<unsigned>(u32_buf[3]), 0x78U);
+        CHECK_EQ(decode_u32_be(u32_buf.data()), 0x12345678U);
+
+        constexpr std::uint64_t kU64 = 0x0123456789ABCDEFULL;
+        std::array<std::uint8_t, 8> u64_le{};
+        std::array<std::uint8_t, 8> u64_be{};
+        encode_u64_le(u64_le.data(), kU64);
+        encode_u64_be(u64_be.data(), kU64);
+        CHECK_EQ(static_cast<unsigned>(u64_le[0]), 0xEFU);
+        CHECK_EQ(static_cast<unsigned>(u64_le[7]), 0x01U);
+        CHECK_EQ(static_cast<unsigned>(u64_be[0]), 0x01U);
+        CHECK_EQ(static_cast<unsigned>(u64_be[7]), 0xEFU);
+        CHECK_EQ(decode_u64_le(u64_le.data()), kU64);
+        CHECK_EQ(decode_u64_be(u64_be.data()), kU64);
+    }
+
+    // f32 小端/大端已知 IEEE-754 字节序列
+    {
+        constexpr std::array<std::uint8_t, 4> k25_5LE{0x00U, 0x00U, 0xCCU, 0x41U};
+        constexpr std::array<std::uint8_t, 4> k25_5BE{0x41U, 0xCCU, 0x00U, 0x00U};
+        constexpr std::array<std::uint8_t, 4> kNeg12_5LE{0x00U, 0x00U, 0x48U, 0xC1U};
+        constexpr std::array<std::uint8_t, 4> kNeg12_5BE{0xC1U, 0x48U, 0x00U, 0x00U};
+
+        CHECK(decode_f32_le(kOneF32LE.data()) == 1.0f);
+        CHECK(decode_f32_be(kOneF32BE.data()) == 1.0f);
+        CHECK(decode_f32_le(k25_5LE.data()) == 25.5f);
+        CHECK(decode_f32_be(k25_5BE.data()) == 25.5f);
+        CHECK(decode_f32_le(kNeg12_5LE.data()) == -12.5f);
+        CHECK(decode_f32_be(kNeg12_5BE.data()) == -12.5f);
+
+        // 非对齐偏移读写 (buf + 1)
+        std::array<std::uint8_t, 6> unaligned{};
+        encode_f32_le(unaligned.data() + 1U, 25.5f);
+        CHECK(unaligned[1] == 0x00U && unaligned[2] == 0x00U &&
+              unaligned[3] == 0xCCU && unaligned[4] == 0x41U);
+        CHECK(decode_f32_le(unaligned.data() + 1U) == 25.5f);
+
+        encode_f32_be(unaligned.data() + 1U, -12.5f);
+        CHECK(unaligned[1] == 0xC1U && unaligned[2] == 0x48U &&
+              unaligned[3] == 0x00U && unaligned[4] == 0x00U);
+        CHECK(decode_f32_be(unaligned.data() + 1U) == -12.5f);
+
+        // -0.0f 符号位、+Inf 与 quiet NaN 位模式往返
+        std::array<std::uint8_t, 4> special{};
+        encode_f32_le(special.data(), -0.0f);
+        CHECK_EQ(std::bit_cast<std::uint32_t>(decode_f32_le(special.data())), 0x80000000U);
+        encode_f32_be(special.data(), -0.0f);
+        CHECK_EQ(std::bit_cast<std::uint32_t>(decode_f32_be(special.data())), 0x80000000U);
+
+        const float pos_inf = std::bit_cast<float>(0x7F800000U);
+        encode_f32_le(special.data(), pos_inf);
+        CHECK_EQ(std::bit_cast<std::uint32_t>(decode_f32_le(special.data())), 0x7F800000U);
+        encode_f32_be(special.data(), pos_inf);
+        CHECK_EQ(std::bit_cast<std::uint32_t>(decode_f32_be(special.data())), 0x7F800000U);
+
+        const float qnan = std::bit_cast<float>(0x7FC00000U);
+        encode_f32_le(special.data(), qnan);
+        CHECK_EQ(std::bit_cast<std::uint32_t>(decode_f32_le(special.data())), 0x7FC00000U);
+        encode_f32_be(special.data(), qnan);
+        CHECK_EQ(std::bit_cast<std::uint32_t>(decode_f32_be(special.data())), 0x7FC00000U);
+    }
+
+    // f64 小端/大端已知值与往返
+    {
+        CHECK(decode_f64_le(kOneF64LE.data()) == 1.0);
+        CHECK(decode_f64_be(kOneF64BE.data()) == 1.0);
+
+        constexpr double kSample = -123.456;
+        std::array<std::uint8_t, 10> buf{};
+        encode_f64_le(buf.data() + 1U, kSample);
+        CHECK_EQ(std::bit_cast<std::uint64_t>(decode_f64_le(buf.data() + 1U)),
+                 std::bit_cast<std::uint64_t>(kSample));
+
+        encode_f64_be(buf.data() + 1U, kSample);
+        CHECK_EQ(std::bit_cast<std::uint64_t>(decode_f64_be(buf.data() + 1U)),
+                 std::bit_cast<std::uint64_t>(kSample));
+    }
+}
+
 int main()
 {
     TEST_SECTION("status");
@@ -753,5 +857,7 @@ int main()
     test_lockable();
     TEST_SECTION("latest value");
     test_latest_value();
+    TEST_SECTION("codec");
+    test_codec();
     return thmtest::summary();
 }

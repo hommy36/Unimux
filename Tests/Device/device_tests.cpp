@@ -37,6 +37,7 @@ last update: 2026-12-01
 #include "unimux/device/power/hkust_power_board.hpp"
 #include "unimux/device/sensor/power/ina226.hpp"
 #include "unimux/device/sensor/motion/bmi088.hpp"
+#include "unimux/device/sensor/motion/examen_ahrs.hpp"
 #include "unimux/device/sensor/motion/icm45686.hpp"
 #include "unimux/device/sensor/motion/motion.hpp"
 #include "unimux/device/sensor/motion/motion_collector.hpp"
@@ -3706,6 +3707,523 @@ void test_st7789()
     }
 }
 
+void test_examen_ahrs()
+{
+    auto near = [](float a, float b, float eps) noexcept -> bool
+    {
+        return std::fabs(a - b) <= eps;
+    };
+
+    auto make_uart_frame = [](std::uint8_t type,
+                              std::span<const std::uint8_t> payload) noexcept
+    {
+        std::array<std::uint8_t, 32> frame{};
+        frame[0] = 0x36U;
+        frame[1] = 0xAFU;
+        frame[2] = type;
+        std::copy(payload.begin(), payload.end(), frame.begin() + 3U);
+        const std::size_t body_len = 3U + payload.size();
+        frame[body_len] = device::ExamenAHRS::compute_crc8({frame.data(), body_len});
+        return std::pair<std::array<std::uint8_t, 32>, std::size_t>{frame, body_len + 1U};
+    };
+
+    struct ExamenTestUART final : public pal::UARTPort
+    {
+        core::Status write(const std::uint8_t *bytes, std::size_t size) noexcept override
+        {
+            if (tx_count < tx.size())
+            {
+                tx_size[tx_count] = std::min(size, tx[tx_count].size());
+                std::copy_n(bytes, tx_size[tx_count], tx[tx_count].begin());
+            }
+            ++tx_count;
+            return core::Ok;
+        }
+
+        core::Status write_blocking(const std::uint8_t *bytes, std::size_t size,
+                                    core::Duration) noexcept override
+        {
+            return write(bytes, size);
+        }
+
+        std::size_t tx_pending() const noexcept override { return 0U; }
+
+        core::Result<std::size_t> read(std::uint8_t *out, std::size_t capacity) noexcept override
+        {
+            const std::size_t avail = read_available();
+            if (avail == 0U)
+            {
+                return core::Status{core::StatusCode::NotReady, core::Source::Pal};
+            }
+            const std::size_t count = std::min(capacity, avail);
+            std::copy_n(rx.begin() + rx_pos, count, out);
+            rx_pos += count;
+            return count;
+        }
+
+        core::Result<std::size_t> peek(std::uint8_t *out, std::size_t capacity) const noexcept override
+        {
+            const std::size_t count = std::min(capacity, read_available());
+            std::copy_n(rx.begin() + rx_pos, count, out);
+            return count;
+        }
+
+        void consume(std::size_t count) noexcept override
+        {
+            rx_pos = std::min(rx_len, rx_pos + count);
+        }
+
+        std::size_t read_available() const noexcept override { return rx_len - rx_pos; }
+
+        void push_rx(std::span<const std::uint8_t> bytes) noexcept
+        {
+            const std::size_t copy_n = std::min(bytes.size(), rx.size() - rx_len);
+            std::copy_n(bytes.data(), copy_n, rx.begin() + rx_len);
+            rx_len += copy_n;
+        }
+
+        void clear_tx() noexcept { tx_count = 0U; }
+
+        std::array<std::uint8_t, 256> rx{};
+        std::size_t rx_pos{0U};
+        std::size_t rx_len{0U};
+        std::array<std::array<std::uint8_t, 16>, 16> tx{};
+        std::array<std::size_t, 16> tx_size{};
+        std::size_t tx_count{0U};
+    };
+
+    struct ExamenTestCAN final : public pal::CANPort
+    {
+        core::Status send(const pal::CANFrame &frame, core::Duration) noexcept override
+        {
+            if (tx_count < tx.size())
+            {
+                tx[tx_count] = frame;
+            }
+            ++tx_count;
+            return core::Ok;
+        }
+
+        core::Result<pal::CANFrame> receive() noexcept override
+        {
+            return core::Status{core::StatusCode::NotReady, core::Source::Pal};
+        }
+
+        bool is_bus_ok() const noexcept override { return true; }
+
+        void clear_tx() noexcept { tx_count = 0U; }
+
+        std::array<pal::CANFrame, 16> tx{};
+        std::size_t tx_count{0U};
+    };
+
+    auto check_bytes = [](const std::uint8_t *actual, std::size_t actual_len,
+                          std::span<const std::uint8_t> expected) noexcept
+    {
+        CHECK_EQ(actual_len, expected.size());
+        for (std::size_t i = 0U; i < std::min(actual_len, expected.size()); ++i)
+        {
+            CHECK_EQ(static_cast<unsigned>(actual[i]), static_cast<unsigned>(expected[i]));
+        }
+    };
+
+    // 1. PDF 官方 9 条 CRC8 黄金命令向量
+    {
+        const std::array<std::uint8_t, 8> g1{0x36, 0xAF, 0x90, 0xA2, 0x80, 0x0C, 0x01, 0x8C};
+        const std::array<std::uint8_t, 5> g2{0x36, 0xAF, 0x91, 0x00, 0x04};
+        const std::array<std::uint8_t, 5> g3{0x36, 0xAF, 0x91, 0x01, 0x5A};
+        const std::array<std::uint8_t, 5> g4{0x36, 0xAF, 0x91, 0x02, 0xB8};
+        const std::array<std::uint8_t, 5> g5{0x36, 0xAF, 0x92, 0x01, 0x0F};
+        const std::array<std::uint8_t, 6> g6{0x36, 0xAF, 0x94, 0x00, 0x00, 0x54};
+        const std::array<std::uint8_t, 5> g7{0x36, 0xAF, 0x96, 0x00, 0x6A};
+        const std::array<std::uint8_t, 8> g8{0x36, 0xAF, 0x90, 0xA9, 0x01, 0x00, 0x01, 0x9C};
+        const std::array<std::uint8_t, 5> g9{0x36, 0xAF, 0x96, 0xA9, 0x59};
+
+        CHECK_EQ(static_cast<unsigned>(device::ExamenAHRS::compute_crc8({g1.data(), 7U})), 0x8CU);
+        CHECK_EQ(static_cast<unsigned>(device::ExamenAHRS::compute_crc8({g2.data(), 4U})), 0x04U);
+        CHECK_EQ(static_cast<unsigned>(device::ExamenAHRS::compute_crc8({g3.data(), 4U})), 0x5AU);
+        CHECK_EQ(static_cast<unsigned>(device::ExamenAHRS::compute_crc8({g4.data(), 4U})), 0xB8U);
+        CHECK_EQ(static_cast<unsigned>(device::ExamenAHRS::compute_crc8({g5.data(), 4U})), 0x0FU);
+        CHECK_EQ(static_cast<unsigned>(device::ExamenAHRS::compute_crc8({g6.data(), 5U})), 0x54U);
+        CHECK_EQ(static_cast<unsigned>(device::ExamenAHRS::compute_crc8({g7.data(), 4U})), 0x6AU);
+        CHECK_EQ(static_cast<unsigned>(device::ExamenAHRS::compute_crc8({g8.data(), 7U})), 0x9CU);
+        CHECK_EQ(static_cast<unsigned>(device::ExamenAHRS::compute_crc8({g9.data(), 4U})), 0x59U);
+
+        ExamenTestUART uart;
+        device::ExamenAHRSConfig cfg{};
+        cfg.subscribe.gyro = true;
+        cfg.subscribe.gyro_hz = 3200U;
+        cfg.subscribe.accel = false;
+        cfg.subscribe.euler = false;
+        cfg.subscribe.quaternion = false;
+        cfg.subscribe.temperature = false;
+        cfg.subscribe.cpu = false;
+        cfg.subscribe.diagnostics = true;
+        cfg.subscribe.clear_before_subscribe = true;
+
+        device::ExamenAHRS imu{uart, cfg};
+        CHECK(!imu.is_initialized());
+        CHECK(imu.init().is_ok());
+        CHECK(imu.is_initialized());
+        // clear -> Gyro -> Diagnostics -> Start
+        CHECK_EQ(uart.tx_count, 4U);
+        check_bytes(uart.tx[0].data(), uart.tx_size[0], g4);
+        check_bytes(uart.tx[1].data(), uart.tx_size[1], g1);
+        check_bytes(uart.tx[2].data(), uart.tx_size[2], g8);
+        check_bytes(uart.tx[3].data(), uart.tx_size[3], g3);
+
+        uart.clear_tx();
+        CHECK(imu.set_stream_mode(device::ExamenAHRSStreamMode::StopKeep).is_ok());
+        CHECK(imu.request_reset().is_ok());
+        CHECK(imu.set_yaw(0.0f).is_ok());
+        CHECK(imu.query_allocation(device::ExamenAHRSDataType::All).is_ok());
+        CHECK(imu.query_allocation(device::ExamenAHRSDataType::Diagnostics).is_ok());
+        CHECK_EQ(uart.tx_count, 5U);
+        check_bytes(uart.tx[0].data(), uart.tx_size[0], g2);
+        check_bytes(uart.tx[1].data(), uart.tx_size[1], g5);
+        check_bytes(uart.tx[2].data(), uart.tx_size[2], g6);
+        check_bytes(uart.tx[3].data(), uart.tx_size[3], g7);
+        check_bytes(uart.tx[4].data(), uart.tx_size[4], g9);
+    }
+
+    // 2. UART 全帧解析、连续 0x36 重同步、CRC 拒绝与诊断/确认帧
+    {
+        ExamenTestUART uart;
+        device::ExamenAHRSConfig cfg{};
+        cfg.subscribe.accel = true;
+        cfg.subscribe.accel_hz = 500U;
+        cfg.subscribe.gyro = true;
+        cfg.subscribe.gyro_hz = 1000U;
+        cfg.subscribe.quaternion = false;
+        device::ExamenAHRS imu{uart, cfg};
+        CHECK(imu.init().is_ok());
+        // 严格顺序: Gyro 必须先于 Accel,最后 Start
+        CHECK_EQ(uart.tx_count, 3U);
+        CHECK_EQ(static_cast<unsigned>(uart.tx[0][2]), 0x90U);
+        CHECK_EQ(static_cast<unsigned>(uart.tx[0][3]), 0xA2U);
+        CHECK_EQ(static_cast<unsigned>(uart.tx[1][2]), 0x90U);
+        CHECK_EQ(static_cast<unsigned>(uart.tx[1][3]), 0xA1U);
+        CHECK_EQ(static_cast<unsigned>(uart.tx[2][2]), 0x91U);
+        CHECK_EQ(static_cast<unsigned>(uart.tx[2][3]), 0x01U);
+
+        const core::TimePoint t0{core::ms{100}};
+        CHECK(!imu.is_online(t0));
+
+        // 0xA1 Accel + 前置 0x36 干扰(验证 0x36 0x36 0xAF 重同步)
+        const std::array<std::uint8_t, 6> accel_payload{0x64, 0x00, 0xCE, 0xFF, 0xD5, 0x03};    // 1.00, -0.50, 9.81 m/s^2
+        const auto [a1_buf, a1_len] = make_uart_frame(0xA1U, accel_payload);
+        const std::uint8_t noise = 0x36U;
+        uart.push_rx({&noise, 1U});
+        uart.push_rx({a1_buf.data(), a1_len});
+        CHECK(imu.poll(t0));
+        CHECK(imu.is_online(t0));
+        CHECK(near(imu.state().accel_mps2[0], 1.00f, 1e-4f));
+        CHECK(near(imu.state().accel_mps2[1], -0.50f, 1e-4f));
+        CHECK(near(imu.state().accel_mps2[2], 9.81f, 1e-4f));
+
+        // 错 CRC 拒收并计 bad_frame_count
+        auto bad_a1 = a1_buf;
+        bad_a1[a1_len - 1U] ^= 0xFFU;
+        CHECK(!imu.feed_bytes({bad_a1.data(), a1_len}, t0));
+        CHECK_EQ(imu.bad_frame_count(), 1U);
+
+        // 0xA2 Gyro: 使用 PDF 示例 D2 04 00 00 = 1234 -> 1.234 deg/s
+        const std::array<std::uint8_t, 12> gyro_payload{
+            0xD2, 0x04, 0x00, 0x00,
+            0x00, 0xFC, 0xFF, 0xFF,    // -1024 -> -1.024 deg/s
+            0x20, 0x4E, 0x00, 0x00};   // 20000 -> 20.000 deg/s
+        const auto [a2_buf, a2_len] = make_uart_frame(0xA2U, gyro_payload);
+        CHECK(imu.feed_bytes({a2_buf.data(), a2_len}, core::TimePoint{core::ms{110}}));
+        CHECK(near(imu.state().gyro_dps[0], 1.234f, 1e-4f));
+        CHECK(near(imu.state().gyro_dps[1], -1.024f, 1e-4f));
+        CHECK(near(imu.state().gyro_dps[2], 20.0f, 1e-4f));
+        CHECK(near(imu.state().gyro_radps[0], 1.234f * (core::PI / 180.0f), 1e-5f));
+
+        // 0xA3 Euler: 12.34, -5.67, 179.99 deg
+        const std::array<std::uint8_t, 6> euler_payload{0xD2, 0x04, 0xC9, 0xFD, 0x4F, 0x46};
+        const auto [a3_buf, a3_len] = make_uart_frame(0xA3U, euler_payload);
+        CHECK(imu.feed_bytes({a3_buf.data(), a3_len}, core::TimePoint{core::ms{120}}));
+        CHECK(near(imu.state().roll_deg, 12.34f, 1e-3f));
+        CHECK(near(imu.state().pitch_deg, -5.67f, 1e-3f));
+        CHECK(near(imu.state().yaw_deg, 179.99f, 1e-3f));
+        CHECK(near(imu.state().yaw_rad, 179.99f * (core::PI / 180.0f), 1e-4f));
+
+        // 0xA4 Quaternion (非单位长度测试归一化): w=10000, x=0, y=10000, z=0 -> (sqrt(0.5), 0, sqrt(0.5), 0)
+        std::array<std::uint8_t, 8> quat_payload{};
+        core::encode_i16_le(&quat_payload[0], 10000);
+        core::encode_i16_le(&quat_payload[2], 0);
+        core::encode_i16_le(&quat_payload[4], 10000);
+        core::encode_i16_le(&quat_payload[6], 0);
+        const auto [a4_buf, a4_len] = make_uart_frame(0xA4U, quat_payload);
+        CHECK(imu.feed_bytes({a4_buf.data(), a4_len}, core::TimePoint{core::ms{130}}));
+        const float expected_q = std::sqrt(0.5f);
+        CHECK(near(imu.state().quaternion[0], expected_q, 1e-4f));
+        CHECK(near(imu.state().quaternion[1], 0.0f, 1e-4f));
+        CHECK(near(imu.state().quaternion[2], expected_q, 1e-4f));
+        CHECK(near(imu.state().quaternion[3], 0.0f, 1e-4f));
+
+        // 0xA5 Temp: 有效 ICM/XV 以及 XV=-32768 (无效)
+        std::array<std::uint8_t, 4> temp_payload{};
+        core::encode_i16_le(&temp_payload[0], 3525);
+        core::encode_i16_le(&temp_payload[2], 2810);
+        const auto [a5_ok_buf, a5_ok_len] = make_uart_frame(0xA5U, temp_payload);
+        CHECK(imu.feed_bytes({a5_ok_buf.data(), a5_ok_len}, core::TimePoint{core::ms{140}}));
+        CHECK(imu.state().xv_temp_valid);
+        CHECK(near(imu.state().temperature_icm_c, 35.25f, 1e-3f));
+        CHECK(near(imu.state().temperature_xv_c, 28.10f, 1e-3f));
+
+        core::encode_i16_le(&temp_payload[2], static_cast<std::int16_t>(-32768));
+        const auto [a5_inv_buf, a5_inv_len] = make_uart_frame(0xA5U, temp_payload);
+        CHECK(imu.feed_bytes({a5_inv_buf.data(), a5_inv_len}, core::TimePoint{core::ms{145}}));
+        CHECK(!imu.state().xv_temp_valid);
+
+        // 0xA8 CPU: 42.3%
+        std::array<std::uint8_t, 2> cpu_payload{};
+        core::encode_u16_le(&cpu_payload[0], 423U);
+        const auto [a8_buf, a8_len] = make_uart_frame(0xA8U, cpu_payload);
+        CHECK(imu.feed_bytes({a8_buf.data(), a8_len}, core::TimePoint{core::ms{150}}));
+        CHECK(near(imu.state().cpu_usage_pct, 42.3f, 1e-3f));
+
+        // 0xA9 Diagnostics
+        std::array<std::uint8_t, 24> diag_payload{};
+        diag_payload[0] = 1U;
+        diag_payload[1] = 0x03U;    // rate_valid | xv_disabled
+        core::encode_u16_le(&diag_payload[2], 3200U);
+        core::encode_u16_le(&diag_payload[4], 3198U);
+        core::encode_u16_le(&diag_payload[6], 0U);
+        core::encode_u32_le(&diag_payload[8], 12U);
+        core::encode_u32_le(&diag_payload[12], 3U);
+        core::encode_u32_le(&diag_payload[16], 4U);
+        core::encode_u32_le(&diag_payload[20], 5U);
+        const auto [a9_buf, a9_len] = make_uart_frame(0xA9U, diag_payload);
+        CHECK(imu.feed_bytes({a9_buf.data(), a9_len}, core::TimePoint{core::ms{160}}));
+        const auto diag = imu.diagnostics();
+        CHECK_EQ(static_cast<unsigned>(diag.version), 1U);
+        CHECK(diag.rate_valid);
+        CHECK(diag.xv_disabled);
+        CHECK_EQ(static_cast<unsigned>(diag.icm_rate_hz), 3200U);
+        CHECK_EQ(static_cast<unsigned>(diag.processed_rate_hz), 3198U);
+        CHECK_EQ(diag.dropped_frames, 12U);
+        CHECK_EQ(diag.icm_queue_overflow_count, 3U);
+        CHECK_EQ(diag.xv_queue_overflow_count, 4U);
+        CHECK_EQ(diag.usb_sample_drop_count, 5U);
+
+        // 0x93 Reset ack, 0x95 Yaw ack, 0x97 Alloc ack
+        const std::array<std::uint8_t, 1> rst_payload{0x01U};
+        const auto [r93_buf, r93_len] = make_uart_frame(0x93U, rst_payload);
+        CHECK(imu.feed_bytes({r93_buf.data(), r93_len}, core::TimePoint{core::ms{165}}));
+        CHECK_EQ(imu.reset_ack_count(), 1U);
+
+        std::array<std::uint8_t, 2> yaw_ack_payload{};
+        core::encode_i16_le(&yaw_ack_payload[0], -4550);
+        const auto [r95_buf, r95_len] = make_uart_frame(0x95U, yaw_ack_payload);
+        CHECK(imu.feed_bytes({r95_buf.data(), r95_len}, core::TimePoint{core::ms{170}}));
+        CHECK(near(imu.last_yaw_ack().yaw_deg, -45.50f, 1e-3f));
+
+        std::array<std::uint8_t, 7> alloc_payload{};
+        alloc_payload[0] = 0xA2U;
+        core::encode_u16_le(&alloc_payload[1], 3200U);
+        core::encode_u16_le(&alloc_payload[3], 1000U);
+        alloc_payload[5] = static_cast<std::uint8_t>(0x01U | 0x02U | 0x04U | (2U << 5U));
+        alloc_payload[6] = 1U;
+        const auto [r97_buf, r97_len] = make_uart_frame(0x97U, alloc_payload);
+        CHECK(imu.feed_bytes({r97_buf.data(), r97_len}, core::TimePoint{core::ms{175}}));
+        const auto alloc = imu.last_allocation();
+        CHECK_EQ(static_cast<unsigned>(alloc.type), 0xA2U);
+        CHECK_EQ(static_cast<unsigned>(alloc.requested_hz), 3200U);
+        CHECK_EQ(static_cast<unsigned>(alloc.allocated_hz), 1000U);
+        CHECK(alloc.enabled);
+        CHECK(alloc.primary);
+        CHECK(alloc.downshifted);
+        CHECK_EQ(static_cast<unsigned>(alloc.reject_reason),
+                 static_cast<unsigned>(device::ExamenAHRSRejectReason::BandwidthExceeded));
+        CHECK_EQ(static_cast<unsigned>(alloc.order), 1U);
+    }
+
+    // 3. CAN 模式:初始化命令、CANRouter 分发、56 位位域解码、MotionSample 与超时
+    {
+        ExamenTestCAN can;
+        device::ExamenAHRSConfig cfg{};
+        cfg.subscribe.gyro = true;
+        cfg.subscribe.gyro_hz = 3200U;
+        cfg.subscribe.accel = false;
+        cfg.subscribe.euler = false;
+        cfg.subscribe.quaternion = false;
+        cfg.online_timeout = core::ms{50};
+        device::ExamenAHRS imu{can, cfg};
+        CHECK(imu.init().is_ok());
+        CHECK_EQ(can.tx_count, 2U);
+        CHECK_EQ(can.tx[0].id.value, 0x360U);
+        CHECK_EQ(static_cast<unsigned>(can.tx[0].size), 5U);
+        CHECK_EQ(static_cast<unsigned>(can.tx[0].data[0]), 0x90U);
+        CHECK_EQ(static_cast<unsigned>(can.tx[0].data[1]), 0xA2U);
+        CHECK_EQ(static_cast<unsigned>(can.tx[0].data[2]), 0x80U);
+        CHECK_EQ(static_cast<unsigned>(can.tx[0].data[3]), 0x0CU);
+        CHECK_EQ(static_cast<unsigned>(can.tx[0].data[4]), 0x01U);
+        CHECK_EQ(can.tx[1].id.value, 0x360U);
+        CHECK_EQ(static_cast<unsigned>(can.tx[1].size), 2U);
+        CHECK_EQ(static_cast<unsigned>(can.tx[1].data[0]), 0x91U);
+        CHECK_EQ(static_cast<unsigned>(can.tx[1].data[1]), 0x01U);
+
+        core::TimePoint now{core::ms{200}};
+        device::CANRouter router{core::Callback<core::TimePoint() noexcept>{
+            [&now]() noexcept { return now; }}};
+        CHECK(router.add(pal::CANId{0x361U, false}, imu).is_ok());
+
+        // CAN A1 Accel
+        pal::CANFrame f_a1{};
+        f_a1.id = {0x361U, false};
+        f_a1.size = 7U;
+        f_a1.data[0] = 0xA1U;
+        core::encode_i16_le(&f_a1.data[1], -123);
+        core::encode_i16_le(&f_a1.data[3], 456);
+        core::encode_i16_le(&f_a1.data[5], 981);
+        CHECK(router.dispatch(f_a1));
+
+        // CAN A2 Gyro: 18/19/19 位有符号 (X=-10.0 dps -> -320, Y=20.5 dps -> 1312, Z=-30.25 dps -> -1936)
+        const std::uint64_t gx = static_cast<std::uint64_t>(static_cast<std::int64_t>(-320)) & 0x3FFFFULL;
+        const std::uint64_t gy = static_cast<std::uint64_t>(static_cast<std::int64_t>(1312)) & 0x7FFFFULL;
+        const std::uint64_t gz = static_cast<std::uint64_t>(static_cast<std::int64_t>(-1936)) & 0x7FFFFULL;
+        const std::uint64_t packed_gyro = gx | (gy << 18U) | (gz << 37U);
+        pal::CANFrame f_a2{};
+        f_a2.id = {0x361U, false};
+        f_a2.size = 8U;
+        f_a2.data[0] = 0xA2U;
+        for (std::size_t i = 0U; i < 7U; ++i)
+        {
+            f_a2.data[1U + i] = static_cast<std::uint8_t>((packed_gyro >> (8U * i)) & 0xFFU);
+        }
+        now = core::TimePoint{core::ms{205}};
+        CHECK(router.dispatch(f_a2));
+        CHECK(near(imu.state().gyro_dps[0], -10.0f, 1e-4f));
+        CHECK(near(imu.state().gyro_dps[1], 20.5f, 1e-4f));
+        CHECK(near(imu.state().gyro_dps[2], -30.25f, 1e-4f));
+
+        // CAN A4 Quaternion: 4 x 14-bit signed (w=4096, x=-4096, y=0, z=0 -> 1/sqrt(2), -1/sqrt(2), 0, 0)
+        const std::uint64_t qw = static_cast<std::uint64_t>(static_cast<std::int64_t>(4096)) & 0x3FFFULL;
+        const std::uint64_t qx = static_cast<std::uint64_t>(static_cast<std::int64_t>(-4096)) & 0x3FFFULL;
+        const std::uint64_t packed_quat = qw | (qx << 14U);
+        pal::CANFrame f_a4{};
+        f_a4.id = {0x361U, false};
+        f_a4.size = 8U;
+        f_a4.data[0] = 0xA4U;
+        for (std::size_t i = 0U; i < 7U; ++i)
+        {
+            f_a4.data[1U + i] = static_cast<std::uint8_t>((packed_quat >> (8U * i)) & 0xFFU);
+        }
+        CHECK(router.dispatch(f_a4));
+        CHECK(near(imu.state().quaternion[0], std::sqrt(0.5f), 1e-4f));
+        CHECK(near(imu.state().quaternion[1], -std::sqrt(0.5f), 1e-4f));
+
+        // CAN A5 Temp with XV invalid (-32768)
+        pal::CANFrame f_a5{};
+        f_a5.id = {0x361U, false};
+        f_a5.size = 5U;
+        f_a5.data[0] = 0xA5U;
+        core::encode_i16_le(&f_a5.data[1], 4000);
+        core::encode_i16_le(&f_a5.data[3], static_cast<std::int16_t>(-32768));
+        CHECK(router.dispatch(f_a5));
+        CHECK(!imu.state().xv_temp_valid);
+        CHECK(near(imu.state().temperature_icm_c, 40.0f, 1e-3f));
+
+        // CAN A9 必须被拒收并计数
+        pal::CANFrame f_a9{};
+        f_a9.id = {0x361U, false};
+        f_a9.size = 8U;
+        f_a9.data[0] = 0xA9U;
+        CHECK(!imu.feed(f_a9, now));
+        CHECK_EQ(imu.bad_frame_count(), 1U);
+
+        // CAN A3, A8, 0x93, 0x95, 0x97
+        pal::CANFrame f_a3{};
+        f_a3.id = {0x361U, false};
+        f_a3.size = 7U;
+        f_a3.data[0] = 0xA3U;
+        core::encode_i16_le(&f_a3.data[1], 100);
+        core::encode_i16_le(&f_a3.data[3], -200);
+        core::encode_i16_le(&f_a3.data[5], 300);
+        CHECK(imu.feed(f_a3, now));
+        CHECK(near(imu.state().yaw_deg, 3.0f, 1e-3f));
+
+        pal::CANFrame f_a8{};
+        f_a8.id = {0x361U, false};
+        f_a8.size = 3U;
+        f_a8.data[0] = 0xA8U;
+        core::encode_u16_le(&f_a8.data[1], 155U);
+        CHECK(imu.feed(f_a8, now));
+        CHECK(near(imu.state().cpu_usage_pct, 15.5f, 1e-3f));
+
+        pal::CANFrame f_93{};
+        f_93.id = {0x361U, false};
+        f_93.size = 2U;
+        f_93.data[0] = 0x93U;
+        f_93.data[1] = 0x01U;
+        CHECK(imu.feed(f_93, now));
+        CHECK_EQ(imu.reset_ack_count(), 1U);
+
+        pal::CANFrame f_95{};
+        f_95.id = {0x361U, false};
+        f_95.size = 3U;
+        f_95.data[0] = 0x95U;
+        core::encode_i16_le(&f_95.data[1], 9000);
+        CHECK(imu.feed(f_95, now));
+        CHECK(near(imu.last_yaw_ack().yaw_deg, 90.0f, 1e-3f));
+
+        pal::CANFrame f_97{};
+        f_97.id = {0x361U, false};
+        f_97.size = 8U;
+        f_97.data[0] = 0x97U;
+        f_97.data[1] = 0xA1U;
+        core::encode_u16_le(&f_97.data[2], 500U);
+        core::encode_u16_le(&f_97.data[4], 500U);
+        f_97.data[6] = 0x01U;
+        f_97.data[7] = 2U;
+        CHECK(imu.feed(f_97, now));
+        CHECK_EQ(static_cast<unsigned>(imu.last_allocation().allocated_hz), 500U);
+
+        // MotionSample 与离线超时
+        const auto ms = imu.to_motion_sample();
+        CHECK(ms.is_valid);
+        CHECK(device::has(ms.fresh, device::MotionChannels::Accel));
+        CHECK(device::has(ms.fresh, device::MotionChannels::Gyro));
+        CHECK(near(ms.accel[0].mps2, -1.23f, 1e-3f));
+        CHECK(near(ms.gyro[1].radps, 20.5f * (core::PI / 180.0f), 1e-4f));
+        CHECK(near(ms.temperature.cel, 40.0f, 1e-3f));
+        CHECK(imu.is_online(core::TimePoint{core::ms{250}}));
+        CHECK(!imu.is_online(core::TimePoint{core::ms{260}}));
+    }
+
+    // 4. 配置与命令参数校验
+    {
+        ExamenTestCAN can;
+        device::ExamenAHRSConfig bad_diag{};
+        bad_diag.subscribe.diagnostics = true;
+        device::ExamenAHRS imu_diag{can, bad_diag};
+        CHECK_EQ(imu_diag.init().code, core::StatusCode::Unsupported);
+        CHECK_EQ(can.tx_count, 0U);
+
+        device::ExamenAHRS imu{can};
+        CHECK_EQ(imu.subscribe(device::ExamenAHRSDataType::Gyro, 0U, true).code,
+                 core::StatusCode::OutOfRange);
+        CHECK_EQ(imu.subscribe(device::ExamenAHRSDataType::Gyro, 3201U, true).code,
+                 core::StatusCode::OutOfRange);
+        CHECK_EQ(imu.subscribe(device::ExamenAHRSDataType::Temperature, 1001U, true).code,
+                 core::StatusCode::OutOfRange);
+        CHECK_EQ(imu.subscribe(device::ExamenAHRSDataType::Diagnostics, 1U, true).code,
+                 core::StatusCode::Unsupported);
+        CHECK_EQ(imu.query_allocation(device::ExamenAHRSDataType::Diagnostics).code,
+                 core::StatusCode::Unsupported);
+        CHECK_EQ(imu.set_yaw(std::numeric_limits<float>::quiet_NaN()).code,
+                 core::StatusCode::InvalidArgument);
+
+        // set_yaw(-PI) 应当回绕至 +180.00 deg (18000)
+        CHECK(imu.set_yaw(-core::PI).is_ok());
+        CHECK_EQ(can.tx_count, 1U);
+        CHECK_EQ(static_cast<unsigned>(can.tx[0].data[0]), 0x94U);
+        CHECK_EQ(static_cast<int>(core::decode_i16_le(&can.tx[0].data[1])), 18000);
+    }
+}
+
 int main()
 {
     TEST_SECTION("DBUS");
@@ -3749,5 +4267,7 @@ int main()
     test_fonts_and_utf8();
     TEST_SECTION("ST7789");
     test_st7789();
+    TEST_SECTION("ExamenAHRS");
+    test_examen_ahrs();
     return thmtest::summary();
 }

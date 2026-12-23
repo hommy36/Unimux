@@ -155,6 +155,7 @@ add_library(unimux_device STATIC
         device/sensor/motion/motion_collector.cpp
         device/sensor/motion/bmi088.cpp
         device/sensor/motion/icm45686.cpp
+        device/sensor/motion/examen_ahrs.cpp
         device/sensor/distance/tof_sense.cpp
         device/sensor/power/ina226.cpp
         device/sensor/power/xd_power_meter.cpp
